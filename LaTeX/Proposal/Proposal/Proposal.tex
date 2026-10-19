@@ -1,0 +1,93 @@
+% Design rationale and review inventory: Design-review.txt (not for submission).
+% Course rules govern this one-page document. The focused brief and final poster
+% resolve earlier scope: adversarial sampling is core; memory/calibration are extensions.
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[top=15mm,bottom=15mm,left=17mm,right=17mm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{hyperref}
+\hypersetup{hidelinks,
+ pdftitle={Can Cross-Relation Learning Improve Anomaly Detection on Temporal Graphs?},
+ pdfauthor={Hussein Abbas, Rabih Abdel Khalek, Hussein Zahwe}}
+\definecolor{accent}{HTML}{183E50}
+\definecolor{linkcolor}{HTML}{3F7899}
+\definecolor{muted}{HTML}{4C555B}
+\definecolor{rulecolor}{HTML}{BAC7CD}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1em}
+\newcommand{\heading}[2]{\par\addvspace{9pt}{\sffamily\bfseries\fontsize{11}{13}\selectfont\color{accent}#1\enspace #2}\par\nobreak\vspace{3pt}}
+\newcommand{\refcite}[1]{\hyperlink{ref#1}{\textcolor{linkcolor}{[#1]}}}
+\newcommand{\lead}[1]{\textbf{#1}}
+\newcommand{\contact}[2]{\begin{minipage}[t]{.32\linewidth}\sffamily\fontsize{9.5}{12}\selectfont\textbf{#1}\\\href{mailto:#2}{#2}\end{minipage}}
+\begin{document}
+\fontsize{10.5}{12.8}\selectfont
+{\sffamily\fontsize{8.5}{10}\selectfont\color{muted}
+AMERICAN UNIVERSITY OF BEIRUT\hfill EECE 490/690\enspace |\enspace FALL 2026--2027}\par
+\vspace{5pt}
+{\sffamily\bfseries\fontsize{19}{22}\selectfont\color{accent}
+Can Cross-Relation Learning Improve\\
+Anomaly Detection on Temporal Graphs?}\par
+\vspace{1pt}
+{\sffamily\fontsize{10}{12}\selectfont Authentication context for cybersecurity alert ranking\hfill Path B: Research}\par
+\vspace{5pt}
+\contact{Hussein Abbas}{hia35@mail.aub.edu}\hfill
+\contact{Rabih Abdel Khalek}{raa213@mail.aub.edu}\hfill
+\contact{Husein Zahweh}{hhz11@mail.aub.edu}\par
+\vspace{5pt}{\color{rulecolor}\hrule height .5pt}\vspace{4pt}
+
+\lead{Problem and hypothesis.} Security operations center analysts cannot investigate every alert. Rules and manual correlation may miss links between network warnings and earlier logins. We hypothesize that learning this compatibility improves attack-alert recovery within a fixed daily review budget, beyond simpler methods using the same information. Scores support investigation, not proof of compromise.
+
+\noindent\begin{minipage}[t]{.477\linewidth}\setlength{\parskip}{4pt}\rightskip=0pt plus 1.5em\relax
+\heading{01}{Data and temporal graph}
+\lead{Candidates and context.} AIT-ADS~\refcite{1} supplies 306,635 Suricata alerts across eight scenarios before filtering; AIT login logs supply history. Nodes are users, hosts, and addresses. Directed, timestamped edges represent user-to-host logins and network interactions between hosts/addresses. Shared hosts link the sources.
+
+\lead{Feasibility gate.} Pilot one scenario to verify version compatibility (AIT-ADS uses AIT-LDS V2.0; candidate logs are V2.1), timestamps, identities, duplicates, and labels. Document provenance, visible fields, join and attack coverage. Join only compatible sources; raw logins are context, not candidates.
+
+\heading{02}{Method and contribution}
+\lead{Reuse.} Adapt a Temporal Graph Network (TGN) using Poštuvan et al.'s framework~\refcite{2}: memory, time encoding, and graph aggregation. Self-supervised heads learn structural, temporal, and attribute consistency from observed events and typed corruptions.
+
+\lead{Build.} A cross-relation head distinguishes actual alert--login pairings from plausible mismatches. A GADY-inspired~\refcite{3} adversarial generator, conditioned on the alert and noise, selects difficult earlier contexts with valid types and similar activity volume. Validate discrete sampling, mix random/generated negatives, and monitor diversity.
+
+Attack labels stay out of training loss; synthetic pairs are not verified attacks and never update history. At inference, normalized head scores rank alerts; weights are tuned on development data only. The proposed contribution is the mechanism's experimentally tested incremental value.
+\end{minipage}\hfill
+\begin{minipage}[t]{.477\linewidth}\setlength{\parskip}{4pt}\rightskip=0pt plus 1.5em\relax
+\heading{03}{Comparisons and evaluation}
+\lead{Baselines.} Severity/frequency rules, MIDAS, EdgeBank, and non-graph Isolation Forest with attributes and causal summaries from both sources. Document simpler baselines' input restrictions.
+
+\lead{Essential comparisons.}\par\vspace{-2pt}
+{\fontsize{10}{12}\selectfont
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{.48\linewidth}@{\hspace{.04\linewidth}}p{.48\linewidth}@{}}
+\textbf{Model} & \textbf{What it tests}\\[2pt]
+Combined TGN & No cross-relation loss\\
++ Random swaps & Cross-relation benefit\\
++ Adversarial swaps & Generator benefit\\
+\end{tabular}}\par
+A graph-aggregation ablation tests relational value. Methods share candidates, chronological splits, history horizons, and tuning budgets. Fit preprocessing on training data; score using strictly earlier history. Keep test labels out of selection; disclose development-label use.
+
+\lead{Measures and success.} Predeclare daily budget $K$ and review protocol. Report Precision@$K$, Recall@$K$, average precision, and episode coverage on labeled attacks; measure runtime and peak memory. Repeat seeds and assess uncertainty across days/episodes. Seek reproducible gains over baselines and ablations at acceptable cost; recall is conditional on the queue.
+
+\heading{04}{Research plan and safeguards}
+Constraint: limited daily analyst capacity, subject to course review. Plan: data/compute pilot, baselines, method, evaluation. Test drift, missing sensors, identity errors, and contaminated history; inspect component evidence; minimize identifiers and respect licenses. Analysts retain oversight.
+
+Simulated scenarios limit generalization. Memory protection, calibration, VPN and LANL are extensions.
+\end{minipage}
+
+\vspace{6pt}{\color{rulecolor}\hrule height .5pt}\vspace{5pt}
+\lead{Path B outcome.} A paper-style report for temporal-graph and cybersecurity ML researchers and a reproducible repository with splits, seeds, dependencies, results, checkpoints, and member contributions. Controlled analysis defines the research contribution; negative results remain valuable.
+
+\par\vspace{4pt}
+{\fontsize{9}{10.5}\selectfont
+\setlength{\parskip}{1.5pt}
+{\sffamily\bfseries\color{accent}References}\par
+\hypertarget{ref1}{}[1] M. Landauer et al.\ \href{https://www.skopik.at/ait/2024_cset.pdf}{\textcolor{linkcolor}{Introducing a New Alert Data Set for Multi-Step Attack Analysis}}. \textit{CSET}, 2024.\par
+\hypertarget{ref2}{}[2] T. Poštuvan et al.\ \href{https://arxiv.org/abs/2405.18050}{\textcolor{linkcolor}{Learning-Based Link Anomaly Detection in Continuous-Time Dynamic Graphs}}. \textit{TMLR}, 2024.\par
+\hypertarget{ref3}{}[3] S. Lou et al.\ \href{https://arxiv.org/abs/2310.16376}{\textcolor{linkcolor}{GADY: Unsupervised Anomaly Detection on Dynamic Graphs}}. arXiv:2310.16376, 2023.\par
+}
+\end{document}

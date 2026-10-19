@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+% Adapted from ../Template: retain typography, section dividers and definition
+% boxes; omit course/author metadata, running headers and the contents page.
+\usepackage{cmap}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor,array,longtable}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=linkblue]{hyperref}
+\definecolor{boxgray}{gray}{0.94}
+\definecolor{rulegray}{gray}{0.55}
+\definecolor{linkblue}{RGB}{30,67,104}
+\hypersetup{pdftitle={Anomaly Detection in Cybersecurity Event Streams}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlength{\emergencystretch}{1.2em}
+\pagestyle{plain}
+\raggedbottom
+\newcommand{\coursesection}[1]{%
+  \refstepcounter{section}\setcounter{subsection}{0}%
+  \par\addvspace{1.25em}\penalty-100%
+  \noindent{\fontsize{24}{26}\selectfont\bfseries\thesection}%
+  \hspace{0.65em}{\color{rulegray}\vrule width 0.6pt height 1.75em depth 0.25em}%
+  \hspace{0.65em}{\Large\bfseries #1\par}\nobreak
+  \vspace{0.2em}{\color{rulegray}\hrule height 0.4pt}\nobreak\vspace{0.65em}}
+\renewcommand{\section}[1]{\coursesection{#1}}
+\newcommand{\subhead}[1]{\par\addvspace{0.55em}\noindent\textbf{#1}\par\nobreak}
+\newcounter{definition}[section]
+\renewcommand{\thedefinition}{\thesection.\arabic{definition}}
+\newsavebox{\noteboxcontent}
+\newenvironment{definition}[1]{%
+  \refstepcounter{definition}\par\addvspace{0.5em}\begingroup
+  \setlength{\fboxsep}{7pt}\begin{lrbox}{\noteboxcontent}
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+  \textbf{Definition \thedefinition\ (#1).}\quad
+}{\end{minipage}\end{lrbox}
+  \noindent\fcolorbox{black}{boxgray}{\usebox{\noteboxcontent}}
+  \endgroup\par\addvspace{0.5em}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\paper}[2]{\href{#1}{\textit{#2}}}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Anomaly Detection in\\[0.15em]Cybersecurity Event Streams\par}
+\end{center}
+
+\section{Terminology}
+We use the following vocabulary throughout this scratch. We assume familiarity with standard machine learning and graph theory; the definitions below focus on the additional concepts needed for this topic.
+
+\begin{definition}{Security events and alerts}
+A \textbf{log event} records an activity, such as authentication or a network connection. An \textbf{alert} is a warning produced by a detector; it is not a confirmed attack. An \textbf{IDS} is an intrusion detection system; a \textbf{NIDS} monitors network activity. A \textbf{VPN} is a virtual private network. A \textbf{SOC} (security operations center) investigates alerts. \textbf{Triage} prioritizes this investigation; \textbf{alert correlation} connects related warnings into a possible incident.
+\end{definition}
+
+\begin{definition}{Temporal and heterogeneous graphs}
+A \textbf{continuous-time dynamic graph (CTDG)} represents timestamped interactions directly, rather than grouping them into fixed-time snapshots. A \textbf{heterogeneous graph} distinguishes entity and relation types. A \textbf{temporal neighborhood} contains an entity's earlier interactions. \textbf{Temporal memory} is a state updated as events arrive. A \textbf{provenance graph} records system interactions and information flow among processes, files and sockets. A \textbf{meta-path} is a typed relation pattern, such as process--writes--file--read-by--process.
+\end{definition}
+
+\begin{definition}{Anomaly dimensions and changing normality}
+\textbf{Structural} anomalies concern unusual relationships; \textbf{temporal} anomalies concern unusual timing, frequency or order; \textbf{contextual} anomalies concern attributes that are unusual for the surrounding interaction. \textbf{Cross-source evidence} links observations from different sensors. A \textbf{microcluster} is a sudden group of similar suspicious edges. \textbf{Contamination} means attacks enter data or memory treated as normal; \textbf{concept drift} means normal behavior itself changes.
+\end{definition}
+
+\begin{definition}{Learning without abundant attack labels}
+\textbf{Self-supervised learning (SSL)} creates training targets from the data itself. A \textbf{pretext task} is such a training task, for example reconstructing hidden attributes. \textbf{Negative sampling} creates contrasting examples by corrupting observed events; these are artificial negatives, not verified attacks. \textbf{Contrastive learning} encourages agreement between related representations relative to contrasting ones. \textbf{Pseudo-labels} are model-generated labels. \textbf{Limited supervision} additionally uses a small set of verified anomalies.
+\end{definition}
+
+\begin{definition}{Model and statistical ingredients}
+A \textbf{Temporal Graph Network (TGN)} combines event-driven node memory with graph aggregation. A \textbf{prediction head} maps a representation to a task-specific output. A \textbf{GAN} (generative adversarial network) jointly trains a generator and discriminator. A \textbf{normalizing flow} uses invertible transformations to learn a probability density. A \textbf{prototype} represents a typical pattern; a \textbf{residual} represents deviation from a reference. A \textbf{Count-Min Sketch} estimates stream counts using a fixed-size array of hashed counters. \textbf{Calibration} maps scores to a decision rule with a specified interpretation. \textbf{Exchangeability} means a joint distribution is unchanged by permuting observations; chronological streams need not satisfy it.
+\end{definition}
+
+\begin{definition}{Evaluation and evidence}
+\textbf{AUROC} is area under the receiver operating characteristic curve. \textbf{AUPRC} is area under the precision--recall curve; \textbf{AP} (average precision) is a recall-weighted precision summary whose numerical convention differs from trapezoidal AUPRC. \textbf{Precision@$K$} measures the fraction of the top $K$ reviewed items that are attacks; \textbf{Recall@$K$} measures the fraction of all labeled attack items recovered there. \textbf{FPR} is the false-positive rate among benign items; \textbf{FDR} is the expected fraction of false discoveries among flagged items. An \textbf{ablation} removes a component to measure its contribution. \textbf{Red-team events} come from authorized attack exercises; \textbf{testbed data} come from a controlled environment. Neither implies exhaustive labels or production realism.
+\end{definition}
+
+\section{Original problem}
+Organizations collect large streams of authentication, remote-access and network-security observations. Security analysts must identify activity that deserves investigation despite limited time, incomplete attack labels and many benign events that look unusual. Missing an attack can be costly, while excessive false alarms consume the same investigation capacity needed to find it.
+
+The original problem is therefore: \textbf{how can we identify anomalous cybersecurity activity in an evolving stream and distinguish useful warning signals from routine variation?} The intended stakeholder is the security analyst. Existing handling includes detector rules, signatures, severity thresholds and manual correlation. These provide a practical starting point, but their usefulness depends on how well they capture an organization's changing behavior and related activity across entities.
+
+Anomaly is not synonymous with maliciousness: a legitimate new device may be unusual, and an attack may imitate normal behavior. We therefore seek evidence that supports investigation, not automatic proof of compromise. At this stage, the problem does not prescribe a graph architecture, a learning objective, a particular source combination or a statistical guarantee. Those are possible approaches to the broader problem.
+
+\section{Established approaches}
+We prioritize the three papers that motivated our discussion. Titles below link to the papers or their publication records. We then position them against the additional work mentioned in our notes.
+
+\subhead{MIDAS: statistical detection of bursts}
+Bhatia et al., \paper{https://ojs.aaai.org/index.php/AAAI/article/view/5724}{MIDAS: Microcluster-Based Detector of Anomalies in Edge Streams} (AAAI, 2020), estimate recent and cumulative interaction counts with Count-Min Sketches. A chi-square-inspired statistic measures unexpectedly concentrated activity. MIDAS-R extends the approach with temporal and spatial relations.
+
+Its strength is inexpensive online scoring: time and memory are constant in stream length for fixed sketch parameters. The paper derives a false-positive probability bound for its adjusted statistic under its stated assumptions. This is not a distribution-free guarantee for arbitrary cyberattacks. We use MIDAS as a strong statistical baseline; its count-based signal does not directly represent attribute semantics or subtle cross-source behavior.
+
+\subhead{Learning-based link anomaly detection: a formulation and training framework}
+Po\v{s}tuvan et al., \paper{https://openreview.net/forum?id=8imVCizVEw}{Learning-Based Link Anomaly Detection in Continuous-Time Dynamic Graphs} (Transactions on Machine Learning Research, 2024), distinguish structural, temporal and contextual anomalies. They condition link scoring on event attributes and broaden training negatives beyond endpoint replacement to include time and attribute perturbations.
+
+The study adapts existing models: TGN; temporal-walk and attention models; GraphMixer, which mixes temporal features using multilayer perceptrons; DyGFormer, a transformer over interaction histories; and EdgeBank, a memory of previously seen endpoint pairs. It evaluates synthetic anomalies and labeled cybersecurity events from Los Alamos National Laboratory (LANL) and DARPA-Theia, a system-provenance dataset. We take its formulation and training design as our foundation. Its taxonomy alone supplies neither separately interpretable scores, protection against contaminated history nor calibrated false-alert control.
+
+\subhead{GADY: a dedicated detector with generated negatives}
+Lou et al., \paper{https://arxiv.org/abs/2310.16376}{GADY: Unsupervised Anomaly Detection on Dynamic Graphs} (arXiv preprint, 2023), combine a continuous-time message-passing encoder, features describing relative graph position, and an anomaly discriminator. A GAN generates artificial interactions; its objective encourages useful, diverse negative examples rather than relying only on random corruption.
+
+The experiments use UCI Message, Email-DNC and Bitcoin-OTC with injected anomalies at 1\%, 5\% and 10\%. Thus, real source graphs do not imply real attack labels. We see GADY as architecture and negative-sampling inspiration, but its evidence does not establish performance on multi-source cybersecurity incidents. Adversarial training also introduces complexity that we would need to justify experimentally.
+
+\subhead{Additional work that limits our novelty claims}
+\textbf{Historical consistency.} Fu et al., \paper{https://www.sciencedirect.com/science/article/pii/S0950705125000966}{Long-term evolutionary patterns matter: Self-supervised anomaly detection on dynamic graphs} (2025), introduce \textbf{MHisCL}, a multi-step histories-based contrastive framework. It aligns current and historical node states and scores their disagreement. Its state-space time encoding models temporal evolution through a dynamical system. For our setting, the key question is whether legitimate behavioral changes violate the assumed smooth normal evolution.
+
+\textbf{Density and boundary learning.} Luo et al., \paper{https://www.ijcai.org/proceedings/2026/322}{Unsupervised Anomaly Detection in Dynamic Graphs via Compatibility Modeling and Boundary Learning} (IJCAI, 2026), introduce \textbf{BAD}. It compares a destination with the source's recent neighbors using attention and uses a normalizing flow for likelihood scoring, without requiring attributes. Tian et al., \paper{https://proceedings.mlr.press/v306/tian26h.html}{Learning Discriminative and Generalizable Anomaly Detector for Dynamic Graph with Limited Supervision} (ICML, 2026), combine historical residuals, a normal-representation region between concentric hyperspheres, and flow-based boundary optimization. The latter addresses an additional label regime; neither a likelihood nor a learned boundary alone supplies our desired false-alert guarantee.
+
+\textbf{Cross-domain adaptation.} Zheng et al., \paper{https://doi.org/10.1145/3774904.3792268}{DP-DGAD: A Generalist Dynamic Graph Anomaly Detector with Dynamic Prototypes} (The Web Conference, 2026; \href{https://arxiv.org/abs/2508.00664}{2025 preprint}), retain evolving normal/anomalous prototypes and adapt through confidence-based pseudo-labeling. This targets transfer between domains, which differs from combining synchronized sources inside one environment. It also means that selective memory updates and confidence-based adaptation are not, by themselves, sufficient novelty claims.
+
+\textbf{Heterogeneous cybersecurity graphs.} Reha et al., \paper{https://jakubreha.github.io/publication/conference-paper/}{Anomaly Detection in Continuous-Time Temporal Provenance Graphs} (Temporal Graph Learning Workshop, NeurIPS 2023), adapt TGN to typed, directed provenance data and inductive learning, meaning generalization to previously unseen nodes. \paper{https://www.sciencedirect.com/science/article/pii/S1389128626007401}{MuSK: Multi-scale knowledge learning for provenance-graph anomaly detection} combines feature, meta-path edge and positional reconstruction with subgraph verification. These already establish heterogeneous self-supervision and contextual aggregation as relevant prior work.
+
+\textbf{Alert correlation.} \paper{https://doi.org/10.3390/sym18081334}{GRAL: A GNN-RAG-LLM Framework for Intelligent Cybersecurity Alert Correlation and Analysis} (Symmetry, 2026) combines temporal heterogeneous graph correlation, retrieval-augmented generation (RAG: retrieving external evidence for generation), and large language models (LLMs). It is a broader investigation pipeline. Our intended contribution must be assessed as an event-ranking method with a controlled evaluation, rather than a claim to have invented graph-based alert correlation.
+
+\section{Comparison and research gap}
+We compare mechanisms and evidence rather than placing published scores in one leaderboard: datasets, labels, anomaly prevalence and test protocols differ. The limitations below describe what each approach leaves unresolved for our proposed setting.
+
+\begingroup
+\small\renewcommand{\arraystretch}{1.22}\setlength{\tabcolsep}{5pt}
+\setlength{\LTpre}{0.3em}\setlength{\LTpost}{0.5em}
+\begin{longtable}{@{}P{0.92in}*{3}{P{\dimexpr(\linewidth-0.92in-30pt)/3\relax}}@{}}
+\hline
+\textbf{Approach} & \textbf{Normality signal} & \textbf{What it offers} & \textbf{What we still need}\\\hline
+\endfirsthead
+\hline
+\textbf{Approach} & \textbf{Normality signal} & \textbf{What it offers} & \textbf{What we still need}\\\hline
+\endhead
+MIDAS / MIDAS-R & Recent frequency relative to history. & Fast bounded sketches; interpretable burst statistic; assumption-dependent bound. & Attribute-sensitive and cross-source evidence beyond counts.\\\hline
+2024 CTDG study & Distinguish observed links from typed corruptions. & Common formulation, adaptable encoders and controlled anomaly taxonomy. & Explicit component scores, robust history and operational calibration.\\\hline
+GADY & Discriminate observed interactions from generated negatives. & Dedicated temporal detector; adaptable negative generation. & Evidence on held-out cyberattack sequences and benefit relative to added training cost.\\\hline
+MHisCL & Agreement with multi-step history. & Direct learning of temporal consistency. & Evidence under benign drift and sustained contamination.\\\hline
+BAD / limited-supervision work & Compatibility, residuals and density boundaries. & Attribute-scarce learning or use of a few attack labels. & Relation-aware triage and verified error control under temporal dependence.\\\hline
+DP-DGAD & Similarity to evolving prototypes. & Transfer and target-domain adaptation. & Evaluation of synchronized cross-source evidence in our setting.\\\hline
+Reha / MuSK / GRAL & Typed system context or correlated alerts. & Strong precedent for heterogeneous security modeling. & A focused comparison of our proposed ranking objective and its incremental value.\\\hline
+\end{longtable}
+\endgroup
+
+We should not claim novelty for temporal graphs, heterogeneous relations, self-supervision, the three anomaly dimensions, generated negatives, selective memory or calibration in isolation. Our defensible direction is a \textbf{specific cross-source training and ranking mechanism}, supported by evidence that linked histories add value beyond the same information in flat features or independent source models. Novelty remains a hypothesis to establish through deeper comparison and experiments.
+
+\section{Our proposed contribution}
+\subhead{Core question and scope}
+We propose to investigate: \textbf{can self-supervised cross-relation learning improve cybersecurity alert ranking under a fixed analyst review budget, while exposing structural, temporal and contextual evidence?}
+
+Our first version would combine \textbf{authentication and network-security observations from the same environment}. We would add VPN evidence only after validating this two-source setup. The core deliverable would be a reproducible heterogeneous temporal model, a concrete cross-relation objective, and ablations isolating its benefit. A formal guarantee would strengthen the work, but would not determine whether the core investigation succeeds.
+
+We would distinguish \textbf{history events} from \textbf{ranking candidates}. Raw logs may supply context, while existing detector alerts form the analyst's queue. If we instead rank every raw event, we would explicitly report that experiment as event anomaly detection, with a different candidate population and base rate. We would never label every authentication record an alert.
+
+\subhead{Possible graph and model structure}
+For each event, we would retain
+\[
+e_i=(u_i,v_i,r_i,t_i,x_i),\qquad
+\mathcal H_i=\{e_j:t_j<t_i\},\qquad S_i=f(e_i,\mathcal H_i),
+\]
+where $u_i,v_i$ are endpoints, $r_i$ is the relation type, $t_i$ is time, and $x_i$ contains observed attributes. Nodes would initially represent users and hosts, with external IP addresses retained as address entities when host identity is unknown. Relations could include user-to-host authentication and host/address-to-host/address network alerts; service and VPN relations would be optional extensions.
+
+We would resolve host/address identities using timestamp-valid mappings, preserve relation direction, and keep unresolved identities explicit. Shared hosts would connect authentication history to subsequent network observations. Equal-timestamp events would be scored against the same strictly earlier history before any state updates.
+
+A compact \href{https://arxiv.org/abs/2006.10637}{TGN-style encoder} would combine node memories, relation embeddings, elapsed-time encodings and recent typed neighborhoods. We would explore three small heads for structural, temporal and attribute consistency, plus a cross-relation head that evaluates the current event against earlier activity from other sources:
+\[
+S(e_i)=\sum_{d\in\{s,t,c,\mathrm{cross}\}}
+\lambda_d^{(r_i)}\,\widetilde S_d(e_i),
+\qquad \lambda_d^{(r)}\geq0,\quad\sum_d\lambda_d^{(r)}=1.
+\]
+Here $\widetilde S_d$ denotes a component score normalized using a development reference set. We would initially use fixed weights, then justify any tuning. These scores would describe evidence, not independent attack probabilities or causal explanations.
+
+\subhead{Self-supervision and controlled generation}
+We would train on observed history without attack labels in the training loss, while acknowledging possible contamination. Starting objectives would distinguish observed events from endpoint, timestamp and attribute corruptions. Attribute masking and reconstruction provide another option. We would generate all training corruptions using training data only and prevent synthetic examples from updating the observed history.
+
+The candidate methodological addition is a \textbf{cross-relation consistency task}. For a network event on host $h$, we would compare its actual preceding authentication context with a context sampled from another compatible host or period, matched approximately for activity volume. This asks whether the sources fit together beyond their individual frequency statistics. We would preserve endpoint types, valid attribute combinations and causal ordering, so the task cannot be solved through impossible schemas. Randomly changing an authentication relation into a network relation would usually be an invalid shortcut.
+
+Controlled injections would separately probe structural, temporal, contextual and cross-source sensitivity. Synthetic test anomalies would use held-out events and different seeds or corruption settings from training. Our headline evaluation would use labeled testbed/red-team attacks, since success against our own generator could simply reflect its artifacts.
+
+\subhead{Robust memory: a focused extension}
+We would test whether suspicious events should have less influence on future state. After scoring an event, a possible update for each affected node is
+\[
+h_u^+=(1-w_i)h_u^-+w_i F_u(h_u^-,e_i),
+\qquad w_i=g(S_i)\in[0,1],
+\]
+with $g$ decreasing as suspiciousness rises. If the candidate change has norm at most $B$, then $\|h_u^+-h_u^-\|\leq w_iB$. This is a one-step influence bound, not a guarantee of detecting attacks or preventing all future contamination.
+
+We would also gate or downweight suspicious history edges used by neighborhood sampling; protecting memory alone leaves another contamination route. Experiments would compare ordinary updates, gated updates and frozen memory during sustained attacks and benign drift. A crucial failure case is rejecting legitimate new behavior indefinitely because an early mistaken score suppresses adaptation.
+
+\subhead{Stretch goal: statistically justified false-alert control}
+We would investigate a separate calibration layer, informed by \paper{https://arxiv.org/abs/2104.08279}{Testing for Outliers with Conformal p-values} (Bates et al.). For a fixed scoring procedure and benign reference scores $S_1,\ldots,S_n$, a candidate upper-tail conformal value is
+\[
+p(e)=\frac{1+\sum_{j=1}^{n}\mathbf1\{S_j\geq S(e)\}}{n+1}.
+\]
+If the reference scores and a future benign score are exchangeable, flagging when $p(e)\leq\alpha$ gives marginal false-positive probability at most $\alpha$. This controls a per-item probability, not the realized daily false-alert count, FDR, or attack recall.
+
+The difficult research step is making an appropriate guarantee for dependent, evolving scores. Freezing model weights does not freeze temporal memory or make scores exchangeable. Relation-specific calibration needs enough benign examples within each group and its own assumptions; adaptive updates or drift require additional analysis. We would report empirical calibration separately and claim a theorem only for a precisely specified protocol whose assumptions we can defend.
+
+\section{Data and experimental plan}
+\subhead{Primary data and feasible extensions}
+Our main candidate is the Austrian Institute of Technology's \href{https://zenodo.org/records/19483937}{AIT Log Data Set V2.1} (2026): eight enterprise testbeds containing authentication, VPN and Suricata logs, among other sources, with attack ground truth. Background activity is simulated over 4--6 days per testbed. This offers aligned entities and timelines, but does not establish realism for a production SOC. We would start with one no-packet-capture archive to inspect schema, coverage and label quality, then use additional environments for evaluation.
+
+For alert-ranking experiments, \paper{https://arxiv.org/abs/2308.12627}{Introducing a New Alert Data Set for Multi-Step Attack Analysis} (Landauer et al., CSET 2024; 2023 preprint) supplies \textbf{AIT-ADS}, alerts from Suricata, Wazuh and AMiner over eight attack executions. Suricata inspects network activity, Wazuh produces security alerts from monitored systems, and AMiner detects log anomalies. The \href{https://github.com/ait-aecid/alert-data-set}{official generation repository} identifies AIT-LDS V2.0 as its source; we would verify compatibility before joining it to V2.1 logs. We would retain original file/line identifiers for labels and remove duplicated or forwarded alerts that otherwise inflate evidence.
+
+\href{https://csr.lanl.gov/data/cyber1/}{LANL's Comprehensive, Multi-Source Cyber-Security Events} provides 58 days of de-identified enterprise observations and selected red-team authentication events. We would use it for an independent authentication experiment with dataset-specific training. \href{https://www.unb.ca/cic/datasets/ids-2018.html}{CSE-CIC-IDS2018}, containing network captures and system logs, or DARPA-Theia through the Reha study could provide later robustness checks. We would defer insider-threat and VPN traffic-classification datasets; VPN/non-VPN labels alone do not establish malicious VPN activity.
+
+\subhead{Fair comparisons and evaluation}
+We would keep the initial comparison small:
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item \textbf{Simple/statistical:} detector severity or frequency rules, MIDAS/MIDAS-R, and an EdgeBank-style seen-interaction heuristic.
+\item \textbf{Non-graph ML:} Isolation Forest on the same available attributes, source identifiers and causal history summaries; it isolates unusual feature vectors through random partitions.
+\item \textbf{Temporal ML:} a TGN-style model with typed corruptions, independent per-source models, and a combined model without the cross-relation objective. GADY would be optional if reproduction fits our resources.
+\end{itemize}
+Flat baselines would receive the same underlying observations and time horizon. We would give all tuned methods comparable development budgets. Removing graph aggregation, cross-source links, individual score heads and memory gating would reveal which complexity earns its cost.
+
+We would separate \textbf{training, model-selection, calibration and final testing} chronologically, fitting preprocessing only on training data. No random edge shuffle or future-derived graph statistics would be allowed. Attack episodes would remain within one evaluation partition where feasible; we would document unavoidable boundaries and keep test labels out of model selection. Any labels used for model selection or benign calibration would be disclosed separately from self-supervised fitting. Whole-environment holdouts would form a separate generalization experiment, with state reset and any earlier unlabeled events used to initialize history documented.
+
+Primary measures would be AP and daily Precision@$K$/Recall@$K$ at a predeclared review budget, alongside false alerts/day, attack-episode coverage and detection delay. We would specify tie handling and the behavior when fewer than $K$ alerts arrive. AUROC, per-source performance, throughput and peak memory would provide supporting context. Rank-only and thresholded-calibration results would be reported separately. Repeated seeds and uncertainty estimated across days or episodes would avoid treating correlated events as independent evidence.
+
+We would examine false positives during legitimate changes, missed low-frequency attacks, new entities, missing sensors, identity-mapping errors and repeated attacks contaminating history. The testbed's limited diversity, imperfect labels and generator artifacts would remain explicit limitations. A negative result would still be useful if it explains when graph context or added model complexity fails to improve the baseline.
+
+\section{Fit to the coursework}
+We would propose \textbf{Path B: Research-Oriented ML Projects}, because the central output is an experimentally tested training/ranking mechanism and analysis. Our intended research community is temporal graph learning and applied cybersecurity ML; a workshop such as Cyber Security Experimentation and Test is a plausible venue type, not a promise of publication. Deliverables would include a paper-style manuscript, a versioned graph-construction pipeline and reproducible benchmark experiments.
+
+Following the project regulations, we would define all node/edge types, compare against a non-graph method using the same information, and demonstrate the incremental value of relationships. Our proposed realistic constraint is a fixed daily analyst review budget, supplemented by measured runtime and memory; the constraint is subject to course review.
+
+We would address at least three responsible-ML dimensions through evidence: \textbf{interpretability} of component scores, \textbf{privacy and leakage} controls in event processing, \textbf{robustness} to drift and missing sources, and \textbf{human oversight} of incorrect rankings. Our repository would document data provenance, visible fields, splits, seeds, dependencies, results and checkpoints, with each member's contributions recorded. We would also prepare the required poster and final presentation. A Dockerized API and functional interface are requirements of Path A if we pursue an application-system route; we would not let those displace the research evaluation in this proposal.
+
+\end{document}
