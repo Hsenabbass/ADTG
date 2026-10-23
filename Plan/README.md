@@ -1,0 +1,55 @@
+# Project plan
+
+Updated: 23 October 2026
+
+## Vision and direction
+
+**Question:** Can explicitly learning dependencies across relation types improve event-level anomaly detection in heterogeneous temporal graphs, alongside structural, temporal, and contextual information?
+
+For each selected observed event, produce an anomaly score using its properties and available earlier graph history. Cross-relation learning should capture cases where an event looks ordinary alone but is unusual given preceding activity of another relation type. For example, an ordinary network connection may be unusual given the server's preceding login activity. The relationship should be learned rather than prescribed as a rule.
+
+Start experiments with **two relation types**, while designing the method to accommodate more. Two types can involve many historical events, node types, and paths. Cybersecurity is the initial experimental setting; the formulation remains generic. An anomaly score expresses deviation from learned behavior, not proof of an attack.
+
+The intended contribution is the **cross-relation mechanism and evidence of its value**. Its novelty needs verification. Architecture, separate score heads, training/generation, history length, metrics, and operational use remain open. Daily top-K ranking is not a requirement.
+
+## Questions the work must answer
+
+| Question | Main milestone |
+|---|---|
+| What do existing methods already learn, and what specifically would we add? | 01 |
+| Which data and two relation types support a meaningful, feasible study? | 02 |
+| Which events do we score, what history is available, and what counts as useful evidence? | 03 |
+| Can we obtain trustworthy results from credible baselines? | 04 |
+| Does the explicit mechanism add value beyond the same information in existing approaches? | 05–06 |
+| When does it help or fail, at what cost, and which claims follow? | 07–08 |
+
+## Execution milestones
+
+Numbers show dependencies, not a rigid schedule. Reading, writing, and small diagnostic experiments continue throughout.
+
+| ID | Milestone | Depends on | Starting status |
+|---|---|---|---|
+| [01](Milestones/01-Research-Foundations.md) | Research foundations and contribution | Agreed direction | Ready |
+| [02](Milestones/02-Data-Feasibility.md) | Data and resource feasibility | Agreed direction | Ready |
+| [03](Milestones/03-Study-Design.md) | Task and study design | Findings from 01 + 02 | Waiting |
+| [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Initial protocol from 03 | Waiting |
+| [05](Milestones/05-Model-Development.md) | Version 1 model and pilots | 01 + 03; shared pipeline from 04 | Waiting |
+| [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | Validated baselines and model from 04 + 05 | Waiting |
+| [07](Milestones/07-Analysis-and-Extensions.md) | Analysis and extension decisions | Results from 06 | Waiting |
+| [08](Milestones/08-Report-and-Release.md) | Report, reproduction, and presentation | Final evidence from 07; draft throughout | Waiting |
+
+## Working as a team of three
+
+- Give each active milestone/subtask **one owner and a different reviewer**. Assign names, next action, and an effort/review date in its file before starting. Status: Ready, Active, Waiting, or Done.
+- **Start in parallel:** one member reviews closest methods (01); another audits a small dataset sample (02); the third checks reusable implementations and compute/setup feasibility across 01–02. Bring findings together before finalizing 03.
+- After agreeing a shared event format, split policy, and scoring/evaluation interface, divide pipeline/baseline/model work. Agree interfaces before separate implementations; integrate early on a small sample.
+- At each work review, record the evidence, decision, blocker, and next action. Revisit earlier choices when findings require it. A milestone can finish with a justified pivot; it does not require favorable results.
+- Keep configurations, code revisions, data versions, seeds, results, and member contributions traceable. Link actual work from the milestone files; avoid copying it into multiple plans.
+
+## Scope and maintenance
+
+Aim for promising, reproducible comparisons that isolate cross-relation learning's value and costs. Report negative and inconclusive results honestly. Additional relation types, robust memory, calibration/false-alert control, and further datasets/domains are stretch goals after a stable version 1. Add an extension only with a question, resource budget, and evaluation plan.
+
+This file is the current source of direction; milestone files hold execution details and decisions. Expand only near-term work. Earlier LaTeX proposals remain background; the [course requirements](../Guidelines/Project%20Regulations.pdf) govern deliverables. Update this overview if the core question or scope changes.
+
+The planning approach uses small experiments and revisable scope, informed by [NIST's experimental-design guidance](https://www.itl.nist.gov/div898/handbook/pri/section1/pri14.htm) and [Google's ML planning guidance](https://developers.google.com/machine-learning/managing-ml-projects/planning). The team workflow is our adaptation.
