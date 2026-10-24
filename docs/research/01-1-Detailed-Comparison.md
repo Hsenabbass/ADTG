@@ -1,17 +1,17 @@
 # Issue 1.1 — Paper comparison
 
-**Status:** Draft ready for team review. ExpGraph and MuSK still need full-text checks.
+**Status:** Ready for teammate review. MuSK is retained as preview-only and does not block issue 1.1.
 
 **Updated:** 24 October 2026
 
 **Goal:** understand what the closest methods already do before we decide what our contribution could be. Our task is to score each observed event using its features and earlier graph history, starting with two relation types.
 
-Start with the table, then read the notes for each paper. The [supporting notes](01-1-Source-and-Reading-Audit.md) contain code checks, source versions and background papers. **Issue 1.2 has not been started.**
+Start with the table, then read the notes for each paper. AGDiff is a whole-graph generation reference; AIT-ADS is a dataset and alert-analysis reference. Neither is a direct event-scoring baseline. The [supporting notes](01-1-Source-and-Reading-Audit.md) contain code checks, source versions and background papers. **Issue 1.2 has not been started.**
 
 ## What we learned so far
 
 - **Our general setting already exists.** Reha et al. and THGNN detect anomalous events in heterogeneous continuous-time graphs.
-- **Several methods already combine relation information.** Reha's variants, THGNN and ReadGraph do this in their architecture. KAIROS predicts the current relation from earlier activity. ExpGraph's inspected code also combines relations.
+- **Several methods already combine relation information.** Reha's variants, THGNN and ReadGraph do this in their architecture. KAIROS predicts the current relation from earlier activity. ExpGraph explicitly combines relation information and models its evolution across snapshots.
 - **This does not tell us exactly which dependency each model learns.** Having relation-aware attention or good overall results is different from showing that a particular cross-relation pattern was learned.
 - **Results need context.** Papers use different data, labels, artificial anomalies and evaluation units. Their headline scores cannot form one fair ranking.
 
@@ -35,8 +35,10 @@ The table focuses on how each method works. Data, results, limitations and possi
 | [KAIROS](#kairos) | Earlier typed provenance events and node memory. | Predicts the observed event type; unexpected types get higher scores. | **Explicit relation-prediction task**; dependencies can be learned through history. |
 | [ReadGraph](#readgraph) | Heterogeneous subgraphs across snapshots. | Learns labeled edge-anomaly scores and structural consistency. | **Explicit:** attention within and across relations. |
 | [THGNN](#thgnn) | Recurrent node states and earlier neighbors. | Classifies an event after incorporating it into node states. | **Explicit:** relation-specific updates and cross-type attention. |
-| [ExpGraph](#expgraph-code-review) — code review | Snapshot history, relation-specific recurrent models and learned prototypes. | Combines structural and prototype-based predictions. | **Explicit in code:** relation channels are combined. |
+| [ExpGraph](#expgraph) | Edge-centered subgraphs across snapshots, relation-specific GRUs and learned prototypes. | Averages prototype/evolution and meta-path semantic predictions for each edge. | **Explicit:** relation fusion, temporal evolution and multi-level meta-path learning. |
 | [MuSK](#musk-preview-only) — preview only | Exact temporal history policy not verified. | Reconstructs graph information, then checks suspicious nodes/subgraphs. | **Reported meta-path modeling**; temporal dependencies unverified. |
+| [AGDiff](#agdiff) — generation background | A collection of static attributed graphs; no event history. | Generates pseudo-anomalous graphs and trains a whole-graph classifier. | **No** temporal cross-relation mechanism in the reviewed model. |
+| [AIT-ADS](#ait-ads) — data/analysis resource | Timestamped alerts across eight simulated scenarios. | Illustrates detector ranking, alert aggregation and attack-graph extraction. | Heterogeneous alert sources; **not** a learned cross-relation event scorer. |
 
 **How to read the evidence:** numerical results below come from the papers; we have not reproduced them. “Reported result” means an experiment in the paper. Broader statements from the authors remain claims. Relation labels and reuse suggestions are our interpretation. “Not reported” does not mean “not possible.”
 
@@ -156,30 +158,62 @@ The table focuses on how each method works. Data, results, limitations and possi
 
 **Source:** [author-uploaded CIKM 2023 text](https://www.researchgate.net/publication/374904434_THGNN_An_Embedding-based_Model_for_Anomaly_Detection_in_Dynamic_Heterogeneous_Social_Networks), [DOI](https://doi.org/10.1145/3583780.3615079): §§2–4, Eqs. 6–11, Tables 1–3. Code evidence is linked in the [supporting notes](01-1-Source-and-Reading-Audit.md#code-we-could-reuse).
 
-### ExpGraph: code review
+### ExpGraph
 
-**Idea seen in code:** combine relation-specific subgraphs, attention across relations, GRUs across snapshots, and learned prototypes—representative behavior patterns. The classifier mixes structural and prototype-based predictions. Training includes classification, structural/prototype regularization and temporal contrastive loss.
+**Idea:** an extension of ReadGraph, adding prototype alignment and multi-level meta-path semantic learning. Sample a typed neighborhood around each target edge, fuse relation information, and use GRUs to track relation-specific structural changes. A second branch learns meta-path information within and across snapshots. Learned prototypes represent common behavior patterns.
 
-**Data and limits:** code covers Digg, Yelp and Amazon. Its generator uses 1=normal, so score direction needs care. The current runner uses test AUROC for stopping/model selection; it needs a separate validation set for a fair experiment. The code generates synthetic edges while the README describes injected labels. These findings concern the inspected code, not a verified account of the published experiments.
+**Inputs and history:** typed `(source, relation, destination, optional attributes, snapshot)` edges. Digg has user/story nodes and following/voting relations; Yelp and Amazon have user/hotel or user/item nodes and reviews. Reverse relations bring the counts to **4/2/2**. Snapshots contain a fixed number of edges; the paper searches **500–2,500 edges per snapshot** and **2–6 snapshots** of context. This is snapshot-based edge scoring, not a demonstrated event-arrival-only protocol.
 
-**Use for us:** relevant relation-evolution and prototype mechanisms. The indexed author abstract links this repository, but the journal full text, tables and exact relationship to ReadGraph remain unverified.
+**Training and score:** label-based classification plus structural regularization, prototype alignment and temporal contrastive losses. Eq. 14 averages two sigmoid predictions, one from prototype-enhanced relational evolution and one from meta-path semantics; **higher means more anomalous in the paper**. Prototype distance supports learning/explanation; it is not the whole final anomaly score.
 
-**Source:** [TKDE 2026 DOI](https://doi.org/10.1109/TKDE.2026.3665892), [indexed author abstract](https://api.openalex.org/works/https://doi.org/10.1109/TKDE.2026.3665892). Exact code links are in the [supporting notes](01-1-Source-and-Reading-Audit.md#expgraph).
+**Reported results:** Table II reports AUCs of **0.9141** on Digg at 10%, **0.6119** on Yelp at 10.27%, and **0.7759** on Amazon at 10%. ExpGraph leads five of six settings; on Yelp at 5%, RGCN reaches **0.6162** versus ExpGraph's **0.6055**. Table III reports higher explanation fidelity, but the removed components differ between methods. Ablations support several modules on these datasets; they do not isolate one particular cross-relation dependency.
+
+**Limits and use for us:** close prior work for our setting and direction. Digg/Amazon anomalies are synthetic; Yelp's label source and construction need care. Reverse edges are not independent behavior types. The paper does not clearly report a separate validation split or repeated-run uncertainty. Predefined meta-paths require domain knowledge. Its neighboring-snapshot training loss includes `t+1`; that alone does not prove inference leakage, but event-arrival causality is not established. The code also differs from the paper and uses test AUC for stopping; see the supporting notes before reuse.
+
+**Source:** [TKDE 2026 DOI](https://doi.org/10.1109/TKDE.2026.3665892), [local 14-page paper](../../Related%20Papers/Explainable_Anomaly_Detection_in_Dynamic_Heterogeneous_Graphs_via_Relation_Evolution.pdf): Introduction/§IV-I for ReadGraph extensions; §§III–IV, Eqs. 3–15 for model/history/score; §V, Tables I–III and Figs. 3–8 for evaluation; §VI for limitations. [Pinned code checks](01-1-Source-and-Reading-Audit.md#expgraph).
 
 ### MuSK: preview only
 
-**Idea reported in the preview:** reconstruct node features, meta-path edges and positions, then check suspicious nodes using surrounding subgraphs. A meta-path describes a sequence of node/relation types.
+**Idea reported in the preview:** use a masked graph autoencoder to jointly reconstruct node features, meta-path edges and structural positions, then check suspicious nodes using surrounding subgraphs. The authors describe self-supervised learning without attack labels. A meta-path describes a sequence of node/relation types; whether its instances enforce time order is unverified.
 
 **Data and limits:** process/file/socket provenance graphs; nine settings are claimed across DARPA E3/E4, StreamSpot, Unicorn SC-2 and ACIdata. The exact history policy, score formula, evaluation unit and individual-event scoring remain unverified. No implementation was verified, and no numerical performance claim is adopted from the preview.
 
-**Use for us:** related work on heterogeneous context and reconstruction, with a different reported node/subgraph focus. Full text is still needed.
+**Coverage decision — 24 October 2026:** retain as preview-only. Its reported node/subgraph focus is less direct than our closest event-scoring methods, and the full text could not be obtained. Unverified details stay marked; this does not block issue 1.1. Revisit if it becomes directly relevant.
 
-**Source:** [publisher preview](https://www.sciencedirect.com/science/article/pii/S1389128626007401), [DOI](https://doi.org/10.1016/j.comnet.2026.112728), Computer Networks, October 2026.
+**Source:** [publisher abstract](https://www.sciencedirect.com/science/article/pii/S1389128626007401), [public section snippets](https://www.sciencedirect.com/science/article/abs/pii/S1389128626007401), [DOI](https://doi.org/10.1016/j.comnet.2026.112728), Computer Networks, October 2026.
+
+## Additional papers: generation and alert data
+
+### AGDiff
+
+**Idea:** learn a latent representation of normal graphs, freeze its encoder/decoder, and generate pseudo-anomalous graphs through conditioned latent diffusion. Jointly train the diffusion model and a GIN-based graph classifier using classification and denoising losses.
+
+**Inputs and score:** static adjacency matrices and node features, with no event times or historical node memory. The classifier is trained with **1=normal, 0=generated anomaly**; a higher-is-more-anomalous score therefore needs the opposite direction to its normality output. Diffusion steps are noise/denoising iterations, not graph-event time.
+
+**Data and results:** MUTAG, DD, COX2, ER_MD, SW-620, MOLT-4, PC-3 and MCF-7; minority graph classes are treated as anomalies. Appendix C trains on 80% of normal graphs. Tables 1–2 report means/standard deviations over ten runs: DD AUC **88.23 ± 0.67%** and PC-3 **94.32 ± 2.19%**. On ER_MD, Table 3 reports **91.21%** AUC for AGDiff versus **63.88%** without latent diffusion; that ablation also switches to reconstruction scoring, so it changes more than the generator alone.
+
+**Limits and use for us:** useful for later negative-generation ideas, with no demonstrated temporal or heterogeneous-relation extension. Its eight static datasets do not establish event-level performance. Appendix C describes hyperparameter search but no separate validation split or F1-threshold selection procedure. Some baseline numbers in §5.2.1 disagree with Table 1; the values above follow the table. No official implementation was verified.
+
+**Source:** [ICML 2025 / PMLR record](https://proceedings.mlr.press/v267/cai25l.html), [local 17-page PDF](../../Related%20Papers/Leveraging%20Diffusion%20Model%20as%20Pseudo-Anomalous%20Graph%20Generator%20for%20Graph%20Anomaly%20Detection%20%28AGDiff%29.pdf): §§4–6, Eqs. 7–14, Algorithm 1, Tables 1–3 and Appendices A–F.
+
+### AIT-ADS
+
+**Idea:** publish alerts from Wazuh, Suricata and AMiner over eight variations of simulated multi-step attacks and normal behavior. This is a dataset paper with analysis demonstrations, rather than a new temporal GNN.
+
+**Inputs, history and score:** **2,655,821 alerts** with **93 detector signatures**, from the AIT-LDSv2 logs/network traffic. Formats and available attributes vary by detector. AMiner learns from the first two days, then its models stop updating. Appendix A ranks **detectors**, using alert rates during known attack phases versus normal periods and consistency across scenarios; it does not assign a history-conditioned anomaly score to each alert. SAGE learns attack graphs from alert episodes; AECID incrementally merges similar alert groups. These are different analysis units.
+
+**Labels and evidence:** §3.4 distinguishes attack-time labels from labels matched to underlying events/flows. An alert during an attack interval can still be unrelated, and event labels can be incomplete. Table 1 reports average reductions of **97.73%** for SAGE and **98.93%** for aggregation, after detector/attack-window filtering. These measure alert compression, not anomaly-detection accuracy or preserved recall. The examples use known attack intervals and manually chosen settings; they do not establish an end-to-end live detector.
+
+**Limits and use for us:** useful for alert-workload context and later data feasibility checks. The observations are already detector-selected alerts, not all underlying events; three IDSs or 93 signatures do not automatically define our graph relations. A graph/entity/relation mapping and usable label coverage still need checking. The paper notes that exfiltration is active from the start, so an early period must not automatically be assumed attack-free. We have not selected this dataset for our model.
+
+**Available resources:** [Zenodo dataset](https://zenodo.org/records/8263181), [generation/analysis code](https://github.com/ait-aecid/alert-data-set), and the separate [AIT-LDSv2 source logs](https://zenodo.org/records/5789064). The inspected labeling script defaults to event labeling off; enabling it requires source logs and AIT-NDS. Code details are in the supporting notes.
+
+**Source:** [CSET 2024 DOI](https://doi.org/10.1145/3675741.3675748), [local 13-page PDF](../../Related%20Papers/Introducing%20a%20New%20Alert%20Data%20Set%20for%20Multi-Step%20Attack%20Analysis.pdf): §§3–5, Table 1, Appendices A–C; printed pp. 41–53. A 2023 preprint/data-release date should not replace the conference citation.
 
 ## Before we close issue 1.1
 
-- [ ] Obtain ExpGraph and MuSK full texts, update their entries, or record a justified team decision to keep the limited coverage.
-- [ ] Have another teammate check the relation classifications, selected results and GADY citations against the linked sources.
+- [x] Coverage settled: ExpGraph reviewed in full; MuSK retained as preview-only by project decision (24 October 2026).
+- [ ] Have another teammate check the relation classifications, selected results and GADY citations against the linked sources, including ExpGraph's paper/code differences, AGDiff's score direction and AIT-ADS's labels/filtering.
 - [ ] Record the reviewer, date, corrections and any unresolved concerns below.
 
 Running experiments is later work, not a condition for closing this literature comparison. Code availability and a successful reproduction are different things. We should not claim to be the first heterogeneous or cross-relation temporal anomaly detector based on this review.

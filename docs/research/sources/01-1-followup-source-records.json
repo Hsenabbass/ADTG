@@ -136,8 +136,35 @@
         "oa_url": null,
         "any_repository_has_fulltext": false
       },
-      "review_coverage": "Indexed author abstract and code inspected; journal full text not obtained.",
-      "repository_link_in_indexed_author_abstract": "https://github.com/anonymous-123a/ExpGraph"
+      "review_coverage": "Full user-supplied published 14-page PDF reviewed: methods, evaluation, ablations, case studies and references; selected tables/equations visually checked. Pinned code cross-checked; no reproduction.",
+      "repository_link_in_indexed_author_abstract": "https://github.com/anonymous-123a/ExpGraph",
+      "local_file": "Related Papers/Explainable_Anomaly_Detection_in_Dynamic_Heterogeneous_Graphs_via_Relation_Evolution.pdf",
+      "local_sha256": "219b0d6be7b1870e886c7b8bf8987bc2324bd50f43d4d8736bb2ad0455bc1b4a",
+      "pages": 14,
+      "bytes": 2124415,
+      "paper_identity": "PDF title, authors, DOI, venue, volume/issue and printed pages 2793–2806 match the recorded publication.",
+      "readgraph_relationship": "Explicit extension confirmed in Introduction and section IV-I: prototype alignment plus multi-level semantic learning.",
+      "review_findings": {
+        "score": "Eq.14: equal average of two sigmoid branches; higher=anomaly. Inspected code uses learned weight and normal=1 generated-data labels.",
+        "loss": "Eq.15 printed cross-entropy sign and regularization differ from inspected code.",
+        "training_anomalies": "Paper describes assigning anomalous labels to existing Digg/Amazon training edges. prepare_data.py calls anomaly_generation3 with zero initial training fraction, then sorts/splits generated edges; synthetic edges can occur in both final splits. Actual data-generation protocol and published-table mapping need reconciliation.",
+        "model_selection": "Paper does not clearly identify validation split/selection metric; code uses snap_test AUC.",
+        "causality": "Snapshot-level context; paper training contrast uses t-1 and t+1. Strict event-arrival scoring not established; future training neighbors alone do not prove inference leakage.",
+        "table_II": {
+          "digg_5pct": 0.8587,
+          "digg_10pct": 0.9141,
+          "yelp_5pct": 0.6055,
+          "yelp_10_27pct": 0.6119,
+          "amazon_5pct": 0.7787,
+          "amazon_10pct": 0.7759
+        },
+        "table_III_fidelity": {
+          "digg": 0.8796,
+          "yelp": 0.7618,
+          "amazon": 0.8068
+        },
+        "remaining": "Reproduction/protocol clarifications and human review; full-text access resolved."
+      }
     },
     "musk": {
       "publisher_deposited_metadata_url": "https://api.crossref.org/works/10.1016/j.comnet.2026.112728",
@@ -202,7 +229,16 @@
         "oa_url": null,
         "any_repository_has_fulltext": false
       },
-      "review_coverage": "Publisher preview and metadata only; full text and code not obtained."
+      "review_coverage": "Publisher preview and metadata only; full text and code not obtained.",
+      "coverage_decision": {
+        "date": "2026-10-24",
+        "approved_by": "Project owner, explicitly in chat",
+        "status": "preview_only_accepted",
+        "blocks_issue_1_1": false,
+        "reason": "Full text could not be obtained; reported node/subgraph focus is less directly aligned than reviewed event-scoring methods.",
+        "limits": "Exact history policy, score, evaluation unit and results remain unverified.",
+        "revisit_when": "Direct relevance emerges or full text becomes available."
+      }
     }
   },
   "code_snapshots": [
@@ -248,5 +284,180 @@
         "evaluation/evaluation.py": "50d695ad68574092a4d6f14aeae70c89a5dd9a979a93598654ec4e9fdac73be6"
       }
     }
-  ]
+  ],
+  "full_text_access_recheck": {
+    "checked_on": "2026-10-24",
+    "full_texts_obtained": [],
+    "endpoint_checks": [
+      {
+        "route": "expgraph-openalex",
+        "url": "https://api.openalex.org/works/https://doi.org/10.1109/TKDE.2026.3665892",
+        "status": 200,
+        "content_type": "application/json",
+        "bytes": 18840
+      },
+      {
+        "route": "musk-openalex",
+        "url": "https://api.openalex.org/works/https://doi.org/10.1016/j.comnet.2026.112728",
+        "status": 200,
+        "content_type": "application/json",
+        "bytes": 18375
+      },
+      {
+        "route": "expgraph-semantic",
+        "url": "https://api.semanticscholar.org/graph/v1/paper/DOI:10.1109/TKDE.2026.3665892?fields=title,openAccessPdf,url",
+        "status": 200,
+        "content_type": "application/json",
+        "bytes": 305
+      },
+      {
+        "route": "musk-semantic",
+        "url": "https://api.semanticscholar.org/graph/v1/paper/DOI:10.1016/j.comnet.2026.112728?fields=title,openAccessPdf,url",
+        "status": 200,
+        "content_type": "application/json",
+        "bytes": 300
+      },
+      {
+        "route": "musk-publisher-xml",
+        "url": "https://api.elsevier.com/content/article/PII:S1389128626007401?httpAccept=text/xml",
+        "error": "HTTP Error 429: Too Many Requests"
+      },
+      {
+        "route": "expgraph-ieee-pdf",
+        "url": "https://ieeexplore.ieee.org/stampPDF/getPDF.jsp?tp=&arnumber=11397820",
+        "status": 202,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 0
+      }
+    ],
+    "author_contact_expgraph": {
+      "url": "https://xiaolinhan.github.io/",
+      "name": "Xiaolin Han",
+      "email": "xiaolinh@nwpu.edu.cn",
+      "contacted": false
+    },
+    "public_page_checks": [
+      {
+        "url": "https://www.researchgate.net/publication/400892175_Explainable_Anomaly_Detection_in_Dynamic_Heterogeneous_Graphs_via_Relation_Evolution",
+        "outcome": "Abstract and repository link available; page explicitly states no full-text available."
+      },
+      {
+        "url": "https://xiaolinhan.github.io/",
+        "outcome": "Paper listed without a PDF link; author email displayed."
+      },
+      {
+        "url": "https://chenhao-ma.github.io/publications.html",
+        "outcome": "ExpGraph paper listed without a paper link; ReadGraph has a separate paper link."
+      },
+      {
+        "url": "https://github.com/anonymous-123a/ExpGraph",
+        "outcome": "Repository file listing and README checked; no manuscript present."
+      },
+      {
+        "url": "https://www.sciencedirect.com/science/article/abs/pii/S1389128626007401",
+        "outcome": "Indexed public section snippets available; direct fetch returns 403. Browser publisher access reaches verification page, not article full text."
+      }
+    ],
+    "interpretation": "Access gaps remain open. No full-text methods/results review claimed. No authors contacted, no access purchased, no issue 1.2 work.",
+    "expgraph": {
+      "openalex_id": "https://openalex.org/W7129596378",
+      "open_access": {
+        "is_oa": false,
+        "oa_status": "closed",
+        "oa_url": null,
+        "any_repository_has_fulltext": false
+      },
+      "best_oa_location": null,
+      "semantic_scholar": {
+        "paperId": "ca181b45d063a4c9f48dddc7b3316d45c8f7b2f4",
+        "url": "https://www.semanticscholar.org/paper/ca181b45d063a4c9f48dddc7b3316d45c8f7b2f4",
+        "title": "Explainable Anomaly Detection in Dynamic Heterogeneous Graphs via Relation Evolution",
+        "openAccessPdf": {
+          "url": "",
+          "status": null,
+          "license": null
+        }
+      }
+    },
+    "musk": {
+      "openalex_id": "https://openalex.org/W7208760916",
+      "open_access": {
+        "is_oa": false,
+        "oa_status": "closed",
+        "oa_url": null,
+        "any_repository_has_fulltext": false
+      },
+      "best_oa_location": null,
+      "semantic_scholar": {
+        "paperId": "30a402f89c094f626b679d9b163c0af6f03698e3",
+        "url": "https://www.semanticscholar.org/paper/30a402f89c094f626b679d9b163c0af6f03698e3",
+        "title": "MuSK: Multi-scale knowledge learning for provenance-graph anomaly detection",
+        "openAccessPdf": {
+          "url": "",
+          "status": "CLOSED",
+          "license": null
+        }
+      }
+    },
+    "subsequent_update": "Later in the same session, the user supplied ExpGraph locally; full-text gap resolved by review. The earlier empty full_texts_obtained list describes the unsuccessful web-access attempt only. MuSK remains unresolved."
+  },
+  "added_papers_review": {
+    "checked_on": "2026-10-24",
+    "repository_addition_commit": "e512424",
+    "remote_fetch_result": "No newer remote additions at review time. Existing uncommitted issue 1.1 edits preserved.",
+    "papers": {
+      "agdiff": {
+        "local_file": "Related Papers/Leveraging Diffusion Model as Pseudo-Anomalous Graph Generator for Graph Anomaly Detection (AGDiff).pdf",
+        "bytes": 1125595,
+        "sha256": "c14508c16fb8e6cb96d4bbb7cedb76ff57a3418bc52a6b4bd916661eec35766a",
+        "pages": 17,
+        "publication_url": "https://proceedings.mlr.press/v267/cai25l.html"
+      },
+      "ait_ads": {
+        "local_file": "Related Papers/Introducing a New Alert Data Set for Multi-Step Attack Analysis.pdf",
+        "bytes": 3543900,
+        "sha256": "7659321d330ffad573446a1a00dbb3393d98f6acd2758f667f33851e1144c094",
+        "pages": 13,
+        "publication_url": "https://doi.org/10.1145/3675741.3675748"
+      },
+      "gnn_algorithms_repaired": {
+        "local_file": "Related Papers/6- Which Algorithms Can Graph Neural Networks Learn_.pdf",
+        "bytes": 2473101,
+        "sha256": "2432814e7ba2bd41469e1949fd699caef139d74f7662bfa8f98ba9d4bed223ae",
+        "pages": 76,
+        "publication_url": "https://arxiv.org/abs/2602.13106v2"
+      },
+      "expgraph": {
+        "local_file": "Related Papers/Explainable_Anomaly_Detection_in_Dynamic_Heterogeneous_Graphs_via_Relation_Evolution.pdf",
+        "sha256": "219b0d6be7b1870e886c7b8bf8987bc2324bd50f43d4d8736bb2ad0455bc1b4a",
+        "pages": 14,
+        "bytes": 2124415,
+        "publication_url": "https://doi.org/10.1109/TKDE.2026.3665892"
+      }
+    },
+    "ait_code": {
+      "repository": "https://github.com/ait-aecid/alert-data-set",
+      "commit": "ce927ddaeaa674f6909e1de676fa7dc293e393bd",
+      "license": "GPL-3.0 (repository license listing)",
+      "files": {
+        "README.md": {
+          "sha256": "b8ad8ecbdff8351dd5124fbcf939ec8af2a9146ad8c423a14ec5fbe85f4cf2b4",
+          "git_blob_sha": "d171659f946d6fbe73dcc6fac67b8c87f8f9a252",
+          "pinned_url": "https://github.com/ait-aecid/alert-data-set/blob/ce927ddaeaa674f6909e1de676fa7dc293e393bd/README.md"
+        },
+        "analyze.py": {
+          "sha256": "13904f4a3db63f8f56d3a05f9e2faf701d7325b43c8fdfb8211f3f3714c55cc7",
+          "git_blob_sha": "bc9707e17b574f54974df57e449c2cc84f487d84",
+          "pinned_url": "https://github.com/ait-aecid/alert-data-set/blob/ce927ddaeaa674f6909e1de676fa7dc293e393bd/analyze.py"
+        },
+        "filter.py": {
+          "sha256": "4e2d43a7f5660797ca60fa65725b585902ecfed99215a7e9da03f229a4f50172",
+          "git_blob_sha": "829079a1001cd1fd33fcbc1eae5df297b4e98075",
+          "pinned_url": "https://github.com/ait-aecid/alert-data-set/blob/ce927ddaeaa674f6909e1de676fa7dc293e393bd/filter.py"
+        }
+      }
+    },
+    "agdiff_code": "No official implementation verified. GitHub repository-name search yielded unrelated or unverified same-name projects; do not treat molecular-geometry AGDIFF as this paper. OpenReview record API returned 403.",
+    "scope": "Methods, evaluation, appendices and selected visual table/formula checks; static code inspection only. No experiments, no alert archive download, no issue 1.2 changes."
+  }
 }
