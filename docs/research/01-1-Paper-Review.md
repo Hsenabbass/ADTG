@@ -1,4 +1,4 @@
-# Issue 1.1 — Paper comparison
+# Issue 1.1 — Paper review
 
 **Status:** Ready for teammate review. MuSK is retained as preview-only and does not block issue 1.1.
 
@@ -6,7 +6,7 @@
 
 **Goal:** understand what the closest methods already do before we decide what our contribution could be. Our task is to score each observed event using its features and earlier graph history, starting with two relation types.
 
-Start with the table, then read the notes for each paper. AGDiff is a whole-graph generation reference; AIT-ADS is a dataset and alert-analysis reference. Neither is a direct event-scoring baseline. The [supporting notes](01-1-Source-and-Reading-Audit.md) contain code checks, source versions and background papers. **Issue 1.2 has not been started.**
+Start with the table, then read the notes for each paper. AGDiff is a whole-graph generation reference; AIT-ADS is a dataset and alert-analysis reference. Neither is a direct event-scoring baseline. Use [Code and Source Checks](01-1-Code-and-Source-Checks.md) only when verifying a version or preparing to reuse code. **Issue 1.2 has not been started.**
 
 ## What we learned so far
 
@@ -41,6 +41,16 @@ The table focuses on how each method works. Data, results, limitations and possi
 | [AIT-ADS](#ait-ads) — data/analysis resource | Timestamped alerts across eight simulated scenarios. | Illustrates detector ranking, alert aggregation and attack-graph extraction. | Heterogeneous alert sources; **not** a learned cross-relation event scorer. |
 
 **How to read the evidence:** numerical results below come from the papers; we have not reproduced them. “Reported result” means an experiment in the paper. Broader statements from the authors remain claims. Relation labels and reuse suggestions are our interpretation. “Not reported” does not mean “not possible.”
+
+## Reading terms
+
+- **Objective vs score:** the objective guides training; the score ranks an observed event's unusualness.
+- **Negative samples:** artificial abnormal or nonexistent examples used in training; they need not enter graph history.
+- **Memory:** a compressed history summary. Neither memory nor sampled neighbors guarantees access to every past event.
+- **Validation vs test:** validation guides model selection; test data assesses the final choice.
+- **AUROC vs AP:** both assess ranking; AP is especially sensitive to anomaly prevalence. High AUROC can coexist with poor precision. Recall at the known anomaly count is not an analyst's review budget.
+- **Observed vs future events:** incorporating the current event can be valid for scoring it; future-link prediction needs a different update order. Neither permits unavailable future information or target labels.
+- **Dataset versions:** GADY's UCI has 13,838 edges; the link-anomaly paper's has 59,835. Reha and KAIROS also use different THEIA versions. Match populations, labels and splits before comparing scores.
 
 ## Paper notes
 
@@ -116,9 +126,9 @@ The table focuses on how each method works. Data, results, limitations and possi
 
 **Data:** UCI, Email-DNC and Bitcoin-OTC with synthetic anomalies. Its results belong to this manuscript, not the 2023 version.
 
-**Source identity:** the author and method description match Yuyang Tian's **2025 XJTU undergraduate-conference submission**. Its record says “under review”; acceptance was not verified. It is not established as an official revision of the six-author 2023 preprint. Keep their methods and results separate.
+**Source identity:** this is Yuyang Tian's **2025 XJTU undergraduate-conference submission**, not a verified revision of the six-author 2023 preprint. Acceptance is unverified. Keep their results separate; [version evidence](01-1-Code-and-Source-Checks.md#gady-version-verification) is recorded separately.
 
-**Use for us:** possible generation/aggregation ideas. The located demo is closer to this design, but differs in aggregation and retains positional features. We have not matched a checkpoint to either paper's tables. The [supporting notes](01-1-Source-and-Reading-Audit.md#gady-which-version-are-we-using) explain how to cite and reuse it.
+**Use for us:** possible generation/aggregation ideas. The located demo is closer to this design, but differs in aggregation and retains positional features. We have not matched a checkpoint to either paper's tables. See the [GADY code checks](01-1-Code-and-Source-Checks.md#gady-code-checks) before reuse.
 
 **Source:** [local PDF](../../Related%20Papers/GADY%20Unsupervised%20Anomaly%20Detection.pdf), §§III–IV/Table I; [matching manuscript](https://openreview.net/pdf?id=amSCYTOghq), [submission record](https://openreview.net/forum?id=amSCYTOghq).
 
@@ -152,25 +162,25 @@ The table focuses on how each method works. Data, results, limitations and possi
 
 **Data and scoring:** typed, attributed events from Yelp-Hotel, Yelp-Restaurant, Digg and Epinions. Training uses synthetic anomalies and chronological 80/10/10 splits; original training edges are treated as normal, including on Yelp. It scores an event after incorporating it into node states. Encoding an observed event this way is not automatically leakage; predicting an unseen future link is a different task.
 
-**Reported results and limits:** Table 2 gives AUROC **0.5733** on Yelp-H at original prevalence and **0.7574** on Digg at 10%. Reported variation across Digg/Epinions time periods is not variation across repeated training runs. Ablations do not isolate our intended dependency. The available code also lacks two imported generation scripts.
+**Reported results and limits:** Table 2 gives AUROC **0.5733** on Yelp-H at original prevalence and **0.7574** on Digg at 10%. Reported variation across Digg/Epinions time periods is not variation across repeated training runs. Ablations do not isolate our intended dependency. Code completeness is checked in [Code and Source Checks](01-1-Code-and-Source-Checks.md#code-we-could-reuse).
 
-**Use for us:** a close continuous-time heterogeneous event detector. Reconcile its code/formulas before reproduction. Full text was read through the author copy's extracted text; PDF download and visual table checks were unavailable.
+**Use for us:** a close continuous-time heterogeneous event detector. Its source-access limits and reproduction checks are recorded in [Code and Source Checks](01-1-Code-and-Source-Checks.md#source-coverage).
 
-**Source:** [author-uploaded CIKM 2023 text](https://www.researchgate.net/publication/374904434_THGNN_An_Embedding-based_Model_for_Anomaly_Detection_in_Dynamic_Heterogeneous_Social_Networks), [DOI](https://doi.org/10.1145/3583780.3615079): §§2–4, Eqs. 6–11, Tables 1–3. Code evidence is linked in the [supporting notes](01-1-Source-and-Reading-Audit.md#code-we-could-reuse).
+**Source:** [author-uploaded CIKM 2023 text](https://www.researchgate.net/publication/374904434_THGNN_An_Embedding-based_Model_for_Anomaly_Detection_in_Dynamic_Heterogeneous_Social_Networks), [DOI](https://doi.org/10.1145/3583780.3615079): §§2–4, Eqs. 6–11, Tables 1–3. Code evidence is linked in the [supporting notes](01-1-Code-and-Source-Checks.md#code-we-could-reuse).
 
 ### ExpGraph
 
 **Idea:** an extension of ReadGraph, adding prototype alignment and multi-level meta-path semantic learning. Sample a typed neighborhood around each target edge, fuse relation information, and use GRUs to track relation-specific structural changes. A second branch learns meta-path information within and across snapshots. Learned prototypes represent common behavior patterns.
 
-**Inputs and history:** typed `(source, relation, destination, optional attributes, snapshot)` edges. Digg has user/story nodes and following/voting relations; Yelp and Amazon have user/hotel or user/item nodes and reviews. Reverse relations bring the counts to **4/2/2**. Snapshots contain a fixed number of edges; the paper searches **500–2,500 edges per snapshot** and **2–6 snapshots** of context. This is snapshot-based edge scoring, not a demonstrated event-arrival-only protocol.
+**Inputs and history:** typed `(source, relation, destination, optional attributes, snapshot)` edges. Digg has user/story nodes and following/voting relations; Yelp and Amazon have user/hotel or user/item nodes and reviews. Reverse relations bring the counts to **4/2/2**. Table I lists **4,748,185 / 359,052 / 34,686,770 edges**, respectively. Snapshots contain a fixed number of edges; the paper searches **500–2,500 edges per snapshot** and **2–6 snapshots** of context. This is snapshot-based edge scoring, not a demonstrated event-arrival-only protocol.
 
 **Training and score:** label-based classification plus structural regularization, prototype alignment and temporal contrastive losses. Eq. 14 averages two sigmoid predictions, one from prototype-enhanced relational evolution and one from meta-path semantics; **higher means more anomalous in the paper**. Prototype distance supports learning/explanation; it is not the whole final anomaly score.
 
-**Reported results:** Table II reports AUCs of **0.9141** on Digg at 10%, **0.6119** on Yelp at 10.27%, and **0.7759** on Amazon at 10%. ExpGraph leads five of six settings; on Yelp at 5%, RGCN reaches **0.6162** versus ExpGraph's **0.6055**. Table III reports higher explanation fidelity, but the removed components differ between methods. Ablations support several modules on these datasets; they do not isolate one particular cross-relation dependency.
+**Reported results:** Table II reports AUCs of **0.9141** on Digg at 10%, **0.6119** on Yelp at 10.27%, and **0.7759** on Amazon at 10%. ExpGraph leads five of six settings; on Yelp at 5%, RGCN reaches **0.6162** versus ExpGraph's **0.6055**. Table III reports higher explanation fidelity, but the removed components differ between methods. Ablations support several modules on these datasets; they do not isolate one particular cross-relation dependency. Prototype case studies suggest possible explanations, not verified malicious intent.
 
-**Limits and use for us:** close prior work for our setting and direction. Digg/Amazon anomalies are synthetic; Yelp's label source and construction need care. Reverse edges are not independent behavior types. The paper does not clearly report a separate validation split or repeated-run uncertainty. Predefined meta-paths require domain knowledge. Its neighboring-snapshot training loss includes `t+1`; that alone does not prove inference leakage, but event-arrival causality is not established. The code also differs from the paper and uses test AUC for stopping; see the supporting notes before reuse.
+**Limits and use for us:** close prior work for our setting and direction. Digg/Amazon anomalies are synthetic; Yelp's label source and construction need care. Reverse edges are not independent behavior types. The paper does not clearly report a separate validation split or repeated-run uncertainty. Predefined meta-paths require domain knowledge. Its neighboring-snapshot training loss includes `t+1`; that alone does not prove inference leakage, but event-arrival causality is not established. See the [paper/code differences](01-1-Code-and-Source-Checks.md#expgraph) before reuse.
 
-**Source:** [TKDE 2026 DOI](https://doi.org/10.1109/TKDE.2026.3665892), [local 14-page paper](../../Related%20Papers/Explainable_Anomaly_Detection_in_Dynamic_Heterogeneous_Graphs_via_Relation_Evolution.pdf): Introduction/§IV-I for ReadGraph extensions; §§III–IV, Eqs. 3–15 for model/history/score; §V, Tables I–III and Figs. 3–8 for evaluation; §VI for limitations. [Pinned code checks](01-1-Source-and-Reading-Audit.md#expgraph).
+**Source:** [TKDE 2026 DOI](https://doi.org/10.1109/TKDE.2026.3665892), [local 14-page paper](../../Related%20Papers/Explainable_Anomaly_Detection_in_Dynamic_Heterogeneous_Graphs_via_Relation_Evolution.pdf): Introduction/§IV-I for ReadGraph extensions; §§III–IV, Eqs. 3–15 for model/history/score; §V, Tables I–III and Figs. 3–8 for evaluation; §VI for limitations. [Pinned code checks](01-1-Code-and-Source-Checks.md#expgraph).
 
 ### MuSK: preview only
 
@@ -192,7 +202,7 @@ The table focuses on how each method works. Data, results, limitations and possi
 
 **Data and results:** MUTAG, DD, COX2, ER_MD, SW-620, MOLT-4, PC-3 and MCF-7; minority graph classes are treated as anomalies. Appendix C trains on 80% of normal graphs. Tables 1–2 report means/standard deviations over ten runs: DD AUC **88.23 ± 0.67%** and PC-3 **94.32 ± 2.19%**. On ER_MD, Table 3 reports **91.21%** AUC for AGDiff versus **63.88%** without latent diffusion; that ablation also switches to reconstruction scoring, so it changes more than the generator alone.
 
-**Limits and use for us:** useful for later negative-generation ideas, with no demonstrated temporal or heterogeneous-relation extension. Its eight static datasets do not establish event-level performance. Appendix C describes hyperparameter search but no separate validation split or F1-threshold selection procedure. Some baseline numbers in §5.2.1 disagree with Table 1; the values above follow the table. No official implementation was verified.
+**Limits and use for us:** useful for later negative-generation ideas, with no demonstrated temporal or heterogeneous-relation extension. Its eight static datasets do not establish event-level performance. Appendix A gives a conditional divergence argument, not a general guarantee of improvement. Appendix C describes hyperparameter search but no separate validation split or F1-threshold selection procedure. Some baseline numbers in §5.2.1 disagree with Table 1; the values above follow the table. [Exact discrepancies and code availability](01-1-Code-and-Source-Checks.md#agdiff) are recorded separately.
 
 **Source:** [ICML 2025 / PMLR record](https://proceedings.mlr.press/v267/cai25l.html), [local 17-page PDF](../../Related%20Papers/Leveraging%20Diffusion%20Model%20as%20Pseudo-Anomalous%20Graph%20Generator%20for%20Graph%20Anomaly%20Detection%20%28AGDiff%29.pdf): §§4–6, Eqs. 7–14, Algorithm 1, Tables 1–3 and Appendices A–F.
 
@@ -206,9 +216,22 @@ The table focuses on how each method works. Data, results, limitations and possi
 
 **Limits and use for us:** useful for alert-workload context and later data feasibility checks. The observations are already detector-selected alerts, not all underlying events; three IDSs or 93 signatures do not automatically define our graph relations. A graph/entity/relation mapping and usable label coverage still need checking. The paper notes that exfiltration is active from the start, so an early period must not automatically be assumed attack-free. We have not selected this dataset for our model.
 
-**Available resources:** [Zenodo dataset](https://zenodo.org/records/8263181), [generation/analysis code](https://github.com/ait-aecid/alert-data-set), and the separate [AIT-LDSv2 source logs](https://zenodo.org/records/5789064). The inspected labeling script defaults to event labeling off; enabling it requires source logs and AIT-NDS. Code details are in the supporting notes.
+**Available resources:** [Zenodo dataset](https://zenodo.org/records/8263181), [generation/analysis code](https://github.com/ait-aecid/alert-data-set), and the separate [AIT-LDSv2 source logs](https://zenodo.org/records/5789064). See [labeling and filtering code checks](01-1-Code-and-Source-Checks.md#ait-ads) before using the scripts.
 
 **Source:** [CSET 2024 DOI](https://doi.org/10.1145/3675741.3675748), [local 13-page PDF](../../Related%20Papers/Introducing%20a%20New%20Alert%20Data%20Set%20for%20Multi-Step%20Attack%20Analysis.pdf): §§3–5, Table 1, Appendices A–C; printed pp. 41–53. A 2023 preprint/data-release date should not replace the conference citation.
+
+## Background papers
+
+These six papers concern learning or speeding up algorithms; their main ideas and relevant results received a focused review, not a full proof check. Their execution steps are not the arrival times of graph events. They offer ideas, but none is an event-anomaly baseline.
+
+| Paper | Main idea | What is useful here? |
+|---|---|---|
+| [Neural Execution of Graph Algorithms](../../Related%20Papers/1-%20Neural%20Execution%20of%20Graph%20Algorithms.pdf), supplied ICLR 2020 review version | Imitates BFS, Bellman–Ford and Prim step by step; shares a processor across tasks. Max aggregation did better than tested alternatives when moving from 20-node training graphs to larger ones (§§2–4, Tables 1–3). | Aligning a model with its task and supervising intermediate steps can help. This does not establish that max aggregation improves anomaly detection. |
+| [CLRS Benchmark](../../Related%20Papers/2-%20The%20CLRS%20Algorithmic%20Reasoning%20Benchmark.pdf), ICML 2022; [code](https://github.com/google-deepmind/clrs) | CLRS-30 provides typed inputs/outputs and optional intermediate “hints” for 30 algorithms (§§3–4). | Standardized evaluation and tests on larger/unseen inputs. Our task does not automatically have a reference algorithm or hints. |
+| [Discrete Neural Algorithmic Reasoning](../../Related%20Papers/3-%20Discrete%20Neural%20Algorithmic%20Reasoning.pdf), ICML 2025; [code](https://github.com/yandex-research/dnar) | Finite states, hard attention and separate scalar operations make selected algorithm executions checkable. Hint-supervised tests reach 1,600-node graphs (§§3–5, Table 1). | Easier-to-inspect computations. Correctness depends on verified transitions; no-hint results are much weaker (§6). |
+| [Primal-Dual Neural Algorithmic Reasoning](../../Related%20Papers/4-%20Primal-Dual%20Neural%20Algorithmic%20Reasoning.pdf), He and Vitercik | Represents primal/dual variables as a bipartite graph; learns approximation steps plus optimal small-instance solutions for vertex cover, set cover and hitting set (§§3–5). | Distinguish an architecture that can represent an algorithm from a model that actually learned it. Theorem 4.1/corollaries describe suitable parameterizations, not every trained model. Its two sides are not our two relation types. |
+| [Faster Fundamental Graph Algorithms via Learned Predictions](../../Related%20Papers/5-%20Faster%20Fundamental%20Graph%20Algorithms%20via%20Learned%20Predictions.pdf), ICML 2022 | Predicted dual values help start matching/shortest-path algorithms closer to a solution; runtime depends on prediction error. Includes reductions and learnability results (§§1, 3–6). | Evaluate what a prediction helps achieve downstream. Its optimization/runtime guarantees do not provide an anomaly score or false-positive bound. |
+| [Which Algorithms Can GNNs Learn? — v2](../../Related%20Papers/6-%20Which%20Algorithms%20Can%20Graph%20Neural%20Networks%20Learn_.pdf), Wittig et al., 23 August 2026 | Gives conditional results on learning algorithms and generalizing to larger graphs, using model capacity, informative data and controlled regularization (§§2–5). | Keep representational ability, learnability and measured success separate. Simply using a GNN does not guarantee generalization. |
 
 ## Before we close issue 1.1
 
