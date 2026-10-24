@@ -1,0 +1,252 @@
+{
+  "checked_on": "2026-10-24",
+  "scope": "Issue 1.1 source identity/access and static code checks; no experimental reproduction.",
+  "gady_xjtu": {
+    "retrieved_from": "https://api2.openreview.net/notes/search?term=GADY",
+    "id": "amSCYTOghq",
+    "forum_url": "https://openreview.net/forum?id=amSCYTOghq",
+    "record_version": 2,
+    "content": {
+      "title": "GADY: Unsupervised Anomaly Detection on Dynamic Graphs",
+      "authors": [
+        "Yuyang Tian"
+      ],
+      "venue": "XJTU 2025 CSUC Submission",
+      "venueid": "XJTU.edu.cn/2025/CSUC/Submission",
+      "pdf": "/pdf/68d024132a372907fdc4d0f7f44b68db9cd9e8b6.pdf",
+      "_bibtex": "@inproceedings{\ntian2025gady,\ntitle={{GADY}: Unsupervised Anomaly Detection on Dynamic Graphs},\nauthor={Yuyang Tian},\nbooktitle={Submitted to Computer Science Undergradaute Conference 2025 @ XJTU},\nyear={2025},\nurl={https://openreview.net/forum?id=amSCYTOghq},\nnote={under review}\n}"
+    },
+    "created_utc": "2025-02-27T10:32:30.764000+00:00",
+    "modified_utc": "2025-03-01T00:30:08.966000+00:00",
+    "local_file": "Related Papers/GADY Unsupervised Anomaly Detection.pdf",
+    "local_sha256": "a4c9da51142e8ab019e9232b0ab8a60d56ac7dee972f5c015b8a0e099267200a",
+    "remote_binary_identity_verified": false,
+    "interpretation": "Content-matching public submission identified. Acceptance and an official revision relationship to arXiv:2310.16376v1 were not established."
+  },
+  "papers": {
+    "thgnn": {
+      "publisher_deposited_metadata_url": "https://api.crossref.org/works/10.1145/3583780.3615079",
+      "title": [
+        "THGNN: An Embedding-based Model for Anomaly Detection in Dynamic Heterogeneous Social Networks"
+      ],
+      "doi": "10.1145/3583780.3615079",
+      "authors": [
+        {
+          "given": "Yilin",
+          "family": "Li"
+        },
+        {
+          "given": "Jiaqi",
+          "family": "Zhu"
+        },
+        {
+          "given": "Congcong",
+          "family": "Zhang"
+        },
+        {
+          "given": "Yi",
+          "family": "Yang"
+        },
+        {
+          "given": "Jiawen",
+          "family": "Zhang"
+        },
+        {
+          "given": "Ying",
+          "family": "Qiao"
+        },
+        {
+          "given": "Hongan",
+          "family": "Wang"
+        }
+      ],
+      "container_title": [
+        "Proceedings of the 32nd ACM International Conference on Information and Knowledge Management"
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2023,
+            10,
+            21
+          ]
+        ]
+      },
+      "volume": null,
+      "issue": null,
+      "page": "1368-1378",
+      "article_number": null,
+      "publisher_landing_page": "https://dl.acm.org/doi/10.1145/3583780.3615079",
+      "openalex_discovery_url": "https://api.openalex.org/works/https://doi.org/10.1145/3583780.3615079",
+      "discovery_access_status": {
+        "is_oa": true,
+        "oa_status": "hybrid",
+        "oa_url": "https://dl.acm.org/doi/pdf/10.1145/3583780.3615079",
+        "any_repository_has_fulltext": false
+      },
+      "review_coverage": "Author-uploaded full text read via extracted text; source code inspected. PDF download and visual table verification unavailable.",
+      "author_uploaded_full_text": "https://www.researchgate.net/publication/374904434_THGNN_An_Embedding-based_Model_for_Anomaly_Detection_in_Dynamic_Heterogeneous_Social_Networks",
+      "uploader_shown_by_host": "Jiaqi Zhu",
+      "upload_date_shown_by_host": "2025-06-21"
+    },
+    "expgraph": {
+      "publisher_deposited_metadata_url": "https://api.crossref.org/works/10.1109/tkde.2026.3665892",
+      "title": [
+        "Explainable Anomaly Detection in Dynamic Heterogeneous Graphs via Relation Evolution"
+      ],
+      "doi": "10.1109/tkde.2026.3665892",
+      "authors": [
+        {
+          "given": "Xiaolin",
+          "family": "Han"
+        },
+        {
+          "given": "Xiurui",
+          "family": "Hu"
+        },
+        {
+          "given": "Chenhao",
+          "family": "Ma"
+        },
+        {
+          "given": "Xuequn",
+          "family": "Shang"
+        }
+      ],
+      "container_title": [
+        "IEEE Transactions on Knowledge and Data Engineering"
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2026,
+            5
+          ]
+        ]
+      },
+      "volume": "38",
+      "issue": "5",
+      "page": "2793-2806",
+      "article_number": null,
+      "publisher_landing_page": "https://ieeexplore.ieee.org/document/11397820/",
+      "openalex_discovery_url": "https://api.openalex.org/works/https://doi.org/10.1109/tkde.2026.3665892",
+      "discovery_access_status": {
+        "is_oa": false,
+        "oa_status": "closed",
+        "oa_url": null,
+        "any_repository_has_fulltext": false
+      },
+      "review_coverage": "Indexed author abstract and code inspected; journal full text not obtained.",
+      "repository_link_in_indexed_author_abstract": "https://github.com/anonymous-123a/ExpGraph"
+    },
+    "musk": {
+      "publisher_deposited_metadata_url": "https://api.crossref.org/works/10.1016/j.comnet.2026.112728",
+      "title": [
+        "MuSK: Multi-scale knowledge learning for provenance-graph anomaly detection"
+      ],
+      "doi": "10.1016/j.comnet.2026.112728",
+      "authors": [
+        {
+          "given": "Mingjun",
+          "family": "Ma"
+        },
+        {
+          "given": "Saisai",
+          "family": "Hu"
+        },
+        {
+          "given": "Tiantian",
+          "family": "Zhu"
+        },
+        {
+          "given": "Yitian",
+          "family": "Lin"
+        },
+        {
+          "given": "Jiachen",
+          "family": "Sun"
+        },
+        {
+          "given": "Zhengqiu",
+          "family": "Weng"
+        },
+        {
+          "given": "Dehao",
+          "family": "Li"
+        },
+        {
+          "given": "Yajie",
+          "family": "Zhang"
+        }
+      ],
+      "container_title": [
+        "Computer Networks"
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2026,
+            10
+          ]
+        ]
+      },
+      "volume": "289",
+      "issue": null,
+      "page": "112728",
+      "article_number": "112728",
+      "publisher_landing_page": "https://linkinghub.elsevier.com/retrieve/pii/S1389128626007401",
+      "openalex_discovery_url": "https://api.openalex.org/works/https://doi.org/10.1016/j.comnet.2026.112728",
+      "discovery_access_status": {
+        "is_oa": false,
+        "oa_status": "closed",
+        "oa_url": null,
+        "any_repository_has_fulltext": false
+      },
+      "review_coverage": "Publisher preview and metadata only; full text and code not obtained."
+    }
+  },
+  "code_snapshots": [
+    {
+      "repository": "THGNN/THGNN",
+      "commit": "61eef207fc79ada0a4fadebec20fb939fa515a97",
+      "url": "https://github.com/THGNN/THGNN/tree/61eef207fc79ada0a4fadebec20fb939fa515a97",
+      "root_license_metadata": null,
+      "tracked_file_count": 9,
+      "inspected_file_sha256": {
+        "model.py": "4f8f46ca859bccef1c6a5fc0b44dc64733ba54e3fd53d059837bc5e579eb8148",
+        "module.py": "e6d28e01a21cec3a73fe26d7df333dcb39d4ad0e89ab8b681e799ee2b8ed1460",
+        "train.py": "c5e32b54559623158af63f3f07c78bddcae0561d4ca2e2e99ae0e42fa7d9d0cf",
+        "config.yaml": "f3921caa8a1e07d3cd3316e3c0d58edc9612d7a4145b744a1327d8349ebc3797"
+      }
+    },
+    {
+      "repository": "anonymous-123a/ExpGraph",
+      "commit": "7c3d11bdbee47574fa5991a1dd6bf6c1955f6d2e",
+      "url": "https://github.com/anonymous-123a/ExpGraph/tree/7c3d11bdbee47574fa5991a1dd6bf6c1955f6d2e",
+      "root_license_metadata": null,
+      "tracked_file_count": 19,
+      "inspected_file_sha256": {
+        "README.md": "5eaf2b05c3fef8bd50f7c5419ae51a5d0ee37ee15c8d99a863001948902b69a5",
+        "mode.py": "d6617f5fbe251af9c85e331d748727565ae4eb3b29bcd7739c51fffe8430cb95",
+        "Component.py": "b0cc178c67ab5c9b90f23fb88965286dc9db85044f99eed28087f10066885a62",
+        "main.py": "4ab59ff2ea278ccdc7a3f577417f330c339666034054cdf55c73a3abf003280f",
+        "anomaly_generation.py": "6f24e03dfcba9afe4196fbdcca4d9d4dc4d1a128bf49cea8f410889117fe1b2a",
+        "prepare_data.py": "b08ad4c7aaaadf28863401b29673d57fd3ccaf3739d5736758564d71ffaa181b"
+      }
+    },
+    {
+      "repository": "mufeng-74/GADY",
+      "commit": "1e8e4503e238f0a6c093c3aba946085aa3959410",
+      "url": "https://github.com/mufeng-74/GADY/tree/1e8e4503e238f0a6c093c3aba946085aa3959410",
+      "root_license_metadata": null,
+      "tracked_file_count": 30,
+      "inspected_file_sha256": {
+        "README.md": "86c3fd95b9311bd10bfa45dd5e86244850f137f24425cb305db94ac68f1f7780",
+        "modules/GAN.py": "d9602448293784492c3b2689c4521ee5892abde253770a124450f087fd1bb598",
+        "modules/embedding_module.py": "5917f1ea973012adca241d40f82b53e63486095abdb61735f7ba7ad105a8824c",
+        "utils/utils.py": "b904fd1828c650413b5ef956d9ecd3a67960852660097095c71c42500bca6027",
+        "evaluation/evaluation.py": "50d695ad68574092a4d6f14aeae70c89a5dd9a979a93598654ec4e9fdac73be6"
+      }
+    }
+  ]
+}
