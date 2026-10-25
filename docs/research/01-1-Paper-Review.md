@@ -1,8 +1,8 @@
 # Issue 1.1 — Paper review
 
-**Status:** Ready for teammate review. MuSK is retained as preview-only and does not block issue 1.1.
+**Status:** Complete — team reviewed and approved as written, as reported by Hussein on 25 October 2026. MuSK is retained as preview-only under the accepted coverage decision.
 
-**Updated:** 24 October 2026
+**Updated:** 25 October 2026
 
 **Goal:** understand what the closest methods already do before we decide what our contribution could be. Our task is to score each observed event using its features and earlier graph history, starting with two relation types.
 
@@ -233,14 +233,14 @@ These six papers concern learning or speeding up algorithms; their main ideas an
 | [Faster Fundamental Graph Algorithms via Learned Predictions](../../Related%20Papers/5-%20Faster%20Fundamental%20Graph%20Algorithms%20via%20Learned%20Predictions.pdf), ICML 2022 | Predicted dual values help start matching/shortest-path algorithms closer to a solution; runtime depends on prediction error. Includes reductions and learnability results (§§1, 3–6). | Evaluate what a prediction helps achieve downstream. Its optimization/runtime guarantees do not provide an anomaly score or false-positive bound. |
 | [Which Algorithms Can GNNs Learn? — v2](../../Related%20Papers/6-%20Which%20Algorithms%20Can%20Graph%20Neural%20Networks%20Learn_.pdf), Wittig et al., 23 August 2026 | Gives conditional results on learning algorithms and generalizing to larger graphs, using model capacity, informative data and controlled regularization (§§2–5). | Keep representational ability, learnability and measured success separate. Simply using a GNN does not guarantee generalization. |
 
-## Before we close issue 1.1
+## Issue 1.1 completion record
 
 - [x] Coverage settled: ExpGraph reviewed in full; MuSK retained as preview-only by project decision (24 October 2026).
-- [ ] Have another teammate check the relation classifications, selected results and GADY citations against the linked sources, including ExpGraph's paper/code differences, AGDiff's score direction and AIT-ADS's labels/filtering.
-- [ ] Record the reviewer, date, corrections and any unresolved concerns below.
+- [x] Team review completed; the comparison was approved as written, as reported by Hussein on 25 October 2026.
+- [x] Record the review outcome, reporting date, corrections and remaining limitations below.
 
 Running experiments is later work, not a condition for closing this literature comparison. Code availability and a successful reproduction are different things. We should not claim to be the first heterogeneous or cross-relation temporal anomaly detector based on this review.
 
-**Reviewer:** — | **Date:** —
+**Reviewer:** Project team (individual names not recorded) | **Approval reported:** 25 October 2026
 
-**Corrections / open concerns:** —
+**Corrections / open concerns:** No corrections requested. Existing source-access limits and paper/code discrepancies remain documented for later reuse. Approval completes [issue 1.1](https://github.com/Hsenabbass/ADTG/issues/2); it does not establish novelty or select a mechanism. Issue 1.2 remains the next research task.
