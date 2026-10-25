@@ -7,7 +7,7 @@ This repository holds a research study on event-level anomaly detection in heter
 | Folder | Purpose |
 |---|---|
 | [`Plan/`](Plan/README.md) | Current direction, milestones, owners, decisions, and links to evidence. |
-| [`docs/`](docs/README.md) | Working research documents, starting with the detailed paper comparison. |
+| [`docs/`](docs/README.md) | Research findings, the approved hypothesis, and data feasibility evidence. |
 | [`Related Papers/`](Related%20Papers/) | Local reading copies of background papers. |
 | [`Guidelines/`](Guidelines/) | Course requirements and proposal instructions. |
 | [`LaTeX/`](LaTeX/) | Earlier topic exploration and proposal sources. |
