@@ -1,6 +1,6 @@
 # Project plan
 
-Updated: 23 October 2026
+Updated: 25 October 2026
 
 ## Vision and direction
 
@@ -27,9 +27,9 @@ The intended contribution is the **cross-relation mechanism and evidence of its 
 
 Numbers show dependencies, not a rigid schedule. Reading, writing, and small diagnostic experiments continue throughout.
 
-| ID | Milestone | Depends on | Starting status |
+| ID | Milestone | Depends on | Current status |
 |---|---|---|---|
-| [01](Milestones/01-Research-Foundations.md) | Research foundations and contribution | Agreed direction | Ready |
+| [01](Milestones/01-Research-Foundations.md) | Research foundations and contribution | Agreed direction | Active — 1.1 approved; 1.2 next |
 | [02](Milestones/02-Data-Feasibility.md) | Data and resource feasibility | Agreed direction | Ready |
 | [03](Milestones/03-Study-Design.md) | Task and study design | Findings from 01 + 02 | Waiting |
 | [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Initial protocol from 03 | Waiting |

@@ -1,10 +1,7 @@
 # Research foundations
 
-Store source-linked paper comparisons, notes on closest methods, and provisional contribution hypotheses here. Distinguish author claims from demonstrated evidence and record unresolved novelty checks. Link reviewed outputs from milestone 01.
+- [Paper Review](01-1-Paper-Review.md): the approved comparison, paper summaries, findings and issue 1.1 completion record.
+- [Code and Source Checks](01-1-Code-and-Source-Checks.md): consult this for version verification, code links and checks before reuse.
+- [Source records JSON](sources/01-1-followup-source-records.json): optional evidence log; explained in Code and Source Checks.
 
-- [Issue 1.1 — paper comparison](01-1-Detailed-Comparison.md): start here for the overview, comparison table, paper summaries and review checklist.
-- [Issue 1.1 — supporting notes](01-1-Source-and-Reading-Audit.md): source versions, reusable code, GADY differences and background reading.
-
-Still open: ExpGraph/MuSK full-text checks and teammate review.
-
-Issue 1.2 has not been drafted in these outputs.
+[Issue 1.1](https://github.com/Hsenabbass/ADTG/issues/2) is complete: the team approved the comparison as written, as reported on 25 October 2026. MuSK is accepted as preview-only. [Issue 1.2 — Main Hypothesis](https://github.com/Hsenabbass/ADTG/issues/1) is next and has not been drafted.
