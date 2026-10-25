@@ -1,6 +1,6 @@
 # Issue 1.2 — Main hypothesis
 
-**Status:** Draft complete; ready for team review. **Updated:** 25 October 2026.
+**Status:** Complete — team reviewed and approved, as reported on 25 October 2026. **Updated:** 25 October 2026.
 
 Based on the approved [comparison](01-1-Paper-Review.md) and [project direction](../../Plan/README.md). The mechanism and novelty remain provisional.
 
@@ -61,4 +61,4 @@ The proposed addition is the event–other-history consistency task and evidence
 
 Use context disruptions that approximately preserve individual-stream statistics to probe dependency sensitivity; score changes alone do not establish detection quality or causation. Evaluate observed labeled anomalies separately from synthetic probes, use chronological splits and keep test labels out of selection. Dataset/relation pair, scored population, history policy, supervision and exact comparisons remain open for milestones 02–03.
 
-**Team review:** Pending. Confirm that the hypothesis, closest alternatives and test logic are understandable; record corrections and unresolved novelty checks before closing [issue 1.2](https://github.com/Hsenabbass/ADTG/issues/1).
+**Team review:** Approved, as reported on 25 October 2026; individual reviewer names were not recorded. No corrections requested. [Issue 1.2](https://github.com/Hsenabbass/ADTG/issues/1) is complete. The candidate mechanism remains provisional; its novelty checks and empirical test remain as specified above.

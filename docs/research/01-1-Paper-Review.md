@@ -6,7 +6,7 @@
 
 **Goal:** understand what the closest methods already do before we decide what our contribution could be. Our task is to score each observed event using its features and earlier graph history, starting with two relation types.
 
-Start with the table, then read the notes for each paper. AGDiff is a whole-graph generation reference; AIT-ADS is a dataset and alert-analysis reference. Neither is a direct event-scoring baseline. Use [Code and Source Checks](01-1-Code-and-Source-Checks.md) only when verifying a version or preparing to reuse code. The resulting [issue 1.2 hypothesis](01-2-Main-Hypothesis.md) is drafted and awaits team review.
+Start with the table, then read the notes for each paper. AGDiff is a whole-graph generation reference; AIT-ADS is a dataset and alert-analysis reference. Neither is a direct event-scoring baseline. Use [Code and Source Checks](01-1-Code-and-Source-Checks.md) only when verifying a version or preparing to reuse code. The resulting [issue 1.2 hypothesis](01-2-Main-Hypothesis.md) has been reviewed and approved by the team.
 
 ## What we learned so far
 
@@ -243,4 +243,4 @@ Running experiments is later work, not a condition for closing this literature c
 
 **Reviewer:** Project team (individual names not recorded) | **Approval reported:** 25 October 2026
 
-**Corrections / open concerns:** No corrections requested. Existing source-access limits and paper/code discrepancies remain documented for later reuse. Approval completes [issue 1.1](https://github.com/Hsenabbass/ADTG/issues/2); it does not establish novelty or select a mechanism. The [issue 1.2 draft](01-2-Main-Hypothesis.md) proposes a candidate for team review.
+**Corrections / open concerns:** No corrections requested. Existing source-access limits and paper/code discrepancies remain documented for later reuse. Approval completes [issue 1.1](https://github.com/Hsenabbass/ADTG/issues/2); it does not establish novelty or select a mechanism. The [approved issue 1.2 hypothesis](01-2-Main-Hypothesis.md) proposes a provisional candidate for further study.
