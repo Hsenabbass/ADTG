@@ -7,119 +7,155 @@ Based on the approved [main hypothesis](01-2-Main-Hypothesis.md) and [paper revi
 
 ## 1. Scored events
 
-Following the continuous-time event formulation in [Learning-Based Link Anomaly Detection, §2](https://arxiv.org/pdf/2405.18050v2) and the typed formulation in [Reha et al., §3](https://openreview.net/forum?id=88tGIxxhsf), define the observed graph as an event sequence:
+Following [Learning-Based Link Anomaly Detection, §2](../../Related%20Papers/Learning%20Based%20Link%20Anomaly%20Detection.pdf) and the typed-event formulation in [Reha et al., §3](../../Related%20Papers/AD%20on%20Heterogenous%20TG.pdf), represent the observed graph as a chronological sequence:
 
 ```math
-\mathcal E=(e_i)_{i=1}^{N},
-\qquad t_i\leq t_{i+1}\quad (1\leq i<N),
+\mathcal E=(e_1,\ldots,e_N),
+\qquad
+t_1\leq\cdots\leq t_N.
 ```
 
-where
+Each observation is an event:
 
 ```math
 e_i=(u_i,v_i,r_i,t_i,x_i),
-\qquad r_i\in\mathcal R=\{A,B\}.
+\qquad
+r_i\in\mathcal R=\{A,B\}.
 ```
 
 | Symbol | Meaning |
 |---|---|
-| $u_i,v_i$ | Source and destination entity identifiers |
+| $u_i$ | Source entity identifier |
+| $v_i$ | Destination entity identifier |
 | $r_i$ | Observed relation type |
 | $t_i$ | Event timestamp |
 | $x_i$ | Current-event attributes available at scoring time |
 
-Repeated interactions remain distinct observations indexed by $i$.
+Repeated interactions between the same endpoints remain separate observations indexed by $i$.
 
-Define the preceding same-relation and other-relation histories as subsequences of the observed stream:
+### Eligible preceding history
+
+Define the indices of eligible preceding events:
 
 ```math
-H_{i,\mathrm{same}}
-=
-(e_j)_{j:\,t_j<t_i,\ r_j=r_i},
+J_i=\{j\mid t_j\lt t_i,\ e_j\text{ is available under the history policy}\}.
+```
+
+Partition those indices by relation:
+
+```math
+J_{i,\mathrm{same}}=\{j\in J_i\mid r_j=r_i\}.
 ```
 
 ```math
-H_{i,\mathrm{other}}
-=
-(e_j)_{j:\,t_j<t_i,\ r_j\neq r_i}.
+J_{i,\mathrm{other}}=\{j\in J_i\mid r_j\neq r_i\}.
 ```
 
-Both subsequences retain repeated events. They are restricted to observations available under the ordering and availability policy to be specified in Section 3.2.
-
-Assign one anomaly score to each eligible observed event:
+The corresponding histories are subsequences in chronological order:
 
 ```math
-s_i=S_\theta
-\left(e_i\mid H_{i,\mathrm{same}},H_{i,\mathrm{other}}\right).
+H_{i,\mathrm{same}}=(e_j)_{j\in J_{i,\mathrm{same}}}.
 ```
-
-Larger scores indicate greater suspected abnormality. Ground-truth labels are excluded from scoring inputs.
-
-For the initial scoring design, adopt the score convention used in [Learning-Based Link Anomaly Detection, §5.1](https://arxiv.org/pdf/2405.18050v2):
 
 ```math
-s_i=
-1-p_\theta
-\left(e_i\mid H_{i,\mathrm{same}},H_{i,\mathrm{other}}\right),
-\qquad p_\theta\in(0,1).
+H_{i,\mathrm{other}}=(e_j)_{j\in J_{i,\mathrm{other}}}.
 ```
 
-Here $p_\theta$ is a learned compatibility output. It is not assumed to be a calibrated probability of benignness. The encoder, prediction head and training objective are specified separately.
+Both histories retain repeated observations. Section 3.2 will specify availability, equal timestamps, initialization and state updates.
 
-Historical memory or sampled neighborhoods may summarize the eligible histories; this notation does not require retaining or processing every preceding event.
+Historical memory or sampled neighborhoods may summarize these histories. The notation does not require the model to retain every past event.
+
+### Event-level anomaly score
+
+Assign one score to each eligible observed event:
+
+```math
+s_i=S_\theta(e_i\mid H_{i,\mathrm{same}},H_{i,\mathrm{other}}).
+```
+
+A larger score indicates greater suspected abnormality. Ground-truth anomaly labels are excluded from scoring inputs.
+
+As an initial scoring convention, follow [Learning-Based Link Anomaly Detection, §5.1](../../Related%20Papers/Learning%20Based%20Link%20Anomaly%20Detection.pdf):
+
+```math
+s_i=1-p_\theta(e_i\mid H_{i,\mathrm{same}},H_{i,\mathrm{other}}),
+\qquad
+p_\theta\in(0,1).
+```
+
+Here $p_\theta$ is a learned compatibility output. It is not assumed to be a calibrated probability of benignness.
+
+The exact encoder, prediction head and training objective are separate model-design choices. This section defines the event-level task and score direction.
 
 ## 2. Graph types and attributes
 
-Let $\mathcal V$ denote the entity set and $\mathcal T$ the node-type set. Define a node-type mapping:
+### Node types
+
+Let $\mathcal V$ be the entity set and $\mathcal T$ the node-type set. Define:
 
 ```math
 \tau:\mathcal V\rightarrow\mathcal T.
 ```
 
-Define the graph schema as the permitted source-type, relation and destination-type combinations:
+The mapping assigns each entity its node type.
+
+### Relation schema
+
+Let $\mathcal C$ specify permitted source-type, relation and destination-type combinations:
 
 ```math
-\mathcal C\subseteq
-\mathcal T\times\mathcal R\times\mathcal T.
+\mathcal C\subseteq\mathcal T\times\mathcal R\times\mathcal T.
 ```
 
 Every modeled event must satisfy:
 
 ```math
-\bigl(\tau(u_i),r_i,\tau(v_i)\bigr)\in\mathcal C.
+(\tau(u_i),r_i,\tau(v_i))\in\mathcal C.
 ```
 
-This schema formalizes our typed-event setting, motivated by [Reha et al.](https://openreview.net/forum?id=88tGIxxhsf). Actual entity types and valid combinations will be instantiated using Milestone 02 findings.
+This schema is our formalization of the typed-event setting motivated by [Reha et al.](../../Related%20Papers/AD%20on%20Heterogenous%20TG.pdf).
 
-For relation $r$, let $\mathcal X_r$ denote its event-attribute space:
+Milestone 02 must establish the actual entity types, relation meanings and permitted combinations.
+
+Relations $A$ and $B$ must represent distinct, meaningful interactions. Adding a reverse edge does not by itself establish a second activity stream for the hypothesis.
+
+### Event attributes
+
+For each relation $r$, define an attribute space $\mathcal X_r$:
 
 ```math
 x_i\in\mathcal X_{r_i}.
 ```
 
-The two relations need not share attribute dimensions or meanings. Define a relation-specific preprocessing map into a common feature space:
+Relations may have different feature dimensions and meanings. Define a preprocessing map into a common feature space:
 
 ```math
-P_r:\mathcal X_r\rightarrow\mathbb R^{d_x},
-\qquad
+P_r:\mathcal X_r\rightarrow\mathbb R^{d_x}.
+```
+
+```math
 \widetilde x_i=P_{r_i}(x_i).
 ```
 
-Any data-dependent preprocessing parameters must be fitted on training material only. Missing attributes must be represented explicitly rather than silently interpreted as observed zeros.
+This mapping is a proposed representation choice. Any data-dependent preprocessing parameters must be fitted on training material only.
 
-If node attributes are used, denote them by:
+Represent missing attributes explicitly rather than silently treating them as observed zeros.
+
+### Optional node attributes
+
+If node attributes are used, write:
 
 ```math
 a_v(t)\in\mathcal A_{\tau(v)}.
 ```
 
-Only versions available at scoring time may be used. Node identifiers establish entity correspondence and are distinct from descriptive attributes.
-
-The relations $A$ and $B$ must describe distinct, meaningful interaction semantics. Adding reverse edges does not by itself establish the second activity stream required by the hypothesis.
+Only attribute versions available at scoring time may be used. Entity identifiers establish correspondence across events; they are distinct from descriptive attributes.
 
 ## 3. Normality assumptions
 
-Let an event's underlying anomaly status be:
+### Underlying status and available labels
+
+Let the underlying anomaly status of an event be:
 
 ```math
 Y_i=
@@ -129,15 +165,19 @@ Y_i=
 \end{cases}
 ```
 
-This status may be unknown. Record available evaluation annotations separately:
+Available annotations are recorded separately:
 
 ```math
-\ell_i\in\{0,1,\bot\},
+\ell_i\in\{0,1,\bot\}.
 ```
 
-where $\bot$ means unknown or unlabeled. An unlabeled event is not automatically benign. Annotation coverage and reliability must be assessed in Milestone 02.
+Here $\bot$ means unknown or unlabeled. An unlabeled event is not automatically benign.
 
-Allow the observed training distribution to contain contamination. Conceptually:
+Milestone 02 must establish what labels mean, how they were obtained, their coverage and their limitations.
+
+### Contaminated observed training activity
+
+Allow the observed training population to contain benign and anomalous events:
 
 ```math
 P_{\mathrm{train}}
@@ -145,89 +185,111 @@ P_{\mathrm{train}}
 (1-\varepsilon)P_{\mathrm{benign}}
 +
 \varepsilon P_{\mathrm{anomalous}},
-\qquad 0\leq\varepsilon\leq1.
+\qquad
+0\leq\varepsilon\leq1.
 ```
 
-The contamination proportion $\varepsilon$ is unknown. This is a conceptual description of the training population, not an assumption that these distributions or their mixture weight can be recovered from the available data. It does not assume that events are independent or that activity is stationary.
+The contamination proportion $\varepsilon$ is unknown. This expression describes a conceptual mixture; it does not claim that its components or mixture weight can be recovered.
 
-The working learning assumption is that training observations retain sufficient recurring benign structure for compatibility learning to support useful ranking. Contamination and changes in activity may weaken this assumption.
+It also does not assume independent events or stationary activity.
 
-Artificial event or history mismatches receive contrast labels, not verified attack labels. Their construction does not establish $Y_i=1$.
+The working assumption is that observed training activity retains sufficient recurring benign structure for compatibility learning to support useful anomaly ranking. Contamination and changes in behavior may weaken this assumption.
 
-A population condition motivating cross-relation information is:
+[Learning-Based Link Anomaly Detection, §4.1](../../Related%20Papers/Learning%20Based%20Link%20Anomaly%20Detection.pdf) discusses anomalous observations entering historical context.
+
+The [AIT-ADS paper](../../Related%20Papers/Introducing%20a%20New%20Alert%20Data%20Set%20for%20Multi-Step%20Attack%20Analysis.pdf) and its [review notes](01-1-Paper-Review.md#ait-ads) further motivate checking annotation coverage and avoiding an automatic assumption of clean initial activity.
+
+### Artificial contrasts
+
+Artificial event or history mismatches receive training contrast labels. These are distinct from ground-truth anomaly labels.
+
+Generating a mismatch does not establish:
+
+```math
+Y_i=1.
+```
+
+Observed pairings may contain anomalies, and artificial mismatches may resemble legitimate activity. Their usefulness must be established through held-out evaluation on observed events.
+
+### Cross-relation information
+
+A population condition motivating the use of other-relation history is:
 
 ```math
 Y\not\!\perp\!\!\!\perp H_{\mathrm{other}}
 \mid E,H_{\mathrm{same}}.
 ```
 
-Here $E$ denotes a random current event, $Y$ its underlying anomaly status, and the two histories its preceding contexts. The condition means that other-relation history contains information about anomaly status beyond the current event and same-relation history.
+Here $E$ is a random current event, $Y$ its underlying anomaly status, and the histories are its preceding contexts.
 
-This is a motivation to investigate, not an established property of the selected data or a prerequisite we can necessarily verify with available labels. Even if it holds, it does not establish that the proposed objective improves on a reference already receiving both histories. That incremental benefit remains the experimental question.
+The condition means that other-relation history contains anomaly-relevant information beyond the current event and same-relation history.
 
-The possibility of anomalous observed history is discussed in [Learning-Based Link Anomaly Detection, §4.1](https://arxiv.org/pdf/2405.18050v2). The [AIT-ADS review](01-1-Paper-Review.md#ait-ads) further motivates checking label coverage and avoiding an automatic assumption of clean initial activity.
+This is our conceptual motivation, not a result established by the cited papers or the selected dataset. Available labels may not permit a reliable direct test of this condition.
+
+Even when such information exists, the reference model may already exploit it. The research question is whether explicit cross-relation consistency training adds useful detection performance beyond that reference.
 
 ## 4. Relations receiving scores
 
-**Proposed default: score both relation types**, subject to Milestone 02 feasibility findings and team review.
+**Proposed default: score both relations**, subject to Milestone 02 feasibility findings and team review.
 
-Define:
+Define the target relation set:
 
 ```math
 \mathcal R_{\mathrm{score}}=\{A,B\}.
 ```
 
-For a held-out evaluation interval $I_{\mathrm{test}}$, define the scoring population:
+Let $I_{\mathrm{test}}$ be the held-out test interval and let $b_i=1$ indicate that an event satisfies the documented input requirements.
+
+Define the indices of scored test events:
 
 ```math
-\mathcal E_{\mathrm{score}}
+K_{\mathrm{score}}
 =
-\left\{
-e_i:
-t_i\in I_{\mathrm{test}},
-\ r_i\in\mathcal R_{\mathrm{score}},
-\ e_i\text{ satisfies documented input requirements}
-\right\}.
+\{i\mid t_i\in I_{\mathrm{test}},\ r_i\in\mathcal R_{\mathrm{score}},\ b_i=1\}.
 ```
 
-Define each relation's usable labeled evaluation subset:
+For each relation $r$, define the usable labeled evaluation indices:
 
 ```math
-\mathcal E_{\mathrm{eval}}^{r}
+K_{\mathrm{eval}}^{r}
 =
-\left\{
-e_i\in\mathcal E_{\mathrm{score}}:
-r_i=r,\ \ell_i\neq\bot
-\right\}.
+\{i\in K_{\mathrm{score}}\mid r_i=r,\ \ell_i\neq\bot\}.
 ```
 
-Evaluate each relation separately and report annotation coverage. Results on labeled subsets may not represent all scored events if labels are selectively available.
+Report detection results separately by relation, together with label coverage and any excluded events.
+
+Results on labeled subsets may not represent the full scored population when annotation availability is selective.
 
 A relation can receive scores even when its labels are insufficient to establish detection quality.
 
-If Milestone 02 establishes that only one relation supports the intended task, revise the target set to $\{A\}$ or $\{B\}$ before model selection, recording the reason. The other relation remains historical context.
+If Milestone 02 establishes that only one relation supports the intended task, revise the target set to $\{A\}$ or $\{B\}$ before model selection and record the reason. The other relation remains historical context.
 
-For every selected target relation, the proposed model and its reference receive identical eligible inputs:
+### Equal information for the main comparison
+
+For each target event, both models receive the same eligible inputs:
 
 ```math
 \mathcal I_i^{\mathrm{cross}}
 =
 \mathcal I_i^{\mathrm{reference}}
 =
-\left(e_i,H_{i,\mathrm{same}},H_{i,\mathrm{other}}\right).
+(e_i,H_{i,\mathrm{same}},H_{i,\mathrm{other}}).
 ```
 
-This preserves the research question: whether the explicit cross-relation training objective adds detection value beyond access to the same typed history.
+The proposed model uses the cross-relation objective; the reference uses $\lambda=0$, as specified in the approved [hypothesis](01-2-Main-Hypothesis.md).
+
+This comparison tests the incremental value of explicit cross-relation consistency training beyond access to the same typed history.
 
 ## Pending Milestone 02
 
 - Dataset and entity mappings.
-- Semantic definitions of relations $A$ and $B$.
+- Definitions of relations $A$ and $B$.
 - Node types and valid schema combinations.
 - Available attributes, missingness and availability timing.
 - Annotation meaning, reliability and coverage.
 - Confirmation of whether one or both relations receive scores.
+- Documented input requirements and exclusion reporting.
 
-## Review status
+## Team review
 
-Pending team review. The mathematical notation and proposed scoring scope are study-design choices. Supporting papers motivate the formulation; they do not establish the effectiveness or novelty of the proposed cross-relation objective.
+Pending. Supporting papers motivate the event formulation and scoring convention. The schema notation, normality assumptions and scoring scope are proposed study-design choices; they do not establish the effectiveness or novelty of the cross-relation objective.
