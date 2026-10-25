@@ -12,38 +12,38 @@ An event can look ordinary in its structure, timing and attributes yet be unusua
 
 Let an observed event contain endpoints, relation, timestamp and attributes:
 
-$$
+```math
 e = (u, v, r, t, x), \qquad r \in \{A, B\}.
-$$
+```
 
-Let $\mathcal{H}_{r}^{<t}$ and $\mathcal{H}_{\neg r}^{<t}$ denote available history strictly before $t$ of the same and other relation type. Each may contain many events and paths. The event's anomaly score is
+Let $`\mathcal{H}_{r}^{<t}`$ and $`\mathcal{H}_{\neg r}^{<t}`$ denote available history strictly before $`t`$ of the same and other relation type. Each may contain many events and paths. The event's anomaly score is
 
-$$
+```math
 s_e = S_{\theta}\!\left(e \mid \mathcal{H}_{r}^{<t},\, \mathcal{H}_{\neg r}^{<t}\right),
-$$
+```
 
 where a higher score means more anomalous.
 
 **Candidate mechanism:** add a cross-relation consistency objective alongside structural, temporal and contextual learning:
 
-$$
+```math
 \mathcal{L}(\theta)
 = \mathcal{L}_{\mathrm{event}}(\theta)
 + \lambda\,\mathcal{L}_{\mathrm{cross}}(\theta).
-$$
+```
 
-$\mathcal{L}_{\mathrm{cross}}$ favors actual event–other-history pairings over plausible mismatches while holding the event and same-relation context fixed. Build mismatches from training data with valid types, earlier timestamps, compatible entity mappings and comparable activity volume. Observed pairings can contain anomalies; mismatches are artificial contrasts, not verified attacks, and must not update observed history. Check identity, missingness and volume shortcuts. The exact loss, sampler, score integration and treatment of contaminated training history remain open.
+$`\mathcal{L}_{\mathrm{cross}}`$ favors actual event–other-history pairings over plausible mismatches while holding the event and same-relation context fixed. Build mismatches from training data with valid types, earlier timestamps, compatible entity mappings and comparable activity volume. Observed pairings can contain anomalies; mismatches are artificial contrasts, not verified attacks, and must not update observed history. Check identity, missingness and volume shortcuts. The exact loss, sampler, score integration and treatment of contaminated training history remain open.
 
-**Prediction:** on held-out observed events, improve a preselected detection measure relative to the same model trained with $\lambda = 0$:
+**Prediction:** on held-out observed events, improve a preselected detection measure relative to the same model trained with $`\lambda = 0`$:
 
-$$
+```math
 \Delta
 = M\!\left(S_{\mathrm{cross}}\right)
 - M\!\left(S_{\mathrm{reference}}\right)
 > 0,
-$$
+```
 
-with $M$ oriented so higher values are better. Match input/history access, supervision, capacity and tuning effort; report training, runtime and memory costs. Milestone 03 will specify the metric, useful effect size and uncertainty procedure using data-feasibility evidence.
+with $`M`$ oriented so higher values are better. Match input/history access, supervision, capacity and tuning effort; report training, runtime and memory costs. Milestone 03 will specify the metric, useful effect size and uncertainty procedure using data-feasibility evidence.
 
 ## Proposed distinction and novelty check
 
