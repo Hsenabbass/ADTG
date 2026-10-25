@@ -1,7 +1,7 @@
 # 01 — Research foundations and contribution
 
-**Status:** Active — 1.1 complete; 1.2 drafted for team review | **Owner:** Unassigned | **Reviewer:** Team approved 1.1; 1.2 reviewer unassigned
-**Needs:** [Agreed direction](../README.md) | **Next review:** Set when assigned
+**Status:** Done — 1.1 and 1.2 approved | **Owner:** Not recorded | **Reviewer:** Project team (individual names not recorded)
+**Needs:** [Agreed direction](../README.md) | **Approval reported:** 25 October 2026
 
 **Goal:** explain what existing methods establish and what our cross-relation mechanism could add.
 
@@ -13,7 +13,7 @@
 - [x] Set coverage: ExpGraph reviewed in full; MuSK retained as preview-only (24 October 2026).
 - [x] Obtain team approval for 1.1 and record the outcome: approved as written, as reported on 25 October 2026 in the [completion record](../../docs/research/01-1-Paper-Review.md#issue-11-completion-record).
 - [x] Draft a [provisional hypothesis](../../docs/research/01-2-Main-Hypothesis.md): candidate mechanism, closest alternatives and a comparison that could test its value.
-- [ ] Review 1.2 as a team: explain the proposed distinction and test logic, and record remaining novelty checks or corrections.
+- [x] Review 1.2 as a team: approval reported on 25 October 2026; no corrections requested. Remaining novelty checks are recorded in the [hypothesis](../../docs/research/01-2-Main-Hypothesis.md#proposed-distinction-and-novelty-check).
 
 **Parallel work:** divide paper groups; one member can inspect implementations and dependencies. Reconcile everyone’s notes into the same comparison. Coordinate data assumptions with 02.
 
@@ -23,8 +23,9 @@
 
 ## Working record
 
-- Next action: review [1.2 — Main Hypothesis](../../docs/research/01-2-Main-Hypothesis.md) as a team, then hand its provisional choices to data feasibility and study design.
+- Next action: use the approved comparison and hypothesis in milestone 02's data-feasibility checks and milestone 03's study design; revisit novelty when the mechanism is specified.
 - Review outcome: the team approved [1.1 — Detailed Comparison](https://github.com/Hsenabbass/ADTG/issues/2) as written; approval reported on 25 October 2026. No corrections requested.
+- Review outcome: the team approved [1.2 — Main Hypothesis](https://github.com/Hsenabbass/ADTG/issues/1); approval reported on 25 October 2026. No corrections requested.
 - Added-paper review: AGDiff covers static whole-graph anomaly generation; AIT-ADS covers alert data/analysis. Both are documented as supporting references, without selecting a generator or dataset.
-- Output/evidence links: [1.1 paper review](../../docs/research/01-1-Paper-Review.md) · [code and source checks](../../docs/research/01-1-Code-and-Source-Checks.md) · [1.2 hypothesis draft](../../docs/research/01-2-Main-Hypothesis.md).
+- Output/evidence links: [1.1 paper review](../../docs/research/01-1-Paper-Review.md) · [code and source checks](../../docs/research/01-1-Code-and-Source-Checks.md) · [1.2 approved hypothesis](../../docs/research/01-2-Main-Hypothesis.md).
 - Decisions / open issues: THGNN is reviewed; GADY's arXiv/XJTU identities are documented separately. ExpGraph now has full-paper and code coverage; its ReadGraph extension relationship is confirmed. MuSK stays preview-only by project decision and does not block 1.1. Issue 1.2 proposes a consistency objective as a candidate; its mechanism details, novelty and value remain unverified.
