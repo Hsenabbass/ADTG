@@ -1,0 +1,2474 @@
+{
+  "ads": {
+    "archive_bytes": 96202946,
+    "archive_md5": "43db6b1f0996e0024befd617706c50e9",
+    "coverage_rule": "same endpoint IP, auth time + 1 second <= network time; detector-selected authentication outcomes only",
+    "scenarios": {
+      "fox": {
+        "alerts": 473104,
+        "aminer": 10581,
+        "coverage": {
+          "mail": {
+            "accounts": 15,
+            "by_host": {
+              "mail": 6
+            },
+            "hosts": 5,
+            "prior": 6,
+            "unique_events": 9381,
+            "within1h": 6
+          },
+          "ssh": {
+            "accounts": 4,
+            "by_host": {
+              "intranet-server": 32,
+              "mail": 6
+            },
+            "hosts": 2,
+            "prior": 38,
+            "unique_events": 8,
+            "within1h": 0
+          }
+        },
+        "host_ip_pairs": {
+          "cloud-share": [
+            "172.17.129.140"
+          ],
+          "inet-firewall": [
+            "10.35.32.1"
+          ],
+          "internal-share": [
+            "10.35.33.111"
+          ],
+          "intranet-server": [
+            "10.35.35.206"
+          ],
+          "jonesmorgan-mail": [
+            "192.168.131.228"
+          ],
+          "mail": [
+            "172.17.131.81"
+          ],
+          "miller-mail": [
+            "192.168.129.212"
+          ],
+          "taylorcruz-mail": [
+            "192.168.128.170"
+          ],
+          "vpn": [
+            "172.17.130.196"
+          ],
+          "webserver": [
+            "172.17.130.37"
+          ],
+          "whittaker-mail": [
+            "192.168.128.195"
+          ]
+        },
+        "mail_notifications": 28134,
+        "missing": {},
+        "network_first": "2022-01-15T03:45:39.681006+00:00",
+        "network_last": "2022-01-19T18:58:58.607554+00:00",
+        "programs": {
+          "(none)": 432901,
+          "HORDE": 42,
+          "auth": 195,
+          "dovecot": 28143,
+          "freshclam": 1180,
+          "sshd": 30,
+          "su": 2,
+          "sudo": 16,
+          "systemd": 14
+        },
+        "suricata": 11084,
+        "wazuh_non_suricata": 451439
+      },
+      "harrison": {
+        "alerts": 593948,
+        "aminer": 10194,
+        "coverage": {
+          "mail": {
+            "accounts": 14,
+            "by_host": {
+              "mail": 5667
+            },
+            "hosts": 3,
+            "prior": 5667,
+            "unique_events": 10782,
+            "within1h": 5639
+          },
+          "ssh": {
+            "accounts": 0,
+            "by_host": {},
+            "hosts": 0,
+            "prior": 0,
+            "unique_events": 0,
+            "within1h": 0
+          }
+        },
+        "host_ip_pairs": {
+          "inet-firewall": [
+            "192.168.128.1"
+          ],
+          "intranet-server": [
+            "192.168.131.215"
+          ],
+          "mail": [
+            "10.237.2.255"
+          ],
+          "smith-mail": [
+            "172.28.192.7"
+          ],
+          "taylor-mail": [
+            "172.28.192.97"
+          ]
+        },
+        "mail_notifications": 32345,
+        "missing": {},
+        "network_first": "2022-02-04T00:00:07.756748+00:00",
+        "network_last": "2022-02-08T21:03:52.998545+00:00",
+        "programs": {
+          "(none)": 550313,
+          "HORDE": 58,
+          "auth": 54,
+          "dovecot": 32346,
+          "freshclam": 968,
+          "sshd": 2,
+          "su": 2,
+          "sudo": 10,
+          "systemd": 1
+        },
+        "suricata": 67384,
+        "wazuh_non_suricata": 516370
+      },
+      "russellmitchell": {
+        "alerts": 45544,
+        "aminer": 4056,
+        "coverage": {
+          "mail": {
+            "accounts": 8,
+            "by_host": {
+              "mail": 2075
+            },
+            "hosts": 3,
+            "prior": 2075,
+            "unique_events": 4844,
+            "within1h": 2048
+          },
+          "ssh": {
+            "accounts": 2,
+            "by_host": {
+              "intranet-server": 25,
+              "mail": 1987
+            },
+            "hosts": 2,
+            "prior": 2012,
+            "unique_events": 6,
+            "within1h": 120
+          }
+        },
+        "host_ip_pairs": {
+          "cloud-share": [
+            "172.19.130.106"
+          ],
+          "davey-mail": [
+            "192.168.231.56"
+          ],
+          "inet-dns": [
+            "192.168.231.254"
+          ],
+          "inet-firewall": [
+            "172.19.128.1"
+          ],
+          "internal-share": [
+            "10.143.0.103"
+          ],
+          "intranet-server": [
+            "10.143.2.4"
+          ],
+          "mail": [
+            "172.19.130.4"
+          ],
+          "morris-mail": [
+            "192.168.231.164"
+          ],
+          "vpn": [
+            "172.19.131.174"
+          ],
+          "webserver": [
+            "172.19.130.68"
+          ]
+        },
+        "mail_notifications": 14527,
+        "missing": {},
+        "network_first": "2022-01-21T00:14:21.351932+00:00",
+        "network_last": "2022-01-24T21:05:31.035910+00:00",
+        "programs": {
+          "(none)": 26092,
+          "HORDE": 30,
+          "auth": 15,
+          "dovecot": 14532,
+          "freshclam": 776,
+          "sshd": 28,
+          "su": 2,
+          "sudo": 4,
+          "systemd": 9
+        },
+        "suricata": 9186,
+        "wazuh_non_suricata": 32302
+      },
+      "santos": {
+        "alerts": 130779,
+        "aminer": 4266,
+        "coverage": {
+          "mail": {
+            "accounts": 16,
+            "by_host": {
+              "mail": 3752
+            },
+            "hosts": 3,
+            "prior": 3752,
+            "unique_events": 9881,
+            "within1h": 3752
+          },
+          "ssh": {
+            "accounts": 1,
+            "by_host": {
+              "mail": 1495
+            },
+            "hosts": 1,
+            "prior": 1495,
+            "unique_events": 2,
+            "within1h": 116
+          }
+        },
+        "host_ip_pairs": {
+          "cloud-share": [
+            "172.21.128.54"
+          ],
+          "hayes-mail": [
+            "10.229.2.25"
+          ],
+          "inet-dns": [
+            "10.229.255.254"
+          ],
+          "internal-share": [
+            "192.168.104.218"
+          ],
+          "intranet-server": [
+            "192.168.104.155"
+          ],
+          "mail": [
+            "172.21.131.50"
+          ],
+          "rogersturnbull-mail": [
+            "10.229.0.32"
+          ]
+        },
+        "mail_notifications": 29643,
+        "missing": {},
+        "network_first": "2022-01-14T00:00:09.728242+00:00",
+        "network_last": "2022-01-17T19:58:16.640938+00:00",
+        "programs": {
+          "(none)": 95984,
+          "HORDE": 60,
+          "auth": 38,
+          "dovecot": 29643,
+          "freshclam": 760,
+          "sshd": 11,
+          "su": 2,
+          "sudo": 10,
+          "systemd": 5
+        },
+        "suricata": 44112,
+        "wazuh_non_suricata": 82401
+      },
+      "shaw": {
+        "alerts": 70782,
+        "aminer": 2243,
+        "coverage": {
+          "mail": {
+            "accounts": 13,
+            "by_host": {},
+            "hosts": 2,
+            "prior": 0,
+            "unique_events": 9438,
+            "within1h": 0
+          },
+          "ssh": {
+            "accounts": 2,
+            "by_host": {
+              "intranet-server": 5
+            },
+            "hosts": 2,
+            "prior": 5,
+            "unique_events": 3,
+            "within1h": 0
+          }
+        },
+        "host_ip_pairs": {
+          "butcherrowe-mail": [
+            "10.70.32.243"
+          ],
+          "collinsbecker-mail": [
+            "10.70.33.128"
+          ],
+          "inet-dns": [
+            "172.27.183.254"
+          ],
+          "intranet-server": [
+            "192.168.188.179"
+          ],
+          "mail": [
+            "10.38.242.195"
+          ],
+          "smith-mail": [
+            "10.70.34.215"
+          ]
+        },
+        "mail_notifications": 28304,
+        "missing": {},
+        "network_first": "2022-01-25T00:20:02.236435+00:00",
+        "network_last": "2022-01-30T19:23:15.908151+00:00",
+        "programs": {
+          "(none)": 38659,
+          "HORDE": 58,
+          "auth": 195,
+          "dovecot": 28314,
+          "freshclam": 1291,
+          "sshd": 10,
+          "su": 2,
+          "sudo": 7,
+          "systemd": 3
+        },
+        "suricata": 16692,
+        "wazuh_non_suricata": 51847
+      },
+      "wardbeck": {
+        "alerts": 91257,
+        "aminer": 3053,
+        "coverage": {
+          "mail": {
+            "accounts": 16,
+            "by_host": {
+              "mail": 1795
+            },
+            "hosts": 3,
+            "prior": 1795,
+            "unique_events": 10835,
+            "within1h": 1795
+          },
+          "ssh": {
+            "accounts": 6,
+            "by_host": {
+              "intranet-server": 32,
+              "mail": 1591
+            },
+            "hosts": 2,
+            "prior": 1623,
+            "unique_events": 11,
+            "within1h": 232
+          }
+        },
+        "host_ip_pairs": {
+          "intranet-server": [
+            "172.21.241.88"
+          ],
+          "mail": [
+            "10.132.56.171"
+          ],
+          "smith-mail": [
+            "192.168.99.0"
+          ],
+          "walker-mail": [
+            "192.168.98.239"
+          ],
+          "watkins-mail": [
+            "192.168.96.99"
+          ]
+        },
+        "mail_notifications": 32505,
+        "missing": {},
+        "network_first": "2022-01-19T01:02:04.669876+00:00",
+        "network_last": "2022-01-23T21:14:22.229893+00:00",
+        "programs": {
+          "(none)": 54478,
+          "HORDE": 48,
+          "auth": 24,
+          "dovecot": 32505,
+          "freshclam": 1080,
+          "sshd": 38,
+          "su": 2,
+          "sudo": 13,
+          "systemd": 16
+        },
+        "suricata": 24510,
+        "wazuh_non_suricata": 63694
+      },
+      "wheeler": {
+        "alerts": 616161,
+        "aminer": 12222,
+        "coverage": {
+          "mail": {
+            "accounts": 20,
+            "by_host": {
+              "mail": 27446
+            },
+            "hosts": 5,
+            "prior": 27446,
+            "unique_events": 15291,
+            "within1h": 27418
+          },
+          "ssh": {
+            "accounts": 1,
+            "by_host": {
+              "intranet-server": 180
+            },
+            "hosts": 1,
+            "prior": 180,
+            "unique_events": 1,
+            "within1h": 10
+          }
+        },
+        "host_ip_pairs": {
+          "cloud-share": [
+            "10.38.242.230"
+          ],
+          "fischer-mail": [
+            "172.27.181.174"
+          ],
+          "inet-firewall": [
+            "172.27.180.4"
+          ],
+          "internal-share": [
+            "192.168.3.116"
+          ],
+          "intranet-server": [
+            "192.168.2.114"
+          ],
+          "khanwood-mail": [
+            "172.27.182.4"
+          ],
+          "mail": [
+            "10.38.242.195"
+          ],
+          "sanchez-mail": [
+            "172.27.183.191"
+          ],
+          "webserver": [
+            "10.38.243.24"
+          ],
+          "williams-mail": [
+            "172.27.181.253"
+          ]
+        },
+        "mail_notifications": 45872,
+        "missing": {},
+        "network_first": "2022-01-26T01:56:35.579669+00:00",
+        "network_last": "2022-01-30T22:53:33.804782+00:00",
+        "programs": {
+          "(none)": 556675,
+          "HORDE": 72,
+          "auth": 101,
+          "dovecot": 45873,
+          "freshclam": 1200,
+          "sshd": 8,
+          "su": 2,
+          "sudo": 7,
+          "systemd": 1
+        },
+        "suricata": 68629,
+        "wazuh_non_suricata": 535310
+      },
+      "wilson": {
+        "alerts": 634246,
+        "aminer": 8943,
+        "coverage": {
+          "mail": {
+            "accounts": 23,
+            "by_host": {
+              "mail": 41642
+            },
+            "hosts": 3,
+            "prior": 41642,
+            "unique_events": 22211,
+            "within1h": 41482
+          },
+          "ssh": {
+            "accounts": 3,
+            "by_host": {
+              "intranet-server": 37,
+              "mail": 40266
+            },
+            "hosts": 2,
+            "prior": 40303,
+            "unique_events": 15,
+            "within1h": 4608
+          }
+        },
+        "host_ip_pairs": {
+          "cloud-share": [
+            "10.182.194.196"
+          ],
+          "inet-dns": [
+            "192.168.239.254"
+          ],
+          "inet-firewall": [
+            "10.182.192.1"
+          ],
+          "internal-share": [
+            "172.26.240.200"
+          ],
+          "intranet-server": [
+            "172.26.243.167"
+          ],
+          "lane-mail": [
+            "192.168.226.198"
+          ],
+          "mail": [
+            "10.182.193.181"
+          ],
+          "vpn": [
+            "10.182.193.78"
+          ],
+          "webserver": [
+            "10.182.194.5"
+          ],
+          "wilsonahmed-mail": [
+            "192.168.224.185"
+          ]
+        },
+        "mail_notifications": 66628,
+        "missing": {},
+        "network_first": "2022-02-03T05:11:36.795296+00:00",
+        "network_last": "2022-02-08T20:36:59.519320+00:00",
+        "programs": {
+          "(none)": 557250,
+          "HORDE": 58,
+          "auth": 105,
+          "dovecot": 66633,
+          "freshclam": 1152,
+          "sshd": 54,
+          "su": 2,
+          "sudo": 22,
+          "systemd": 27
+        },
+        "suricata": 65038,
+        "wazuh_non_suricata": 560265
+      }
+    },
+    "suricata_signatures": 29,
+    "totals": {
+      "alerts": 2655821,
+      "aminer": 55558,
+      "suricata": 306635,
+      "wazuh_non_suricata": 2293628
+    }
+  },
+  "aminer_schema_example": {
+    "line": 1,
+    "member": "russellmitchell_aminer.json",
+    "record": {
+      "AMiner": {
+        "ID": "172.19.130.106"
+      },
+      "AnalysisComponent": {
+        "AffectedLogAtomPaths": [
+          "/model",
+          "/model/time",
+          "/model/sp1",
+          "/model/host",
+          "/model/service/cron",
+          "/model/service/cron/cron_str",
+          "/model/service/cron/pid",
+          "/model/service/cron/brack_str1",
+          "/model/service/cron/cron/session",
+          "/model/service/cron/cron/session/pam",
+          "/model/service/cron/cron/session/brack_str",
+          "/model/service/cron/cron/session/name",
+          "/model/service/cron/cron/session/session_str",
+          "/model/service/cron/cron/session/status",
+          "/model/service/cron/cron/session/user_str",
+          "/model/service/cron/cron/session/user",
+          "/model/service/cron/cron/session/uid",
+          "/model/service/cron/cron/session/uid/uid",
+          "/model/service/cron/cron/session/uid/uid/uid_str",
+          "/model/service/cron/cron/session/uid/uid/uid",
+          "/model/service/cron/cron/session/uid/uid/brack_str"
+        ],
+        "AnalysisComponentIdentifier": 3,
+        "AnalysisComponentName": "AMiner: New event type.",
+        "AnalysisComponentType": "NewMatchPathDetector",
+        "Message": "New path(es) detected",
+        "PersistenceFileName": "nmpd",
+        "TrainingMode": true
+      },
+      "LogData": {
+        "DetectionTimestamp": [
+          1642723201
+        ],
+        "LogLinesCount": 1,
+        "LogResources": [
+          "/var/log/auth.log"
+        ],
+        "RawLogData": [
+          "Jan 21 00:00:01 cloud-share CRON[4388]: pam_unix(cron:session): session opened for user www-data by (uid=0)"
+        ],
+        "Timestamps": [
+          1642723201
+        ]
+      }
+    }
+  },
+  "audit_record_types": {
+    "AVC": 4,
+    "CRED_ACQ": 308,
+    "CRED_DISP": 302,
+    "CRED_REFR": 1,
+    "LOGIN": 304,
+    "PROCTITLE": 4,
+    "SERVICE_START": 241,
+    "SERVICE_STOP": 230,
+    "SYSCALL": 4,
+    "USER_ACCT": 305,
+    "USER_AUTH": 1,
+    "USER_CMD": 1,
+    "USER_END": 302,
+    "USER_LOGIN": 3,
+    "USER_START": 306
+  },
+  "http_total_lines": 11184,
+  "http_unparsed_or_requestless_lines": 54,
+  "nds_schema": {
+    "archive": "russellmitchell_netflows.zip",
+    "checksum": "md5:290aa5b8b0a9d0515b7e99329c467364",
+    "members": {
+      "tcp_complete.csv": {
+        "header": "#15#c_ip:1,c_port:2,c_pkts_all:3,c_rst_cnt:4,c_ack_cnt:5,c_ack_cnt_p:6,c_bytes_uniq:7,c_pkts_data:8,c_bytes_all:9,c_pkts_retx:10,c_bytes_retx:11,c_pkts_ooo:12,c_syn_cnt:13,c_fin_cnt:14,s_ip:15,s_port:16,s_pkts_all:17,s_rst_cnt:18,s_ack_cnt:19,s_ack_cnt_p:20,s_bytes_uniq:21,s_pkts_data:22,s_bytes_all:23,s_pkts_retx:24,s_bytes_retx:25,s_pkts_ooo:26,s_syn_cnt:27,s_fin_cnt:28,first:29,last:30,durat:31,c_first:32,s_first:33,c_last:34,s_last:35,c_first_ack:36,s_first_ack:37,c_isint:38,s_isint:39,c_iscrypto:40,s_iscrypto:41,con_t:42,p2p_t:43,http_t:44,c_rtt_avg:45,c_rtt_min:46,c_rtt_max:47,c_rtt_std:48,c_rtt_cnt:49,c_ttl_min:50,c_ttl_max:51,s_rtt_avg:52,s_rtt_min:53,s_rtt_max:54,s_rtt_std:55,s_rtt_cnt:56,s_ttl_min:57,s_ttl_max:58,p2p_st:59,ed2k_data:60,ed2k_sig:61,ed2k_c2s:62,ed2k_c2c:63,ed2k_chat:64,c_f1323_opt:65,c_tm_opt:66,c_win_scl:67,c_sack_opt:68,c_sack_cnt:69,c_mss:70,c_mss_max:71,c_mss_min:72,c_win_max:73,c_win_min:74,c_win_0:75,c_cwin_max:76,c_cwin_min:77,c_cwin_ini:78,c_pkts_rto:79,c_pkts_fs:80,c_pkts_reor:81,c_pkts_dup:82,c_pkts_unk:83,c_pkts_fc:84,c_pkts_unrto:85,c_pkts_unfs:86,c_syn_retx:87,s_f1323_opt:88,s_tm_opt:89,s_win_scl:90,s_sack_opt:91,s_sack_cnt:92,s_mss:93,s_mss_max:94,s_mss_min:95,s_win_max:96,s_win_min:97,s_win_0:98,s_cwin_max:99,s_cwin_min:100,s_cwin_ini:101,s_pkts_rto:102,s_pkts_fs:103,s_pkts_reor:104,s_pkts_dup:105,s_pkts_unk:106,s_pkts_fc:107,s_pkts_unrto:108,s_pkts_unfs:109,s_syn_retx:110,http_req_cnt:111,http_res_cnt:112,http_res:113,c_pkts_push:114,s_pkts_push:115,c_tls_SNI:116,s_tls_SCN:117,c_npnalpn:118,s_npnalpn:119,c_tls_sesid:120,c_last_handshakeT:121,s_last_handshakeT:122,c_appdataT:123,s_appdataT:124,c_appdataB:125,s_appdataB:126,fqdn:127,dns_rslv:128,req_tm:129,res_tm:130,timestamp,role_cli,ipv4_address_cli,network_cli,role_serv,ipv4_address_serv,network_serv,label",
+        "sample": "192.168.230.122,50848,9,1,7,3,724,3,724,0,0,0,1,1,54.171.230.55,443,7,0,7,1,5306,5,5306,0,0,0,1,0,1642742726342.5967,1642742726543.3047,200.708,40.759,78.82,121.407,200.664,38.99,78.563,1,1,0,0,8192,0,0,38.217036,37.804,38.876,0.401637,5,64,64,0.715586,0.014,3.102,1.338608,5,47,47,0,0,0,0,0,0,1,1,7,1,0,1410,317,126,64896,62848,0,317,126,317,0,0,0,0,0,0,0,0,0,1,1,7,1,0,1460,4096,31,29056,26847,0,4096,31,4096,0,0,0,0,0,0,0,0,0,0,0,---,3,5,motd.ubuntu.com,motd.ubuntu.com,0,0,1,82.853,121.107,121.407,159.492,444,4719,motd.ubuntu.com,192.168.231.254,1642742666319.051,1642742666327.93,2022-01-21 05:25:26.342596608,attacker_0,192.168.230.122,internet,external,external,external,browsing/update"
+      },
+      "tcp_nocomplete.csv": {
+        "header": "#15#c_ip:1,c_port:2,c_pkts_all:3,c_rst_cnt:4,c_ack_cnt:5,c_ack_cnt_p:6,c_bytes_uniq:7,c_pkts_data:8,c_bytes_all:9,c_pkts_retx:10,c_bytes_retx:11,c_pkts_ooo:12,c_syn_cnt:13,c_fin_cnt:14,s_ip:15,s_port:16,s_pkts_all:17,s_rst_cnt:18,s_ack_cnt:19,s_ack_cnt_p:20,s_bytes_uniq:21,s_pkts_data:22,s_bytes_all:23,s_pkts_retx:24,s_bytes_retx:25,s_pkts_ooo:26,s_syn_cnt:27,s_fin_cnt:28,first:29,last:30,durat:31,c_first:32,s_first:33,c_last:34,s_last:35,c_first_ack:36,s_first_ack:37,c_isint:38,s_isint:39,c_iscrypto:40,s_iscrypto:41,con_t:42,p2p_t:43,http_t:44,timestamp,role_cli,ipv4_address_cli,network_cli,role_serv,ipv4_address_serv,network_serv,label",
+        "sample": "192.168.230.122,45860,5,0,0,0,0,0,0,4,4,0,5,0,34.243.160.129,443,0,0,0,0,0,0,0,0,0,0,0,0,1642742666341.7107,1642742681614.084,15272.373,0.0,0.0,0.0,0.0,0.0,0.0,1,1,0,0,0,0,0,2022-01-21 05:24:26.341710592,attacker_0,192.168.230.122,internet,external,external,external,broken flow - benign"
+      },
+      "udp_complete.csv": {
+        "header": "#c_ip:1,c_port:2,c_first_abs:3,c_durat:4,c_bytes_all:5,c_pkts_all:6,c_isint:7,c_iscrypto:8,c_type:9,s_ip:10,s_port:11,s_first_abs:12,s_durat:13,s_bytes_all:14,s_pkts_all:15,s_isint:16,s_iscrypto:17,s_type:18,fqdn:19,timestamp,rounded_timestamp,role_cli,ipv4_address_cli,network_cli,role_serv,ipv4_address_serv,network_serv,label",
+        "sample": "192.168.231.254,50312,1642723209631.0127,0.0,221,1,1,0,19,192.168.230.122,53,1642723209631.414,0.0,240,1,1,0,19,-,2022-01-21 00:00:09.631012608,2022-01-21 00:00:10.000000000,inet-dns,192.168.231.254,internet,attacker_0,192.168.230.122,internet,data exfiltration"
+      }
+    },
+    "record": "13168643"
+  },
+  "original_archive_metadata_matches": {
+    "fox.zip": true,
+    "harrison.zip": true,
+    "russellmitchell.zip": true,
+    "santos.zip": true,
+    "shaw.zip": true,
+    "wardbeck.zip": true,
+    "wheeler.zip": true,
+    "wilson.zip": true
+  },
+  "raw_inventory": {
+    "fox": {
+      "archive": "fox_no-pcaps.zip",
+      "archive_bytes": 688586900,
+      "archive_checksum": "md5:27b09dd2876ec08ee99a9b53e8718c92",
+      "families": {
+        "audit": {
+          "bytes": 4768357,
+          "files": 7,
+          "hosts": [
+            "cloud_share",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 7
+        },
+        "authentication": {
+          "bytes": 1161930,
+          "files": 24,
+          "hosts": [
+            "cloud_share",
+            "inet-dns",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "jonesmorgan_mail",
+            "mail",
+            "miller_mail",
+            "taylorcruz_mail",
+            "vpn",
+            "webserver",
+            "whittaker_mail"
+          ],
+          "nonempty_files": 24
+        },
+        "dns": {
+          "bytes": 67708572,
+          "files": 2,
+          "hosts": [
+            "inet-dns",
+            "inet-firewall"
+          ],
+          "nonempty_files": 2
+        },
+        "exim": {
+          "bytes": 3094599,
+          "files": 30,
+          "hosts": [
+            "jonesmorgan_mail",
+            "mail",
+            "miller_mail",
+            "taylorcruz_mail",
+            "whittaker_mail"
+          ],
+          "nonempty_files": 30
+        },
+        "horde": {
+          "bytes": 28297740,
+          "files": 10,
+          "hosts": [
+            "jonesmorgan_mail",
+            "mail",
+            "miller_mail",
+            "taylorcruz_mail",
+            "whittaker_mail"
+          ],
+          "nonempty_files": 6
+        },
+        "http": {
+          "bytes": 108136664,
+          "files": 54,
+          "hosts": [
+            "cloud_share",
+            "intranet_server",
+            "webserver"
+          ],
+          "nonempty_files": 46
+        },
+        "mail": {
+          "bytes": 5559354,
+          "files": 20,
+          "hosts": [
+            "jonesmorgan_mail",
+            "mail",
+            "miller_mail",
+            "taylorcruz_mail",
+            "whittaker_mail"
+          ],
+          "nonempty_files": 20
+        },
+        "samba": {
+          "bytes": 0,
+          "files": 0,
+          "hosts": [],
+          "nonempty_files": 0
+        },
+        "suricata_eve": {
+          "bytes": 2674326620,
+          "files": 8,
+          "hosts": [
+            "cloud_share",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 8
+        },
+        "syslog": {
+          "bytes": 8880549,
+          "files": 65,
+          "hosts": [
+            "cloud_share",
+            "inet-dns",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "jonesmorgan_mail",
+            "mail",
+            "miller_mail",
+            "taylorcruz_mail",
+            "vpn",
+            "webserver",
+            "whittaker_mail"
+          ],
+          "nonempty_files": 65
+        },
+        "vpn": {
+          "bytes": 722895,
+          "files": 1,
+          "hosts": [
+            "vpn"
+          ],
+          "nonempty_files": 1
+        }
+      },
+      "log_bytes": 9691786053,
+      "log_hosts": [
+        "attacker_0",
+        "cloud_share",
+        "ext_user_0",
+        "ext_user_1",
+        "ext_user_2",
+        "ext_user_3",
+        "ext_user_4",
+        "ext_user_5",
+        "ext_user_6",
+        "inet-dns",
+        "inet-firewall",
+        "internal_employee_0",
+        "internal_employee_1",
+        "internal_employee_2",
+        "internal_employee_3",
+        "internal_employee_4",
+        "internal_share",
+        "intranet_server",
+        "jonesmorgan_mail",
+        "mail",
+        "miller_mail",
+        "monitoring",
+        "remote_employee_0",
+        "remote_employee_1",
+        "remote_employee_2",
+        "remote_employee_3",
+        "taylorcruz_mail",
+        "vpn",
+        "webserver",
+        "whittaker_mail"
+      ],
+      "member_bytes": 10179025715
+    },
+    "harrison": {
+      "archive": "harrison_no-pcaps.zip",
+      "archive_bytes": 667985140,
+      "archive_checksum": "md5:4e837053ce4c5496227e0a3b65048c1c",
+      "families": {
+        "audit": {
+          "bytes": 5059638,
+          "files": 7,
+          "hosts": [
+            "cloud_share",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 7
+        },
+        "authentication": {
+          "bytes": 824052,
+          "files": 20,
+          "hosts": [
+            "cloud_share",
+            "inet-dns",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "smith_mail",
+            "taylor_mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 20
+        },
+        "dns": {
+          "bytes": 80067199,
+          "files": 2,
+          "hosts": [
+            "inet-dns",
+            "inet-firewall"
+          ],
+          "nonempty_files": 2
+        },
+        "exim": {
+          "bytes": 3223942,
+          "files": 18,
+          "hosts": [
+            "mail",
+            "smith_mail",
+            "taylor_mail"
+          ],
+          "nonempty_files": 18
+        },
+        "horde": {
+          "bytes": 29431473,
+          "files": 6,
+          "hosts": [
+            "mail",
+            "smith_mail",
+            "taylor_mail"
+          ],
+          "nonempty_files": 4
+        },
+        "http": {
+          "bytes": 115389568,
+          "files": 57,
+          "hosts": [
+            "cloud_share",
+            "intranet_server",
+            "webserver"
+          ],
+          "nonempty_files": 47
+        },
+        "mail": {
+          "bytes": 5674568,
+          "files": 12,
+          "hosts": [
+            "mail",
+            "smith_mail",
+            "taylor_mail"
+          ],
+          "nonempty_files": 12
+        },
+        "samba": {
+          "bytes": 0,
+          "files": 0,
+          "hosts": [],
+          "nonempty_files": 0
+        },
+        "suricata_eve": {
+          "bytes": 2857095437,
+          "files": 8,
+          "hosts": [
+            "cloud_share",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 8
+        },
+        "syslog": {
+          "bytes": 7883808,
+          "files": 53,
+          "hosts": [
+            "cloud_share",
+            "inet-dns",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "smith_mail",
+            "taylor_mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 53
+        },
+        "vpn": {
+          "bytes": 1096635,
+          "files": 1,
+          "hosts": [
+            "vpn"
+          ],
+          "nonempty_files": 1
+        }
+      },
+      "log_bytes": 9993617845,
+      "log_hosts": [
+        "attacker_0",
+        "cloud_share",
+        "ext_user_0",
+        "ext_user_1",
+        "ext_user_2",
+        "ext_user_3",
+        "ext_user_4",
+        "ext_user_5",
+        "inet-dns",
+        "inet-firewall",
+        "internal_employee_0",
+        "internal_employee_1",
+        "internal_employee_2",
+        "internal_share",
+        "intranet_server",
+        "mail",
+        "monitoring",
+        "remote_employee_0",
+        "remote_employee_1",
+        "remote_employee_2",
+        "remote_employee_3",
+        "remote_employee_4",
+        "remote_employee_5",
+        "smith_mail",
+        "taylor_mail",
+        "vpn",
+        "webserver"
+      ],
+      "member_bytes": 10482146421
+    },
+    "russellmitchell": {
+      "archive": "russellmitchell_no-pcaps.zip",
+      "archive_bytes": 522084364,
+      "archive_checksum": "md5:abb43a46c70939ad9f98669e3510d2b7",
+      "families": {
+        "audit": {
+          "bytes": 3673209,
+          "files": 7,
+          "hosts": [
+            "cloud_share",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 7
+        },
+        "authentication": {
+          "bytes": 717778,
+          "files": 20,
+          "hosts": [
+            "cloud_share",
+            "davey_mail",
+            "inet-dns",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "morris_mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 20
+        },
+        "dns": {
+          "bytes": 64483485,
+          "files": 2,
+          "hosts": [
+            "inet-dns",
+            "inet-firewall"
+          ],
+          "nonempty_files": 2
+        },
+        "exim": {
+          "bytes": 1346858,
+          "files": 15,
+          "hosts": [
+            "davey_mail",
+            "mail",
+            "morris_mail"
+          ],
+          "nonempty_files": 15
+        },
+        "horde": {
+          "bytes": 13464931,
+          "files": 6,
+          "hosts": [
+            "davey_mail",
+            "mail",
+            "morris_mail"
+          ],
+          "nonempty_files": 4
+        },
+        "http": {
+          "bytes": 27361365,
+          "files": 52,
+          "hosts": [
+            "cloud_share",
+            "intranet_server",
+            "webserver"
+          ],
+          "nonempty_files": 39
+        },
+        "mail": {
+          "bytes": 2610422,
+          "files": 12,
+          "hosts": [
+            "davey_mail",
+            "mail",
+            "morris_mail"
+          ],
+          "nonempty_files": 12
+        },
+        "samba": {
+          "bytes": 0,
+          "files": 0,
+          "hosts": [],
+          "nonempty_files": 0
+        },
+        "suricata_eve": {
+          "bytes": 2213197388,
+          "files": 8,
+          "hosts": [
+            "cloud_share",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 8
+        },
+        "syslog": {
+          "bytes": 5323893,
+          "files": 43,
+          "hosts": [
+            "cloud_share",
+            "davey_mail",
+            "inet-dns",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "morris_mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 43
+        },
+        "vpn": {
+          "bytes": 543478,
+          "files": 1,
+          "hosts": [
+            "vpn"
+          ],
+          "nonempty_files": 1
+        }
+      },
+      "log_bytes": 6855455853,
+      "log_hosts": [
+        "attacker_0",
+        "cloud_share",
+        "davey_mail",
+        "ext_user_0",
+        "ext_user_1",
+        "ext_user_2",
+        "inet-dns",
+        "inet-firewall",
+        "internal_employee_0",
+        "internal_employee_1",
+        "internal_employee_2",
+        "internal_employee_3",
+        "internal_share",
+        "intranet_server",
+        "mail",
+        "monitoring",
+        "morris_mail",
+        "remote_employee_0",
+        "remote_employee_1",
+        "remote_employee_2",
+        "vpn",
+        "webserver"
+      ],
+      "member_bytes": 7247563244
+    },
+    "santos": {
+      "archive": "santos_no-pcaps.zip",
+      "archive_bytes": 576734274,
+      "archive_checksum": "md5:cb484a2c55ea03c63c556f0531fe8367",
+      "families": {
+        "audit": {
+          "bytes": 4967077,
+          "files": 7,
+          "hosts": [
+            "cloud_share",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 7
+        },
+        "authentication": {
+          "bytes": 713733,
+          "files": 20,
+          "hosts": [
+            "cloud_share",
+            "hayes_mail",
+            "inet-dns",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "rogersturnbull_mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 20
+        },
+        "dns": {
+          "bytes": 65262118,
+          "files": 2,
+          "hosts": [
+            "inet-dns",
+            "inet-firewall"
+          ],
+          "nonempty_files": 2
+        },
+        "exim": {
+          "bytes": 2456108,
+          "files": 12,
+          "hosts": [
+            "hayes_mail",
+            "mail",
+            "rogersturnbull_mail"
+          ],
+          "nonempty_files": 12
+        },
+        "horde": {
+          "bytes": 35664903,
+          "files": 6,
+          "hosts": [
+            "hayes_mail",
+            "mail",
+            "rogersturnbull_mail"
+          ],
+          "nonempty_files": 4
+        },
+        "http": {
+          "bytes": 56505320,
+          "files": 44,
+          "hosts": [
+            "cloud_share",
+            "intranet_server",
+            "webserver"
+          ],
+          "nonempty_files": 37
+        },
+        "mail": {
+          "bytes": 5243206,
+          "files": 12,
+          "hosts": [
+            "hayes_mail",
+            "mail",
+            "rogersturnbull_mail"
+          ],
+          "nonempty_files": 12
+        },
+        "samba": {
+          "bytes": 0,
+          "files": 0,
+          "hosts": [],
+          "nonempty_files": 0
+        },
+        "suricata_eve": {
+          "bytes": 2214458358,
+          "files": 8,
+          "hosts": [
+            "cloud_share",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 8
+        },
+        "syslog": {
+          "bytes": 7975328,
+          "files": 40,
+          "hosts": [
+            "cloud_share",
+            "hayes_mail",
+            "inet-dns",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "rogersturnbull_mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 40
+        },
+        "vpn": {
+          "bytes": 550084,
+          "files": 1,
+          "hosts": [
+            "vpn"
+          ],
+          "nonempty_files": 1
+        }
+      },
+      "log_bytes": 6777677841,
+      "log_hosts": [
+        "attacker_0",
+        "cloud_share",
+        "ext_user_0",
+        "ext_user_1",
+        "ext_user_2",
+        "ext_user_3",
+        "ext_user_4",
+        "ext_user_5",
+        "hayes_mail",
+        "inet-dns",
+        "inet-firewall",
+        "internal_employee_0",
+        "internal_employee_1",
+        "internal_employee_2",
+        "internal_employee_3",
+        "internal_employee_4",
+        "internal_employee_5",
+        "internal_employee_6",
+        "internal_employee_7",
+        "internal_employee_8",
+        "internal_share",
+        "intranet_server",
+        "mail",
+        "monitoring",
+        "remote_employee_0",
+        "remote_employee_1",
+        "remote_employee_2",
+        "rogersturnbull_mail",
+        "vpn",
+        "webserver"
+      ],
+      "member_bytes": 7176512031
+    },
+    "shaw": {
+      "archive": "shaw_no-pcaps.zip",
+      "archive_bytes": 1319137852,
+      "archive_checksum": "md5:f890a1f52bc9f893b44254ad86118e39",
+      "families": {
+        "audit": {
+          "bytes": 6313977,
+          "files": 7,
+          "hosts": [
+            "cloud_share",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 7
+        },
+        "authentication": {
+          "bytes": 1159623,
+          "files": 22,
+          "hosts": [
+            "butcherrowe_mail",
+            "cloud_share",
+            "collinsbecker_mail",
+            "inet-dns",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "smith_mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 22
+        },
+        "dns": {
+          "bytes": 52677679,
+          "files": 2,
+          "hosts": [
+            "inet-dns",
+            "inet-firewall"
+          ],
+          "nonempty_files": 2
+        },
+        "exim": {
+          "bytes": 2493996,
+          "files": 28,
+          "hosts": [
+            "butcherrowe_mail",
+            "collinsbecker_mail",
+            "mail",
+            "smith_mail"
+          ],
+          "nonempty_files": 28
+        },
+        "horde": {
+          "bytes": 27653040,
+          "files": 8,
+          "hosts": [
+            "butcherrowe_mail",
+            "collinsbecker_mail",
+            "mail",
+            "smith_mail"
+          ],
+          "nonempty_files": 3
+        },
+        "http": {
+          "bytes": 58308438,
+          "files": 66,
+          "hosts": [
+            "cloud_share",
+            "intranet_server",
+            "webserver"
+          ],
+          "nonempty_files": 58
+        },
+        "mail": {
+          "bytes": 4948540,
+          "files": 16,
+          "hosts": [
+            "butcherrowe_mail",
+            "collinsbecker_mail",
+            "mail",
+            "smith_mail"
+          ],
+          "nonempty_files": 12
+        },
+        "samba": {
+          "bytes": 0,
+          "files": 0,
+          "hosts": [],
+          "nonempty_files": 0
+        },
+        "suricata_eve": {
+          "bytes": 3188609908,
+          "files": 8,
+          "hosts": [
+            "cloud_share",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 8
+        },
+        "syslog": {
+          "bytes": 10202093,
+          "files": 70,
+          "hosts": [
+            "butcherrowe_mail",
+            "cloud_share",
+            "collinsbecker_mail",
+            "inet-dns",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "smith_mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 70
+        },
+        "vpn": {
+          "bytes": 1086086,
+          "files": 1,
+          "hosts": [
+            "vpn"
+          ],
+          "nonempty_files": 1
+        }
+      },
+      "log_bytes": 10211329825,
+      "log_hosts": [
+        "attacker_0",
+        "butcherrowe_mail",
+        "cloud_share",
+        "collinsbecker_mail",
+        "ext_user_0",
+        "ext_user_1",
+        "ext_user_2",
+        "inet-dns",
+        "inet-firewall",
+        "internal_employee_0",
+        "internal_employee_1",
+        "internal_employee_2",
+        "internal_employee_3",
+        "internal_employee_4",
+        "internal_share",
+        "intranet_server",
+        "mail",
+        "monitoring",
+        "remote_employee_0",
+        "remote_employee_1",
+        "remote_employee_2",
+        "remote_employee_3",
+        "remote_employee_4",
+        "smith_mail",
+        "vpn",
+        "webserver"
+      ],
+      "member_bytes": 10598081288
+    },
+    "wardbeck": {
+      "archive": "wardbeck_no-pcaps.zip",
+      "archive_bytes": 818462147,
+      "archive_checksum": "md5:14eeacd83571a83615c2cce1f6a6eacf",
+      "families": {
+        "audit": {
+          "bytes": 6058724,
+          "files": 7,
+          "hosts": [
+            "cloud_share",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 7
+        },
+        "authentication": {
+          "bytes": 964778,
+          "files": 22,
+          "hosts": [
+            "cloud_share",
+            "inet-dns",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "smith_mail",
+            "vpn",
+            "walker_mail",
+            "watkins_mail",
+            "webserver"
+          ],
+          "nonempty_files": 22
+        },
+        "dns": {
+          "bytes": 72134821,
+          "files": 2,
+          "hosts": [
+            "inet-dns",
+            "inet-firewall"
+          ],
+          "nonempty_files": 2
+        },
+        "exim": {
+          "bytes": 3155228,
+          "files": 24,
+          "hosts": [
+            "mail",
+            "smith_mail",
+            "walker_mail",
+            "watkins_mail"
+          ],
+          "nonempty_files": 24
+        },
+        "horde": {
+          "bytes": 33919232,
+          "files": 8,
+          "hosts": [
+            "mail",
+            "smith_mail",
+            "walker_mail",
+            "watkins_mail"
+          ],
+          "nonempty_files": 4
+        },
+        "http": {
+          "bytes": 69849262,
+          "files": 55,
+          "hosts": [
+            "cloud_share",
+            "intranet_server",
+            "webserver"
+          ],
+          "nonempty_files": 47
+        },
+        "mail": {
+          "bytes": 5648908,
+          "files": 16,
+          "hosts": [
+            "mail",
+            "smith_mail",
+            "walker_mail",
+            "watkins_mail"
+          ],
+          "nonempty_files": 14
+        },
+        "samba": {
+          "bytes": 0,
+          "files": 0,
+          "hosts": [],
+          "nonempty_files": 0
+        },
+        "suricata_eve": {
+          "bytes": 2753103765,
+          "files": 8,
+          "hosts": [
+            "cloud_share",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 8
+        },
+        "syslog": {
+          "bytes": 9311044,
+          "files": 59,
+          "hosts": [
+            "cloud_share",
+            "inet-dns",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "smith_mail",
+            "vpn",
+            "walker_mail",
+            "watkins_mail",
+            "webserver"
+          ],
+          "nonempty_files": 59
+        },
+        "vpn": {
+          "bytes": 1314997,
+          "files": 1,
+          "hosts": [
+            "vpn"
+          ],
+          "nonempty_files": 1
+        }
+      },
+      "log_bytes": 8459956697,
+      "log_hosts": [
+        "attacker_0",
+        "cloud_share",
+        "ext_user_0",
+        "ext_user_1",
+        "ext_user_2",
+        "ext_user_3",
+        "inet-dns",
+        "inet-firewall",
+        "internal_employee_0",
+        "internal_employee_1",
+        "internal_employee_2",
+        "internal_employee_3",
+        "internal_employee_4",
+        "internal_employee_5",
+        "internal_share",
+        "intranet_server",
+        "mail",
+        "monitoring",
+        "remote_employee_0",
+        "remote_employee_1",
+        "remote_employee_2",
+        "remote_employee_3",
+        "remote_employee_4",
+        "remote_employee_5",
+        "remote_employee_6",
+        "smith_mail",
+        "vpn",
+        "walker_mail",
+        "watkins_mail",
+        "webserver"
+      ],
+      "member_bytes": 8861021893
+    },
+    "wheeler": {
+      "archive": "wheeler_no-pcaps.zip",
+      "archive_bytes": 767673839,
+      "archive_checksum": "md5:774a146275a22707ee78bcb4574aca23",
+      "families": {
+        "audit": {
+          "bytes": 6468494,
+          "files": 7,
+          "hosts": [
+            "cloud_share",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 7
+        },
+        "authentication": {
+          "bytes": 1228599,
+          "files": 24,
+          "hosts": [
+            "cloud_share",
+            "fischer_mail",
+            "inet-dns",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "khanwood_mail",
+            "mail",
+            "sanchez_mail",
+            "vpn",
+            "webserver",
+            "williams_mail"
+          ],
+          "nonempty_files": 24
+        },
+        "dns": {
+          "bytes": 93826770,
+          "files": 2,
+          "hosts": [
+            "inet-dns",
+            "inet-firewall"
+          ],
+          "nonempty_files": 2
+        },
+        "exim": {
+          "bytes": 4343814,
+          "files": 33,
+          "hosts": [
+            "fischer_mail",
+            "khanwood_mail",
+            "mail",
+            "sanchez_mail",
+            "williams_mail"
+          ],
+          "nonempty_files": 33
+        },
+        "horde": {
+          "bytes": 44604552,
+          "files": 10,
+          "hosts": [
+            "fischer_mail",
+            "khanwood_mail",
+            "mail",
+            "sanchez_mail",
+            "williams_mail"
+          ],
+          "nonempty_files": 6
+        },
+        "http": {
+          "bytes": 141414439,
+          "files": 55,
+          "hosts": [
+            "cloud_share",
+            "intranet_server",
+            "webserver"
+          ],
+          "nonempty_files": 47
+        },
+        "mail": {
+          "bytes": 8215268,
+          "files": 20,
+          "hosts": [
+            "fischer_mail",
+            "khanwood_mail",
+            "mail",
+            "sanchez_mail",
+            "williams_mail"
+          ],
+          "nonempty_files": 20
+        },
+        "samba": {
+          "bytes": 0,
+          "files": 0,
+          "hosts": [],
+          "nonempty_files": 0
+        },
+        "suricata_eve": {
+          "bytes": 2905629502,
+          "files": 8,
+          "hosts": [
+            "cloud_share",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 8
+        },
+        "syslog": {
+          "bytes": 11507147,
+          "files": 65,
+          "hosts": [
+            "cloud_share",
+            "fischer_mail",
+            "inet-dns",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "khanwood_mail",
+            "mail",
+            "sanchez_mail",
+            "vpn",
+            "webserver",
+            "williams_mail"
+          ],
+          "nonempty_files": 65
+        },
+        "vpn": {
+          "bytes": 1295174,
+          "files": 1,
+          "hosts": [
+            "vpn"
+          ],
+          "nonempty_files": 1
+        }
+      },
+      "log_bytes": 10040440960,
+      "log_hosts": [
+        "attacker_0",
+        "cloud_share",
+        "ext_user_0",
+        "ext_user_1",
+        "ext_user_2",
+        "ext_user_3",
+        "ext_user_4",
+        "ext_user_5",
+        "ext_user_6",
+        "ext_user_7",
+        "fischer_mail",
+        "inet-dns",
+        "inet-firewall",
+        "internal_employee_0",
+        "internal_employee_1",
+        "internal_employee_2",
+        "internal_employee_3",
+        "internal_employee_4",
+        "internal_employee_5",
+        "internal_employee_6",
+        "internal_employee_7",
+        "internal_share",
+        "intranet_server",
+        "khanwood_mail",
+        "mail",
+        "monitoring",
+        "remote_employee_0",
+        "remote_employee_1",
+        "remote_employee_2",
+        "remote_employee_3",
+        "remote_employee_4",
+        "remote_employee_5",
+        "sanchez_mail",
+        "vpn",
+        "webserver",
+        "williams_mail"
+      ],
+      "member_bytes": 10542104432
+    },
+    "wilson": {
+      "archive": "wilson_no-pcaps.zip",
+      "archive_bytes": 1083526183,
+      "archive_checksum": "md5:98285593473dc05d0a6899f7cdefcd2d",
+      "families": {
+        "audit": {
+          "bytes": 8063020,
+          "files": 7,
+          "hosts": [
+            "cloud_share",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 7
+        },
+        "authentication": {
+          "bytes": 980242,
+          "files": 20,
+          "hosts": [
+            "cloud_share",
+            "inet-dns",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "lane_mail",
+            "mail",
+            "vpn",
+            "webserver",
+            "wilsonahmed_mail"
+          ],
+          "nonempty_files": 20
+        },
+        "dns": {
+          "bytes": 114356170,
+          "files": 2,
+          "hosts": [
+            "inet-dns",
+            "inet-firewall"
+          ],
+          "nonempty_files": 2
+        },
+        "exim": {
+          "bytes": 6595723,
+          "files": 21,
+          "hosts": [
+            "lane_mail",
+            "mail",
+            "wilsonahmed_mail"
+          ],
+          "nonempty_files": 21
+        },
+        "horde": {
+          "bytes": 59033568,
+          "files": 6,
+          "hosts": [
+            "lane_mail",
+            "mail",
+            "wilsonahmed_mail"
+          ],
+          "nonempty_files": 4
+        },
+        "http": {
+          "bytes": 176818557,
+          "files": 66,
+          "hosts": [
+            "cloud_share",
+            "intranet_server",
+            "webserver"
+          ],
+          "nonempty_files": 58
+        },
+        "mail": {
+          "bytes": 11995204,
+          "files": 12,
+          "hosts": [
+            "lane_mail",
+            "mail",
+            "wilsonahmed_mail"
+          ],
+          "nonempty_files": 12
+        },
+        "samba": {
+          "bytes": 0,
+          "files": 0,
+          "hosts": [],
+          "nonempty_files": 0
+        },
+        "suricata_eve": {
+          "bytes": 3522161596,
+          "files": 8,
+          "hosts": [
+            "cloud_share",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "mail",
+            "vpn",
+            "webserver"
+          ],
+          "nonempty_files": 8
+        },
+        "syslog": {
+          "bytes": 15097169,
+          "files": 63,
+          "hosts": [
+            "cloud_share",
+            "inet-dns",
+            "inet-firewall",
+            "internal_share",
+            "intranet_server",
+            "lane_mail",
+            "mail",
+            "vpn",
+            "webserver",
+            "wilsonahmed_mail"
+          ],
+          "nonempty_files": 63
+        },
+        "vpn": {
+          "bytes": 1952547,
+          "files": 1,
+          "hosts": [
+            "vpn"
+          ],
+          "nonempty_files": 1
+        }
+      },
+      "log_bytes": 12104352857,
+      "log_hosts": [
+        "attacker_0",
+        "cloud_share",
+        "ext_user_0",
+        "ext_user_1",
+        "ext_user_2",
+        "ext_user_3",
+        "ext_user_4",
+        "ext_user_5",
+        "ext_user_6",
+        "ext_user_7",
+        "ext_user_8",
+        "inet-dns",
+        "inet-firewall",
+        "internal_employee_0",
+        "internal_employee_1",
+        "internal_employee_2",
+        "internal_employee_3",
+        "internal_employee_4",
+        "internal_employee_5",
+        "internal_employee_6",
+        "internal_share",
+        "intranet_server",
+        "lane_mail",
+        "mail",
+        "monitoring",
+        "remote_employee_0",
+        "remote_employee_1",
+        "remote_employee_2",
+        "remote_employee_3",
+        "remote_employee_4",
+        "remote_employee_5",
+        "remote_employee_6",
+        "remote_employee_7",
+        "vpn",
+        "webserver",
+        "wilsonahmed_mail"
+      ],
+      "member_bytes": 12605702080
+    }
+  },
+  "raw_links": {
+    "dns": {
+      "all_lines": 264982,
+      "bytes": 32254942,
+      "clients": 11,
+      "domains": 20055,
+      "first": "2022-01-21T00:00:09",
+      "full_member": true,
+      "in_period_query_records": 60898,
+      "last": "2022-01-24T23:59:56",
+      "member": "gather/inet-dns/logs/dnsmasq.log",
+      "sha256": "cc6e6010203fd91586c98290219534fb01f069d0f67a1dd676f5b4ac446773ed"
+    },
+    "dns_internal": {
+      "all_lines": 275900,
+      "bytes": 32228543,
+      "clients": 15,
+      "domains": 20365,
+      "first": "2022-01-21T00:00:09",
+      "full_member": true,
+      "in_period_query_records": 81277,
+      "last": "2022-01-24T23:58:27",
+      "member": "gather/inet-firewall/logs/dnsmasq.log",
+      "sha256": "3b26c8774eab02ea72c46e7c3eead9e7a3601c6f169ce83b3bd4cafd7674888b"
+    },
+    "http_join": {
+      "clients": 6,
+      "examples": [
+        {
+          "client": "10.143.3.65",
+          "dns_client": "10.143.3.65",
+          "dns_domain": "intranet.smith.russellmitchell.com",
+          "dns_line": 11877,
+          "dns_time": "2022-01-21T05:55:17",
+          "gap_seconds": 5.0,
+          "http_line": 1,
+          "http_member": "http_intranet.smith.russellmitchell.com-access.log.4",
+          "http_time": "2022-01-21T05:55:22",
+          "method": "GET",
+          "path": "/",
+          "status": "200"
+        },
+        {
+          "client": "10.143.2.4",
+          "dns_client": "10.143.2.4",
+          "dns_domain": "intranet.smith.russellmitchell.com",
+          "dns_line": 12165,
+          "dns_time": "2022-01-21T05:55:22",
+          "gap_seconds": 5.0,
+          "http_line": 8,
+          "http_member": "http_intranet.smith.russellmitchell.com-access.log.4",
+          "http_time": "2022-01-21T05:55:27",
+          "method": "GET",
+          "path": "/",
+          "status": "200"
+        },
+        {
+          "client": "172.19.131.174",
+          "dns_client": "172.19.131.174",
+          "dns_domain": "intranet.smith.russellmitchell.com",
+          "dns_line": 17999,
+          "dns_time": "2022-01-21T07:25:23",
+          "gap_seconds": 5.0,
+          "http_line": 50,
+          "http_member": "http_intranet.smith.russellmitchell.com-access.log.4",
+          "http_time": "2022-01-21T07:25:28",
+          "method": "GET",
+          "path": "/",
+          "status": "200"
+        }
+      ],
+      "first": "2022-01-21T05:55:22",
+      "http_records": 11130,
+      "join_rule": "same client IP, same server domain, DNS time + 1 second <= HTTP time; recorded raw clocks assumed UTC",
+      "last": "2022-01-24T20:59:10",
+      "members": "all four nonempty intranet vhost access-log rotations",
+      "prior_same_domain": 11006,
+      "target": "intranet.smith.russellmitchell.com",
+      "within1h": 10629
+    }
+  },
+  "raw_members": {
+    "audit.sample": {
+      "archive": "russellmitchell_no-pcaps.zip",
+      "bytes": 420842,
+      "full_member": true,
+      "member": "gather/intranet_server/logs/audit/audit.log",
+      "sha256": "8dbee7a1f2d998c4bee99748b3be2cc16479f1e81fe30a71b1f9197f53f2601c",
+      "source_record": "19483937"
+    },
+    "dns.full": {
+      "archive": "russellmitchell_no-pcaps.zip",
+      "bytes": 32254942,
+      "full_member": true,
+      "member": "gather/inet-dns/logs/dnsmasq.log",
+      "sha256": "cc6e6010203fd91586c98290219534fb01f069d0f67a1dd676f5b4ac446773ed",
+      "source_record": "19483937"
+    },
+    "dns_internal.full": {
+      "archive": "russellmitchell_no-pcaps.zip",
+      "bytes": 32228543,
+      "full_member": true,
+      "member": "gather/inet-firewall/logs/dnsmasq.log",
+      "sha256": "3b26c8774eab02ea72c46e7c3eead9e7a3601c6f169ce83b3bd4cafd7674888b",
+      "source_record": "19483937"
+    },
+    "exim.sample": {
+      "archive": "russellmitchell_no-pcaps.zip",
+      "bytes": 129721,
+      "full_member": true,
+      "member": "gather/mail/logs/exim4/mainlog.2",
+      "sha256": "f0809a67eee970948a1b5b947ea9ad16beeededba2616c77df479296163409cd",
+      "source_record": "19483937"
+    },
+    "horde.sample": {
+      "archive": "russellmitchell_no-pcaps.zip",
+      "bytes": 18693,
+      "full_member": true,
+      "member": "gather/mail/logs/horde/horde-error.log",
+      "sha256": "ab1a0d507a6b0cb895ca7214633cde8bc71a9e83410908e44f79856fe83b5c5a",
+      "source_record": "19483937"
+    },
+    "http_intranet.smith.russellmitchell.com-access.log.1": {
+      "archive": "russellmitchell_no-pcaps.zip",
+      "bytes": 149432,
+      "full_member": true,
+      "member": "gather/intranet_server/logs/apache2/intranet.smith.russellmitchell.com-access.log.1",
+      "sha256": "d43f56bbe787107208221453a42b1c3eb0619795071d4ef76183da34d3275e99",
+      "source_record": "19483937"
+    },
+    "http_intranet.smith.russellmitchell.com-access.log.2": {
+      "archive": "russellmitchell_no-pcaps.zip",
+      "bytes": 1565078,
+      "full_member": true,
+      "member": "gather/intranet_server/logs/apache2/intranet.smith.russellmitchell.com-access.log.2",
+      "sha256": "4d3d700f50c6dde5295ebc57a00701b7c3049812c6f6709b3f809e36be362153",
+      "source_record": "19483937"
+    },
+    "http_intranet.smith.russellmitchell.com-access.log.3": {
+      "archive": "russellmitchell_no-pcaps.zip",
+      "bytes": 256115,
+      "full_member": true,
+      "member": "gather/intranet_server/logs/apache2/intranet.smith.russellmitchell.com-access.log.3",
+      "sha256": "7e3144f380a12db73cd4c9f53f3cbb48b33a8757485533508b955d1a6a2203b3",
+      "source_record": "19483937"
+    },
+    "http_intranet.smith.russellmitchell.com-access.log.4": {
+      "archive": "russellmitchell_no-pcaps.zip",
+      "bytes": 289482,
+      "full_member": true,
+      "member": "gather/intranet_server/logs/apache2/intranet.smith.russellmitchell.com-access.log.4",
+      "sha256": "9efe17b91cd03b1a5a0032611eeda6be8a4ea8ceb71b77a58abd61e209492352",
+      "source_record": "19483937"
+    },
+    "mail_raw.sample": {
+      "archive": "russellmitchell_no-pcaps.zip",
+      "bytes": 328538,
+      "full_member": true,
+      "member": "gather/mail/logs/mail.log",
+      "sha256": "1f2f21f1c5183657974dfbefe48255de841e8feb006b1e4d2e8c93f67a08bbf3",
+      "source_record": "19483937"
+    },
+    "ssh_new.sample": {
+      "archive": "russellmitchell_no-pcaps.zip",
+      "bytes": 28230,
+      "full_member": true,
+      "member": "gather/intranet_server/logs/auth.log",
+      "sha256": "091920347866802f42b869575c9b1139fa4fa783b83630a9ca1e0ce68a184e39",
+      "source_record": "19483937"
+    },
+    "ssh_old.sample": {
+      "archive": "russellmitchell_no-pcaps.zip",
+      "bytes": 36839,
+      "full_member": true,
+      "member": "gather/intranet_server/logs/auth.log.1",
+      "sha256": "9aada0a84ecb51be846698d986c992fd42702ff3f2978eaf99ca08865f2079e5",
+      "source_record": "19483937"
+    },
+    "suricata.sample": {
+      "archive": "russellmitchell_no-pcaps.zip",
+      "bytes": 257990,
+      "full_member": false,
+      "member": "gather/intranet_server/logs/suricata/eve.json",
+      "sha256": "6492012833570c6cf30023e1274d1a676fbeb4a8f3919efe669e0a5444989f2a",
+      "source_record": "19483937"
+    },
+    "vpn.sample": {
+      "archive": "russellmitchell_no-pcaps.zip",
+      "bytes": 543478,
+      "full_member": true,
+      "member": "gather/vpn/logs/openvpn.log",
+      "sha256": "08042e1ad03874326960ef3eef91a50305009cb2e7afe88827750dd839701bb1",
+      "source_record": "19483937"
+    }
+  },
+  "sources": {
+    "13168643": {
+      "files": [
+        {
+          "bytes": 986,
+          "checksum": "md5:e32c0e08d15725999df0c6a0c02aff47",
+          "name": "label_info.txt"
+        },
+        {
+          "bytes": 56386626,
+          "checksum": "md5:2c10183cf7aca03e9fb80408a360f34c",
+          "name": "wilson_netflows.zip"
+        },
+        {
+          "bytes": 31496,
+          "checksum": "md5:52eedcedbdc4391c575dd2606bc893cc",
+          "name": "2_label_logs.ipynb"
+        },
+        {
+          "bytes": 10448,
+          "checksum": "md5:ebcd97a6049926090238e88520089798",
+          "name": "1_format_dataset_info.ipynb"
+        },
+        {
+          "bytes": 37791047,
+          "checksum": "md5:25c5a62572d37f088353cf7bbd58f590",
+          "name": "shaw_netflows.zip"
+        },
+        {
+          "bytes": 25726503,
+          "checksum": "md5:e217db1c0307a8966db9e79609789fcb",
+          "name": "santos_netflows.zip"
+        },
+        {
+          "bytes": 20849591,
+          "checksum": "md5:290aa5b8b0a9d0515b7e99329c467364",
+          "name": "russellmitchell_netflows.zip"
+        },
+        {
+          "bytes": 34616579,
+          "checksum": "md5:3a73afcaef00a1bbe53f1c39060c2f17",
+          "name": "wardbeck_netflows.zip"
+        },
+        {
+          "bytes": 2104,
+          "checksum": "md5:4143e85bea156333b463ebd5548fa443",
+          "name": "README.md"
+        },
+        {
+          "bytes": 31245912,
+          "checksum": "md5:840224491fb31d548e7ee0ecbd951db5",
+          "name": "harrison_netflows.zip"
+        },
+        {
+          "bytes": 25870023,
+          "checksum": "md5:d3024ef6033fbd45982464f6b6f50984",
+          "name": "fox_netflows.zip"
+        },
+        {
+          "bytes": 41199118,
+          "checksum": "md5:2c45193c0babc8ec45f356f3e39118a6",
+          "name": "wheeler_netflows.zip"
+        }
+      ],
+      "url": "https://zenodo.org/records/13168643"
+    },
+    "19483937": {
+      "files": [
+        {
+          "bytes": 19593129576,
+          "checksum": "md5:e3f5605d867fcc644f93ae6c736cdb30",
+          "name": "wheeler.zip"
+        },
+        {
+          "bytes": 7132670599,
+          "checksum": "md5:78e9b7d169b438f03816019b52ab3ff7",
+          "name": "russellmitchell.zip"
+        },
+        {
+          "bytes": 26544770737,
+          "checksum": "md5:952dd37cb262ef0054ad6d5371bdbe70",
+          "name": "wilson.zip"
+        },
+        {
+          "bytes": 17163231368,
+          "checksum": "md5:ff524634e64c7779def2eb804e8c52ac",
+          "name": "wardbeck.zip"
+        },
+        {
+          "bytes": 15837626707,
+          "checksum": "md5:b6cd133398fbed6f3e7434dafbc45756",
+          "name": "fox.zip"
+        },
+        {
+          "bytes": 16773705987,
+          "checksum": "md5:4fbe3dd17a194776b2851116f8b51380",
+          "name": "harrison.zip"
+        },
+        {
+          "bytes": 10004843924,
+          "checksum": "md5:fbd2663a41c83f345aa08a7fb11a6c6c",
+          "name": "santos.zip"
+        },
+        {
+          "bytes": 688586900,
+          "checksum": "md5:27b09dd2876ec08ee99a9b53e8718c92",
+          "name": "fox_no-pcaps.zip"
+        },
+        {
+          "bytes": 667985140,
+          "checksum": "md5:4e837053ce4c5496227e0a3b65048c1c",
+          "name": "harrison_no-pcaps.zip"
+        },
+        {
+          "bytes": 1319137852,
+          "checksum": "md5:f890a1f52bc9f893b44254ad86118e39",
+          "name": "shaw_no-pcaps.zip"
+        },
+        {
+          "bytes": 818462147,
+          "checksum": "md5:14eeacd83571a83615c2cce1f6a6eacf",
+          "name": "wardbeck_no-pcaps.zip"
+        },
+        {
+          "bytes": 767673839,
+          "checksum": "md5:774a146275a22707ee78bcb4574aca23",
+          "name": "wheeler_no-pcaps.zip"
+        },
+        {
+          "bytes": 1083526183,
+          "checksum": "md5:98285593473dc05d0a6899f7cdefcd2d",
+          "name": "wilson_no-pcaps.zip"
+        },
+        {
+          "bytes": 17594549155,
+          "checksum": "md5:872bbec7ffe12f14e06364e328a96088",
+          "name": "shaw.zip"
+        },
+        {
+          "bytes": 522084364,
+          "checksum": "md5:abb43a46c70939ad9f98669e3510d2b7",
+          "name": "russellmitchell_no-pcaps.zip"
+        },
+        {
+          "bytes": 576734274,
+          "checksum": "md5:cb484a2c55ea03c63c556f0531fe8367",
+          "name": "santos_no-pcaps.zip"
+        }
+      ],
+      "url": "https://zenodo.org/records/19483937"
+    },
+    "5789064": {
+      "files": [
+        {
+          "bytes": 17594549155,
+          "checksum": "md5:872bbec7ffe12f14e06364e328a96088",
+          "name": "shaw.zip"
+        },
+        {
+          "bytes": 19593129576,
+          "checksum": "md5:e3f5605d867fcc644f93ae6c736cdb30",
+          "name": "wheeler.zip"
+        },
+        {
+          "bytes": 7132670599,
+          "checksum": "md5:78e9b7d169b438f03816019b52ab3ff7",
+          "name": "russellmitchell.zip"
+        },
+        {
+          "bytes": 26544770737,
+          "checksum": "md5:952dd37cb262ef0054ad6d5371bdbe70",
+          "name": "wilson.zip"
+        },
+        {
+          "bytes": 17163231368,
+          "checksum": "md5:ff524634e64c7779def2eb804e8c52ac",
+          "name": "wardbeck.zip"
+        },
+        {
+          "bytes": 15837626707,
+          "checksum": "md5:b6cd133398fbed6f3e7434dafbc45756",
+          "name": "fox.zip"
+        },
+        {
+          "bytes": 16773705987,
+          "checksum": "md5:4fbe3dd17a194776b2851116f8b51380",
+          "name": "harrison.zip"
+        },
+        {
+          "bytes": 10004843924,
+          "checksum": "md5:fbd2663a41c83f345aa08a7fb11a6c6c",
+          "name": "santos.zip"
+        }
+      ],
+      "url": "https://zenodo.org/records/5789064"
+    },
+    "8263181": {
+      "files": [
+        {
+          "bytes": 96202946,
+          "checksum": "md5:43db6b1f0996e0024befd617706c50e9",
+          "name": "ait_ads.zip"
+        },
+        {
+          "bytes": 3703,
+          "checksum": "md5:60ff33796c77fd2136c4d1a4bc841bd9",
+          "name": "labels.csv"
+        }
+      ],
+      "url": "https://zenodo.org/records/8263181"
+    }
+  },
+  "vpn": {
+    "assignment_records": 66,
+    "example_assignments": [
+      {
+        "identity": "twhite",
+        "line": 169,
+        "remote_ip": "192.168.230.95",
+        "time": "2022-01-21 06:30:01",
+        "virtual_ip": "10.9.0.6"
+      },
+      {
+        "identity": "ahayes",
+        "line": 283,
+        "remote_ip": "192.168.231.127",
+        "time": "2022-01-21 08:49:04",
+        "virtual_ip": "10.9.0.10"
+      },
+      {
+        "identity": "jhall",
+        "line": 332,
+        "remote_ip": "192.168.230.165",
+        "time": "2022-01-21 09:40:01",
+        "virtual_ip": "10.9.0.14"
+      }
+    ],
+    "identities": [
+      "ahayes",
+      "jhall",
+      "twhite"
+    ],
+    "peer_connection_lines": 66,
+    "virtual_ips": [
+      "10.9.0.10",
+      "10.9.0.14",
+      "10.9.0.18",
+      "10.9.0.22",
+      "10.9.0.6"
+    ]
+  }
+}

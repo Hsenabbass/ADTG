@@ -1,0 +1,181 @@
+{
+  "auth_by_host": {
+    "davey-mail": {
+      "failure": 8,
+      "success": 1516
+    },
+    "mail": {
+      "failure": 22,
+      "success": 2560
+    },
+    "morris-mail": {
+      "failure": 2,
+      "success": 736
+    }
+  },
+  "auth_locations": {
+    "/var/log/mail.info": 4843,
+    "/var/log/mail.log": 4840,
+    "/var/log/syslog": 4844
+  },
+  "counts": {
+    "auth_rows": 14527,
+    "duplicate_alert_ids": 0,
+    "missing_required_auth": 0,
+    "missing_required_network": 0,
+    "network": 9186,
+    "network_timestamp_disagreements": 0,
+    "repeated_auth_notifications": 9683,
+    "repeated_network_payloads": 0,
+    "sensors_not_endpoints": 5022,
+    "timestamp_inversions": 0,
+    "unique_auth": 4844
+  },
+  "coverage": {
+    "any_earlier": 2075,
+    "by_day": {
+      "2022-01-21": {
+        "covered": 420,
+        "network": 2260
+      },
+      "2022-01-22": {
+        "covered": 436,
+        "network": 1929
+      },
+      "2022-01-23": {
+        "covered": 500,
+        "network": 2739
+      },
+      "2022-01-24": {
+        "covered": 719,
+        "network": 2258
+      }
+    },
+    "by_host": {
+      "mail": 2075
+    },
+    "denominator": 9186,
+    "rule": "shared endpoint IP; auth timestamp + 1 second <= network timestamp",
+    "within_1h": 2048,
+    "within_24h": 2075
+  },
+  "host_ip_mapping": {
+    "cloud-share": "172.19.130.106",
+    "davey-mail": "192.168.231.56",
+    "inet-dns": "192.168.231.254",
+    "inet-firewall": "172.19.128.1",
+    "internal-share": "10.143.0.103",
+    "intranet-server": "10.143.2.4",
+    "mail": "172.19.130.4",
+    "morris-mail": "192.168.231.164",
+    "vpn": "172.19.131.174",
+    "webserver": "172.19.130.68"
+  },
+  "host_scoped_accounts": 8,
+  "raw_mail_verification": {
+    "matched": 2582,
+    "unique_auth": 2582
+  },
+  "rule_selection": {
+    "auth": [
+      "9701",
+      "9705"
+    ],
+    "network": "suricata group and data.event_type=alert"
+  },
+  "scenario": "russellmitchell",
+  "scope": {
+    "alert_rows": 41488,
+    "excludes": "AMiner; other scenarios; all unalerted activity",
+    "first": "2022-01-21T00:02:27.000000Z",
+    "last": "2022-01-24T23:39:13.000000Z"
+  },
+  "sources": [
+    {
+      "archive": "ait_ads.zip",
+      "bytes": 45282051,
+      "member": "russellmitchell_wazuh.json",
+      "record": "https://zenodo.org/records/8263181",
+      "sha256": "da4b882de7df765d4fbedd772a5bf892e7a440580d3654c585d6d124bfb94832"
+    },
+    {
+      "archive": "russellmitchell.zip",
+      "bytes": 297577,
+      "member": "gather/mail/logs/mail.log.1",
+      "record": "https://zenodo.org/records/5789064",
+      "sha256": "19ce87a8db86effb561cc8b8c7272800799ffea5b4759ea81b1c83cbaacf246f"
+    },
+    {
+      "archive": "russellmitchell.zip",
+      "bytes": 328538,
+      "member": "gather/mail/logs/mail.log",
+      "record": "https://zenodo.org/records/5789064",
+      "sha256": "1f2f21f1c5183657974dfbefe48255de841e8feb006b1e4d2e8c93f67a08bbf3"
+    }
+  ],
+  "traces": [
+    {
+      "auth_line": 641,
+      "auth_time": "2022-01-21T06:36:45+00:00",
+      "dest_ip": "172.19.130.68",
+      "gap_seconds": 49.137334,
+      "host": "mail",
+      "host_ip": "172.19.130.4",
+      "network_line": 647,
+      "network_time": "2022-01-21T06:37:34.137334+00:00",
+      "outcome": "success",
+      "raw_auth_refs": [
+        {
+          "line": 9,
+          "member": "gather/mail/logs/mail.log.1"
+        }
+      ],
+      "sensor_ip": "172.19.130.68",
+      "signature_id": "2230010",
+      "src_ip": "172.19.130.4",
+      "user": "toby.white"
+    },
+    {
+      "auth_line": 8304,
+      "auth_time": "2022-01-22T05:42:20+00:00",
+      "dest_ip": "172.19.130.68",
+      "gap_seconds": 48.665013,
+      "host": "mail",
+      "host_ip": "172.19.130.4",
+      "network_line": 8308,
+      "network_time": "2022-01-22T05:43:08.665013+00:00",
+      "outcome": "success",
+      "raw_auth_refs": [
+        {
+          "line": 1282,
+          "member": "gather/mail/logs/mail.log.1"
+        }
+      ],
+      "sensor_ip": "172.19.130.68",
+      "signature_id": "2230010",
+      "src_ip": "172.19.130.4",
+      "user": "toby.white"
+    },
+    {
+      "auth_line": 15776,
+      "auth_time": "2022-01-23T05:50:17+00:00",
+      "dest_ip": "172.19.130.68",
+      "gap_seconds": 16.235078,
+      "host": "mail",
+      "host_ip": "172.19.130.4",
+      "network_line": 15785,
+      "network_time": "2022-01-23T05:50:33.235078+00:00",
+      "outcome": "success",
+      "raw_auth_refs": [
+        {
+          "line": 2422,
+          "member": "gather/mail/logs/mail.log.1"
+        }
+      ],
+      "sensor_ip": "172.19.130.68",
+      "signature_id": "2230003",
+      "src_ip": "172.19.130.4",
+      "user": "traci.stevenson"
+    }
+  ]
+}
