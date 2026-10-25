@@ -1,6 +1,6 @@
 # Milestone 02 — Data feasibility
 
-**Updated:** 26 October 2026. **2.1:** Expanded inspection complete; ready for team review. **2.2:** Pending.
+**Updated:** 26 October 2026. **2.1:** Complete; reviewed and approved by teammates on 26 October 2026. **2.2:** Pending.
 
 **Finding:** AIT provides raw activity logs and a smaller collection of detector notifications derived from those environments. We verified enough shared DNS/web history to justify a two-relation pilot. Whether it supports a trustworthy attack-detection evaluation still depends on label coverage and resources, to be checked in [2.2](https://github.com/Hsenabbass/ADTG/issues/16). Dataset selection remains open.
 
@@ -149,4 +149,4 @@ The [expanded audit](02-1-Dataset-Audit.json) is the evidence record; the [audit
 python3 docs/data/audit_ait_corpus.py --cache-dir /tmp/ait-audit --download --output /tmp/ait-audit/audit.json
 ```
 
-It retrieves the compact ADS archive, raw-archive directories and selected raw members. Raw files stay outside Git. The [earlier script](inspect_ait_sample.py) reproduces the narrow mail example only. **Team review pending:** check the source/mapping tables, scenario counts, three DNS/web traces, label distinctions and the boundary between verified findings and proposed work before closing [2.1](https://github.com/Hsenabbass/ADTG/issues/15).
+It retrieves the compact ADS archive, raw-archive directories and selected raw members. Raw files stay outside Git. The [earlier script](inspect_ait_sample.py) reproduces the narrow mail example only. **Review:** teammates reviewed and approved [2.1](https://github.com/Hsenabbass/ADTG/issues/15), as confirmed by the project owner on 26 October 2026. Label coverage, resource checks and dataset selection remain pending in 2.2.

@@ -30,7 +30,7 @@ Numbers show dependencies, not a rigid schedule. Reading, writing, and small dia
 | ID | Milestone | Depends on | Current status |
 |---|---|---|---|
 | [01](Milestones/01-Research-Foundations.md) | Research foundations and contribution | Agreed direction | Done — 1.1 and 1.2 approved |
-| [02](Milestones/02-Data-Feasibility.md) | Data and resource feasibility | Agreed direction | Active — 2.1 expanded inspection; team review pending |
+| [02](Milestones/02-Data-Feasibility.md) | Data and resource feasibility | Agreed direction | Active — 2.1 approved; 2.2 pending |
 | [03](Milestones/03-Study-Design.md) | Task and study design | Findings from 01 + 02 | Waiting |
 | [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Initial protocol from 03 | Waiting |
 | [05](Milestones/05-Model-Development.md) | Version 1 model and pilots | 01 + 03; shared pipeline from 04 | Waiting |
