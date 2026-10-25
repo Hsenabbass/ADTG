@@ -16,10 +16,10 @@ Let an observed event contain endpoints, relation, timestamp and attributes:
 e = (u, v, r, t, x), \qquad r \in \{A, B\}.
 ```
 
-Let $`\mathcal{H}_{r}^{<t}`$ and $`\mathcal{H}_{\neg r}^{<t}`$ denote available history strictly before $`t`$ of the same and other relation type. Each may contain many events and paths. The event's anomaly score is
+Let $`\mathcal{H}_{r}^{\lt t}`$ and $`\mathcal{H}_{\neg r}^{\lt t}`$ denote available history strictly before $`t`$ of the same and other relation type. Each may contain many events and paths. The event's anomaly score is
 
 ```math
-s_e = S_{\theta}\!\left(e \mid \mathcal{H}_{r}^{<t},\, \mathcal{H}_{\neg r}^{<t}\right),
+s_e = S_{\theta}\!\left(e \mid \mathcal{H}_{r}^{\lt t},\, \mathcal{H}_{\neg r}^{\lt t}\right),
 ```
 
 where a higher score means more anomalous.
