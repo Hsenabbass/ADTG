@@ -1,8 +1,8 @@
 # Issue 1.1 — Paper review
 
-**Status:** Complete — team reviewed and approved as written, as reported by Hussein on 25 October 2026. MuSK is retained as preview-only under the accepted coverage decision.
+**Status:** Issue 1.1 remains complete; the original review was team-approved on 25 October 2026. The FusionITD addition below (26 October) awaits teammate review before final milestone closure. MuSK remains preview-only.
 
-**Updated:** 25 October 2026
+**Updated:** 26 October 2026
 
 **Goal:** understand what the closest methods already do before we decide what our contribution could be. Our task is to score each observed event using its features and earlier graph history, starting with two relation types.
 
@@ -36,6 +36,7 @@ The table focuses on how each method works. Data, results, limitations and possi
 | [ReadGraph](#readgraph) | Heterogeneous subgraphs across snapshots. | Learns labeled edge-anomaly scores and structural consistency. | **Explicit:** attention within and across relations. |
 | [THGNN](#thgnn) | Recurrent node states and earlier neighbors. | Classifies an event after incorporating it into node states. | **Explicit:** relation-specific updates and cross-type attention. |
 | [ExpGraph](#expgraph) | Edge-centered subgraphs across snapshots, relation-specific GRUs and learned prototypes. | Averages prototype/evolution and meta-path semantic predictions for each edge. | **Explicit:** relation fusion, temporal evolution and multi-level meta-path learning. |
+| [FusionITD](#fusionitd) | Daily work/rest graphs, a GRU and retrieved text examples. | Reconstructs behavior graphs and fuses their output with LLM semantic judgments; decisions concern user/windows or days. | **Possible** through jointly encoded behavior features; explicit graph/text fusion is not our event–other-history objective. |
 | [MuSK](#musk-preview-only) — preview only | Exact temporal history policy not verified. | Reconstructs graph information, then checks suspicious nodes/subgraphs. | **Reported meta-path modeling**; temporal dependencies unverified. |
 | [AGDiff](#agdiff) — generation background | A collection of static attributed graphs; no event history. | Generates pseudo-anomalous graphs and trains a whole-graph classifier. | **No** temporal cross-relation mechanism in the reviewed model. |
 | [AIT-ADS](#ait-ads) — data/analysis resource | Timestamped alerts across eight simulated scenarios. | Illustrates detector ranking, alert aggregation and attack-graph extraction. | Heterogeneous alert sources; **not** a learned cross-relation event scorer. |
@@ -181,6 +182,16 @@ The table focuses on how each method works. Data, results, limitations and possi
 **Limits and use for us:** close prior work for our setting and direction. Digg/Amazon anomalies are synthetic; Yelp's label source and construction need care. Reverse edges are not independent behavior types. The paper does not clearly report a separate validation split or repeated-run uncertainty. Predefined meta-paths require domain knowledge. Its neighboring-snapshot training loss includes `t+1`; that alone does not prove inference leakage, but event-arrival causality is not established. See the [paper/code differences](01-1-Code-and-Source-Checks.md#expgraph) before reuse.
 
 **Source:** [TKDE 2026 DOI](https://doi.org/10.1109/TKDE.2026.3665892), [local 14-page paper](../../Related%20Papers/Explainable_Anomaly_Detection_in_Dynamic_Heterogeneous_Graphs_via_Relation_Evolution.pdf): Introduction/§IV-I for ReadGraph extensions; §§III–IV, Eqs. 3–15 for model/history/score; §V, Tables I–III and Figs. 3–8 for evaluation; §VI for limitations. [Pinned code checks](01-1-Code-and-Source-Checks.md#expgraph).
+
+### FusionITD
+
+**What it uses:** CERT r4.2/r5.2, with user/computer nodes and behavior counts aggregated into daily work/rest windows. An edge-aware GNN and GRU reconstruct behavior graphs; a retrieval-augmented LLM analyzes email/web content. Learned weights combine the outputs. The graph branch is self-supervised, but retrieval examples are manually labeled and fusion uses anomaly labels (pp. 5–10).
+
+**Use for us:** learn from its graph mapping and temporal features, and consider an adapted graph-only reference with our two relations. Joint behavior features can learn dependencies; its explicit graph/text fusion differs from our proposed event–other-relation-history objective. It does not establish our novelty. Its cited [LAN baseline](https://arxiv.org/abs/2403.09209) is a useful next check because LAN targets individual activities.
+
+**Reuse limits:** its user/window results are not directly comparable with event-level scores. Do not copy the stated first-150-days-benign assumption: our raw r5.2 audit found 12 labeled session events in that period. Its hosted LLM/embedding setup is outside our local-data scope. No public implementation was verified.
+
+**Source:** [Cybersecurity 2026 paper](https://doi.org/10.1186/s42400-026-00555-w), [local PDF](../../Related%20Papers/FusionITD.pdf): pp. 5–9 for graph, objectives and fusion; pp. 10–11 for setup/results; p. 16 for prompt and availability. See the [dataset notes](../data/02-Data-Feasibility.md#graph-context-extensions-and-next-steps) for potential reuse.
 
 ### MuSK: preview only
 
