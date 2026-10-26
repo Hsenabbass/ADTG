@@ -1,7 +1,7 @@
 # 03 — Task and study design
 
 **Status:** Waiting | **Owner:** Unassigned | **Reviewer:** Unassigned  
-**Needs:** Findings from 01 + 02 | **Next review:** Set when assigned
+**Needs:** Findings from 01 + the team-reviewed [dataset selection](../../docs/data/02-Data-Feasibility.md) in 02 | **Next review:** Set when assigned
 
 **Goal:** define a fair, measurable experiment before substantial implementation.
 
@@ -21,5 +21,5 @@
 ## Working record
 
 - Next action: combine 01/02 findings into an initial protocol.
-- Output/evidence links: —
+- Output/evidence links: [r5.2 findings and selection](../../docs/data/02-Data-Feasibility.md)
 - Decisions / open issues: scored population, history, supervision, comparisons, and metrics.
