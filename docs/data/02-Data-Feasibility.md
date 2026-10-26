@@ -1,6 +1,6 @@
 # Milestone 02 — CERT selection and graph mapping
 
-**Status:** [2.1](https://github.com/Hsenabbass/ADTG/issues/15) approved for closure by the project owner. r5.2 and the session/device pair are selected. [2.2](https://github.com/Hsenabbass/ADTG/issues/16) remains open only for confirmation of unrestricted use and redistribution.
+**Status:** [2.1](https://github.com/Hsenabbass/ADTG/issues/15) and [2.2](https://github.com/Hsenabbass/ADTG/issues/16) approved for completion by the project owner. r5.2 and the session/device pair are selected; the agreed use is local research only.
 
 **Choice:** use **CERT r5.2**, initially with **session and removable-device events**. This supports studying whether device activity fits preceding sessions, usual computers, working hours and organizational context. File, email and web activity remain available for extensions.
 
@@ -10,7 +10,11 @@ The [CERT Insider Threat Test Dataset](https://www.sei.cmu.edu/library/insider-t
 
 Use [CMU KiltHub, record version 1](https://doi.org/10.1184/R1/12841247.v1): `r5.2.tar.bz2` contains activity and context; `answers.tar.bz2` contains incident descriptions and observations. The selected logs span **2 January 2010–2 June 2011**, covering **2,000 users and 2,004 computers**.
 
-Official downloads work without an account or payment step. Public availability does not establish that the generator's source code is open. The [deposit metadata](https://api.figshare.com/v2/articles/12841247) specifies **CC BY 4.0**, but the archives retain an older ExactData agreement restricting redistribution. Keep both notices and keep raw/processed data local pending clarification; publish preparation code, instructions and results. **Unrestricted redistribution has not been established.** See [repository terms](https://guides.library.cmu.edu/kilthub/legal).
+Official downloads work without an account or payment step. Public availability does not establish that the generator's source code is open.
+
+**Agreed use (26 October 2026):** proceed with local preprocessing, training and testing, relying on CMU's current **CC BY 4.0** [deposit listing](https://api.figshare.com/v2/articles/12841247). Keep raw and processed data on local PCs; publish code, methodology and results, cite the dataset DOI and retain attribution/license notices. Sources: [CC BY summary](https://creativecommons.org/licenses/by/4.0/), [legal code, Sections 2–3](https://creativecommons.org/licenses/by/4.0/legalcode.en), and [CMU repository terms](https://guides.library.cmu.edu/kilthub/legal).
+
+**Caution:** `r5.2/license.txt` contains an older ExactData agreement with restrictions. Reliance on the current listing is our recorded project decision, not publisher confirmation that the older agreement was superseded or that unrestricted use is established. Retain both notices and revisit the terms before uploading or distributing raw/processed data, or otherwise expanding the agreed use.
 
 CERT supports controlled insider-threat experiments, not a claim of real-world detection performance. Its **99 incident instances repeat four scenario templates**, rather than representing 99 distinct attack families.
 
@@ -124,4 +128,4 @@ Use only preceding history and organizational information available at event tim
 
 **Verification (26 October 2026):** complete session/device/file CSVs were checked independently with streaming CSV and pandas parsers, exact label joins, TAR-header size and extracted-file hash rechecks, two methods for strict prior-session matching, and compact-data readback. Email/web event totals remain published counts; no model was trained.
 
-**Next:** obtain publisher confirmation of unrestricted use and redistribution, the only remaining task in 2.2. Milestone 03 defines scored events, training size, splits, history and evaluation. The data can represent our target information; only experiments can establish whether explicit cross-relation learning improves detection.
+**Next:** Milestone 03 defines scored events, training size, splits, history and evaluation. The licensing decision above applies to the agreed local research scope. The data can represent our target information; only experiments can establish whether explicit cross-relation learning improves detection.
