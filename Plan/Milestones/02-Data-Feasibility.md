@@ -1,6 +1,6 @@
 # 02 — CERT understanding and dataset selection
 
-**Status:** Done — 2.1 and 2.2 approved for completion by the project owner
+**Status:** Ready — 2.1 and 2.2 closed; final milestone closure awaits teammate review
 **Owner:** Codex (documentation) | **Reviewer:** Project owner (2.1 and 2.2 completion approved)
 **Needs:** [Project direction](../README.md) and [approved hypothesis](../../docs/research/01-2-Main-Hypothesis.md)
 
@@ -13,8 +13,8 @@
 
 **Output:** one clear, source-linked [dataset document](../../docs/data/02-Data-Feasibility.md). Keep findings there and execution status here. Verification used temporary local data and scripts; no additional repository artifacts are needed.
 
-**Completion:** the project owner accepted the dataset findings, version/pair choice and local-use decision on 26 October 2026. Label meaning, storage needs and extension limits are documented.
+**Completion:** the project owner accepted the dataset findings, version/pair choice and local-use decision on 26 October 2026. Label meaning, storage needs and extension limits are documented. Issues are closed; final milestone closure awaits teammate review.
 
 **Use caution:** rely on the current CMU CC BY 4.0 listing for local training/testing, retain both license notices, and revisit terms before data uploads/distribution or a change of use. Supersession of the older agreement has not been confirmed; see the [source-linked decision](../../docs/data/02-Data-Feasibility.md#source-access-and-credibility).
 
-**Next:** Milestone 03 defines training sizes, splits, history and evaluation.
+**Next:** teammates review the milestone findings, including the [FusionITD reuse note](../../docs/data/02-Data-Feasibility.md#graph-context-extensions-and-next-steps). Milestone 03 defines training sizes, splits, history and evaluation.

@@ -1,6 +1,6 @@
 # Milestone 02 — CERT selection and graph mapping
 
-**Status:** [2.1](https://github.com/Hsenabbass/ADTG/issues/15) and [2.2](https://github.com/Hsenabbass/ADTG/issues/16) approved for completion by the project owner. r5.2 and the session/device pair are selected; the agreed use is local research only.
+**Status:** [2.1](https://github.com/Hsenabbass/ADTG/issues/15) and [2.2](https://github.com/Hsenabbass/ADTG/issues/16) closed with project-owner approval. Final milestone closure awaits teammate review. r5.2 and the session/device pair are selected; the agreed use is local research only.
 
 **Choice:** use **CERT r5.2**, initially with **session and removable-device events**. This supports studying whether device activity fits preceding sessions, usual computers, working hours and organizational context. File, email and web activity remain available for extensions.
 
@@ -125,6 +125,8 @@ Use only preceding history and organizational information available at event tim
 | **Cross-relation** | Whether device activity fits preceding sessions and established behavior. |
 
 **File activity is the preferred third relation**, introducing file actions and file nodes. Email and web activity can later introduce recipients and web resources. Keep original event identity when one observation produces several graph edges.
+
+**Paper to learn from:** [FusionITD](https://doi.org/10.1186/s42400-026-00555-w) uses CERT r4.2/r5.2 with user/computer graphs and work/rest behavior statistics. We may reuse graph-mapping and feature ideas for study design, and its email/web analysis may inform later extensions. Keep our individual events; do not copy its first-150-days-benign assumption or hosted text APIs into our local-only setup. See the [brief paper review](../research/01-1-Paper-Review.md#fusionitd).
 
 **Verification (26 October 2026):** complete session/device/file CSVs were checked independently with streaming CSV and pandas parsers, exact label joins, TAR-header size and extracted-file hash rechecks, two methods for strict prior-session matching, and compact-data readback. Email/web event totals remain published counts; no model was trained.
 
