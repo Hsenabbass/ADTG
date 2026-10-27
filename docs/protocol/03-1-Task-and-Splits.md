@@ -86,7 +86,7 @@ Define the notation before using it:
 The permitted scoring form is:
 
 ```math
-s_e = S_\theta\left(e \mid \mathcal{H}^{<t}_r,\mathcal{H}^{<t}_{\ne r}\right).
+s_e = S_{\theta}\left(e \mid \mathcal{H}_{r}^{\lt t},\, \mathcal{H}_{\ne r}^{\lt t}\right)
 ```
 
 The model may summarize or sample this history; it need not store every event. History length and sampling limits must be recorded and matched between the proposed model and its same-history reference.
