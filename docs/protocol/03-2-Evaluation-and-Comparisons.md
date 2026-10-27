@@ -1,6 +1,12 @@
 # 03.2 — Supervision, Comparisons, and Evaluation Protocol
 **Status:** Complete | **Updated:** 27 October 2026
 
+**Goal:** Define the self-supervised training objectives, select baselines to isolate the value of cross-relation learning, and set the operational evaluation metrics.
+
+**Based on:** Findings from [Research Foundations and Contribution](../../Plan/Milestones/01-Research-Foundations.md) and [Data and Resource Feasibility](../../Plan/Milestones/02-Data-Feasibility.md), and the dataset scope defined in [Task and Splits](03-1-Task-and-Splits.md).
+
+---
+
 ## 1. Self-Supervised Training Objectives
 Because real-world cybersecurity datasets possess a massive class imbalance (where anomalies are extremely rare), the model must be trained in a self-supervised manner using generated contrasts on benign traffic. The training loss relies on two primary objectives:
 
@@ -59,3 +65,17 @@ To bridge the gap between academic metrics and real-world utility, we evaluate t
 To ensure a fair fight against the baselines and prevent biased hyperparameter tuning:
 *   **Budget Parity:** All baseline models and the proposed architecture will receive the exact same hyperparameter tuning budgets. We will not arbitrarily handicap simpler models.
 *   **Stability Validation:** To prove that performance gains are statistically stable and not the result of a lucky initialization, all neural network results will be averaged across **3 random seeds**. Furthermore, we will utilize block-bootstrap temporal confidence intervals on the test stream to account for chronological dependence.
+
+---
+
+### Issue 3.2 completion record
+
+* [x] Protocol settled: Self-supervised objectives, baselines, operational constraints, and evaluation metrics defined in full (27 October 2026).
+* [x] Team review completed; the evaluation protocol was approved as written, as reported by Zahweh on 27 October 2026.
+* [x] Record the review outcome, reporting date, corrections and remaining limitations below.
+
+Running experiments is later work, not a condition for closing this evaluation protocol. Designing the test constraints and successfully executing them are different things. We should not claim to have proven the value of cross-relation learning based solely on this design document.
+
+**Reviewer:** Project team (individual names not recorded) | **Approval reported:** 27 October 2026
+
+**Corrections / open concerns:** No corrections requested. Existing evaluation limits and baseline parameters remain documented for later reuse. Approval completes issue 3.2; it does not execute the pipeline or definitively select hyperparameter values. The approved issue 3.1 establishes the strict chronological data splits for further study.
