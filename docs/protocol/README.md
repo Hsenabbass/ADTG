@@ -2,6 +2,6 @@
 
 Working protocol documents for Milestone 03 ([Task and study design](../../Plan/Milestones/03-Study-Design.md)):
 
-- [03.2 — Supervision, Comparisons, and Evaluation Protocol](03-2-Evaluation-and-Comparisons.md): defines the self-supervised training objectives ($L_{\text{event}} + \lambda L_{\text{cross}}$), baseline comparison matrix, same-relation corruption ablation control, Average Precision evaluation metric, and operational SOC triage constraints.
-- **03.1 — Task and Splits** *(in progress)*: defines scored events, chronological train/validation/test splits, and data filtering boundaries (`03-1-Task-and-Splits.md`).
-- **03.3 — Interfaces and Schemas** *(planned)*: defines canonical parquet schemas and the detector execution interface.
+- [03.1 - Task Definition, Stream Semantics, and Chronological Splits](03-1-Task-and-Splits.md): defines scored population (`SESSION_EVENT` and `DEVICE_EVENT`), deterministic tie-breaking key `(timestamp, relation_id, action_id, raw_id)`, chronological 70/15/15 splits, the 11-type extended anomaly taxonomy ($T, C, S, R$), training-loop memory management, and the 2-month time-sliced pilot.
+- [03.2 - Supervision, Comparisons, and Evaluation Protocol](03-2-Evaluation-and-Comparisons.md): defines self-supervised training objectives ($L_{\text{event}} + \lambda L_{\text{cross}}$), baseline comparison matrix, same-relation corruption ablation control, external evaluator early-stopping protocol, Average Precision metric, and operational SOC triage constraints.
+- [03.3 - Shared Event Schema and Interface Specification](03-3-Interface-Spec.md): defines canonical Parquet table schemas (including precomputed `role_id`, `dept_id`, and `time_delta`), chronological mini-batch detector interface (`score_and_update`), decomposed diagnostic score artifacts, and active-incident daily metric handling.

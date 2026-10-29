@@ -31,7 +31,7 @@ To scientifically prove that our cross-relation architecture is responsible for 
 ## 3. Distinguishing Label Utility
 To prevent data leakage, there is a strict boundary detailing what different types of labels establish in our pipeline:
 *   **Synthetic Cross-Relation Mismatch Probes:** These are the artificially generated "fake" anomalies created by `L_event` and `L_cross`. They are used *exclusively* during the training phase. Their only utility is to establish that the model can mathematically learn temporal and cross-sensor dependencies without needing human labels.
-*   **Observed CERT Incident Labels:** The actual ground-truth attacks in the dataset. These are entirely hidden from the model during training and validation. They are strictly reserved for the held-out test split to establish operational, real-world anomaly detection utility.
+*   **Observed CERT Incident Labels:** The actual ground-truth attacks in the dataset. While the neural network remains strictly blind to labels (no labels enter event features, graph memory, or self-supervised loss), the external evaluator script is permitted to use the answer key on the Validation split to calculate metrics for hyperparameter tuning and Early Stopping. Test labels remain strictly isolated for the final evaluation to establish operational, real-world anomaly detection utility.
 
 ## 4. Baseline Comparison Matrix
 To rigorously isolate the value of cross-relation learning and satisfy the requirement to prove what a graph captures that a flat representation misses, models are evaluated on the exact same chronological splits:
@@ -40,7 +40,7 @@ To rigorously isolate the value of cross-relation learning and satisfy the requi
 | :--- | :--- | :--- |
 | **EdgeBank** | Memory Heuristic | Tests if simple historical memorization of seen interactions is sufficient. |
 | **MIDAS-R** | Streaming Sketch | Tests if simple edge burst/microcluster detection is sufficient without modeling relation semantics. |
-| **Isolation Forest** | Flat Tabular ML | A strict non-graph baseline using engineered flat features (e.g., explicit cross-relation rolling counts and time-deltas). Proves that relational message-passing graphs capture information that flat tabular arrays miss. |
+| **Isolation Forest** | Flat Tabular ML | A strict non-graph baseline using engineered flat features (e.g., explicit cross-relation rolling counts and time-deltas). Proves that relational message-passing graphs capture information that flat tabular arrays miss. Must include explicit cross-relation rolling counts, time_elapsed ($\Delta t$), role, and department. |
 | **Reference CTDG (lambda = 0)** | Vanilla Temporal Graph | A model trained only with `L_event`. Serves as the direct architectural control to isolate the value of cross-sensor fusion. |
 | **Proposed CTDG (lambda > 0)** | Cross-Relation Graph | The proposed architecture utilizing both `L_event` and `L_cross`. |
 
