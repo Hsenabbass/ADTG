@@ -1,0 +1,86 @@
+# `src/eval` — Triage Evaluation Engine, Moving-Block Bootstrap & Provenance Runner
+
+Implements the evaluation, operational SOC triage, temporal block-bootstrap, and resource-tracking specifications from [`docs/protocol/03-2-Evaluation-and-Comparisons.md`](../../docs/protocol/03-2-Evaluation-and-Comparisons.md) and [`docs/protocol/03-3-Interface-Spec.md`](../../docs/protocol/03-3-Interface-Spec.md). See [`docs/baselines/04-3-Evaluation-and-Provenance.md`](../../docs/baselines/04-3-Evaluation-and-Provenance.md) for full mathematical derivations.
+
+---
+
+## Quick Reference
+
+### 1. End-to-End Detector Evaluation with Resource & Provenance Logging
+
+```python
+from src.eval import run_detector_evaluation
+from src.models import IsolationForestDetector
+from tests.fixtures.synthetic_stream import generate_synthetic_stream
+
+bundle = generate_synthetic_stream(num_events=800, seed=2026)
+detector = IsolationForestDetector(n_estimators=100, seed=42)
+
+pred_df, eval_dict, tracker = run_detector_evaluation(
+    detector,
+    train_df=bundle.train,
+    target_df=bundle.val,
+    annotations_df=bundle.annotations,
+    warmup_df=bundle.warmup,
+    model_name="iforest",
+    split="val",
+    seed=42,
+    batch_size=500,
+    train_applicable=True,
+    output_dir="outputs/eval",
+    config={"n_estimators": 100},
+)
+
+print("Pooled AP:", eval_dict["metrics"]["ap_overall"])
+print("Macro Precision@50 (all days):", eval_dict["metrics"]["macro_precision_at_k_all_days"])
+print("Scenario Recall@50:", eval_dict["metrics"]["scenario_recall_at_k"])
+print("Inference ms / 1k events:", eval_dict["resources"]["infer_ms_per_1k"])
+```
+
+### 2. Standalone Prediction Artifact Evaluation
+
+```python
+from src.eval import evaluate_predictions, save_evaluation_json
+
+eval_dict = evaluate_predictions(
+    predictions_df=pred_df,
+    annotations_df=bundle.annotations,
+    events_df=bundle.val,
+    model_name="iforest",
+    split="val",
+    seed=42,
+    strict=True,
+    output_json_path="outputs/eval/evaluation_iforest_val_seed42.json",
+)
+```
+
+### 3. Multi-Seed Summary & Paired Moving-Block Bootstrap (7d Primary, 1d/14d Sensitivity)
+
+```python
+from src.eval import run_bootstrap_with_sensitivity, summarize_multi_seed_runs
+
+# Summarize 3 seeds (individual runs, mean, and sample std with ddof=1)
+seed_summary = summarize_multi_seed_runs({42: eval_s42, 43: eval_s43, 44: eval_s44})
+
+# Paired 2,000-replicate moving-block bootstrap across aligned seeds
+bootstrap_results = run_bootstrap_with_sensitivity(
+    predictions_model_a={42: preds_a_42, 43: preds_a_43, 44: preds_a_44},
+    predictions_model_b={42: preds_b_42, 43: preds_b_43, 44: preds_b_44},
+    annotations_df=bundle.annotations,
+    events_df=bundle.val,
+    n_replicates=2000,
+    primary_block_days=7,
+    sensitivity_block_days=(1, 14),
+    seed=42,
+    budget_k=50,
+    model_a_name="proposed_ctdg",
+    model_b_name="ref_ctdg",
+)
+```
+
+### 4. Running the Verification Suite
+
+```powershell
+python -m pytest tests/test_evaluator_synthetic.py -v
+```
+
