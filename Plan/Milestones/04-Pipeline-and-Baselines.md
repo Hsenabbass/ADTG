@@ -22,5 +22,5 @@
 ## Working record
 
 - Next action: execute Issue 4.1 (Canonical Data Pipeline) and Issue 4.4 (End-to-End Integration) on CERT r5.2.
-- Output/evidence links: [04-2 Baselines and Detector Contract](../../docs/baselines/04-2-Baselines-and-Detector-Contract.md), [04-3 Evaluation and Provenance](../../docs/baselines/04-3-Evaluation-and-Provenance.md)
+- Output/evidence links: [04-2 Baselines and Detector Contract](../../docs/baselines/04-2-Baselines-and-Detector-Contract.md), [04-3 Evaluation and Provenance](../../docs/baselines/04-3-Evaluation-and-Provenance.md), [Milestone 04 Function Dictionary](../../docs/baselines/Milestone04_Function_Dictionary.md)
 - Decisions / open issues: implementations follow 03; classical baselines (4.2) and tie-aware triage evaluator + block bootstrap (4.3) are implemented and verified on synthetic fixtures.
