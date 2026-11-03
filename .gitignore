@@ -74,7 +74,7 @@ runs/
 logs/
 *.parquet
 
-# APPEND these lines to the existing repository .gitignore; do not replace it.
+#  Issue 4.1 — Local data, generated outputs, and Python caches
 /local_data/
 /local_outputs/
 /data/raw/
