@@ -58,34 +58,31 @@ The particular encoder, representation dimensions, lookback and sampling limits 
 
 Let the observed event be:
 
-<!-- LaTeX source:
+$$
 e=(u,v,t,r,x).
--->
-<img src="math/equation-423a0e085001.svg" alt="Equation: e=(u,v,t,r,x).">
+$$
 
 Here `u` and `v` are source and destination; in the initial CERT graph they are a user and computer, stored separately as `src_id` and `dst_id`. Its permitted historical context is:
 
-<!-- LaTeX source:
+$$
 H=
 \left(
 \mathcal{H}_{r}^{\lt t},
 \mathcal{H}_{\neq r}^{\lt t}
 \right).
--->
-<img src="math/equation-551ebaeb12ba.svg" alt="Equation: H= \left( \mathcal{H}_{r}^{\lt t}, \mathcal{H}_{\neq r}^{\lt t} \right).">
+$$
 
 Use one shared scalar normality head:
 
-<!-- LaTeX source:
+$$
 p_\theta(e\mid H)\in(0,1).
--->
-<img src="math/equation-27dcf59ddb6a.svg" alt="Equation: p_\theta(e\mid H)\in(0,1).">
+$$
 
 It measures compatibility under the observed-versus-generated training task. It is not a calibrated probability that an event is benign.
 
 For an observed event and its $m$ valid event corruptions:
 
-<!-- LaTeX source:
+$$
 \ell_{\mathrm{event}}(e)
 =
 -\log p_\theta(e\mid H)
@@ -95,14 +92,13 @@ For an observed event and its $m$ valid event corruptions:
 \log\left[
 1-p_\theta(\widetilde{e}_j\mid H_j)
 \right].
--->
-<img src="math/equation-6170bcea55ff.svg" alt="Equation: \ell_{\mathrm{event}}(e) = -\log p_\theta(e\mid H) - \frac{1}{m} \sum_{j=1}^{m} \log\left[ 1-p_\theta(\widetilde{e}_j\mid H_j) \right].">
+$$
 
 Here, $H_j$ contains only history permitted for the corrupted event. Recompute features affected by the corruption.
 
 For an eligible observed pairing and its $q$ other-relation mismatches:
 
-<!-- LaTeX source:
+$$
 \ell_{\mathrm{cross}}(e)
 =
 -\log p_\theta(e\mid H)
@@ -116,19 +112,17 @@ e\mid
 \widetilde{\mathcal{H}}_{\neq r,j}^{\lt t}
 \right)
 \right].
--->
-<img src="math/equation-fe2d8490c026.svg" alt="Equation: \ell_{\mathrm{cross}}(e) = -\log p_\theta(e\mid H) - \frac{1}{q} \sum_{j=1}^{q} \log\left[ 1-p_\theta\left( e\mid \mathcal{H}_{r}^{\lt t}, \widetilde{\mathcal{H}}_{\neq r,j}^{\lt t} \right) \right].">
+$$
 
 Average each loss over its eligible target events and optimize:
 
-<!-- LaTeX source:
+$$
 L
 =
 L_{\mathrm{event}}
 +
 \lambda L_{\mathrm{cross}}.
--->
-<img src="math/equation-2abee54bd3f5.svg" alt="Equation: L = L_{\mathrm{event}} + \lambda L_{\mathrm{cross}}.">
+$$
 
 The repeated observed-example term is intentional: the auxiliary objective adds both observed-pair and mismatched-pair supervision. Match this structure in the auxiliary controls.
 
@@ -136,7 +130,7 @@ If no eligible cross-relation contrasts exist in a training unit, its cross loss
 
 For every observed evaluation event, use:
 
-<!-- LaTeX source:
+$$
 s_e
 =
 1-p_\theta\left(
@@ -144,8 +138,7 @@ e\mid
 \mathcal{H}_{r}^{\lt t},
 \mathcal{H}_{\neq r}^{\lt t}
 \right).
--->
-<img src="math/equation-0d2cab790137.svg" alt="Equation: s_e = 1-p_\theta\left( e\mid \mathcal{H}_{r}^{\lt t}, \mathcal{H}_{\neq r}^{\lt t} \right).">
+$$
 
 **Higher means more anomalous.**
 
@@ -352,10 +345,9 @@ Use a primary budget of $K=50$ events per source-calendar day, shared across bot
 
 On day $d$, with $n_d$ scored events, select:
 
-<!-- LaTeX source:
+$$
 k_d=\min(K,n_d).
--->
-<img src="math/equation-30b4e969dc0b.svg" alt="Equation: k_d=\min(K,n_d).">
+$$
 
 Rank by descending anomaly score. Break ties by ascending `event_idx`, derived from 3.1's deterministic order.
 
@@ -363,10 +355,9 @@ Rank by descending anomaly score. Break ties by ascending `event_idx`, derived f
 
 For that supporting check, let `n_>`/`p_>` count events/positives strictly above the cutoff and `n_=`/`p_=` those tied at it. Uniform random selection within the tie gives:
 
-<!-- LaTeX source:
+$$
 E[a_d]=p_{>}+(k_d-n_{>})\frac{p_{=}}{n_{=}}.
--->
-<img src="math/equation-b0c2aac2fb4e.svg" alt="Equation: E[a_d]=p_{&gt;}+(k_d-n_{&gt;})\frac{p_{=}}{n_{=}}.">
+$$
 
 This is expected yield, not an actual selected alert set. AP/AUROC continue to keep equal scores tied at shared thresholds.
 
@@ -376,21 +367,19 @@ Do not give each relation a separate additional budget. This is retrospective en
 
 Let $a_d$ be selected answer-key matches and $p_d$ all answer-key matches among that day's scored events.
 
-<!-- LaTeX source:
+$$
 \mathrm{Precision@K}_d
 =
 \frac{a_d}{k_d},
 \qquad k_d>0.
--->
-<img src="math/equation-5718238b2f23.svg" alt="Equation: \mathrm{Precision@K}_d = \frac{a_d}{k_d}, \qquad k_d&gt;0.">
+$$
 
-<!-- LaTeX source:
+$$
 \mathrm{Recall@K}_d
 =
 \frac{a_d}{p_d},
 \qquad p_d>0.
--->
-<img src="math/equation-0db0e592e3ae.svg" alt="Equation: \mathrm{Recall@K}_d = \frac{a_d}{p_d}, \qquad p_d&gt;0.">
+$$
 
 On a day with selected alerts but no positives, precision is **zero** and recall is undefined. A day with no scored events has neither metric defined.
 
@@ -400,19 +389,17 @@ Report:
 - Macro recall over days containing positives, with the day count.
 - Micro precision and recall:
 
-<!-- LaTeX source:
+$$
 \mathrm{MicroPrecision@K}
 =
 \frac{\sum_d a_d}{\sum_d k_d}.
--->
-<img src="math/equation-24bf74646726.svg" alt="Equation: \mathrm{MicroPrecision@K} = \frac{\sum_d a_d}{\sum_d k_d}.">
+$$
 
-<!-- LaTeX source:
+$$
 \mathrm{MicroRecall@K}
 =
 \frac{\sum_d a_d}{\sum_d p_d}.
--->
-<img src="math/equation-498fd8c98b25.svg" alt="Equation: \mathrm{MicroRecall@K} = \frac{\sum_d a_d}{\sum_d p_d}.">
+$$
 
 Use null with a reason when a denominator is zero.
 

@@ -39,10 +39,9 @@ Milestone 02 found that every device event has a strictly earlier session event 
 
 Four flagged/unflagged dimensions give:
 
-<!-- LaTeX source:
+$$
 2^4=16\text{ combinations: one empty combination and 15 nonempty combinations.}
--->
-<img src="math/equation-da969ffec774.svg" alt="Equation: 2^4=16\text{ combinations: one empty combination and 15 nonempty combinations.}">
+$$
 
 | Number of dimensions flagged | Combinations |
 | --- | --- |
@@ -155,17 +154,15 @@ Define the notation before using it:
 
 The permitted scoring form is:
 
-<!-- LaTeX source:
+$$
 s_e = S_{\theta}\left(e \mid \mathcal{H}_{r}^{\lt t},\, \mathcal{H}_{\neq r}^{\lt t}\right)
--->
-<img src="math/equation-aafa16a9ca5d.svg" alt="Equation: s_e = S_{\theta}\left(e \mid \mathcal{H}_{r}^{\lt t},\, \mathcal{H}_{\neq r}^{\lt t}\right)">
+$$
 
 For the CTDG models in Section 3.2, this is implemented through the shared compatibility output:
 
-<!-- LaTeX source:
+$$
 s_e = 1 - p_{\theta}\left(e \mid \mathcal{H}_{r}^{\lt t},\, \mathcal{H}_{\neq r}^{\lt t}\right)
--->
-<img src="math/equation-96fd60a672e2.svg" alt="Equation: s_e = 1 - p_{\theta}\left(e \mid \mathcal{H}_{r}^{\lt t},\, \mathcal{H}_{\neq r}^{\lt t}\right)">
+$$
 
 Here, $p_{\theta}$ is trained to distinguish observed events and contexts from generated mismatches. It is not a calibrated probability that an event is benign.
 
