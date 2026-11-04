@@ -50,9 +50,10 @@ Identify an event by **`(relation_id, raw_id)`**. Match the answer key using sou
 
 Four flagged/unflagged dimensions give:
 
-$$
+<!-- LaTeX source:
 2^4=16\text{ combinations: one empty combination and 15 nonempty combinations.}
-$$
+-->
+<img src="math/equation-da969ffec774.svg" alt="Equation: 2^4=16\text{ combinations: one empty combination and 15 nonempty combinations.}">
 
 | Number of dimensions flagged | Combinations |
 | --- | --- |
@@ -74,9 +75,10 @@ The detector still returns one anomaly score. This taxonomy requires neither 16 
 
 Represent each event as:
 
-$$
+<!-- LaTeX source:
 e=(u,v,t,r,x).
-$$
+-->
+<img src="math/equation-423a0e085001.svg" alt="Equation: e=(u,v,t,r,x).">
 
 In general, `u` and `v` are source and destination nodes. In this CERT mapping, `u` is a user (`src_id`) and `v` is a computer (`dst_id`); `t` is the timestamp, `r` the relation, and `x` the allowed current attributes. This graph direction describes an interaction, not necessarily physical network traffic. Keep both endpoints separate so shared computers, repeated pairs and neighborhoods remain available for structural learning. A pair-level feature may supplement these endpoints but does not replace them.
 
@@ -98,9 +100,10 @@ For each relation, measure seconds since the latest earlier event for the user, 
 
 For scope `a` and relation `r`:
 
-$$
+<!-- LaTeX source:
 \Delta t_{a,r}=t-\max\{t' : t'\lt t,\ e'\text{ belongs to scope }a\text{ and relation }r\}.
-$$
+-->
+<img src="math/equation-630394fcd66b.svg" alt="Equation: \Delta t_{a,r}=t-\max\{t' : t'\lt t,\ e'\text{ belongs to scope }a\text{ and relation }r\}.">
 
 If that set is empty, store a missing value and a false availability mask, such as `has_prior_pair_device`. A zero placeholder is allowed only alongside the mask. Record scopes and windows for count features. Fit scaling, imputation and learned category mappings on training only, with explicit missing/unknown categories.
 
@@ -108,9 +111,10 @@ If that set is empty, store a missing value and a false availability mask, such 
 
 Define:
 
-$$
+<!-- LaTeX source:
 H=\left(\mathcal{H}_r^{\lt t},\mathcal{H}_{\neq r}^{\lt t}\right).
-$$
+-->
+<img src="math/equation-ef236d4cdd4e.svg" alt="Equation: H=\left(\mathcal{H}_r^{\lt t},\mathcal{H}_{\neq r}^{\lt t}\right).">
 
 These are the strictly earlier histories of the current relation and the other relation. They may contain many events and paths. A model may summarize or sample history, but its limits must be recorded and matched to the reference model.
 
@@ -151,9 +155,10 @@ Warmup is **2 January 2010 00:00:00 ≤ time < 9 January 2010 00:00:00**. It pro
 
 After removing warmup, let `N` be the remaining event count. Set cumulative boundary targets to:
 
-$$
+<!-- LaTeX source:
 b_1=\lceil0.70N\rceil,\qquad b_2=\lceil0.85N\rceil.
-$$
+-->
+<img src="math/equation-18ce8ac930ef.svg" alt="Equation: b_1=\lceil0.70N\rceil,\qquad b_2=\lceil0.85N\rceil.">
 
 Move each boundary forward to the end of its timestamp group. This gives approximately **70% training / 15% validation / 15% testing by event count**, not days or separate user/relation splits. No timestamp group may cross a boundary, including the warmup boundary. Reject empty partitions and record exact dates and counts.
 
@@ -175,9 +180,10 @@ Warmup also receives no incident labels and has no contrast-training objective: 
 
 Use one shared compatibility output:
 
-$$
+<!-- LaTeX source:
 p_\theta(e\mid H)\in(0,1).
-$$
+-->
+<img src="math/equation-27dcf59ddb6a.svg" alt="Equation: p_\theta(e\mid H)\in(0,1).">
 
 `θ` denotes learned parameters. Higher compatibility means the pairing fits the observed-versus-generated task better. It is not a calibrated probability of benign behavior.
 
@@ -187,11 +193,12 @@ Keep valid node types and relation/action combinations while changing a destinat
 
 For `m` valid altered events:
 
-$$
+<!-- LaTeX source:
 \ell_{\mathrm{event}}(e)=
 -\log p_\theta(e\mid H)
 -\frac{1}{m}\sum_{j=1}^{m}\log\left[1-p_\theta(\widetilde{e}_j\mid H_j)\right].
-$$
+-->
+<img src="math/equation-367f57b9438e.svg" alt="Equation: \ell_{\mathrm{event}}(e)= -\log p_\theta(e\mid H) -\frac{1}{m}\sum_{j=1}^{m}\log\left[1-p_\theta(\widetilde{e}_j\mid H_j)\right].">
 
 The first term rewards compatibility with the observed event. The second penalizes compatibility with altered events `ẽ_j`. Reconstruct allowed history `H_j` and features affected by each change.
 
@@ -201,19 +208,21 @@ Keep the event and its same-relation history fixed. Substitute only other-relati
 
 For `q` eligible replacement histories:
 
-$$
+<!-- LaTeX source:
 \ell_{\mathrm{cross}}(e)=
 -\log p_\theta(e\mid H)
 -\frac{1}{q}\sum_{j=1}^{q}\log\left[
 1-p_\theta\left(e\mid\mathcal{H}_r^{\lt t},\widetilde{\mathcal{H}}_{\neq r,j}^{\lt t}\right)
 \right].
-$$
+-->
+<img src="math/equation-1cc99b1ec023.svg" alt="Equation: \ell_{\mathrm{cross}}(e)= -\log p_\theta(e\mid H) -\frac{1}{q}\sum_{j=1}^{q}\log\left[ 1-p_\theta\left(e\mid\mathcal{H}_r^{\lt t},\widetilde{\mathcal{H}}_{\neq r,j}^{\lt t}\right) \right].">
 
 Average each loss over its eligible target events and minimize:
 
-$$
+<!-- LaTeX source:
 L=L_{\mathrm{event}}+\lambda L_{\mathrm{cross}}.
-$$
+-->
+<img src="math/equation-5d3eba2eda2e.svg" alt="Equation: L=L_{\mathrm{event}}+\lambda L_{\mathrm{cross}}.">
 
 `λ` controls the extra objective's weight. Its repeated observed-example term is intentional and must be matched in auxiliary controls. If no eligible cross contrasts exist in a training unit, its cross loss is zero; record eligibility and sampling failures.
 
@@ -225,9 +234,10 @@ M2 found earlier session activity for every device event, and a latest Logon bef
 
 ### Score used for detection
 
-$$
+<!-- LaTeX source:
 s_e=1-p_\theta(e\mid H).
-$$
+-->
+<img src="math/equation-ce5d1850b685.svg" alt="Equation: s_e=1-p_\theta(e\mid H).">
 
 **Higher means more anomalous.** Compatibility `0.9` gives anomaly score `0.1`. Baselines retain their native scores with direction conversions recorded.
 
@@ -279,9 +289,10 @@ Improvement over matched controls supports the tested hypothesis. It does not pr
 
 AP combines precision at successive recall levels as thresholds are lowered:
 
-$$
+<!-- LaTeX source:
 AP=\sum_k(R_k-R_{k-1})P_k.
-$$
+-->
+<img src="math/equation-1346fd25e32c.svg" alt="Equation: AP=\sum_k(R_k-R_{k-1})P_k.">
 
 `P_k` is precision and `R_k` recall at threshold `k`, with initial recall zero. AP assesses the full ranking and depends on prevalence. Compute it over the complete split, never as an average of batch APs. Keep equal scores tied at one threshold. AP requires positives; AUROC requires both classes. Store undefined metrics as JSON `null` with a reason.
 
@@ -295,38 +306,42 @@ CERT incident labels are used only by the evaluator. Artificial mismatches are e
 
 For that supporting check, let `n_>`/`p_>` count events/positives strictly above the cutoff and `n_=`/`p_=` those tied at it. Uniform random selection within the tie gives:
 
-$$
+<!-- LaTeX source:
 E[a_d]=p_{>}+(k_d-n_{>})\frac{p_{=}}{n_{=}}.
-$$
+-->
+<img src="math/equation-b0c2aac2fb4e.svg" alt="Equation: E[a_d]=p_{&gt;}+(k_d-n_{&gt;})\frac{p_{=}}{n_{=}}.">
 
 This is expected yield, not an actual selected alert set. AP/AUROC continue to keep equal scores tied at shared thresholds.
 
 Let `n_d` be the day's event count, `a_d` selected answer-key matches and `p_d` all answer-key matches that day:
 
-$$
+<!-- LaTeX source:
 k_d=\min(50,n_d),\qquad
 \mathrm{Precision@K}_d=\frac{a_d}{k_d},\qquad
 \mathrm{Recall@K}_d=\frac{a_d}{p_d}.
-$$
+-->
+<img src="math/equation-9bf13c86ecef.svg" alt="Equation: k_d=\min(50,n_d),\qquad \mathrm{Precision@K}_d=\frac{a_d}{k_d},\qquad \mathrm{Recall@K}_d=\frac{a_d}{p_d}.">
 
 Precision asks how useful the selected events were; recall asks how many labeled observations were recovered. Precision needs `k_d>0`; recall needs `p_d>0`. With selected alerts but no positives, precision is zero and recall undefined. Empty days have neither defined.
 
 Report macro precision (average over days with selections), macro recall (average over positive days, with their count), and pooled totals:
 
-$$
+<!-- LaTeX source:
 \mathrm{MicroPrecision@K}=\frac{\sum_d a_d}{\sum_d k_d},\qquad
 \mathrm{MicroRecall@K}=\frac{\sum_d a_d}{\sum_d p_d}.
-$$
+-->
+<img src="math/equation-882cab05fa2e.svg" alt="Equation: \mathrm{MicroPrecision@K}=\frac{\sum_d a_d}{\sum_d k_d},\qquad \mathrm{MicroRecall@K}=\frac{\sum_d a_d}{\sum_d p_d}.">
 
 Also report selected/unmatched-alert counts, including no-positive days. Unmatched selections are apparent false alerts under the answer-key convention. Relation-specific review results use the same shared selections, not another 50-event budget each.
 
 ### Incident coverage
 
-$$
+<!-- LaTeX source:
 \mathrm{IncidentCoverage}=
 \frac{\text{represented incidents with at least one selected matched event}}
 {\text{incidents represented by matched events in the evaluated split}}.
-$$
+-->
+<img src="math/equation-5a145c249488.svg" alt="Equation: \mathrm{IncidentCoverage}= \frac{\text{represented incidents with at least one selected matched event}} {\text{incidents represented by matched events in the evaluated split}}.">
 
 Count each incident once, preserving multiple memberships. This differs from event recall and does not establish campaign reconstruction. Report excluded incidents and overlap across splits; four scenario templates are not 99 independent attack families. A zero denominator makes coverage undefined.
 
@@ -342,9 +357,10 @@ Keep no-positive blocks; record undefined replicates without redrawing. Flag int
 
 The main gain is:
 
-$$
+<!-- LaTeX source:
 \Delta AP=AP_{\mathrm{proposed}}-AP_{\mathrm{reference}}.
-$$
+-->
+<img src="math/equation-410e5d0af3eb.svg" alt="Equation: \Delta AP=AP_{\mathrm{proposed}}-AP_{\mathrm{reference}}.">
 
 A positive difference with an interval above zero supports improvement in this setting. Assess usefulness through daily yield and costs too; the minimum useful gain remains to be chosen.
 
