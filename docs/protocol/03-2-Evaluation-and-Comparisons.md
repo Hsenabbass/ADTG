@@ -1,13 +1,15 @@
 # 03.2 — Supervision, Comparisons, and Evaluation Protocol
 
-**Status:** Revised protocol — awaiting team review  
-**Updated:** 30 October 2026
+**Status:** Protocol decisions agreed by project owner
+**Updated:** 4 November 2026
 
 **Goal:** Define the self-supervised training objectives, comparison controls, anomaly score and evaluation protocol.
 
 **Based on:** [Main Hypothesis](../research/01-2-Main-Hypothesis.md), [Paper Review](../research/01-1-Paper-Review.md), [Data Feasibility](../data/02-Data-Feasibility.md), and [Task and Splits](03-1-Task-and-Splits.md).
 
 ---
+
+Read [03-Main.md](03-Main.md) first for the complete milestone protocol; this file supplies training and evaluation detail.
 
 ## 1. Self-Supervised Training Objectives
 
@@ -57,10 +59,10 @@ The particular encoder, representation dimensions, lookback and sampling limits 
 Let the observed event be:
 
 ```math
-e=(u,v,r,t,x).
+e=(u,v,t,r,x).
 ```
 
-Its permitted historical context is:
+Here `u` and `v` are source and destination; in the initial CERT graph they are a user and computer, stored separately as `src_id` and `dst_id`. Its permitted historical context is:
 
 ```math
 H=
@@ -140,13 +142,13 @@ e\mid
 
 **Higher means more anomalous.**
 
-The two training losses do not define four independently interpretable scores. The 11-category extension is a conceptual taxonomy, not an automatic classification of observed events. Four-component decomposition is not required by this protocol.
+The two training losses do not define four independently interpretable scores. The [full 16-combination taxonomy](03-Main.md#taxonomy-keep-all-16-combinations-available) retains every subset of S/T/C/R, including the empty subset. It neither assumes independence nor establishes that every combination occurs or can be distinguished. These are not supervised classes. Later exclusions require a defensible argument or evidence, with assumptions and scope recorded. Four-component decomposition is not required by this protocol.
 
 ### Causal sampling and temporal batching
 
 Donor events must come from permitted training/warmup history and have timestamps strictly before the target's scoring time. Donor entities must already be available by that time. Do not inspect later activity, validation/test data or incident annotations when constructing training contrasts.
 
-Warmup events provide history but are not training targets.
+Warmup events provide history but are not training targets. Incident labels never enter warmup state, and no contrast-training objective is applied to warmup. Separately stored audit annotations do not make warmup supervised or guaranteed benign.
 
 For a corrupted timestamp $\widetilde{t}$:
 
@@ -349,6 +351,16 @@ k_d=\min(K,n_d).
 
 Rank by descending anomaly score. Break ties by ascending `event_idx`, derived from 3.1's deterministic order.
 
+**Deterministic selection is primary**, including daily event metrics, incident coverage and their applicable daily-metric bootstrap comparisons. This gives one reproducible selected event set. With many tied scores, the chronological tie-breaker can favor earlier events; report expected random-tie yield separately as a sensitivity check, never as a replacement for the primary selection.
+
+For that supporting check, let `n_>`/`p_>` count events/positives strictly above the cutoff and `n_=`/`p_=` those tied at it. Uniform random selection within the tie gives:
+
+```math
+E[a_d]=p_{>}+(k_d-n_{>})\frac{p_{=}}{n_{=}}.
+```
+
+This is expected yield, not an actual selected alert set. AP/AUROC continue to keep equal scores tied at shared thresholds.
+
 Do not give each relation a separate additional budget. This is retrospective end-of-day triage, not an immediate online alert-selection policy.
 
 ### Event-level metrics
@@ -448,6 +460,8 @@ Three seeds provide preliminary stability evidence, not strong statistical proof
 
 ### Temporal uncertainty
 
+Daily-metric bootstrap comparisons must use the primary deterministic selections. Bootstrap results based on expected random-tie yield are separate supporting analyses and must be labeled accordingly. Incident coverage remains descriptive.
+
 For final paired model comparisons, use:
 
 - 2,000 paired moving-block bootstrap replicates.
@@ -473,3 +487,5 @@ A positive AP difference with an interval above zero supports a gain in the test
 
 
 Protocol completion and experimental validation are separate. Actual split counts, implementation checks and measured detection performance must come from the pipeline; no experiment or leakage-free implementation is claimed by this document.
+
+**M4 integration obligation:** The existing evaluator makes expected random-tie yield primary. Align its primary daily/incident outputs and daily-metric bootstrap with this deterministic protocol; retain expected-tie results as supporting checks. This documents required implementation work, not an executed fix.

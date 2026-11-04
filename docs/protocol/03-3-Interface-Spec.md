@@ -1,10 +1,12 @@
 # 3.3 — Shared event schema and interface specification
 
-**Status:** Draft for review | **Updated:** 30 October 2026 | **Issue:** [#24](https://github.com/Hsenabbass/ADTG/issues/24)
+**Status:** Protocol decisions agreed by project owner | **Updated:** 4 November 2026 | **Issue:** [#24](https://github.com/Hsenabbass/ADTG/issues/24)
 
 **Goal:** Define the canonical event stream schema, detector scoring and update interface, and output artifact formats for predictions and evaluation metrics across baselines and graph models.
 
 **Based on:** [Data Feasibility](../data/02-Data-Feasibility.md), [Task and Splits](03-1-Task-and-Splits.md), and [Evaluation and Comparisons](03-2-Evaluation-and-Comparisons.md).
+
+Read [03-Main.md](03-Main.md) first for the complete milestone protocol; this file supplies schema and lifecycle detail.
 
 ## 1. Scope and dataset
 
@@ -15,7 +17,7 @@ Use the **CERT r5.2** dataset selected in Milestone 02:
 | `logon.csv` | `SESSION_EVENT` | Logon / Logoff | 1,810,070 |
 | `device.csv` | `DEVICE_EVENT` | Connect / Disconnect | 836,984 |
 
-The graph uses **user → computer** events. The two streams contain **2,647,054 events** and **3,300 incident-associated observations**, covering 97 of 99 incident instances.
+The generic event is `e=(u,v,t,r,x)`, with source `u` and destination `v`. In this CERT graph, use **user → computer** events with separate `src_id`/`dst_id` endpoints and typed namespaces. Pair-level features may supplement but do not replace the endpoints needed for structural learning. The two streams contain **2,647,054 events** and **3,300 incident-associated observations**, covering 97 of 99 incident instances.
 
 These are full-dataset counts, not training or test counts. File, email, and web streams remain outside the initial scope.
 
@@ -108,7 +110,7 @@ Record the scope, relation filter and window length of each count feature. Fit t
 
 Derived features must be computed from the same eligible history used for scoring. They may be precomputed only when the preparation demonstrably preserves the timestamp-group rules.
 
-**Model inputs exclude `label`, `incident_ids`, `scenario_ids`, `raw_id`, `event_idx` and `split`.** The runner retains identifiers for ordering and output alignment and uses `split` for partition selection.
+**Model-facing batches exclude `label`, `incident_ids` and `scenario_ids`.** Adapter batches may retain `raw_id`, `event_idx` and `split` for ordering, alignment and partition selection, but predictive feature matrices exclude those administrative fields. Graph logic uses endpoint identities without treating their arbitrary numeric values as continuous predictive features.
 
 Exclude `file_tree` from model inputs and do not create USB nodes. Save event and node mappings locally.
 
@@ -126,7 +128,7 @@ score_and_update(batch) -> np.ndarray
 Here, `train` and `warmup` expose permitted observed-event fields and replay context, without incident annotations.
 
 - `fit` fits preprocessing and model parameters using training targets only.
-- `warmup` initializes history and may supply eligible earlier context; it is not a set of training targets.
+- `warmup` initializes history and may supply eligible earlier context; it supplies neither training targets nor incident labels. Separately stored audit annotations never enter its state.
 - `reset_state` clears dynamic memory, historical counts and temporal caches while preserving fitted parameters and preprocessing.
 - `update_state` incorporates one observed timestamp group without parameter optimization. It supports warmup and frozen-checkpoint prefix replay.
 - `score_and_update` returns one finite scalar anomaly score per input event, in input order, and updates observed history according to the causal rules below.
@@ -199,7 +201,7 @@ e \mid \mathcal{H}_{r}^{\lt t},
 
 This is an observed-versus-generated compatibility score, not a calibrated attack probability. Other baselines retain their native scores, with any direction conversion recorded.
 
-No four-component score decomposition or automatic 11-category classification is required.
+The [16-combination taxonomy](03-Main.md#taxonomy-keep-all-16-combinations-available) is an analytical framework, not 16 supervised classes. Keep all combinations available unless a later defensible argument or evidence supports exclusions. Neither independent dimensions nor four interpretable score components are established; one scalar score remains required.
 
 For absent cross-relation context:
 
@@ -310,6 +312,8 @@ Relation-specific alert-budget results use the events selected under the shared 
 
 Daily top-K selection is retrospective end-of-day evaluation, not a claim of an online alert-release policy.
 
+Deterministic selection is primary for daily metrics and incident coverage. Expected random-tie yield is a separately labeled sensitivity check, defined in [03.2](03-2-Evaluation-and-Comparisons.md#daily-review-budget). It must not replace the primary selected event set. AP/AUROC retain shared-threshold ties. The existing evaluator and daily-metric bootstrap need M4 alignment with this rule; documentation approval does not establish implementation compliance.
+
 ### Incident coverage
 
 Report incident-level coverage separately from event-level Recall@K.
@@ -333,7 +337,7 @@ Store cross-seed summaries and paired temporal block-bootstrap results in a sepa
 - 95% percentile intervals and the bootstrap random seed.
 - Valid and undefined replicate counts and reasons.
 
-Follow the resampling and aggregation rules in 3.2. Resample aligned daily blocks for both models, recompute metrics from the sampled predictions, and retain repeated day occurrences as separate sampled days.
+Follow the resampling and aggregation rules in 3.2, using deterministic primary selections for daily-metric bootstrap comparisons. Resample aligned daily blocks for both models, recompute metrics from the sampled predictions, and retain repeated day occurrences as separate sampled days.
 
 Do not redraw undefined replicates until a desired number of valid results is obtained. Flag intervals as unreliable when fewer than 95% of replicates are valid.
 
@@ -360,6 +364,10 @@ Milliseconds per 1,000 events is an amortized processing measure, not per-event 
 
 Keep data-bearing artifacts local under Milestone 02's use decision.
 
+## Fixed pilot contract
+
+Use the original seven-day warmup and targets in `[2010-01-09 00:00:00, 2010-03-09 00:00:00)`, entirely inside global training. Split pilot targets 70/30 by event count at complete timestamp groups; fit pilot preprocessing on pilot training only and preserve separate full/pilot namespaces. The [M4 report](../data/04-1-Canonical-Data-Pipeline.md) records no pilot incident matches, so use a predeclared fixed training schedule for correctness/learning-mechanics/resource checks, not AP-based selection or detection claims. See [03.1](03-1-Task-and-Splits.md#7-small-development-pilot).
+
 ## Completion checks
 
 - [ ] Loader and detector adapters agree on column types, relation/action values and node mappings.
@@ -369,6 +377,7 @@ Keep data-bearing artifacts local under Milestone 02's use decision.
 - [ ] Checks verify score-before-update and equivalence between batched and sequential timestamp-group processing.
 - [ ] Synthetic mismatches never modify persistent observed history.
 - [ ] Checkpoint evaluation resets and rebuilds history under frozen parameters.
+- [ ] Integration rejects future/overlapping replay prefixes and timestamp-group boundary violations across calls.
 - [ ] Prediction coverage is complete, joins are correct and failed events invalidate primary comparisons.
 - [ ] Metric checks cover peaceful days, empty days, tied scores and undefined AP/AUROC cases.
 - [ ] Both CTDG models receive the same eligible histories and use the same primary scoring definition.

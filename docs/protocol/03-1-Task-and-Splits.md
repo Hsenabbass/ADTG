@@ -1,13 +1,15 @@
 # Issue 3.1 — Task definition, stream semantics, and chronological splits
 
-**Status:** Draft for team review | **Owner:** @akrabih | **Reviewer:** Unassigned  
-**Updated:** 29 October 2026 | **Issue:** [#22](https://github.com/Hsenabbass/ADTG/issues/22)
+**Status:** Protocol decisions agreed by project owner | **Owner:** @akrabih | **Reviewer:** Project owner
+**Updated:** 4 November 2026 | **Issue:** [#22](https://github.com/Hsenabbass/ADTG/issues/22)
 
 **Goal:** define which events receive anomaly scores, what information each score may use, and how we separate training, validation and testing.
 
-**Based on:** [Main Hypothesis](../research/01-2-Main-Hypothesis.md), [Paper Review](../research/01-1-Paper-Review.md), and [Data Feasibility](../data/02-Data-Feasibility.md). Dataset findings below come from Milestone 02. The warmup, split construction and pilot rules are proposed decisions in this draft; they have not yet been run on the raw logs.
+**Based on:** [Main Hypothesis](../research/01-2-Main-Hypothesis.md), [Paper Review](../research/01-1-Paper-Review.md), and [Data Feasibility](../data/02-Data-Feasibility.md). Dataset findings below come from Milestone 02. The warmup, split and exact pilot rules are agreed protocol decisions. The [M4 report](../data/04-1-Canonical-Data-Pipeline.md) records preparation results; this document defines the rules rather than certifying implementation.
 
 The scoring, supervision and evaluation choices are defined in [Section 3.2](03-2-Evaluation-and-Comparisons.md). Section 3.3 must implement the information boundary and replay rules defined here.
+
+Read [03-Main.md](03-Main.md) first for the complete milestone protocol; this file supplies task and split detail.
 
 ## 1. Task and normality assumptions
 
@@ -24,41 +26,43 @@ Our assumptions are:
 
 Milestone 02 found that every device event has a strictly earlier session event for the same user/computer. All 2,452 labeled device events follow a latest session action of Logon. Therefore, a missing-login rule does not test our intended contribution. Any gain must go beyond this near-universal pattern.
 
-### 1.1 Extended Anomaly Taxonomy (Literature & Interpretability)
+### 1.1 Full 16-combination taxonomy
 
-Continuous-Time Dynamic Graph (CTDG) literature, including the work discussed in the paper review, distinguishes structural, temporal and contextual aspects of anomalous events. We retain these dimensions as a conceptual vocabulary:
+**Decision:** Describe anomalies using four dimensions. Keep every combination available until we have a defensible reason to exclude one.
 
-- **Structural ($S$):** an unusual endpoint interaction or graph pattern.
-- **Temporal ($T$):** unusual timing or activity frequency relative to earlier history.
-- **Contextual ($C$):** an action or interaction that is unusual given the available attributes and historical context.
-- **Cross-relation ($R$):** an event that is incompatible with relevant earlier activity in the other relation family, even when it appears ordinary within its own relation.
+| Dimension | Meaning | Example to investigate |
+| --- | --- | --- |
+| Structural (`S`) | An unusual endpoint pairing or neighborhood pattern relative to earlier activity. | A user accesses an unexpected computer. |
+| Temporal (`T`) | Unusual timing, frequency or elapsed time. | An otherwise familiar action occurs at an unexpected time. |
+| Contextual (`C`) | Unusual action or attribute compatibility, given the entities and relevant context. | An action is unusual for the available role/context. |
+| Cross-relation (`R`) | Unusual alignment between an event and earlier activity of another relation. | A device action does not fit preceding session behavior. |
 
-The original project taxonomy contains five base groupings:
+Four flagged/unflagged dimensions give:
 
-- $T$ — Temporal
-- $C$ — Contextual
-- $T\text{-}C$ — Temporal-Contextual
-- $S\text{-}C$ — Structural-Contextual
-- $T\text{-}S\text{-}C$ — Temporal-Structural-Contextual
+```math
+2^4=16\text{ combinations: one empty combination and 15 nonempty combinations.}
+```
 
-It extends these with six cross-relation groupings:
+| Number of dimensions flagged | Combinations |
+| --- | --- |
+| None | `∅` |
+| One | `S`, `T`, `C`, `R` |
+| Two | `ST`, `SC`, `SR`, `TC`, `TR`, `CR` |
+| Three | `STC`, `STR`, `SCR`, `TCR` |
+| Four | `STCR` |
 
-- $R$
-- $T\text{-}R$
-- $C\text{-}R$
-- $T\text{-}C\text{-}R$
-- $S\text{-}C\text{-}R$
-- $T\text{-}S\text{-}C\text{-}R$
+**Why all 16?** The previous 11-group selection inherited exclusions based on structural abnormality implying contextual abnormality. We have not established that implication for CERT. An unusual user–computer pairing can still have familiar timing, action and attributes. We therefore keep `S`, `ST`, `SR` and `STR`, as well as the empty combination, instead of excluding them without justification.
 
-These **11 groupings are retained for conceptual discussion and qualitative analysis**, not as an exhaustive mathematical classification or 11 supervised prediction classes. An unseen user–computer edge can still have user-level, computer-level and attribute context. Therefore, we do not assume that structural novelty necessarily implies contextual abnormality, or that $S$ and $T\text{-}S$ are impossible.
+This is a framework for investigation, not proof that the dimensions are independent, all combinations occur, or all can be reliably distinguished. Cross-relation abnormality may overlap with contextual abnormality. `∅` means none of these dimensions is flagged under the chosen definitions; it does not mean proven benign. CERT's incident labels do not identify these combinations.
 
-Consistent with Section 3.2, the initial model returns **one scalar anomaly score per event**. Its event and cross-relation training losses do not automatically produce four separately identifiable anomaly scores. This protocol does not require a decomposed sum of structural, temporal, contextual and cross-relation scores or an automatic mapping to the 11 groupings.
+**Later we will examine whether a defensible argument or evidence supports excluding combinations.** Any exclusion must state the definitions, assumptions, reasoning or controlled evidence, and its scope. Convenience or absence from a small sample is insufficient. M5 should operationalize probes and check that intended changes preserve the other properties as far as possible; M6 should evaluate observed-event detection separately. Response to artificial probes alone does not validate a category or prove detection quality.
 
-For analyst interpretation, strictly earlier counts, elapsed times, endpoint novelty and cross-relation context availability may be reported as supporting diagnostics. These are contextual observations, not validated explanations of why the model assigned a particular score. Any future decomposition or automatic category assignment requires its own definitions and evaluation.
+The detector still returns one anomaly score. This taxonomy requires neither 16 output classes nor four independently interpretable score components.
+
 
 ## 2. Graph and scored population
 
-Use a directed temporal multigraph: **user → computer**. Repeated actions between the same endpoints remain separate events. User and computer identifiers belong to separate node types.
+In the generic event `e=(u,v,t,r,x)`, `u` and `v` mean source and destination. For this CERT mapping, use a directed temporal multigraph: **user → computer**, stored as `src_id` and `dst_id`. Keep these endpoints separate to preserve shared-computer and neighborhood structure; this is graph direction, not a physical network-flow claim. Repeated actions between the same endpoints remain separate events. User and computer identifiers belong to separate node types.
 
 | Relation family | Source | Action attribute | Full-stream events | Answer-key matches |
 |---|---|---|---:|---:|
@@ -141,7 +145,7 @@ Define the notation before using it:
 
 | Symbol | Meaning |
 |---|---|
-| $e=(u,v,r,t,x)$ | An observed event: user $u$, computer $v$, relation $r$, timestamp $t$, and allowed current attributes $x$. |
+| $e=(u,v,t,r,x)$ | An observed event: user $u$, computer $v$, relation $r$, timestamp $t$, and allowed current attributes $x$. |
 | $\mathcal{H}^{\lt t}$ | Observed events with timestamps strictly earlier than $t$. |
 | $\mathcal{H}^{\lt t}_r$ | Earlier history of the current event's relation family. |
 | $\mathcal{H}^{\lt t}_{\ne r}$ | Earlier history of the other relation family. |
@@ -185,7 +189,7 @@ Include all observed events in subsequent history, even if later matched to an i
 
 Artificial training mismatches must obey Section 3.2's timestamp, type and context-availability constraints and **never update observed history**. Donor histories and entities must be eligible at the target time. If a corruption changes the target timestamp, its history and derived features must be reconstructed for that timestamp; do not reuse a later state.
 
-Warmup events may supply eligible historical context but are not training targets.
+Warmup events may supply eligible historical context but are not training targets. They receive no incident labels and no contrast-training objective. Any annotations remain evaluator/audit-only; never select or assume a benign warmup using labels.
 
 ### Missing cross-relation history
 
@@ -230,7 +234,7 @@ Replaying validation builds historical state; it does not refit parameters on va
 
 ## 5. Global chronological splits
 
-**Proposed warmup:** the first seven calendar days, starting at midnight on the first observed date: **2 January 2010 00:00:00 ≤ time < 9 January 2010 00:00:00**. One week supplies initial weekday/weekend history without choosing a period from incident labels. It does not guarantee sufficient history for every user or a benign prefix.
+**Agreed warmup:** the first seven calendar days, starting at midnight on the first observed date: **2 January 2010 00:00:00 ≤ time < 9 January 2010 00:00:00**. One week supplies initial weekday/weekend history without choosing a period from incident labels. It does not guarantee sufficient history for every user or a benign prefix.
 
 Remove warmup from the target population, then divide the remaining **combined stream** into approximately **70% training, 15% validation and 15% test by event count**, preserving chronology. These percentages refer to events, not elapsed days, and are not calculated independently per user or relation.
 
@@ -260,25 +264,7 @@ Users and incident instances may span boundaries. This evaluates later events in
 
 ## 7. Small development pilot
 
-**Proposed pilot:** a contiguous two-month slice of the combined stream, retaining every observed user, computer and action within that slice. Do not randomly select 32 users: user subsampling removes shared-computer interactions and can reduce incident coverage.
+**Decision:** Fix pilot targets to **[9 January 2010 00:00:00, 9 March 2010 00:00:00)**: two calendar months beginning at warmup's end. Retain every observed user, computer, relation and action in that interval. It must fit wholly within global training. Divide targets approximately 70/30 into pilot training/validation by combined event count, moving the boundary forward to the end of its timestamp group. Reuse the original seven-day warmup and fit pilot preprocessing only on pilot training. Keep original event identities and separate full/pilot preprocessing and manifest namespaces.
 
-Retaining all users observed in the slice does not guarantee that all 2,000 full-collection users appear during those two months. Report actual active-user and active-computer counts.
-
-For a reproducible initial pilot:
-
-1. Use the earliest two calendar months after the seven-day warmup, provided this entire interval falls within the global training partition.
-2. Retain both relation families and all events in that interval.
-3. Split the pilot target events chronologically into approximately 70% pilot training and 30% pilot validation by combined event count, moving the boundary forward to the end of its timestamp group.
-4. Use the original seven-day warmup to initialize history. Fit preprocessing on pilot training only.
-5. Apply the same timestamp-group, label-separation and frozen-checkpoint replay rules as in the main protocol.
-
-If the proposed interval cannot fit within global training or produces an empty pilot partition, revise and record the pilot construction using timestamps and counts before model comparison. Do not use global test events or test labels.
-
-A two-month slice is not guaranteed to contain labeled incidents. Milestone 02 found no answer-key matches in the January–February selected events. The pilot evaluator must therefore report label coverage explicitly.
-
-If pilot validation lacks positive or background examples required for AP-based selection, use the pilot for pipeline correctness and runtime/memory measurements under a predeclared fixed training schedule. Do not report an undefined metric as detection evidence or search for a favorable slice using labels. Any expansion must follow a recorded chronological rule within the development data.
-
-Use the same pilot events and split across pilot models. Label all results as development evidence, not full-population performance.
-
-Record pilot counts and runtime/memory before expanding the development scale. The primary study remains the full two-relation population defined above.
+The [M4 preparation report](../data/04-1-Canonical-Data-Pipeline.md) records 225,251 pilot training targets and 96,521 pilot validation targets, with **zero incident matches in either**. These are reported preparation results, not detection results. Use this pilot for correctness, learning mechanics and resource checks under a predeclared fixed training schedule. Its validation AP/AUROC are undefined; do not use them for model selection or detection claims. Use the designated full validation partition for later label-informed selection. Do not search annotations for a more favorable pilot. If the interval cannot fit or creates an empty partition on a different preparation, stop and record a timestamp/count-based protocol revision before comparison.
 

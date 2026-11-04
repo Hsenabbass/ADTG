@@ -1,6 +1,6 @@
 # Milestone 3 — Main study protocol
 
-**Status:** Consolidated explanation for review. **Updated:** 4 November 2026.
+**Status:** Protocol decisions agreed by the project owner on 4 November 2026. Implementation and experimental verification remain separate.
 
 ## Goal and additions
 
@@ -12,7 +12,7 @@ M1 supplied the [provisional hypothesis](../research/01-2-Main-Hypothesis.md). M
 
 The proposed addition to the model is an **event–other-history compatibility objective**. For example, does a device Connect fit the preceding session activity? The main comparison gives both models the same information and changes whether this extra objective is used. Existing methods can already learn across relations; our mechanism's novelty and benefit remain unverified.
 
-This document combines [Task and Splits](03-1-Task-and-Splits.md), [Evaluation and Comparisons](03-2-Evaluation-and-Comparisons.md) and [Interface Specification](03-3-Interface-Spec.md). It restates their design without declaring a new approval or successful implementation. The milestone tracker says complete, while the source documents retain draft/review headers. Open choices and review points appear at the end.
+**Read this document first:** it is the self-contained M3 protocol. [Task and Splits](03-1-Task-and-Splits.md), [Evaluation and Comparisons](03-2-Evaluation-and-Comparisons.md) and [Interface Specification](03-3-Interface-Spec.md) retain supporting detail and follow the same decisions. Approval of the design does not establish novelty, correct implementation or detection benefit.
 
 ## 1. What we score
 
@@ -37,15 +37,48 @@ Identify an event by **`(relation_id, raw_id)`**. Match the answer key using sou
 - Do not label every event by an insider or every event within an incident interval as an attack.
 - Training and later history may contain incidents. Do not use labels to select a supposedly clean training period or remove suspicious history.
 
+### Taxonomy: keep all 16 combinations available
+
+**Decision:** Describe anomalies using four dimensions. Keep every combination available until we have a defensible reason to exclude one.
+
+| Dimension | Meaning | Example to investigate |
+| --- | --- | --- |
+| Structural (`S`) | An unusual endpoint pairing or neighborhood pattern relative to earlier activity. | A user accesses an unexpected computer. |
+| Temporal (`T`) | Unusual timing, frequency or elapsed time. | An otherwise familiar action occurs at an unexpected time. |
+| Contextual (`C`) | Unusual action or attribute compatibility, given the entities and relevant context. | An action is unusual for the available role/context. |
+| Cross-relation (`R`) | Unusual alignment between an event and earlier activity of another relation. | A device action does not fit preceding session behavior. |
+
+Four flagged/unflagged dimensions give:
+
+```math
+2^4=16\text{ combinations: one empty combination and 15 nonempty combinations.}
+```
+
+| Number of dimensions flagged | Combinations |
+| --- | --- |
+| None | `∅` |
+| One | `S`, `T`, `C`, `R` |
+| Two | `ST`, `SC`, `SR`, `TC`, `TR`, `CR` |
+| Three | `STC`, `STR`, `SCR`, `TCR` |
+| Four | `STCR` |
+
+**Why all 16?** The previous 11-group selection inherited exclusions based on structural abnormality implying contextual abnormality. We have not established that implication for CERT. An unusual user–computer pairing can still have familiar timing, action and attributes. We therefore keep `S`, `ST`, `SR` and `STR`, as well as the empty combination, instead of excluding them without justification.
+
+This is a framework for investigation, not proof that the dimensions are independent, all combinations occur, or all can be reliably distinguished. Cross-relation abnormality may overlap with contextual abnormality. `∅` means none of these dimensions is flagged under the chosen definitions; it does not mean proven benign. CERT's incident labels do not identify these combinations.
+
+**Later we will examine whether a defensible argument or evidence supports excluding combinations.** Any exclusion must state the definitions, assumptions, reasoning or controlled evidence, and its scope. Convenience or absence from a small sample is insufficient. M5 should operationalize probes and check that intended changes preserve the other properties as far as possible; M6 should evaluate observed-event detection separately. Response to artificial probes alone does not validate a category or prove detection quality.
+
+The detector still returns one anomaly score. This taxonomy requires neither 16 output classes nor four independently interpretable score components.
+
 ## 2. What the model receives
 
 Represent each event as:
 
 ```math
-e=(u,v,r,t,x).
+e=(u,v,t,r,x).
 ```
 
-Here, `u` is the user, `v` the computer, `r` the relation, `t` the timestamp, and `x` the allowed current attributes.
+In general, `u` and `v` are source and destination nodes. In this CERT mapping, `u` is a user (`src_id`) and `v` is a computer (`dst_id`); `t` is the timestamp, `r` the relation, and `x` the allowed current attributes. This graph direction describes an interaction, not necessarily physical network traffic. Keep both endpoints separate so shared computers, repeated pairs and neighborhoods remain available for structural learning. A pair-level feature may supplement these endpoints but does not replace them.
 
 **Decision:** Use the current action, source-calendar time, role/department from the December 2009 directory, and strictly earlier graph activity. This can describe usual computers and neighborhoods (structure), timing and frequency (time), attributes (context), and compatibility with another relation (cross-relation information).
 
@@ -130,13 +163,15 @@ Fit preprocessing on training only, then freeze it. Updating historical counts o
 
 ### Small development pilot
 
-Use the earliest two calendar months after warmup, wholly within global training, retaining every observed user, computer, relation and action in that slice. Record exact endpoints and actual active-entity counts; do not assume all 2,000 users appear. Divide pilot targets approximately 70/30 into pilot training/validation, keeping timestamp groups together. Reuse the original warmup and fit pilot preprocessing only on pilot training.
+**Decision:** Fix pilot targets to **[9 January 2010 00:00:00, 9 March 2010 00:00:00)**: two calendar months beginning at warmup's end. Retain every observed user, computer, relation and action in that interval. It must fit wholly within global training. Divide targets approximately 70/30 into pilot training/validation by combined event count, moving the boundary forward to the end of its timestamp group. Reuse the original seven-day warmup and fit pilot preprocessing only on pilot training. Keep original event identities and separate full/pilot preprocessing and manifest namespaces.
 
-If the interval cannot fit or creates an empty partition, record a revised timestamp/count-based construction before comparison. M2 found no matched observations in January–February. If pilot validation lacks positives or background, use a predeclared fixed training schedule for correctness/cost checks; AP-based model selection and detection claims must wait. Expand only by a recorded chronological rule within development data, without searching labels for a favorable slice.
+The [M4 preparation report](../data/04-1-Canonical-Data-Pipeline.md) records 225,251 pilot training targets and 96,521 pilot validation targets, with **zero incident matches in either**. These are reported preparation results, not detection results. Use this pilot for correctness, learning mechanics and resource checks under a predeclared fixed training schedule. Its validation AP/AUROC are undefined; do not use them for model selection or detection claims. Use the designated full validation partition for later label-informed selection. Do not search annotations for a more favorable pilot. If the interval cannot fit or creates an empty partition on a different preparation, stop and record a timestamp/count-based protocol revision before comparison.
 
 ## 5. How training works
 
 **Decision:** Train with observed/generated contrasts instead of CERT incident labels. This is self-supervised fitting. An observed example is a positive for that training task, not guaranteed benign; a generated negative may still be plausible.
+
+Warmup also receives no incident labels and has no contrast-training objective: it builds history only. Its annotations may exist separately for audit. Never assume or select a benign warmup using labels. Validation selection is label-informed even though parameter fitting is self-supervised.
 
 Use one shared compatibility output:
 
@@ -196,7 +231,7 @@ s_e=1-p_\theta(e\mid H).
 
 **Higher means more anomalous.** Compatibility `0.9` gives anomaly score `0.1`. Baselines retain their native scores with direction conversions recorded.
 
-Return one scalar per event. Structural, temporal, contextual and cross-relation dimensions describe possible patterns; the 11 conceptual groupings are not supervised classes or an exhaustive taxonomy. The losses do not establish four independent score components. Historical diagnostics may support inspection, but require separate validation before being called explanations.
+Return one scalar per event. The 16 taxonomy combinations guide investigation; they are not supervised classes. The losses do not establish four independent score components. Historical diagnostics may support inspection, but require separate validation before being called explanations.
 
 ## 6. How validation and final testing work
 
@@ -255,6 +290,16 @@ CERT incident labels are used only by the evaluator. Artificial mismatches are e
 ### Daily review budget
 
 **Decision:** Select up to **50 events per source-calendar day**, shared across both relations. This simulates retrospective end-of-day review, not immediate alert release. Rank by descending score, breaking ties by ascending `event_idx` under the written M3 protocol.
+
+**Deterministic selection is primary**, including daily event metrics, incident coverage and their applicable daily-metric bootstrap comparisons. This gives one reproducible selected event set. With many tied scores, the chronological tie-breaker can favor earlier events; report expected random-tie yield separately as a sensitivity check, never as a replacement for the primary selection.
+
+For that supporting check, let `n_>`/`p_>` count events/positives strictly above the cutoff and `n_=`/`p_=` those tied at it. Uniform random selection within the tie gives:
+
+```math
+E[a_d]=p_{>}+(k_d-n_{>})\frac{p_{=}}{n_{=}}.
+```
+
+This is expected yield, not an actual selected alert set. AP/AUROC continue to keep equal scores tied at shared thresholds.
 
 Let `n_d` be the day's event count, `a_d` selected answer-key matches and `p_d` all answer-key matches that day:
 
@@ -322,7 +367,7 @@ Record optimization time/epoch, warmup/prefix replay, validation and total tunin
 
 The separate annotation table contains `event_idx` (`int64`), `label` (`int8`), `incident_ids` and `scenario_ids` (lists of strings, empty for unmatched events). Retain incident-to-scenario mapping and multiple memberships.
 
-Labels/memberships never enter model batches. `raw_id`, `event_idx` and `split` are ordering/join/partition metadata, not predictive features. Preserve mappings locally and associate every artifact with a stream version and manifest.
+Labels/memberships never enter model batches. Adapter batches may carry `raw_id`, `event_idx` and `split` for ordering, joining and partition selection; the predictive feature matrix must exclude them. Endpoints remain available to graph logic, while their arbitrary numeric values are not continuous predictive features. Preserve mappings locally and associate every artifact with a stream version and manifest.
 
 All detector adapters expose:
 
@@ -363,10 +408,11 @@ The protocol fixes event scoring, information boundaries, loss forms, the scalar
 | Contrast generation | Entity remapping, availability/volume matching, contrast counts and shortcut checks. |
 | Training/search settings | `λ`, optimizer/schedule, patience, actual trial/compute budgets and seeds. |
 | Baseline settings | EdgeBank retention, MIDAS-R ticks/decay/sketches, tabular feature windows and disclosed adaptations. |
-| Pilot construction | Exact endpoints, split membership, coverage and any predefined chronological expansion. |
+| Taxonomy evidence (M5–M6) | Operational probes, preservation checks and any defensible argument/evidence for later exclusions. The full 16-combination framework is settled for now. |
 | Practical success | Minimum useful gain in AP/review yield relative to cost. |
-| Review consistency | Align source-document approval headers and record instructor approval of the proposed real-world constraint where required. |
-| Daily score ties | The M3 texts specify deterministic `event_idx` ties; the M4 evaluator reports random-tie expectation as primary. Agree and version any change before comparisons. This summary retains the written M3 rule. |
+| Course constraint approval | Record instructor approval of the proposed real-world constraint where required; project-owner agreement does not substitute for it. |
+
+The taxonomy framework, endpoints, scoring unit, information/label boundaries, chronology, metric definitions, interface, deterministic primary ties and exact pilot construction are resolved M3 decisions. M4 must align the existing evaluator and daily-metric bootstrap with deterministic primary selection; expected random-tie metrics remain supporting checks. It must also propagate the real manifest and verify replay boundaries. These are implementation obligations, not open protocol choices.
 
 The handoff to [M4](../../Plan/Milestones/04-Pipeline-and-Baselines.md) is a contract to implement and verify: exact source/label joins, split manifests, training-only preprocessing, missing-history behavior, chronological replay, complete predictions and hand-checkable metrics. Integration must reject future/overlapping prefixes and timestamp-group boundary violations. M4 evidence belongs in its implementation/run records; this document does not claim these checks have passed.
 
