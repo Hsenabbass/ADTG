@@ -1,0 +1,8 @@
+# Install from the repository root. Existing project requirements remain in place.
+numpy>=1.24,<3
+pandas>=2.0,<4
+pyarrow>=14,<27
+pytest>=7,<10
+# Optional only for the existing 4.2/4.3 integration tests:
+scikit-learn>=1.2,<2
+psutil>=5.9,<8

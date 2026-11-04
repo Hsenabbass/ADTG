@@ -74,3 +74,11 @@ runs/
 logs/
 *.parquet
 
+#  Issue 4.1 — Local data, generated outputs, and Python caches
+/local_data/
+/local_outputs/
+/data/raw/
+/data/processed/
+/manifests/split_manifest_v1.json
+__pycache__/
+.pytest_cache/
