@@ -39,9 +39,9 @@ Milestone 02 found that every device event has a strictly earlier session event 
 
 Four flagged/unflagged dimensions give:
 
-```math
+$$
 2^4=16\text{ combinations: one empty combination and 15 nonempty combinations.}
-```
+$$
 
 | Number of dimensions flagged | Combinations |
 | --- | --- |
@@ -154,15 +154,15 @@ Define the notation before using it:
 
 The permitted scoring form is:
 
-```math
-s_e = S_{\theta}\left(e \mid \mathcal{H}_{r}^{\lt t},\, \mathcal{H}_{\ne r}^{\lt t}\right)
-```
+$$
+s_e = S_{\theta}\left(e \mid \mathcal{H}_{r}^{\lt t},\, \mathcal{H}_{\neq r}^{\lt t}\right)
+$$
 
 For the CTDG models in Section 3.2, this is implemented through the shared compatibility output:
 
-```math
-s_e = 1 - p_{\theta}\left(e \mid \mathcal{H}_{r}^{\lt t},\, \mathcal{H}_{\ne r}^{\lt t}\right)
-```
+$$
+s_e = 1 - p_{\theta}\left(e \mid \mathcal{H}_{r}^{\lt t},\, \mathcal{H}_{\neq r}^{\lt t}\right)
+$$
 
 Here, $p_{\theta}$ is trained to distinguish observed events and contexts from generated mismatches. It is not a calibrated probability that an event is benign.
 

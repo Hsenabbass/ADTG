@@ -192,12 +192,12 @@ Every detector returns one primary scalar score per event, with larger values me
 
 The CTDG models use the shared score defined in 3.2:
 
-```math
+$$
 s_e = 1 - p_{\theta}\left(
 e \mid \mathcal{H}_{r}^{\lt t},
-\mathcal{H}_{\ne r}^{\lt t}
+\mathcal{H}_{\neq r}^{\lt t}
 \right)
-```
+$$
 
 This is an observed-versus-generated compatibility score, not a calibrated attack probability. Other baselines retain their native scores, with any direction conversion recorded.
 
