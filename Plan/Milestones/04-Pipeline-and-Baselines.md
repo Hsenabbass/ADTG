@@ -6,7 +6,7 @@
 
 **Needs:** Agreed [M3 protocol](../../docs/protocol/03-Main.md) | **Updated:** 7 November 2026
 
-**Next review:** After 4.1 checks, before 4.2; record reviewer and review date with each issue's evidence.
+**Next review:** 4.2 detector checks; 4.1 accepted on 7 November 2026 with teammate approval reported by project owner.
 
 **Goal:** turn M3's agreed rules into trustworthy, reproducible baseline results: **source records → prepared events/splits → classical baseline scores → checked results**.
 
@@ -34,7 +34,7 @@ Full definitions remain in [03-Main](../../docs/protocol/03-Main.md) and its sup
 
 | Issue | Existing work | Remaining responsibility | Evidence |
 |---|---|---|---|
-| **4.1 — Data pipeline** | Ingestion, joins, causal features, full/pilot splits, separate annotations, preprocessing, manifests and loaders. Full-data preparation reported; review pending. | Review/strengthen preparation and setup; verify actual outputs. | [Preparation report](../../docs/data/04-1-Canonical-Data-Pipeline.md), `src/data/`, `tests/test_data_pipeline.py`, [verification record](../../verification/issue41_verification.json). |
+| **4.1 — Data pipeline** | Ingestion, joins, causal features, full/pilot splits, separate annotations, preprocessing, manifests and loaders. Repaired full-data preparation/readback passed; teammate approval reported; accepted 7 November 2026. | Complete; preserve local source/prepared artifacts and evidence. | [Preparation report](../../docs/data/04-1-Canonical-Data-Pipeline.md), `src/data/`, `tests/test_data_pipeline.py`, [verification record](../../verification/issue41_verification.json). |
 | **4.2 — Detectors/baselines** | EdgeBank, adapted MIDAS-R, Isolation Forest, batching and prediction schemas; synthetic checks. | Enforce history boundaries across calls, check feature agreement and preserve failure rows. | [Baseline report](../../docs/baselines/04-2-Baselines-and-Detector-Contract.md), `src/models/`, `tests/test_baselines_causality.py`. |
 | **4.3 — Evaluation/resources** | Ranking/daily metrics, incident coverage, bootstrap, seed summaries and resource tracker; synthetic checks. | Align primary ties, validate complete inputs and correct resource records. | [Evaluation report](../../docs/baselines/04-3-Evaluation-and-Provenance.md), `src/eval/`, `tests/test_evaluator_synthetic.py`. |
 | **4.4 — Integration/reproduction** | Convenience runner/examples; raw-format fixture exercises baseline adapters. | Connect reviewed parts to the real manifest, preserve failures, run development baselines and reproduce independently. | `src/eval/runner.py`, [run guide](../../START_HERE.md); add a run report when performed. |
@@ -43,20 +43,20 @@ Earlier records called 4.2/4.3 complete. Their delivered work remains credited; 
 
 ### 4.1 — Start here: preparation and setup
 
-**Implementer:** Codex, building on @akrabih's delivery | **Reviewer:** Independent teammate to be named.
+**Implementer:** Codex, building on @akrabih's delivery | **Reviewer:** Project teammates, approval reported by project owner on 7 November 2026.
 
-- [ ] Review code/report against M3 before editing; distinguish confirmed data faults from faults owned by 4.2–4.4.
-- [ ] Verify headers, identities, duplicate rejection, exact label joins, multiple memberships, missing directory values and excluded fields.
-- [ ] Check six elapsed-time features/masks and declared count windows against direct-history calculations, including simultaneous events and exact window boundaries.
-- [ ] Verify full/pilot membership, timestamp boundaries, stable identities, independent training-only preprocessing, missing/unknown categories and raw feature units.
-- [ ] Check readback, checksums, manifest provenance and development/test access separation. Audit label summaries must not guide data selection.
-- [ ] Make setup describe the checked-out repository, verify compatible dependencies and record the environment used. Add restrictions only where evidence requires them.
-- [ ] Run data tests and add focused checks for confirmed gaps. Verify local full-data preparation when sources are available; otherwise record the missing input and keep real-data acceptance pending.
-- [ ] Update the preparation report with changes, commands, checks, limitations and review outcome. Keep data-bearing artifacts local.
+- [x] Review code/report against M3 before editing; distinguish confirmed data faults from faults owned by 4.2–4.4.
+- [x] Verify headers, identities, duplicate rejection, exact label joins, multiple memberships, missing directory values and excluded fields.
+- [x] Check six elapsed-time features/masks and declared count windows against direct-history calculations, including simultaneous events and exact window boundaries.
+- [x] Verify full/pilot membership, timestamp boundaries, stable identities, independent training-only preprocessing, missing/unknown categories and raw feature units.
+- [x] Check readback, checksums, manifest provenance and development/test access separation. Audit label summaries must not guide data selection.
+- [x] Make setup describe the checked-out repository, verify compatible dependencies and record the environment used. Add restrictions only where evidence requires them.
+- [x] Run data tests and add focused checks for confirmed gaps. Verify local full-data preparation when sources are available; otherwise record the missing input and keep real-data acceptance pending.
+- [x] Update the preparation report with changes, commands, checks, limitations and review outcome. Keep data-bearing artifacts local.
 
 **Accepted when:** preparation follows M3, checks support that claim, actual local artifacts can be verified, and a separate reviewer records acceptance. Do not rebuild detectors/evaluation in the data package.
 
-**Repair progress (7 November 2026):** Implemented shared partition/annotation checks for loaders and readback, count-feature validation, current protocol identity, declared count windows, narrower Git exclusions and unified dependency setup. Regression checks cover wrong paths before file access, incorrect contents despite matching checksums, custom windows, exact split boundaries and time-window edges. See the [4.1 repair record](../../docs/data/04-1-Canonical-Data-Pipeline.md#11--repair-record-7-november-2026) for results. Full-data revalidation and independent teammate review remain pending; no 4.1 sign-off yet. Work in 4.2–4.4 is unchanged.
+**Repair progress (7 November 2026):** Implemented shared partition/annotation checks for loaders and readback, count-feature validation, current protocol identity, declared count windows, narrower Git exclusions and unified dependency setup. Regression checks cover wrong paths before file access, incorrect contents despite matching checksums, custom windows, exact split boundaries and time-window edges. See the [4.1 repair record](../../docs/data/04-1-Canonical-Data-Pipeline.md#11--repair-record-7-november-2026) for results. Full-data revalidation and sampled independent feature checks passed; teammate approval was reported by the project owner. See the report and aggregate revalidation evidence. 4.1 is accepted. Work in 4.2–4.4 is unchanged.
 
 ### 4.2 — Detector behavior
 
@@ -110,4 +110,4 @@ M4 is **Done** only after all four issue acceptance checks, required development
 
 Handoff to M5: checked interfaces, causal detectors, one working runner, evaluator/resource records, development baseline artifacts and known limits. Handoff to M6: reusable tools/provenance rules; final evaluation remains pending.
 
-**Next action:** review/repair 4.1 only, starting with existing source, tests, setup and manifest checks. Log cross-component findings under their later issue; proceed in order and update evidence after each review. Instructor approval of the real-world constraint remains tracked by M3; implementation work does not grant it.
+**Next action:** review/repair 4.2 using the accepted 4.1 preparation. Log cross-component findings under their later issue; proceed in order and update evidence after each review. Instructor approval of the real-world constraint remains tracked by M3; implementation work does not grant it.

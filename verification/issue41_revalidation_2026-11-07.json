@@ -1,0 +1,71 @@
+{
+  "verified_on": "2026-11-07",
+  "protocol_version": "03-Main-2026-11-04",
+  "source_files_checked": 103,
+  "source_checksums_match": true,
+  "full_and_pilot_preparation_and_readback_passed": true,
+  "development_loader_alignment_passed": true,
+  "default_test_access_rejected": true,
+  "feature_oracle": {
+    "sampled_development_rows": 9,
+    "scopes": 6,
+    "elapsed_and_count_checks": 162,
+    "passed": true
+  },
+  "datasets": {
+    "full": {
+      "test": {
+        "events": 391206,
+        "positives": 470,
+        "start_inclusive": "2011-03-11 11:02:40",
+        "last_timestamp_inclusive": "2011-06-02 06:38:55"
+      },
+      "train": {
+        "events": 1825644,
+        "positives": 2016,
+        "start_inclusive": "2010-01-09 00:00:03",
+        "last_timestamp_inclusive": "2010-12-21 07:33:00"
+      },
+      "val": {
+        "events": 391196,
+        "positives": 814,
+        "start_inclusive": "2010-12-21 07:33:24",
+        "last_timestamp_inclusive": "2011-03-11 11:02:33"
+      },
+      "warmup": {
+        "events": 39008,
+        "positives": 0,
+        "start_inclusive": "2010-01-02 02:24:51",
+        "last_timestamp_inclusive": "2010-01-08 23:56:58"
+      }
+    },
+    "pilot": {
+      "train": {
+        "events": 225251,
+        "positives": 0,
+        "start_inclusive": "2010-01-09 00:00:03",
+        "last_timestamp_inclusive": "2010-02-18 16:15:00"
+      },
+      "val": {
+        "events": 96521,
+        "positives": 0,
+        "start_inclusive": "2010-02-18 16:15:09",
+        "last_timestamp_inclusive": "2010-03-08 23:56:37"
+      },
+      "warmup": {
+        "events": 39008,
+        "positives": 0,
+        "start_inclusive": "2010-01-02 02:24:51",
+        "last_timestamp_inclusive": "2010-01-08 23:56:58"
+      }
+    }
+  },
+  "environment": {
+    "python": "3.14.5",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "pyarrow": "26.0.1"
+  },
+  "teammate_approval": "Reported by project owner in chat; individual reviewer names not supplied",
+  "real_held_out_detection_run_performed": false
+}

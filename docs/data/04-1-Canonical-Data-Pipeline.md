@@ -1,12 +1,12 @@
 # 04.1 — Canonical data pipeline, scoped feature engineering, and split manifests
 
-**Issue:** #27 — [Canonical Data Pipeline](https://github.com/Hsenabbass/ADTG/issues/27)  
-**Milestone:** 04 — Shared pipeline and baselines  
-**Owner:** @akrabih | **Reviewer:** Unassigned  
-**Status:** Implemented and verified on the supplied complete session/device subset; team review pending  
-**Updated:** 3 November 2026
+**Issue:** #27 — [Canonical Data Pipeline](https://github.com/Hsenabbass/ADTG/issues/27)
+**Milestone:** 04 — Shared pipeline and baselines
+**Owner:** @akrabih (original delivery); Codex (repairs/revalidation) | **Reviewer:** Project teammates, approval reported by project owner
+**Status:** Complete — repaired pipeline verified on full local inputs; teammate approval reported
+**Updated:** 7 November 2026
 
-**Current review (7 November 2026):** Sections 1–10 and the original verification JSON describe the earlier delivery. [Section 11](#11--repair-record-7-november-2026) records the current 4.1 repairs separately. Full-data revalidation and independent review remain pending. Detector guards belong to 4.2; metric/resource fixes to 4.3; complete runner/provenance/reproduction to 4.4.
+**Current review (7 November 2026):** Sections 1–10 and the original verification JSON describe the earlier delivery. [Section 11](#11--repair-record-7-november-2026) records the current 4.1 repairs separately. Full-data revalidation passed and teammate approval was reported by the project owner on 7 November 2026. Detector guards belong to 4.2; metric/resource fixes to 4.3; complete runner/provenance/reproduction to 4.4.
 
 ## 1. Purpose and scope
 
@@ -180,7 +180,7 @@ These are disclosed integration tasks in existing components, not unrecorded cha
 - [x] Physically separate observed events and evaluator annotations.
 - [x] Generate the versioned split manifest and verify readback/membership.
 - [x] Add automated tests for ordering, first-event masks, train-only fitting, annotation separation and adapter compatibility.
-- [ ] Team review and sign-off.
+- [x] Team review and sign-off — approval reported by project owner on 7 November 2026; individual reviewer names not supplied.
 
 Run and installation instructions: [START_HERE.md](../../START_HERE.md) at the repository root. The root-relative path from this document is `../../START_HERE.md`.
 
@@ -201,4 +201,12 @@ Tests add rejection of wrong dataset/split paths before file reads, content erro
 
 **Clean setup:** created a separate temporary virtual environment and installed `requirements.txt` from scratch. The data suite completed with **36 passed**, including the adapter integration test, and `pip check` passed. Resolved versions: Python 3.14.5, NumPy 2.5.4, pandas 3.1.1, PyArrow 26.0.1, scikit-learn 1.9.1, SciPy 1.18.1, psutil 7.2.2 and pytest 9.2.0. This checks one fresh installation; it does not claim every allowed package combination or operating system was tested.
 
-**Pending:** repeat full CERT preparation/readback when the project owner supplies the local dataset path, then obtain independent teammate review. The counts and full-data checks in sections 2–8 and `verification/issue41_verification.json` describe the earlier delivery; they have not been rerun for this repair. No real held-out detection evaluation or new baseline experiment is performed here.
+**Full-data acceptance (7 November 2026):** Repeated the repaired pipeline against `/Users/hsen/Desktop/CERT r5.2/` with official counts enforced. All input/annotation checks and full/pilot Parquet readback passed. The results match the earlier counts: 2,647,054 events and 3,300 distinct incident observations; full warmup/train/validation/test counts 39,008 / 1,825,644 / 391,196 / 391,206. Pilot train/validation counts remain 225,251 / 96,521 with no positives. Source checksums still match all 103 manifest inputs. A separate direct-history calculation passed 162 elapsed/count checks across nine sampled development events and all six scopes; development event/annotation alignment and default test-access rejection also passed. See [aggregate revalidation evidence](../../verification/issue41_revalidation_2026-11-07.json).
+
+Original inputs remain in their folder, unchanged. Generated artifacts are grouped in its single `prepared_m4_41_v2/` subfolder, containing only `manifests/`, `mappings/`, `preprocessing/`, `development/` and `holdout/`. The manifest and data-bearing outputs stay local. Reproduce with:
+
+```sh
+python -m src.data.pipeline --input-root "/Users/hsen/Desktop/CERT r5.2" --output-root "/Users/hsen/Desktop/CERT r5.2/prepared_m4_41_v2"
+```
+
+That output now exists; verify it with `verify_prepared` rather than overwriting it. Use a new output directory only for a deliberate new preparation. Teammate approval was reported by the project owner in chat; no individual names or independent reproduction by a named reviewer are claimed. Issue 4.1 is accepted. M4 itself remains active; 4.2 is next. Held-out files were checked for preparation/integrity only: no real held-out detection evaluation or new baseline experiment was performed.
