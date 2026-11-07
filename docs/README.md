@@ -1,9 +1,14 @@
 # Working documents
 
-For M4, start with the [main milestone report](milestones/04-Pipeline-and-Baselines.md): it explains the goal, each issue, methods, formulas, results and pending acceptance in simple language. Open the linked issue reports when you need technical detail. Future milestone documentation follows the [standing documentation standard](DOCUMENTATION.md).
+Start with one main team report per milestone. Each explains the goal, issue summaries, methods, important formulas, findings, limits and handoff in simple language. Open its linked issue files for technical detail.
 
-Store findings here and link them from the relevant milestone plan. The [research folder](research/README.md) holds the approved comparison and hypothesis; [data feasibility](data/02-Data-Feasibility.md) records the r5.2 selection, verified contents, labels, storage and graph mapping; the [protocol folder](protocol/README.md) defines the task formulation, supervision objectives, baselines, and evaluation protocol for milestone 03. The agreed local-use scope and older-license caveat are recorded there. Issues in milestones 01–02 are closed; final milestone closure awaits teammate review, including the new [FusionITD note](research/01-1-Paper-Review.md#fusionitd).
+| Milestone | Main team reference |
+|---|---|
+| M1 — Research foundations | [Research foundations and hypothesis](milestones/01-Research-Foundations.md) |
+| M2 — Data feasibility | [CERT data feasibility and selection](milestones/02-Data-Feasibility.md) |
+| M3 — Study design | [Main study protocol](protocol/03-Main.md) — existing authoritative report, reused in place |
+| M4 — Pipeline and baselines | [Pipeline and baselines](milestones/04-Pipeline-and-Baselines.md) |
 
-Create more subject folders only when there is a document to put in them. Keep source links and review status with substantive findings rather than copying those findings into the plan.
+The [documentation standard](DOCUMENTATION.md) defines this format. `Plan/` tracks work and acceptance; `docs/` holds findings. M1/M2 issues are closed but final milestone review remains pending, including the FusionITD addition. M3 decisions are agreed. M4 implementation/development runs are verified; independent reproduction and reviews remain pending.
 
-[M4 integration and runs](baselines/04-4-Integration-and-Runs.md) records the fixed development configurations, saved-result checks and baseline results. Detailed predictions/checkpoints remain local; independent teammate reproduction and review remain the M4 acceptance step.
+Detailed files live in [research](research/README.md), `data/`, [protocol](protocol/README.md) and `baselines/`. Keep each issue's evidence in one report. Source PDFs and machine-readable verification records support those reports. Raw/prepared data, predictions and checkpoints remain local under M2's recorded use scope.

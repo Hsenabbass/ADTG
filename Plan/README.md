@@ -40,7 +40,7 @@ M5 focuses on one encoder and the required proposed/reference variants and contr
 | [07](Milestones/07-Analysis-and-Extensions.md) | Analysis and extension decisions | Results from 06 | Waiting |
 | [08](Milestones/08-Report-and-Release.md) | Report, reproduction, and presentation | Final evidence from 07; draft throughout | Waiting |
 
-**Milestone 02 use condition:** CERT stays on local PCs for research under CMU's current [CC BY 4.0 listing](https://api.figshare.com/v2/articles/12841247). The older bundled agreement has not been confirmed superseded; retain notices and revisit terms before data uploads/distribution or a change of use. See the [recorded decision](../docs/data/02-Data-Feasibility.md#source-access-and-credibility).
+**Milestone 02 use condition:** CERT stays on local PCs for research under CMU's current [CC BY 4.0 listing](https://api.figshare.com/v2/articles/12841247). The older bundled agreement has not been confirmed superseded; retain notices and revisit terms before data uploads/distribution or a change of use. See the [recorded decision](../docs/data/02-2-Access-and-Selection.md#source-access-and-credibility).
 
 ## Working as a team of three
 
@@ -52,7 +52,7 @@ M5 focuses on one encoder and the required proposed/reference variants and contr
 
 ## Scope and maintenance
 
-Follow the [milestone documentation standard](../docs/DOCUMENTATION.md): maintain one detailed issue file per issue and one plain-language milestone report outside `Plan/`, linked from its plan. The [M4 report](../docs/milestones/04-Pipeline-and-Baselines.md) is the team's main review reference for the current milestone.
+Follow the [milestone documentation standard](../docs/DOCUMENTATION.md): maintain one detailed issue file per issue and one plain-language milestone report outside `Plan/`, linked from its plan. The [documentation index](../docs/README.md) links the main team reports for M1–M4.
 
 Aim for promising, reproducible comparisons that isolate cross-relation learning's value and costs. Report negative and inconclusive results honestly. Additional relation types, robust memory, calibration/false-alert control, and further datasets/domains are stretch goals after a stable version 1. Add an extension only with a question, resource budget, and evaluation plan.
 

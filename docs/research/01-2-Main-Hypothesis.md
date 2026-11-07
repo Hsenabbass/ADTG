@@ -1,5 +1,8 @@
 # Issue 1.2 — Main hypothesis
 
+**Team overview:** [Main M1 report](../milestones/01-Research-Foundations.md).
+
+
 **Status:** Complete — team reviewed and approved, as reported on 25 October 2026. **Updated:** 25 October 2026.
 
 Based on the approved [comparison](01-1-Paper-Review.md) and [project direction](../../Plan/README.md). The mechanism and novelty remain provisional.

@@ -2,11 +2,25 @@
 
 **Status:** Protocol decisions agreed by the project owner on 4 November 2026. Implementation and experimental verification remain separate.
 
+**Documentation updated:** 7 November 2026. This existing protocol is also the **main M3 team report**; there is no second M3 report in `docs/milestones/`. The agreed study rules below are unchanged.
+
+## Issue summaries and review outcome
+
+| Issue | What it established | Detailed reference |
+|---|---|---|
+| 3.1 — Task and splits | Score individual session/device actions from strictly earlier history; use chronological partitions and frozen-parameter replay. Keep all 16 taxonomy combinations available. | [Task and splits](03-1-Task-and-Splits.md) |
+| 3.2 — Training and evaluation | Use a shared compatibility score and event/cross-history objectives, matched comparisons, pooled AP, a shared daily review budget and paired uncertainty tools. | [Evaluation and comparisons](03-2-Evaluation-and-Comparisons.md) |
+| 3.3 — Shared interface | Separate events from labels, define features/masks and the detector lifecycle, and preserve complete predictions and provenance. | [Interface specification](03-3-Interface-Spec.md) |
+
+The project owner agreed these protocol decisions on 4 November 2026; M3 is complete as a design milestone. Its result is an experimental contract, not measured model improvement or a successful implementation. Individual independent reviewer names are not recorded in the plan. Instructor approval of the course constraint remains a separate open item, as listed in section 11.
+
+**Evidence and verification scope:** the protocol uses the approved M1 hypothesis and M2 source/label findings. No training run or implementation test is certified by this document. M4's [main report](../milestones/04-Pipeline-and-Baselines.md) records the later implementation, actual runs and remaining acceptance; those results do not change M3's decisions. Sections 1–10 explain the method and important formulas; section 11 distinguishes later choices from settled rules.
+
 ## Goal and additions
 
 **Research question:** Does explicitly learning dependencies between relation types improve event-level anomaly detection, alongside structural, temporal and contextual information?
 
-M1 supplied the [provisional hypothesis](../research/01-2-Main-Hypothesis.md). M2 [selected and verified CERT r5.2](../data/02-Data-Feasibility.md), initially using session and removable-device events. M2 established feasibility; its compact storage example was not the final experiment dataset.
+M1 supplied the [provisional hypothesis](../research/01-2-Main-Hypothesis.md). M2 [selected and verified CERT r5.2](../milestones/02-Data-Feasibility.md), initially using session and removable-device events. M2 established feasibility; its compact storage example was not the final experiment dataset.
 
 **M3 adds the experimental rules:** which events receive scores, which information is available, how training and testing are separated, what comparisons isolate our contribution, how results are measured, and how implementations exchange data.
 

@@ -5,7 +5,7 @@
 
 **Goal:** define which events receive anomaly scores, what information each score may use, and how we separate training, validation and testing.
 
-**Based on:** [Main Hypothesis](../research/01-2-Main-Hypothesis.md), [Paper Review](../research/01-1-Paper-Review.md), and [Data Feasibility](../data/02-Data-Feasibility.md). Dataset findings below come from Milestone 02. The warmup, split and exact pilot rules are agreed protocol decisions. The [M4 report](../data/04-1-Canonical-Data-Pipeline.md) records preparation results; this document defines the rules rather than certifying implementation.
+**Based on:** [Main Hypothesis](../research/01-2-Main-Hypothesis.md), [Paper Review](../research/01-1-Paper-Review.md), and [Data Feasibility](../milestones/02-Data-Feasibility.md). Dataset findings below come from Milestone 02. The warmup, split and exact pilot rules are agreed protocol decisions. The [M4 report](../data/04-1-Canonical-Data-Pipeline.md) records preparation results; this document defines the rules rather than certifying implementation.
 
 The scoring, supervision and evaluation choices are defined in [Section 3.2](03-2-Evaluation-and-Comparisons.md). Section 3.3 must implement the information boundary and replay rules defined here.
 
@@ -70,7 +70,7 @@ In the generic event `e=(u,v,t,r,x)`, `u` and `v` mean source and destination. F
 | `DEVICE_EVENT` | `device.csv` | Connect / Disconnect | 836,984 | 2,452 |
 | **Total** | Both streams | Four actions | **2,647,054** | **3,300** |
 
-These are whole-collection counts from [Milestone 02](../data/02-Data-Feasibility.md#contents-and-event-counts), not split counts. The selected streams cover 2,000 users and 2,004 computers; only 447 users have device events.
+These are whole-collection counts from [Milestone 02](../data/02-1-Contents-and-Graph-Mapping.md#contents-and-event-counts), not split counts. The selected streams cover 2,000 users and 2,004 computers; only 447 users have device events.
 
 **Score both relation families.** Every event after warmup is a scoring target, including Logoff, Disconnect and events involving newly encountered nodes. Training scores support the loss; reported detection results use validation or test events. Warmup events only initialize history. Do not balance the evaluation set by dropping background events.
 
@@ -252,7 +252,7 @@ Do not select a supposedly clean training interval using the answer key. Milesto
 
 ## 6. Reserve the test set
 
-Create and version the split manifest before model-guided exploration. It must record input checksums, protocol version, ordering rules, warmup range, boundary timestamps, exact partition counts and event membership. Keep raw data, membership files and label tables local under the [agreed data-use scope](../data/02-Data-Feasibility.md#source-access-and-credibility).
+Create and version the split manifest before model-guided exploration. It must record input checksums, protocol version, ordering rules, warmup range, boundary timestamps, exact partition counts and event membership. Keep raw data, membership files and label tables local under the [agreed data-use scope](../data/02-2-Access-and-Selection.md#source-access-and-credibility).
 
 Development scripts load only warmup, training and validation events. The validation evaluator accesses their separate annotation table. Separate test events and test labels from normal development inputs. A preparation check may validate test schema, membership and checksums; it must not guide feature or model choices from test behavior or labels.
 

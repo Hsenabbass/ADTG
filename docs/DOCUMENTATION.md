@@ -1,6 +1,6 @@
 # Milestone documentation standard
 
-This is the team's standing format for M4 and every future milestone. It applies to human authors and coding agents. Use simple, direct language and explain unfamiliar terms when they first appear.
+This is the team's standing format for every milestone. It applies to human authors and coding agents. Use simple, direct language and explain unfamiliar terms when they first appear.
 
 ## Three documents with different jobs
 
@@ -11,6 +11,8 @@ This is the team's standing format for M4 and every future milestone. It applies
 | One milestone report in `docs/milestones/` | Give the team one main human reference. | A self-contained, plain-language account of what the milestone established, with an issue summary, important methods/formulas/results, evidence, limits and handoff. Link to issue files for further detail. |
 
 Keep existing issue-file locations when they already work. For new files use `NN-I-Short-Title.md` for issues and `NN-Short-Title.md` for the milestone report. Do not create a second report for the same issue or move files only to make the folders look uniform. Supporting function dictionaries and machine-readable verification records remain supporting material.
+
+**Existing main-report exception:** M3's approved `docs/protocol/03-Main.md` already serves as its main report and authoritative study protocol. Keep that one file in place and link to it from the index; do not add a parallel M3 summary in `docs/milestones/`. M1, M2 and M4 use `docs/milestones/`. Source/code inspection prose belongs in the relevant issue file; JSON evidence and original papers are supporting evidence, not redundant reports.
 
 ## Detailed issue file
 
@@ -38,4 +40,4 @@ Whenever an issue changes a result, method or milestone status, update its detai
 
 Before finishing documentation work, check local links, formulas against the current method, result values against saved evidence, and review/status claims against recorded approval. Documentation-only edits need link and consistency checks, not another model-training run.
 
-Adopt this structure for M4 now and future milestones as they begin. Earlier milestones do not need a retrospective rewrite unless the team requests it.
+M1–M4 follow this structure. Apply it automatically to later milestones as they begin. Prefer updating an existing canonical document over adding another overview. Plans organize work; milestone reports explain outcomes; issue reports preserve details. Brief summaries and links across these levels are useful, but repeated full technical sections are not.

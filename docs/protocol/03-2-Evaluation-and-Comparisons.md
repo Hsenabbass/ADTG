@@ -5,7 +5,7 @@
 
 **Goal:** Define the self-supervised training objectives, comparison controls, anomaly score and evaluation protocol.
 
-**Based on:** [Main Hypothesis](../research/01-2-Main-Hypothesis.md), [Paper Review](../research/01-1-Paper-Review.md), [Data Feasibility](../data/02-Data-Feasibility.md), and [Task and Splits](03-1-Task-and-Splits.md).
+**Based on:** [Main Hypothesis](../research/01-2-Main-Hypothesis.md), [Paper Review](../research/01-1-Paper-Review.md), [Data Feasibility](../milestones/02-Data-Feasibility.md), and [Task and Splits](03-1-Task-and-Splits.md).
 
 ---
 

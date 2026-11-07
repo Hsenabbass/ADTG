@@ -4,7 +4,7 @@
 
 **Goal:** Define the canonical event stream schema, detector scoring and update interface, and output artifact formats for predictions and evaluation metrics across baselines and graph models.
 
-**Based on:** [Data Feasibility](../data/02-Data-Feasibility.md), [Task and Splits](03-1-Task-and-Splits.md), and [Evaluation and Comparisons](03-2-Evaluation-and-Comparisons.md).
+**Based on:** [Data Feasibility](../milestones/02-Data-Feasibility.md), [Task and Splits](03-1-Task-and-Splits.md), and [Evaluation and Comparisons](03-2-Evaluation-and-Comparisons.md).
 
 Read [03-Main.md](03-Main.md) first for the complete milestone protocol; this file supplies schema and lifecycle detail.
 
