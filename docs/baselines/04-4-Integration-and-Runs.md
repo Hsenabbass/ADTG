@@ -1,18 +1,26 @@
-# 04.4 — Integrated development runs
+# 4.4 — Integrated development runs and saved evidence
 
-**Team overview:** [Main M4 report](../milestones/04-Pipeline-and-Baselines.md). This file retains the detailed issue evidence.
+[Main M4 report](../milestones/04-Pipeline-and-Baselines.md) · [Issue #30](https://github.com/Hsenabbass/ADTG/issues/30)
 
-**Updated:** 7 November 2026 | **Status:** Complete for M4; implementation/runs verified and teammate reviews approved, as reported by the project owner on 7 November 2026. Cross-machine reproduction is deferred to M8.
+**Status:** Complete/accepted for M4; teammate approval reported by project owner, 7 November 2026. Individual reviewer names were not supplied; another-machine reproduction remains M8 work. **Updated:** 7 November 2026.
 
-## Scope and entry point
+## Goal and route
 
-Use `python -m src.eval.experiments --prepared-root "<prepared directory>" --output-root "<new runs directory>"` with the environment from `requirements.txt`. Original CSVs stay in the dataset folder. Store outputs in `prepared_m4_41_v2/runs/m4_v1/` so generated files remain grouped. Existing run roots are never overwritten.
+Connect the prepared data, causal baseline adapters and evaluator into **one traceable development experiment**. Read: fixed run plan → preflight population checks → fit/frozen replay/score → save and verify results → reproduce later on another machine.
 
-The entry point loads only warmup, training and validation. It runs the fixed pilot first, then full validation, then repeats full EdgeBank in a fresh process. It never scores the real held-out test. The pilot has no positives and is for correctness/resources; AP/AUROC must remain undefined.
+M4 records working execution and fixed-setting measurements, not tuned performance ceilings or neural/test evidence. Original sources remain untouched and generated artifacts stay grouped locally.
 
-## Fixed plan before results
+## Step 1 — Run the declared configuration matrix
 
-There is **one configuration per method and no parameter search**. Trial budget: one configuration, with the same 7,200-second cap per run; stochastic repetitions are not extra tuning trials. EdgeBank uses one seed because it is deterministic; MIDAS-R sketches and Isolation Forest use seeds 42, 43, 44. Pilot mechanics runs use seed 42. Batch size is 500 and Isolation Forest uses one job.
+With the requirements.txt environment, use:
+
+```sh
+python -m src.eval.experiments --prepared-root "<prepared directory>" --output-root "<new runs directory>"
+```
+
+Use a fresh output directory; existing roots are not overwritten. Recorded outputs are under `prepared_m4_41_v2/runs/m4_v1/`. The entry point exposes only warmup/training/validation: pilot first, then full validation, then a fresh-process full EdgeBank repeat. No real-test option or test scoring. Pilot has no positives, so AP/AUROC stay undefined and support no selection claim.
+
+Predeclared budget: **one configuration per method, no search, 7,200 seconds per worker**, batch target 500 with complete groups. Stochastic seeds 42/43/44, deterministic EdgeBank once at 42; pilot mechanics uses 42. Forest uses one job.
 
 | Method | Settings |
 |---|---|
@@ -20,41 +28,27 @@ There is **one configuration per method and no parameter search**. Trial budget:
 | MIDAS-R | 2 sketch rows, 2,719 buckets, 60-second ticks, decay 0.5; documented causal adaptation. |
 | Isolation Forest | 150 trees, `max_samples=auto`, `contamination=auto`, one-hot encoding, zero missing-elapsed imputation plus masks, 1h/24h causal counts. |
 
-These are declared M4 development baselines, not claims of optimal settings. Their purpose is to check the complete pipeline, costs, artifact integrity and evaluation on real development data. M6.1 must declare fair search spaces/budgets for **all three** baselines; M6.2 tunes/selects them on full validation alongside learned models. M4 results are retained as starting configurations, not final tuned comparisons or performance ceilings. M5/M6 must preserve split/input rules and match/disclose tuning budgets before comparisons; any new search needs a new recorded budget and validation-only selection. Shared data-preparation cost, loading, fitting, replay, inference, checkpoint writing and evaluation are recorded separately.
+Three pilots + seven full validation fits/runs + one EdgeBank repeat = 11 workers. Stochastic repeats measure variability, not tuning trials. M6 must fairly tune all three baselines alongside learned comparisons with declared budgets that account for this previous exposure. Do not treat fixed settings as optimal or a final freeze.
 
-## Integration checks and failure behavior
+## Step 2 — Validate identities and replay prefixes before fitting
 
-- All replay partitions are checked before fitting: nonempty correct split, increasing complete identities beginning at zero, strict timestamp separation and adjacency across parts. Manifest-backed runs additionally check the actual manifest SHA-256, full/pilot namespace, counts, membership digests and time bounds. Annotations must carry the same preparation identity. Loader frames retain that identity in `attrs`; bare low-level synthetic frames can still be used for tests, but are labelled `manifest_verified=False` and are not production evidence.
-- Validation replay is warmup + training. Test replay is supported only for restored checkpoints with `fit_detector=False` and an explicit validation prefix. The real experiment entry point exposes no test option; the final lifecycle is tested on artificial fixtures only.
-- Runtime fitting/replay/scoring failures preserve all target rows. Earlier successful chunks remain; unknown/failed targets have null scores and reasons. Summaries mark failed runs invalid and leave primary metrics undefined. Invalid input fails preflight before fitting; callers must correct it rather than retrying a partially updated detector. Timeouts preserve invalid target artifacts too. A failed worker stops the experiment plan.
-- Successful runs save predictions, evaluation/provenance, a reset fitted-model checkpoint and checksums. Summaries aggregate seeds without averaging scores. The fresh-process repeat checks prediction equality; it does not replace independent teammate reproduction.
+Check each partition is nonempty, correctly labeled, increasing and complete, beginning at the expected zero-based identity; enforce chronological separation and adjacency across parts. Production runs verify the actual manifest SHA256, full/pilot namespace, counts, membership digests and time bounds. Annotation preparation identity must match; loaders preserve it in frame attrs. Bare synthetic frames are allowed for tests but marked manifest_verified=False, not production evidence.
 
-## Isolation Forest execution
+Validation prefix is warmup+training. Final-test plumbing accepts restored checkpoints only with fit_detector=False and explicit validation prefix; M4 checked that path with artificial fixtures only. Reject future/equal/overlapping/missing prefixes or mixed preparations before fitting. Correct invalid input rather than reusing a partially updated detector.
 
-The frozen forest now scores a computational batch once after causal features have been constructed timestamp group by timestamp group. Its tree predictions read only those features, not the subsequently updated history. Replay commits timestamp arrays directly. Fitting may reuse 4.1's checked training features; scoring computes elapsed times, masks and counts from live replay history, so scoring timing includes causal feature work. Dynamic/cached fitting, reset/replay and batch-size checks protect equivalence. No model information, score definition or split is changed by these execution improvements.
+## Step 3 — Fit, rebuild state and score complete groups
 
-## Evidence and completion
+Fit on training where applicable, freeze parameters/preprocessing, reset and replay the full prefix, then score validation chronologically. Whole timestamp groups read earlier state before observed commits. Example: two actions at 09:00 cannot influence each other's score even when one computational batch holds both.
 
-Integration regressions cover future/equal/overlapping/missing replay, mixed namespaces, real manifest propagation, fit/replay/scoring/nonfinite failures, timeout artifacts and restored-checkpoint test replay on fixtures. Initial full suite: **115 passed**. Full-data results are recorded below after the fixed plan completed.
+Forest execution computes causal features group by group then predicts the computational batch once; frozen trees read only those features, not later updated state. Prefix replay commits chronological arrays. Checked cached training features may be reused for fitting; live scoring includes feature construction. Dynamic/cached fitting, reset/replay and batch-size checks protected score equivalence. This changes cost, not information or the model definition.
 
-Completed: pilot/full runs, saved-result verification and teammate review approval reported by the project owner on 7 November 2026. The owner moved cross-machine reproduction to M8, so it is not an M4 acceptance requirement. No cross-machine reproduction is claimed.
+Runtime fit/replay/scoring failures and timeouts retain all target rows: earlier successful chunks remain, failed/unknown rows get null score/reason. Mark the run invalid and primary metrics undefined. A failed worker stops the plan; never hide failed events or overwrite them with an unlabeled retry.
 
-## Independent teammate reproduction — M8
+## Step 4 — Save results, then check the saved artifacts
 
-This recipe is retained for the M8 reproduction task, not required before M5. M8 should reproduce a frozen final main result and a representative baseline on another machine, updating this development-run recipe as needed. Use the same code revision/package versions and each member's local prepared dataset. To repeat just EdgeBank in a new directory:
+Successful runs save predictions, evaluator/provenance/resources, a reset fitted-model checkpoint and hashes. Summaries retain seed-specific metrics and aggregate them without averaging scores. Costs separate preparation/loading/fit/replay/scoring/checkpoint write/evaluation. The fresh-process repeat tests repetition, not independent teammate portability.
 
-```sh
-python -m src.eval.experiments --worker --prepared-root "<prepared>" --output-root "<new repeat directory>" --dataset full --model edgebank --seed 42
-```
-
-Compare source checksums and split membership digests first, then prediction identities/statuses/scores and evaluation metrics (tolerance 1e-12). Separately prepared manifest hashes can differ because they record environment and preparation time; each run must retain its own actual manifest hash. Timing/memory need not be identical on another machine. Record the teammate, command, environment, comparison outcome and date before M8 sign-off. Checkpoints stay local and should only be loaded from trusted project outputs.
-
-Future M6 tuning budgets must account for the M4 development configurations already tried. A new validation-only search requires a new declared budget and fair limits; none of these M4 results are held-out research evidence.
-
-
-## Completed development results — 7 November 2026
-
-All 11 planned worker runs passed: 3 pilot runs, 7 main full-validation runs and a fresh-process EdgeBank repeat. Each full run scores all **391,196 validation events** (814 incident observations; prevalence **0.002081**), after the 39,008-event warmup and 1,825,644-event training partition. Source code revision: `7327406`. The final test suite passed **116 tests**.
+**Recorded completed population:** 391,196 validation events, 814 matches, prevalence 0.002081, after 39,008 warmup and 1,825,644 training events. Run revision `7327406`. Final suite 116 passes; initial integration suite 115 passes. These are historical results, not tests executed by this readability edit.
 
 | Method | Seeds | Pooled AP | AUROC | Micro Precision@50 | Micro Recall@50 | Incident coverage |
 |---|---|---:|---:|---:|---:|---:|
@@ -62,7 +56,7 @@ All 11 planned worker runs passed: 3 pilot runs, 7 main full-validation runs and
 | midas_r | 42, 43, 44 | 0.004989 ± 0.002199 | 0.514723 ± 0.008540 | 0.006914 ± 0.001283 | 0.034398 ± 0.006383 | 0.300000 ± 0.025000 |
 | iforest | 42, 43, 44 | 0.003726 ± 0.000284 | 0.736238 ± 0.019277 | 0.000576 ± 0.000377 | 0.002867 ± 0.001877 | 0.050000 ± 0.025000 |
 
-Values are fractions, not percentages. Stochastic entries show mean ± sample standard deviation across three seeds, not confidence intervals. EdgeBank uses one deterministic run; its repeat is a reproducibility check, not an extra seed. No model was selected or tuned from these results.
+Fractions, not percentages; stochastic ± is three-seed sample SD, not a confidence interval. The deterministic repeat is not another seed. No model was selected or tuned from these outcomes.
 
 | Method | Fit wall time, seconds | Prefix replay, seconds | Scoring, ms/1,000 events | Sampled peak RSS, MB |
 |---|---:|---:|---:|---:|
@@ -70,10 +64,22 @@ Values are fractions, not percentages. Stochastic entries show mean ± sample st
 | midas_r | N/A (no parameter fitting) | 91.48 | 99.10 | 2086.3 |
 | iforest | 5.84 | 3.63 | 81.12 | 5665.0 |
 
-Costs are observed CPU measurements on the recorded environment, averaged over the listed main runs. Fit wall time includes preprocessing/internal replay; it is not pure optimization time. Initial loading, shared data preparation and checkpoint-writing costs are stored separately. RSS is sampled at 10 ms and can miss brief spikes. Final metadata-refresh serialization is excluded. Do not treat these implementation timings as hardware-independent method rankings.
+These are recorded CPU averages, not hardware-independent rankings. Forest fit includes preprocessing/internal replay, not pure optimization. Preparation/loading/checkpoint costs are separately stored; sampled RSS at 10 ms can miss brief spikes. Final metadata-refresh serialization is excluded.
 
-**Checks:** all prediction tables and artifact hashes passed; all saved metric dictionaries recalculated identically. Independent sorting/grouping also confirmed daily selected positives, recall and incident coverage for every run. All 103 source-input checksums remain unchanged. A restored real Isolation Forest checkpoint reproduced the first 1,024 validation scores exactly after full prefix replay. The fresh-process EdgeBank predictions and metrics matched exactly. Aggregate evidence: [issue44_verification.json](../../verification/issue44_verification.json). Detailed outputs and checkpoints stay local under `prepared_m4_41_v2/runs/m4_v1/`.
+All 11 workers passed. Predictions/artifact hashes and every saved metric dictionary recalculated identically; independent sorting/grouping confirmed selected positives, recall and coverage. All 103 input hashes stayed unchanged. Restored forest reproduced the first 1,024 validation scores exactly after full replay; fresh-process EdgeBank matched all predictions/metrics. [Aggregate evidence](../../verification/issue44_verification.json) supports these checks; detailed outputs/checkpoints remain local.
 
-**Observed limits:** absolute AP/review yield remains low. MIDAS-R has visible seed variation. EdgeBank gives every device event score zero, consistent with its untyped pair memory and M2's finding that device pairs already have session history; it cannot distinguish those device events. Isolation Forest has higher AUROC but very poor top-50 review yield: these summarize different parts of the ranking. Score direction, complete populations and selected-positive counts were checked; poor results were retained, not used to change settings. These results do not establish a deployment-ready detector or our later cross-relation contribution.
+**Meaning:** absolute AP/review yield is low. MIDAS-R varies by seed. Untyped EdgeBank assigns every device event zero because its pair appeared earlier in session history. Forest AUROC is higher but top-50 yield is poor. Score direction, full populations and selected counts were checked; unfavorable findings were retained. None establishes deployment readiness or the proposed cross-relation contribution.
 
-**Acceptance update (7 November 2026):** the project owner reported teammate approval of the work and explicitly deferred reproduction on another machine to M8. M4 is accepted under that scope; automated fresh-process/checkpoint checks passed, while cross-machine reproduction remains unperformed. No real held-out test events or annotations were loaded during these development runs.
+<a id="independent-teammate-reproduction--m8"></a>
+
+## Step 5 — Preserve the reproduction recipe for M8
+
+M4 passed local repetition/checkpoint tests and teammate approval. The owner explicitly moved independent reproduction on another machine to M8; it has not occurred and is not an M4 blocker. M8 reproduces a frozen final main result and representative baseline, updating this development recipe as needed.
+
+```sh
+python -m src.eval.experiments --worker --prepared-root "<prepared>" --output-root "<new repeat directory>" --dataset full --model edgebank --seed 42
+```
+
+Use matching revision/packages and each member's local prepared data. Compare source hashes and split membership first, then prediction identities/status/scores and metrics at tolerance 1e-12. Separate preparations may have different manifest hashes due to environment/time; retain each actual hash. Timing/RAM can differ. Record named teammate, date, command, environment and outcome before M8 sign-off. Load only trusted project checkpoints and keep them local.
+
+**Handoff:** working runner, verified failure/identity/replay paths, baseline settings/results and artifacts. M5 adds neural training/controls; M6 owns fair tuning and frozen real-test comparisons; M8 owns cross-machine evidence. M4 acceptance and the absence of real held-out scoring remain unchanged.

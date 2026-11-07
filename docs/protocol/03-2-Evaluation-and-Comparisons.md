@@ -1,90 +1,39 @@
-# 03.2 — Supervision, Comparisons, and Evaluation Protocol
+# 3.2 — Training, comparisons and evaluation
 
-**Status:** Protocol decisions agreed by project owner
+[Main M3 protocol](../milestones/03-Study-Design.md) · [Task/splits](03-1-Task-and-Splits.md) · [Interface](03-3-Interface-Spec.md)
 
-**Updated:** 4 November 2026
+**Status:** Protocol decisions agreed by project owner, 4 November 2026; implementation verification is separate. **Documentation updated:** 7 November 2026. Individual contributor/reviewer names are not recorded here.
 
-**Goal:** Define the self-supervised training objectives, comparison controls, anomaly score and evaluation protocol.
+## Goal and route
 
-**Based on:** [Main Hypothesis](../research/01-2-Main-Hypothesis.md), [Paper Review](../research/01-1-Paper-Review.md), [Data Feasibility](../milestones/02-Data-Feasibility.md), and [Task and Splits](03-1-Task-and-Splits.md).
+Specify **what the model learns, which comparisons isolate the extra objective, and how results are judged**. Read: training examples → penalties/score → controls → checkpoint selection → ranking/review → uncertainty/cost.
 
----
+The [M1 hypothesis](../research/01-2-Main-Hypothesis.md) and [paper review](../research/01-1-Paper-Review.md), plus [M2 findings](../milestones/02-Data-Feasibility.md), motivate this contract. No method novelty, correct implementation or measured gain is established here.
 
-Read [M3 main report](../milestones/03-Study-Design.md) first for the complete milestone protocol; this file supplies training and evaluation detail.
+## Step 1 — Construct two types of training contrasts
 
-## 1. Self-Supervised Training Objectives
+Self-supervised training creates its own observed/generated targets from unlabeled traffic; it does not use CERT incident annotations. Observed positives can contain incidents and generated negatives can be plausible. Do not select clean training with the answer key.
 
-Following 3.1, train using generated contrasts on **unlabeled observed traffic**, which may contain incident-associated events. Observed examples are positive examples for the training task, not guaranteed benign events. Generated mismatches are artificial contrasts, not verified attacks.
+Use both session actions (Logon/Logoff) and device actions (Connect/Disconnect). A device Connect from Alice to PC-1 illustrates the two tasks:
 
-Use CERT r5.2 session and device events:
+| Task | What changes | What stays |
+|---|---|---|
+| Event contrast | Substitute eligible PC-99, change valid action, or a permitted earlier training timestamp | Valid types; both histories remain available, rebuilt as needed |
+| Cross-relation contrast | Replace session history with an eligible donor context | Connect event and device history |
 
-- `SESSION_EVENT`: Logon / Logoff.
-- `DEVICE_EVENT`: Connect / Disconnect.
+“Same-relation link contrast” names the event corruption; it does not restrict inputs to one stream. Corruptions do not guarantee a pure S/T/C anomaly or a real attack.
 
-Incident annotations must not select training examples or a supposedly clean training period.
+Keep relation contexts separately accessible before fusion. Whole-context replacement must preserve event, non-replaced history and observed state. A memory irreversibly mixing both streams cannot support that intervention. Encoder/dimensions/retention are M5 settings, not dataset facts; match them across graph variants.
 
-### Same-Relation Link Contrast (L_event)
+Donors come only from eligible warmup/training records and already available entities strictly before target time. Preserve order, remap identities consistently, match availability/approximate volume and audit identity/missingness/volume shortcuts. Never inspect later activity, validation/test or labels for training contrasts. Changed endpoints require rebuilt context/features. Changed time must be inside training and no later than original time; rebuild history/calendar/elapsed strictly before that time. Synthetic inputs never update observed state.
 
-This is the baseline objective. Contrast observed events with artificial perturbations of their destination, timestamp or action while preserving valid node types and relation/action combinations.
+M2 found earlier pair session history for every device event and latest Logon before every labeled device event. The mechanism must learn beyond missing login.
 
-Both relation families remain available as history. “Same-relation” describes the event corruption, not a restriction to one input stream.
+## Step 2 — Calculate loss and one anomaly score
 
-**Example:** Observe User A → PC-1, `DEVICE_EVENT`, Connect, at 09:00. A destination corruption substitutes an eligible PC-99. An action corruption substitutes Disconnect while retaining the other fields.
+Let e=(u,v,t,r,x) be user/computer/time/relation/current attributes. H comprises earlier same-relation history H_r and other-relation history H_≠r, both strictly before t. Learned parameters θ produce one shared compatibility pθ(e given H), mathematically between zero and one. It is contrast-task compatibility, not a calibrated benign probability.
 
-These contrasts may accidentally be plausible and do not guarantee a pure structural, temporal or contextual anomaly. Their usefulness must be evaluated on observed events.
-
-### Cross-Relation Context Mismatch (L_cross)
-
-This is the proposed additional objective; novelty remains provisional.
-
-Hold the target event and its same-relation context fixed, and replace only its other-relation context with a plausible mismatched context.
-
-**Example:** For a Connect event, retain the device-history context but substitute session-history context from another eligible user/computer pair.
-
-Match history availability and approximate activity volume. Apply consistent entity remapping and preserve temporal order. Donor identity, missingness and volume must not provide trivial shortcuts.
-
-This objective must test more than whether a previous Logon exists: Milestone 02 found strictly earlier session activity for every device event and a latest Logon before all labeled device events.
-
-### Separately accessible relation contexts
-
-The architecture must expose separately constructed same-relation and other-relation context representations before combining them for scoring.
-
-A context substitution must not change the target event, its same-relation representation or persistent observed history. A single memory that has already irreversibly mixed both streams is insufficient for this controlled substitution.
-
-Use relation-separated historical states or an equivalent history encoder that satisfies this requirement. The reference and proposed CTDG models must use the same context construction and fusion architecture.
-
-The particular encoder, representation dimensions, lookback and sampling limits are implementation settings to be recorded before experiments; they are not established dataset findings.
-
-### Objective and anomaly score
-
-Let the observed event be:
-
-```math
-e=(u,v,t,r,x).
-```
-
-
-Here `u` and `v` are source and destination; in the initial CERT graph they are a user and computer, stored separately as `src_id` and `dst_id`. Its permitted historical context is:
-
-```math
-H=
-\left(
-\mathcal{H}_{r}^{\lt t},
-\mathcal{H}_{\neq r}^{\lt t}
-\right).
-```
-
-
-Use one shared scalar normality head:
-
-```math
-p_\theta(e\mid H)\in(0,1).
-```
-
-
-It measures compatibility under the observed-versus-generated training task. It is not a calibrated probability that an event is benign.
-
-For an observed event and its $`m`$ valid event corruptions:
+For m valid altered events ẽ_j, with their permitted rebuilt histories H_j:
 
 ```math
 \ell_{\mathrm{event}}(e)
@@ -96,12 +45,12 @@ For an observed event and its $`m`$ valid event corruptions:
 \log\left[
 1-p_\theta(\widetilde{e}_j\mid H_j)
 \right].
+
 ```
 
+The observed term −log(p) punishes low observed compatibility. The generated terms −log(1−p) punish high altered compatibility; divide by m to average contrasts rather than multiply their weight as m grows.
 
-Here, $`H_j`$ contains only history permitted for the corrupted event. Recompute features affected by the corruption.
-
-For an eligible observed pairing and its $`q`$ other-relation mismatches:
+For q eligible other-history replacements, with a tilde marking the substituted context:
 
 ```math
 \ell_{\mathrm{cross}}(e)
@@ -117,10 +66,12 @@ e\mid
 \widetilde{\mathcal{H}}_{\neq r,j}^{\lt t}
 \right)
 \right].
+
 ```
 
+This repeats the positive term intentionally while changing only the other history in the negative. With one positive p=0.8 and one negative p=0.2, the penalty is −log(0.8)−log(0.8)≈0.446. This is a worked loss example, not a detection result.
 
-Average each loss over its eligible target events and optimize:
+Average each loss over eligible targets and minimize:
 
 ```math
 L
@@ -128,160 +79,28 @@ L
 L_{\mathrm{event}}
 +
 \lambda L_{\mathrm{cross}}.
+
 ```
 
+Lambda λ weights the extra task. No eligible cross targets gives zero cross loss, with eligibility/failure counts. Empty genuine other history or missing availability-matched donors skips that loss only; continue event training and score every target using defined empty states/indicators, without fixed missing-history penalties. Record scope/retention and report context-availability strata.
 
-The repeated observed-example term is intentional: the auxiliary objective adds both observed-pair and mismatched-pair supervision. Match this structure in the auxiliary controls.
+For observed evaluation events, s=1−pθ(e given earlier same/other histories); e.g. p=0.9 gives s=0.1. Larger s means more anomalous. One shared head and one scalar are required. The [16-pattern taxonomy](../milestones/03-Study-Design.md#taxonomy-keep-all-16-combinations-available) is not a set of supervised classes or independent explanation scores; later exclusions need defensible scoped arguments/evidence.
 
-If no eligible cross-relation contrasts exist in a training unit, its cross loss is zero. Record eligible-event and failed-sampling counts.
+Process complete timestamp groups in order, each scored before its genuine updates. Larger batches do not allow stale batch-start memory or simultaneous-event exposure. Warmup supplies history, not contrast targets or incident labels.
 
-For every observed evaluation event, use:
+## Step 3 — Isolate the extra objective with controls
 
-```math
-s_e
-=
-1-p_\theta\left(
-e\mid
-\mathcal{H}_{r}^{\lt t},
-\mathcal{H}_{\neq r}^{\lt t}
-\right).
-```
+| Comparison | Required matching and interpretation |
+|---|---|
+| Reference, λ=0 | Same architecture, features, contexts/fusion/head and population as proposed; both relations are inputs. Event loss only. |
+| Proposed, λ>0 | Add cross loss; no extra architecture/information advantage. |
+| Same-relation auxiliary | Replace same history, keep event/other history fixed. Same targets eligible for both samplers, weight, positive/negative structure, contrast count, capacity, steps and tuning. Event training retains all targets. Broader-eligibility proposed fits are separately reported. |
+| Shuffled training | Causal matched donor reassignment on every other-history training path; genuine event/same history and persistent state unchanged. Match architecture, losses, auxiliary eligibility/counts. Evaluate on genuine histories. |
+| Inference disruption | Fixed seeded causal other-history reassignment of a trained proposed checkpoint, no retraining/state changes. Report separately as sensitivity, not causation/detection proof. |
 
+Matching contrast counts does not ensure equal difficulty: log donor acceptance and discrimination diagnostics. An extra task can add supervision without parameters. Improvements over controls support this setting's hypothesis, not global novelty.
 
-**Higher means more anomalous.**
-
-The two training losses do not define four independently interpretable scores. The [full 16-combination taxonomy](../milestones/03-Study-Design.md#taxonomy-keep-all-16-combinations-available) retains every subset of S/T/C/R, including the empty subset. It neither assumes independence nor establishes that every combination occurs or can be distinguished. These are not supervised classes. Later exclusions require a defensible argument or evidence, with assumptions and scope recorded. Four-component decomposition is not required by this protocol.
-
-### Causal sampling and temporal batching
-
-Donor events must come from permitted training/warmup history and have timestamps strictly before the target's scoring time. Donor entities must already be available by that time. Do not inspect later activity, validation/test data or incident annotations when constructing training contrasts.
-
-Warmup events provide history but are not training targets. Incident labels never enter warmup state, and no contrast-training objective is applied to warmup. Separately stored audit annotations do not make warmup supervised or guaranteed benign.
-
-For a corrupted timestamp $`\widetilde{t}`$:
-
-- Keep it within the training target interval and no later than the original timestamp.
-- Retrieve or rebuild historical state strictly before $`\widetilde{t}`$.
-- Recompute calendar and elapsed-time features.
-- Do not reuse target-time memory containing events after $`\widetilde{t}`$.
-
-Synthetic examples never update persistent observed history.
-
-Larger batches are containers for timestamp groups. Process groups chronologically:
-
-1. Score all events at timestamp $`t`$ using history strictly before $`t`$.
-2. Commit the group's observed updates in 3.1's fixed order.
-3. Process the next timestamp group.
-
-Never split an equal-timestamp group. Any optimized implementation must match this sequential reference. Stale batch-start memory is not automatically future leakage, but does not match the agreed reference behavior.
-
-### Missing histories
-
-Define the context scope—user, computer or user/computer pair—in the configuration and match it across CTDG variants.
-
-Represent empty histories using an availability mask and a defined empty-history state. Every observed target still receives a score through the same normality head. Do not add a fixed anomaly penalty for absent other-relation history.
-
-Skip `L_cross` when the genuine other-relation context is empty or no valid availability-matched donor exists. Continue `L_event` training for those targets.
-
-Report event counts and detection performance separately by other-history availability. Do not remove events lacking history from the primary population.
-
-## 2. Detailed Ablation Control Strategy
-
-The primary question is whether explicit cross-relation training improves detection beyond the same architecture with the same eligible histories.
-
-### Same-history reference: lambda = 0
-
-Use the same encoder, relation contexts, fusion architecture, scalar head, features and scored population as the proposed model. Train with `L_event` only.
-
-This reference already receives both relation histories. It is not restricted to the target's own stream.
-
-### Same-relation corruption control
-
-Replace the auxiliary other-relation mismatch objective with an auxiliary same-relation history mismatch objective.
-
-For example, keep a Connect event and its session context fixed while substituting its device context.
-
-For the direct auxiliary-control comparison, restrict both the proposed model's auxiliary loss and this control's auxiliary loss to the same target events for which both samplers can produce valid contrasts. Continue `L_event` on the full training target population.
-
-Match auxiliary weight, positive/negative loss structure, contrast count, architecture, training steps and tuning effort. Any additional proposed-model run using its larger eligible population must be reported separately.
-
-Match donor availability and approximate volume. Equal negative difficulty cannot be guaranteed; report donor acceptance rates and contrast discrimination diagnostics.
-
-### Shuffled-training control
-
-Train a matched variant with event–other-history alignment disrupted by causal, availability/volume-matched donor reassignment.
-
-Apply this reassignment consistently wherever other-relation context is supplied during training. Keep observed target events and their same-relation contexts unchanged. Never insert reassigned histories into persistent observed state.
-
-Use the same architecture, loss structure, auxiliary target eligibility and contrast counts as the matched proposed-model run.
-
-**Evaluate this trained control on the original observed histories**, using the same validation/test inputs as the other models. This separates the training intervention from an inference-time disruption.
-
-### Inference-only disruption diagnostic
-
-Separately, take the trained proposed model and disrupt only its other-relation context during evaluation using a fixed seeded causal reassignment rule.
-
-Do not retrain the model or modify observed history. Use only donors available before each target timestamp.
-
-Report score changes and any detection changes as diagnostics, separately from the primary comparison. They measure sensitivity to context disruption, not an independent proof of detection quality.
-
-### Interpretation
-
-An added loss does not necessarily add parameters. Improvements can arise from extra supervision, optimization or generic regularization.
-
-Consistent gains over matched controls support the hypothesis in the tested setting. They do not constitute mathematical proof, establish causation or prove novelty.
-
-## 3. Distinguishing Label Utility
-
-### Generated contrast targets
-
-Observed/generated binary targets supervise the self-supervised objectives. They are separate from CERT incident annotations.
-
-Synthetic diagnostics must not be mixed into the primary observed-event evaluation population.
-
-### Observed CERT annotations
-
-Answer-key matches identify incident-associated observations, including preparation. They do not establish that every matched action is intrinsically malicious.
-
-Unmatched events are unlabeled background, treated as negative under the evaluation convention.
-
-Keep labels and incident/scenario memberships in evaluator-only annotations keyed to event identity. They must not enter model-facing features, historical states, training losses or contrast selection.
-
-### Validation and model selection
-
-The model emits validation scores. A separate evaluator joins validation annotations and returns aggregate metrics to the experiment controller.
-
-Use pooled validation AP for hyperparameter selection and early stopping. The detector receives no per-event incident labels.
-
-This is label-informed model selection of a self-supervised detector, not entirely label-free development. Test annotations remain isolated until final evaluation.
-
-Before AP-based selection, verify that validation contains positive observations and background observations. Do not move split boundaries using labels to obtain a favorable population.
-
-If validation lacks either class, treat the run as a pipeline/resource pilot rather than evidence for model selection or detection benefit. Use a predeclared fixed training schedule for that pilot and report the label limitation. Expand development under the predefined chronological protocol before making detection claims.
-
-### Memory and checkpoints
-
-At each training epoch, reset dynamic state and replay warmup before chronological training.
-
-For **every checkpoint used in early stopping or model selection**:
-
-1. Freeze parameters and switch to evaluation mode.
-2. Reset dynamic state.
-3. Replay warmup and training history without optimization.
-4. Score validation chronologically, updating history only after scoring.
-5. Let the external evaluator compute validation metrics.
-
-Do not use carried training memory as the primary validation state: it was constructed while parameters changed.
-
-An exact cached state may replace replay only when it matches the checkpoint, preprocessing, history configuration and replay prefix.
-
-Never carry validation state into another training epoch.
-
-For final testing, restore the selected checkpoint, reset state, replay warmup + training + validation without optimization, and then score test chronologically. No final training on validation is included in this protocol.
-
-## 4. Baseline Comparison Matrix
-
-All models use the same chronological splits and observed-event evaluation population.
+The classical comparisons use the same splits/observed targets:
 
 | Model | Methodology | Purpose and permitted inputs |
 | :--- | :--- | :--- |
@@ -291,215 +110,72 @@ All models use the same chronological splits and observed-event evaluation popul
 | **Reference CTDG: lambda = 0** | Same-history temporal graph | Same architecture and both histories as the proposed model; trains only with `L_event`. |
 | **Proposed CTDG: lambda > 0** | Cross-relation temporal graph | Same architecture, with the additional `L_cross` objective. |
 
-The auxiliary controls in Section 2 are additional comparison runs.
+Match graph history limits and corresponding tabular windows, and disclose intentionally reduced heuristic inputs. All methods replay eligible observations, including incident-associated ones, under the same timestamp rules. Record published-method adaptations (particularly MIDAS-R's update order). Beating Isolation Forest does not establish superiority over every tabular method. The shared tabular/graph summaries are six scoped elapsed values/masks and declared rolling counts; imputation/scaling/category fitting uses training only.
 
-### History fairness
+## Step 4 — Select checkpoints without feeding labels to the model
 
-All methods replay the same warmup and eligible preceding observed events, retain incident-associated events in history, and obey score-before-update and equal-timestamp rules.
+At each epoch reset/replay warmup before chronological training. For every selection candidate: use frozen evaluation-mode parameters/preprocessing in a separate instance; reset; replay warmup + training without optimization; score validation causally; external evaluator joins annotations and returns aggregate metrics. Exact equivalent checkpoint/configuration/prefix caches are allowed; carried history built under changing weights is not.
 
-Match CTDG history limits and corresponding tabular summary windows. EdgeBank and MIDAS-R deliberately retain less information; equal eligible event access does not imply identical representations.
+Use pooled validation AP for settings/early stopping. Validation requires positive and background observations before AP-based selection; otherwise use a declared fixed-schedule mechanics/resource pilot, not undefined selection or label-driven repartitioning. No validation state returns to training. Final test restores the selected checkpoint, resets/replays warmup+training+validation without fitting, then scores test after choices freeze. No validation refit.
 
-Document adaptations of published methods, including MIDAS-R's count-update order under our strict prior-history policy. Do not silently describe an adapted baseline as an exact reproduction.
+Incident labels and memberships remain evaluator-only. Generated training targets are different labels. This is self-supervised training with label-informed selection; neither entirely label-free development nor guaranteed-benign training.
 
-A win over Isolation Forest supports comparison with that tested baseline; it does not prove graph methods superior to all tabular methods.
+## Step 5 — Measure ranking over the complete split
 
-### Shared elapsed-time features
-
-Use named user-, computer-, and user/computer-pair elapsed times for each relation family.
-
-Each feature measures seconds since the most recent observed event in its scope with timestamp strictly before the target time.
-
-If no such event exists, retain a missing value and availability mask. Zero may be a numerical placeholder only when accompanied by that mask.
-
-Equal-timestamp events cannot become one another's previous event. Record rolling-count window widths. Fit imputation, scaling and categorical preprocessing on training only.
-
-These summaries are available to both CTDGs and Isolation Forest.
-
-## 5. Primary Metrics Selection
-
-Prior methods use different evaluation units and metrics. MIDAS and GADY report AUROC/AP; AGDiff reports graph-level AUROC/F1; FusionITD reports AUROC/TPR/FPR; ExpGraph reports detection AUROC and explanation fidelity. Their headline results are not one directly comparable ranking.
-
-Our full selected stream has approximately 0.125% incident-associated observations. Actual validation/test prevalence must be measured separately.
-
-### Primary metric: Average Precision
-
-Use pooled event-level **Average Precision (AP)** as the primary ranking metric.
-
-AP sums precision values weighted by recall increments across score thresholds. It is sensitive to prevalence and does not specifically measure only the top alerts.
-
-Compute AP over the complete scored split, not an average of batch APs.
-
-### Supporting metrics
-
-Report AUROC, pooled and separately by relation, with event counts and label prevalence.
-
-High AUROC can coexist with low precision and excessive review workload. F1 and TPR/FPR are not automatically inflated by true negatives; their usefulness depends on thresholds and the errors they summarize.
-
-AP is undefined with no positive labels. AUROC requires both classes. Record undefined metrics as null with a reason.
-
-### Score aggregation and ties
-
-Compute metrics separately for each model and seed from one scalar score per observed event. Do not average seed predictions into an ensemble for the primary results.
-
-Use the shared normality head across relations. Any later calibration must be selected without test access and frozen before final evaluation.
-
-For AP/AUROC, equal scores remain tied at a shared threshold. Do not break these ties using labels or event ordering.
-
-## 6. Operational Triage Constraints
-
-### Daily review budget
-
-Use a primary budget of $`K=50`$ events per source-calendar day, shared across both relation families.
-
-On day $`d`$, with $`n_d`$ scored events, select:
+**Average Precision (AP)** is primary. At each distinct score threshold j, precision P_j is selected matches/selected events and recall R_j is selected matches/all matches. Starting recall is zero:
 
 ```math
-k_d=\min(K,n_d).
+ \mathrm{AP}=\sum_j(R_j-R_{j-1})P_j.
 ```
 
+For two positives at ranks 1 and 3 with distinct scores, AP=½×1+½×⅔≈0.833. Compute complete-split AP, never an average of batch APs. It depends on prevalence and is not exclusively a top-alert measure. Report pooled/per-relation AP and supporting **AUROC**, which summarizes positive/background ordering, with counts/prevalence. Full-collection prevalence is about 0.125%; measure each split separately.
 
-Rank by descending anomaly score. Break ties by ascending `event_idx`, derived from 3.1's deterministic order.
+Equal scores remain tied for ranking metrics, regardless of event order. No positives makes AP undefined; AUROC needs both classes. Save null/reason. Report each seed separately; do not average raw scores into an unplanned ensemble. Later calibration would require validation-only selection and freezing before test. Published graph/day/event metrics are not interchangeable; high AUROC can coexist with poor review yield. F1/TPR/FPR depend on thresholds/errors, not an automatic inflation from true negatives.
 
-**Deterministic selection is primary**, including daily event metrics, incident coverage and their applicable daily-metric bootstrap comparisons. This gives one reproducible selected event set. With many tied scores, the chronological tie-breaker can favor earlier events; report expected random-tie yield separately as a sensitivity check, never as a replacement for the primary selection.
+<a id="daily-review-budget"></a>
 
-For that supporting check, let `n_>`/`p_>` count events/positives strictly above the cutoff and `n_=`/`p_=` those tied at it. Uniform random selection within the tie gives:
+## Step 6 — Measure one shared daily review budget
+
+Use K=50 per source-calendar day across both relations. With n_d events, select k_d=min(K,n_d), ordered by descending score then ascending event_idx. This is retrospective end-of-day review, not immediate alert release.
+
+Deterministic selection is primary for daily/incident metrics and applicable bootstrap. Chronological ties can favor earlier events; uniform random-tie expectation is a separately labeled supporting sensitivity, not a replacement selected set. Its formula and exact primary aggregations are below.
+
+Let a_d be selected matches and p_d all matches that day. Precision=a_d/k_d measures useful selections; recall=a_d/p_d measures recovered matches. Example: 5 selected matches out of 50 selections and 20 total matches gives 0.10 precision and 0.25 recall. Nonempty no-positive days give zero precision, undefined recall and k_d apparent false alerts; empty days have neither metric. Unmatched selections are not independently verified false positives.
+
+Macro precision averages days with selections; macro recall averages positive days and reports their count. Micro precision/recall pool corresponding numerators/denominators; zero denominators mean null/reason. Report daily selected/unmatched counts. Relation-specific review uses shares of this same selected set, not another budget, while relation ranking metrics have their own rankings.
+
+**Incident coverage:** count represented incident instances selected at least once / all instances represented by scored matches in the split. Preserve multiple memberships, report excluded incidents/split overlap, distinguish scenario templates and event recall; no full campaign reconstruction claim. Keep incident coverage descriptive.
+
+<details>
+<summary>Exact daily aggregations and random-tie expectation</summary>
+
+The primary pooled formulas are:
+
+```math
+ \mathrm{MicroPrecision@K}=\frac{\sum_da_d}{\sum_dk_d},\qquad
+ \mathrm{MicroRecall@K}=\frac{\sum_da_d}{\sum_dp_d}.
+```
+
+For random-tie sensitivity, n_>/p_> count events/matches above the cutoff, n_=/p_= those tied at it. Fill k_d−n_> slots uniformly without replacement:
 
 ```math
 E[a_d]=p_{>}+(k_d-n_{>})\frac{p_{=}}{n_{=}}.
+
 ```
 
+Example: 1 match above cutoff, 2 remaining slots among 4 tied events with 2 matches gives expected yield 1+2×2/4=2. This expectation need not equal the actual deterministic selected matches.
 
-This is expected yield, not an actual selected alert set. AP/AUROC continue to keep equal scores tied at shared thresholds.
-
-Do not give each relation a separate additional budget. This is retrospective end-of-day triage, not an immediate online alert-selection policy.
-
-### Event-level metrics
-
-Let $`a_d`$ be selected answer-key matches and $`p_d`$ all answer-key matches among that day's scored events.
-
-```math
-\mathrm{Precision@K}_d
-=
-\frac{a_d}{k_d},
-\qquad k_d>0.
-```
+</details>
 
 
-```math
-\mathrm{Recall@K}_d
-=
-\frac{a_d}{p_d},
-\qquad p_d>0.
-```
+## Step 7 — Compare fairly and quantify limits
 
+Predeclare equal validation-scored trial budgets, equal per-trial compute caps on the same hardware, search spaces and stopping rules. Select on pooled AP; log actual compute/failures and unused heuristic budget. Match graph capacity, steps and auxiliary counts. Use three recorded seeds for stochastic/neural methods, reporting individual values, mean/sample SD; identify deterministic methods. Seed spread is preliminary stability evidence, not a confidence interval.
 
-On a day with selected alerts but no positives, precision is **zero** and recall is undefined. A day with no scored events has neither metric defined.
+**Paired moving-block bootstrap:** resample saved consecutive calendar-day blocks for both models using identical draws/seeds. Use 2,000 replicates, seven-day primary blocks, one-/fourteen-day sensitivities and 95% percentile intervals. Draw with replacement to original duration, truncating the last block; retain repeated day occurrences separately. Recompute pooled AP/AUROC rather than averaging block metrics. Within a replicate average paired seed differences. Daily metrics use deterministic selections; expected-tie analyses stay separate.
 
-Report:
+Retain no-positive blocks/undefined replicates without redraw and flag intervals unreliable below 95% valid. Record duration/available blocks. This conditions on trained models/predictions; it does not rerun history/training or capture all training uncertainty. Sparse positives, short streams, drift and long incidents limit interpretation. Incident coverage stays descriptive. A positive AP difference with interval above zero supports this setting; useful yield/cost remains a separate judgment.
 
-- Macro precision over all days with selected events.
-- Macro recall over days containing positives, with the day count.
-- Micro precision and recall:
+**Cost:** record optimization/epoch, warmup/replay, validation and total training/tuning separately. Inference ms/1,000 events includes retrieval/features/transfers/scoring/state updates with accelerator synchronization. Report loading/checkpoint loading, replay, metrics and serialization separately. Record environment/precision/batches/whole-group handling and peak process RAM plus allocated/reserved GPU memory in decimal MB. Do not relax causality for speed or call amortized throughput per-event latency.
 
-```math
-\mathrm{MicroPrecision@K}
-=
-\frac{\sum_d a_d}{\sum_d k_d}.
-```
-
-
-```math
-\mathrm{MicroRecall@K}
-=
-\frac{\sum_d a_d}{\sum_d p_d}.
-```
-
-
-Use null with a reason when a denominator is zero.
-
-Report selected unmatched-background events on no-positive days. These are apparent false alerts under the answer-key convention, not independently verified false positives.
-
-### Incident-level coverage
-
-Separately report the fraction of incident instances represented by at least one scored positive event in the split that have at least one such event selected under the daily budget.
-
-Count each incident once and preserve multiple memberships. Report the limitation that incidents without observable positive events in the split are outside this denominator.
-
-Incident coverage differs from event recall and does not imply full campaign reconstruction. Report incident overlap across training, validation and test.
-
-By-relation AP/AUROC use separate rankings. By-relation triage results describe selections from the shared daily budget, with explicit denominators.
-
-### Computational measurements
-
-Record:
-
-- **Training time:** Optimization seconds per epoch, with warmup, checkpoint replay, validation and total tuning time reported separately. Mark training not applicable for non-learning heuristics.
-- **Inference processing time:** Milliseconds per 1,000 events for the complete causal scoring pass, including history retrieval, feature transforms, transfers, scoring and observed-state updates. Synchronize accelerator work before and after timing.
-- **Excluded costs:** Report initial loading, checkpoint loading, prefix replay, metrics and output serialization separately.
-- **Memory:** Peak process resident RAM and accelerator allocated/reserved memory separately for training and scoring, in decimal MB.
-- **Environment:** Hardware, software, batch configuration, timestamp-group handling and measurement method.
-
-Milliseconds per 1,000 events measures amortized processing cost, not individual response latency. Measure latency separately before making real-time response claims.
-
-Do not relax temporal semantics to improve benchmark speed.
-
-### Prediction failures
-
-Require one finite score per evaluation target. Keep failed events in prediction artifacts with their failure reasons.
-
-Runs with incomplete or nonfinite scores are invalid for primary comparison. Report failures rather than silently excluding events.
-
-## 7. Budget Parity & Stability Validation
-
-### Tuning fairness
-
-Before comparison runs, record:
-
-- Maximum validation-scored hyperparameter trials per model/control.
-- Equal compute caps per trial on the same hardware.
-- Search spaces and early-stopping rules.
-- Pooled validation AP as the selection metric.
-
-Use the same trial budget across model variants. Heuristics may have fewer meaningful configurations; report unused budget rather than creating redundant trials.
-
-Record actual compute and unsuccessful trials. Match CTDG capacity, training steps and auxiliary contrast counts where applicable.
-
-### Random seeds
-
-Use three recorded seeds across neural variants and stochastic baselines where relevant.
-
-Report individual results, mean and sample standard deviation. Identify deterministic methods.
-
-Three seeds provide preliminary stability evidence, not strong statistical proof.
-
-### Temporal uncertainty
-
-Daily-metric bootstrap comparisons must use the primary deterministic selections. Bootstrap results based on expected random-tie yield are separate supporting analyses and must be labeled accordingly. Incident coverage remains descriptive.
-
-For final paired model comparisons, use:
-
-- 2,000 paired moving-block bootstrap replicates.
-- Seven source-calendar days as the primary block length.
-- 95% percentile intervals for metric differences.
-- One-day and fourteen-day block lengths as predeclared sensitivity checks.
-
-Sample consecutive day blocks with replacement until the original evaluation duration is reached, truncating the final block if needed. Use the same sampled blocks across models and seeds.
-
-Retain all events, labels and scores. For daily metrics, treat repeated day occurrences as separate sampled days. Recompute pooled AP/AUROC rather than averaging block metrics.
-
-Within each replicate, average paired metric differences across the three seeds. Report seed variation separately.
-
-This conditions on fitted models and resamples saved predictions; it does not rerun memory or capture all training uncertainty.
-
-Retain no-positive blocks. Mark undefined replicates and report their counts; do not redraw until favorable. If fewer than 95% of replicates are valid, flag the interval as unreliable.
-
-Report evaluation duration and available blocks. Sparse positives, short streams, drift and incidents spanning blocks limit interpretation. Keep incident-level coverage descriptive rather than applying this day-block interval directly to incidents.
-
-A positive AP difference with an interval above zero supports a gain in the tested setting. Assess practical value through daily review yield and resource costs as well.
-
----
-
-
-Protocol completion and experimental validation are separate. Actual split counts, implementation checks and measured detection performance must come from the pipeline; no experiment or leakage-free implementation is claimed by this document.
-
-**M4 integration obligation:** The existing evaluator makes expected random-tie yield primary. Align its primary daily/incident outputs and daily-metric bootstrap with this deterministic protocol; retain expected-tie results as supporting checks. This documents required implementation work, not an executed fix.
+**Validity:** every target needs a finite score or saved failure/reason. Missing/nonfinite/failed targets invalidate primary comparisons rather than being dropped. This protocol establishes requirements, not a leakage-free implementation. The historical M4 obligation was to repair expected-tie-primary evaluation; [M4](../milestones/04-Pipeline-and-Baselines.md) now records that completed repair. No protocol choice is reopened here.

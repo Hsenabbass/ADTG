@@ -1,86 +1,45 @@
-# 04.1 — Canonical data pipeline, scoped feature engineering, and split manifests
+# 4.1 — Prepare canonical events, features and split manifests
 
-**Team overview:** [Main M4 report](../milestones/04-Pipeline-and-Baselines.md). This file retains the detailed issue evidence.
+[Main M4 report](../milestones/04-Pipeline-and-Baselines.md) · [Issue #27](https://github.com/Hsenabbass/ADTG/issues/27)
 
-**Issue:** #27 — [Canonical Data Pipeline](https://github.com/Hsenabbass/ADTG/issues/27)
+**Status:** Complete: repaired pipeline/full local inputs verified; teammate approval reported by project owner, 7 November 2026. **Contributors:** @akrabih (original), Codex (repairs/revalidation). Individual teammate reviewers were not supplied. **Updated:** 7 November 2026.
 
-**Milestone:** 04 — Shared pipeline and baselines
+## Goal and route
 
-**Owner:** @akrabih (original delivery); Codex (repairs/revalidation) | **Reviewer:** Project teammates, approval reported by project owner
+Implement [M3's task](../protocol/03-1-Task-and-Splits.md), [evaluation boundaries](../protocol/03-2-Evaluation-and-Comparisons.md) and [interface](../protocol/03-3-Interface-Spec.md): **sources → validated events/identities → causal features → chronological full/pilot splits → separate annotations → verified local outputs**.
 
-**Status:** Complete — repaired pipeline verified on full local inputs; teammate approval reported
+The data package imports neither models nor evaluation. It supplies preparation, not neural training, samplers or experiment orchestration. Current acceptance includes the later repairs, not just the earlier delivery. Historical evidence is retained below and is not a newly executed run.
 
-**Updated:** 7 November 2026
+## Step 1 — Validate sources and establish identities
 
-**Current review (7 November 2026):** Sections 1–10 and the original verification JSON describe the earlier delivery. [Section 11](#11--repair-record-7-november-2026) records the current 4.1 repairs separately. Full-data revalidation passed and teammate approval was reported by the project owner on 7 November 2026. Detector guards belong to 4.2; metric/resource fixes to 4.3; complete runner/provenance/reproduction to 4.4.
+The supplied `cert_r5.2_subset.zip.rar` is RAR v5; external extraction supplied `needed for now` with logon.csv, device.csv, LDAP/2009-12.csv, answers/insiders.csv and 99 r5.2 incident CSVs across four scenarios.
 
-## 1. Purpose and scope
+| Checked input/result | Count |
+|---|---:|
+| Session / device events | 1,810,070 / 836,984 |
+| Total events | 2,647,054 |
+| Users / computers | 2,000 / 2,004 |
+| Distinct incident observations / represented incidents | 3,300 / 97 of 99 |
 
-Implement the canonical CERT r5.2 preparation required by [03.1](../protocol/03-1-Task-and-Splits.md), [03.2](../protocol/03-2-Evaluation-and-Comparisons.md), and [03.3](../protocol/03-3-Interface-Spec.md). The pipeline prepares every observed session/device action, physically separate evaluator annotations, causal features, full and pilot splits, train-only preprocessing records, and a versioned manifest.
+Validate required/exact activity headers, timestamps, relation/action domains, LDAP uniqueness and many-to-one user joins. Both raw streams had zero duplicate IDs/exact records. Duplicate `(relation_id,raw_id)` fails; equal payloads with different legitimate IDs remain. Every event user matched initial LDAP; preserve 30 missing departments and load no later snapshot.
 
-The source implementation in `src/data/` imports neither `src.models` nor `src.eval`. Output tables conform to their shared interface. No baseline/evaluator source is replaced. Neural modeling, auxiliary negative sampling, checkpoint selection, and full experiment orchestration remain work for later issues.
+Use separate contiguous user/computer namespaces assigned by first occurrence in canonical chronology. Future entities cannot renumber earlier ones. Mappings identify entities only, never predictive spelling/magnitude or proof of future availability. Keep raw_id/event_idx/split administrative and exclude file_tree; there are no USB nodes.
 
-## 2. Supplied inputs and verification
+## Step 2 — Order records and compute earlier-history features
 
-The supplied `cert_r5.2_subset.zip.rar` is a RAR v5 archive. After external extraction, its `needed for now` folder contains:
+Sort `(timestamp, relation_id, action_id, raw_id)` with Unicode-code-point raw-ID ordering, then event_idx=0…N−1. Codes are session=0/device=1 and Logon=0/Logoff=1/Connect=2/Disconnect=3. Timestamps remain naive datetime64[ns]; no invented timezone/UTC conversion.
 
-- `logon.csv`: 1,810,070 events.
-- `device.csv`: 836,984 events.
-- `LDAP/2009-12.csv`: initial organizational context.
-- `answers/insiders.csv` and 99 r5.2 incident CSVs under the four scenario folders.
+For each timestamp group, calculate every feature against strictly earlier records, then commit all genuine events. There are six scopes: user/computer/pair × session/device. Each has nullable elapsed seconds and a boolean indicator, plus raw counts over 3600s/86400s. Count windows [t−W,t) include their left edge and exclude simultaneous events. Deques expire old records with amortized linear work for fixed windows.
 
-The selected collection contains **2,647,054 events**, **2,000 users**, **2,004 computers**, and **3,300 distinct incident-associated observations covering 97 of 99 incidents**. These counts were checked against the supplied files. Both selected raw streams have zero duplicate IDs and zero exact duplicate records. Duplicate `(relation_id, raw_id)` keys fail preparation rather than being silently dropped. Equal payloads with distinct legitimate IDs remain separate observations.
+**Example:** Alice logs into PC-7 at 09:00 and connects at 09:07. If no newer eligible pair session exists, pair-session elapsed=7×60=420 seconds. A second 09:07 record cannot change that feature. First observations have null elapsed/false indicators, not a zero observed gap; available elapsed is strictly positive.
 
-Required fields, exact activity headers, timestamps, relation/action values, LDAP uniqueness, and many-to-one user joins are validated. Every event user joined to December 2009 LDAP. The original 30 empty department rows remain explicitly missing; no future directory snapshots are loaded.
+Genuine incident-associated history stays. Missing action partners are not repaired into known session/USB lifecycles. These summaries are features, not four anomaly explanations.
 
-Selected answer records join on **log type + raw ID**, followed by exact timestamp/user/computer verification. All 3,300 selected answer events matched; no metadata mismatches occurred. An incident ID is the original incident filename stem; its scenario ID derives from the source index and filename. Multiple memberships are retained as lists without duplicating event rows. The 99 incident files are cross-checked against the r5.2 entries in `insiders.csv`.
+Fit role/department vocabularies on applicable training targets: nonnegative category IDs, −1 missing and −2 nonmissing/unseen. Full/pilot vocabularies are independent. Keep elapsed/count columns raw. Optional frozen numerical transform is log1p → zero imputation → training-only population standardization, with constant scale=1; preserve masks separately and diagnostic elapsed medians. Warmup is excluded from fitting. Existing forest fits its own transforms, so applying both would double-transform.
 
-These are incident observations, including preparation; unmatched background is not independently verified benign activity. Labels never choose splits, pilot dates, entities, features, vocabulary, or preprocessing statistics. The pipeline constructs all those objects before opening the answer files. Aggregate label counts are subsequently written as preparation evidence, as required by Issue 4.1; they are not a basis for shifting boundaries.
+## Step 3 — Partition without inspecting labels
 
-## 3. Implementation files
-
-| File | Responsibility |
-|---|---|
-| `src/data/schema.py` | Independent canonical schema, elapsed/mask names, category sentinels, observed-table validation. |
-| `src/data/features.py` | Timestamp-group feature pass, rolling counts, train-only context encoding and optional frozen transforms. |
-| `src/data/pipeline.py` | Raw ingestion, entity joins, ordering, full/pilot splits, annotation joins, Parquet output, manifest, atomic publication, readback checks, CLI. |
-| `src/data/loaders.py` | Checksum-validated development/evaluator loading and explicit held-out test gate. |
-| `tests/test_data_pipeline.py` | Raw-format fixture, independent feature oracle, negative tests, split/preprocessing checks, roundtrip/manifest checks, existing-adapter integration. |
-
-### Entity and context mappings
-
-User and computer IDs occupy separate contiguous integer namespaces. First occurrence in the canonical chronology determines each ID, so changing a future entity cannot renumber earlier entities. Mappings identify entities; no spelling or numeric magnitude is supplied as a predictive feature. A complete mapping file is not evidence that later node activity is available.
-
-Role and department vocabularies are fitted only on the applicable training targets. Normal categories use nonnegative contiguous IDs, `-1` means a missing source value, and `-2` means a nonmissing category absent from training. Full and pilot preparations fit independently. Never mix their encoded context or preprocessing records.
-
-`raw_id`, `event_idx`, and `split` remain administrative columns for joining and replay; downstream detectors must keep them out of predictive feature matrices. `file_tree` stays in the original local source CSV and never enters model-facing outputs. There are no physical USB nodes.
-
-## 4. Ordering and historical features
-
-Sort by `(timestamp, relation_id, action_id, raw_id)` with ascending Unicode-code-point string ordering for raw IDs. Assign `event_idx = 0 .. N-1`. Relation/action codes exactly follow 03.3:
-
-| Relation | ID | Actions |
-|---|---:|---|
-| SESSION_EVENT | 0 | Logon = 0; Logoff = 1 |
-| DEVICE_EVENT | 1 | Connect = 2; Disconnect = 3 |
-
-Source timestamps remain timezone-naive `datetime64[ns]`. No timezone is invented, and no conversion to UTC is performed. Calendar grouping of these naive timestamps in the existing evaluator preserves the recorded date.
-
-A single chronological state pass computes six nullable `float64` elapsed features and six boolean availability masks: user, computer, and user/computer pair, separately for session and device history. The pass reads **all** members of a timestamp group against prior timestamps before committing any member. First occurrences have null elapsed values and false masks. Available elapsed values are strictly positive.
-
-The same pass also computes raw integer rolling counts for those six scopes over **3,600-second and 86,400-second** windows. Windows are `[t-W, t)`: the left endpoint is included and simultaneous events are excluded. Deques discard expired observations with amortized linear work for a fixed number of windows. No slow rowwise Pandas `groupby().diff()` is used to implement the causal features.
-
-The feature pass uses only observed history. Incident-associated events remain in that history. Missing action partners are retained rather than imputed as known session or USB lifecycles. These features are historical diagnostics, not a four-component anomaly explanation.
-
-### Train-only preprocessing
-
-Events keep elapsed times in seconds and counts in raw units. `preprocessing/full_train.json` and `preprocessing/pilot_train.json` store their respective category vocabularies, fitting event ranges/counts, zero-imputation convention, diagnostic elapsed medians, and `log1p` population-standardization means/scales. Availability masks remain separate. Scales of constant features are 1.
-
-The optional frozen transform is `log1p -> zero imputation -> population standardization`, with all statistics fitted on training targets only. Warmup supplies historical state but is excluded from fitting. The pipeline does not apply these scalers to the canonical event tables, so existing Isolation Forest can continue fitting its own encoders/scalers without double transformation. Its default 1h/24h count and elapsed definitions match the preparation.
-
-## 5. Full chronological splits: measured results
-
-Warmup is fixed to `[2010-01-02 00:00:00, 2010-01-09 00:00:00)`. After warmup, use cumulative positions `ceil(0.70N)` and `ceil(0.85N)`, advancing each to the end of its timestamp group. The source-calendar boundaries were computed without labels.
+Full warmup is [2010-01-02,2010-01-09). After warmup use ceil(0.70N), ceil(0.85N), advancing each boundary through its complete timestamp group. This is combined-stream chronology by event count, not per relation/user. Measured outputs are:
 
 | Partition | Events | Session / device events | Incident observations | Represented incidents |
 |---|---:|---:|---:|---:|
@@ -90,8 +49,6 @@ Warmup is fixed to `[2010-01-02 00:00:00, 2010-01-09 00:00:00)`. After warmup, u
 | Test | 391,206 | 267,232 / 123,974 | 470 | 26 |
 | Total | 2,647,054 | 1,810,070 / 836,984 | 3,300 | 97 distinct overall |
 
-Incident counts can overlap across partitions and must not be summed as independent incidents.
-
 | Partition | First observed timestamp | Last observed timestamp |
 |---|---|---|
 | Warmup | 2010-01-02 02:24:51 | 2010-01-08 23:56:58 |
@@ -99,11 +56,9 @@ Incident counts can overlap across partitions and must not be summed as independ
 | Validation | 2010-12-21 07:33:24 | 2011-03-11 11:02:33 |
 | Test | 2011-03-11 11:02:40 | 2011-06-02 06:38:55 |
 
-The manifest records inclusive last timestamps and exact event membership digests, rather than treating unobserved gaps as events. No timestamp group crosses a boundary.
+Incidents overlap across partitions: do not add those counts as independent incidents. The manifest records inclusive actual last timestamps and exact membership digests; no group crosses a boundary.
 
-## 6. Two-month pilot
-
-Resolve 03.1's two-month interval deterministically as **two calendar months beginning at the warmup end**: `[2010-01-09 00:00:00, 2010-03-09 00:00:00)`, using `DateOffset(months=2)`. This makes the formerly unspecified endpoint executable; it is recorded in the manifest and was fixed before inspecting pilot annotations. The entire target interval fits within global training. Use the original seven-day warmup and a 70/30 target split, advancing its boundary to the end of the timestamp group.
+**Pilot:** [2010-01-09,2010-03-09), two calendar months from warmup end (`DateOffset(months=2)`), all targets within global training, original warmup and group-preserving 70/30 split. The endpoint was made executable before annotation inspection and follows the agreed M3 rule.
 
 | Pilot partition | Events | Session / device events | Incident observations |
 |---|---:|---:|---:|
@@ -111,13 +66,32 @@ Resolve 03.1's two-month interval deterministically as **two calendar months beg
 | Train | 225,251 | 154,220 / 71,031 | 0 |
 | Validation | 96,521 | 66,454 / 30,067 | 0 |
 
-Pilot training ends at `2010-02-18 16:15:00`; pilot validation starts at `2010-02-18 16:15:09` and ends at `2010-03-08 23:56:37`. The retained pilot interval includes all 2,000 active users and all 2,004 active computers; pilot validation itself contains 1,993 users and 1,997 computers. These are measured counts, not assumptions from full-dataset totals.
+Pilot training ends 2010-02-18 16:15:00; validation begins 16:15:09 and ends 2010-03-08 23:56:37. Across the pilot, 2,000 users/2,004 computers are active; validation has 1,993/1,997. Keep original global IDs and distinct full/pilot manifests/preprocessing. No pilot positives means undefined AP/AUROC: fixed mechanics/resource schedules only, no favorable slice search or detection selection. Full validation later supports label-informed selection.
 
-**The pilot contains no answer-key matches.** Its validation AP and AUROC are undefined under the project convention. Use a predeclared fixed training schedule for correctness/resource checks; no AP-based selection, favorable label-based slice search, or detection claim is justified. Full validation has both classes and may support the later selection protocol. Pilot event IDs retain their original global identity; the full and pilot manifests define distinct partition/preprocessing namespaces.
+## Step 4 — Join annotations separately after preparation choices
 
-## 7. Local artifacts and access
+Construct events/splits/features/vocabularies before opening answer files. Then match answers using log type+raw ID and verify exact timestamp/user/computer. All 3,300 selected answers matched with no metadata mismatch. Incident IDs retain original filename stems; scenario IDs derive from source index/filename, checked against insiders.csv's 99 r5.2 entries. Keep multiple memberships as lists, never duplicate event rows.
 
-The output root is a new local directory, e.g. `local_data/cert_r52_v1`. Required products are:
+Observed Parquets contain ten canonical columns plus causal values/indicators/counts, no labels/original endpoint strings/file_tree. Annotation Parquets contain only event_idx, label, incident_ids and scenario_ids, explicitly Arrow list<string> even for all-background partitions. Aggregate label counts audit the preparation, never choose splits/features/clean periods. Matches can include preparation; background is not verified benign.
+
+## Step 5 — Publish verified local outputs and load safely
+
+A **manifest** binds a preparation to its actual inputs and outputs. It records source SHA256/sizes, code/environment/protocol/order, audits, split counts/time bounds/relations, incident/scenario mapping and overlap, membership digests, artifact hashes and independent preprocessing paths.
+
+Write into a temporary sibling directory → reopen/check schema, alignment, exact membership/counts/boundaries/hashes → publish only if valid. Existing output roots fail; failed preparation removes only its own temporary root. Loaders validate canonical requested paths before reading, then checksums and content/membership; annotation checks include types, labels/memberships and mapping consistency. Matching checksums alone are insufficient.
+
+`load_development` opens only warmup/train/validation events; annotations require a separate evaluator call. Holdout requires explicit allow_test=True and pilot has no test partition. This is an accidental-access guard, not filesystem security or a no-prior-exposure claim. Preparation may inspect test integrity, never test behavior for selection.
+
+<details>
+<summary>Exact files and implementation responsibilities</summary>
+
+| File | Responsibility |
+|---|---|
+| `src/data/schema.py` | Independent canonical schema, elapsed/mask names, category sentinels, observed-table validation. |
+| `src/data/features.py` | Timestamp-group feature pass, rolling counts, train-only context encoding and optional frozen transforms. |
+| `src/data/pipeline.py` | Raw ingestion, entity joins, ordering, full/pilot splits, annotation joins, Parquet output, manifest, atomic publication, readback checks, CLI. |
+| `src/data/loaders.py` | Checksum-validated development/evaluator loading and explicit held-out test gate. |
+| `tests/test_data_pipeline.py` | Raw-format fixture, independent feature oracle, negative tests, split/preprocessing checks, roundtrip/manifest checks, existing-adapter integration. |
 
 ```text
 manifests/split_manifest_v1.json
@@ -133,17 +107,19 @@ holdout/full/events/test.parquet
 holdout/full/annotations/test.parquet
 ```
 
-Every observed-event Parquet contains the ten canonical columns plus causal elapsed features, masks and raw count features. It contains no annotation columns, original user/computer strings, or `file_tree`. Every annotation Parquet contains only `event_idx`, `label`, `incident_ids`, and `scenario_ids`. Annotation lists are explicitly Arrow `list<string>`, including all-background partitions.
+</details>
 
-`load_development` opens only warmup/train/validation **event** files. Annotations require a separate evaluator call. Test event/annotation access requires `allow_test=True`; the pilot has no test split. This is protection against accidental development access, not filesystem security or proof that nobody has previously seen aggregate test information.
 
-The manifest records input SHA-256 checksums/sizes, source/code/environment versions, source/label audit results, fixed split rules, actual counts and time ranges, per-relation counts, incident/scenario mapping and overlaps, event-membership digests, artifact checksums, and independent preprocessing paths. Runtime membership is stored in the Parquet `event_idx` column and checked against the manifest digest.
+Keep sources, mappings, labels, manifest/data outputs local under M2's recorded use scope; publish code/suitable aggregate evidence only. Retain attribution/both notices; the supplied subset lacked the older license.txt. Local artifacts now live under `/Users/hsen/Desktop/CERT r5.2/prepared_m4_41_v2/`, grouped into manifests/mappings/preprocessing/development/holdout; sources stayed unchanged.
 
-Preparation writes into a temporary sibling directory, reopens and validates all outputs, then publishes the final directory. Existing outputs cause an error. Failed preparation removes only its temporary directory. Loaders verify artifact checksums. Integrity verification is allowed to inspect held-out artifacts during preparation, without using their behavior or labels for model/feature selection.
+## Verification, repairs and acceptance
 
-Raw data, prepared Parquets, mappings and data-bearing manifests remain local under Milestone 02's recorded scope. The downloadable code bundle contains aggregate verification results only. Retain the dataset attribution and both licensing notices recorded in Milestone 02; the supplied subset does not itself contain the older `license.txt`.
+**Current issue result:** repaired full preparation/readback passed with official counts, all 103 input hashes unchanged and 162 independent elapsed/count comparisons across nine development events/six scopes. Development alignment/default test rejection passed. This is preparation verification, not neural correctness, baseline benefit or real held-out detection evaluation.
 
-## 8. Verification performed
+**Use existing output:** `verify_prepared` verifies the current root; do not overwrite it. [START_HERE](../../START_HERE.md) supplies setup and commands. For a deliberate new preparation, choose a new output directory.
+
+<details>
+<summary>Original delivery verification (historical)</summary>
 
 - Full supplied-data preparation completed with expected official counts enforced.
 - All generated event and annotation Parquets were reopened; dtypes, exact identity alignment, label counts, disjoint/complete partition membership, strict boundary separation and checksums were validated.
@@ -154,43 +130,13 @@ Raw data, prepared Parquets, mappings and data-bearing manifests remain local un
 
 See `verification/issue41_verification.json` for machine-readable measured counts, versions, checksums and verification outcomes. Preparation and small-fixture adapter checks do not establish baseline detection performance, neural-model correctness, or deployment guarantees.
 
-## 9. Integration decisions and remaining M4 work
+</details>
 
-This implementation follows the revised 03.1–03.3 protocol: unlabeled potentially contaminated training traffic, scalar downstream scores, strict timestamp-group causality, train-only fitting, source-calendar time, and evaluator-only incident labels. It introduces no learned cross-relation objective or four-component score requirement.
 
-Existing 4.2 integration:
+<a id="11--repair-record-7-november-2026"></a>
 
-- The canonical schema and elapsed/mask names match `src.models.base`.
-- Existing detectors may receive the model-facing tables directly.
-- Isolation Forest may use the supplied elapsed columns, but they must remain paired with the matching replay prefix. The raw-format tests independently verify precomputed/dynamic agreement on the fixture.
-- Inference requires complete timestamp groups and monotonically advancing calls. The prepared split boundaries and loader ordering ensure this; the existing base class alone is not a guard against every incorrect caller sequence.
-
-Existing integration concerns, assigned by the current M4 plan:
-
-1. **Daily tie policy (4.3):** 03.2/03.3 specify deterministic `(-score, event_idx)` top-K as primary. Existing 4.3 uses hypergeometric expected metrics as primary and deterministic results as secondary. Correct the implementation to follow M3; expected-tie metrics remain separately labeled supporting checks. Bootstrap triage must use the same deterministic primary selections.
-2. **Incident versus scenario identity (4.3/4.4):** 4.3 verifies separate incident/scenario metrics; 4.4 supplies both annotation columns. Use `incident_recall_at_k` with original `incident_ids`, not scenario templates.
-3. **Manifest propagation (4.4):** pass the generated manifest identity/checksum through production evaluation. The existing convenience runner does not currently expose that argument; its fallback hash is not the full 4.1 split manifest.
-4. **Resource provenance (4.3):** investigate the intermittent zero-RAM reading before claiming reliable resource benchmarks, even though the final suite passed. RSS and Python-allocation measurements are different quantities.
-5. **Final replay (4.4 fixtures; M6 real test):** restore the selected model with frozen preprocessing, then replay warmup + training + validation before test. No refitting on validation is part of the protocol. M4 verifies this path using artificial fixtures only.
-
-These are disclosed integration tasks in existing components, not unrecorded changes to their implementations or evidence that the new data preparation is a complete experiment runner.
-
-## 10. Completion checklist
-
-- [x] Ingest and validate selected raw sources and fixed LDAP context.
-- [x] Produce contiguous entity mappings and audit identities/duplicates.
-- [x] Deterministically order all events and assign global event indices.
-- [x] Compute six strictly causal elapsed features/masks with timestamp-group independence.
-- [x] Create chronological full splits and reserve test files.
-- [x] Create the contiguous two-month pilot with independent training-fitted preprocessing.
-- [x] Physically separate observed events and evaluator annotations.
-- [x] Generate the versioned split manifest and verify readback/membership.
-- [x] Add automated tests for ordering, first-event masks, train-only fitting, annotation separation and adapter compatibility.
-- [x] Team review and sign-off — approval reported by project owner on 7 November 2026; individual reviewer names not supplied.
-
-Run and installation instructions: [START_HERE.md](../../START_HERE.md) at the repository root. The root-relative path from this document is `../../START_HERE.md`.
-
-## 11 — Repair record: 7 November 2026
+<details>
+<summary>Repair/revalidation record — 7 November 2026</summary>
 
 This repair builds on the original delivery above. It changes 4.1 only, not the M3 rules or the detector/evaluator logic owned by 4.2–4.4.
 
@@ -216,3 +162,8 @@ python -m src.data.pipeline --input-root "/Users/hsen/Desktop/CERT r5.2" --outpu
 ```
 
 That output now exists; verify it with `verify_prepared` rather than overwriting it. Use a new output directory only for a deliberate new preparation. Teammate approval was reported by the project owner in chat; no individual names or independent reproduction by a named reviewer are claimed. Issue 4.1 is accepted. M4 is complete under the scope recorded in its main report and plan; cross-machine reproduction belongs to M8. Held-out files were checked for preparation/integrity only: no real held-out detection evaluation or new baseline experiment was performed by this 4.1 revalidation.
+
+</details>
+
+
+Earlier integration concerns—deterministic daily ties, incident/scenario separation, manifest propagation, resource tracking and final replay fixtures—were assigned to 4.2–4.4 and are now recorded as completed in their reports. They are not open M4 blockers. Issue 4.1 and M4 remain accepted; M8 owns cross-machine reproduction. Readability changes neither the implementation nor historical evidence.

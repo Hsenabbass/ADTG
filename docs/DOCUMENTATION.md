@@ -2,6 +2,32 @@
 
 This is the team's standing format for every milestone. It applies to human authors and coding agents. Use simple, direct language and explain unfamiliar terms when they first appear.
 
+## Readability and explanation requirements
+
+Apply these requirements to every milestone plan, issue record and main report. A reader should understand the purpose and follow the reasoning without needing the conversation or already knowing the method. The aim is concise, useful explanation with enough detail to review the work accurately.
+
+1. **Give the reader a route early.** State the goal, scope, current status and expected outcome. Introduce the main sections or steps before the detail. In milestone overviews, explain each issue's purpose and how the issues connect.
+2. **Order the explanation by dependencies.** For a calculation or procedure, follow the pipeline: inputs → transformations → outputs → interpretation → checks. Each step should explain what it receives, what happens, what it produces and why the next step needs it. For research or review work, use question → method → evidence → conclusions and limits. Do not force every document into nine steps or a calculation pipeline.
+3. **Explain concepts before using them.** Define unfamiliar terms and notation where they first appear. Start a new concept with the practical question it answers. Avoid unexplained acronyms, abstract labels and references to ideas introduced much later.
+4. **Make mathematics understandable.** Before an equation, explain its purpose and operation in words. Define every symbol, relevant unit and dimension; after it, explain the result and how it is used. For a non-obvious calculation, give a small worked example showing inputs, calculation and output. Label invented examples as illustrative. An analogy or example must preserve the actual method's assumptions and limits.
+5. **Explain decisions and their limits.** State what was chosen and why, distinguish requirements from initial settings, and identify what remains uncertain. Convenience or an untested starting value is not evidence of optimality. Explain information lost through approximations, retention or sampling when it affects interpretation.
+6. **Edit for relevance.** Keep only material that helps readers understand, reproduce, verify or decide. Remove repeated explanations, filler and unnecessary conversational history. Use one running example where useful. Tables should help comparisons, not compress whole paragraphs into unreadable cells. Keep essential reasoning in the main path; place exact settings, longer derivations and implementation details in clearly labelled expandable sections or appendices within the same canonical issue record. Do not hide essential limitations or turn those sections into a duplicate of the main text.
+
+### Readability-only revisions
+
+Unless the request also authorizes design changes, improve wording and organization while preserving scope, algorithms, mathematical meaning, settings, budgets, evidence and approval status. Clarify a limitation without silently choosing a remedy. Record proposed substantive improvements separately for discussion, without presenting them as adopted decisions. Preserve required technical detail and historical evidence; shortening a document must not weaken its contract or remove an inconvenient finding.
+
+### Final author review
+
+Before delivery, reread the document from the intended reader's perspective:
+
+- Can the reader identify the goal and route before encountering technical detail?
+- Does each step follow from the previous one, with terms defined before use and outputs connected to their purpose?
+- Can the reader explain each important equation using its definitions and example, and distinguish a design choice from an established result?
+- Is every paragraph useful, with repetition removed and exact specifications still accessible?
+
+Then perform the link, consistency and formula-rendering checks below. Readability review, mathematical review and rendering checks serve different purposes; none substitutes for the others. Report what changed and what was actually checked. Do not publish, implement or change milestone acceptance merely because a documentation rewrite is finished.
+
 ## Three documents with different jobs
 
 | Document | Purpose | What belongs there |
