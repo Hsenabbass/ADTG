@@ -1,68 +1,90 @@
 # 06 — Controlled evaluation
 
-**Status:** Waiting | **Owner:** Unassigned | **Reviewer:** Unassigned  
+**Team reading:** [Main M6 report](../../docs/milestones/06-Controlled-Evaluation.md).
 
-**Needs:** Validated baselines and model from 04 + 05 | **Next review:** Set when assigned
+**Status:** Waiting — four issues planned; implementation, tuning and experiments not started.
 
-**Goal:** determine whether explicit cross-relation learning improves detection and justifies its cost.
+**Updated:** 7 November 2026
 
-## Comparisons brought forward from M4 and M5
+**Dependencies:** M3 approved rules and M4 completed tools support independent preparation; accepted M5 delivery gates integrated readiness and final evaluation.
 
-M6 starts with benchmark preparation using development data, then selection, an explicit freeze and final evaluation. It does not construct or tune models in response to test results. M3's experimental decisions remain settled.
+**Assignments:** not made by this planning task. Assign an accountable owner and a different reviewer when activating work.
 
-| Comparison | Prepared in | What it tests |
-|---|---|---|
-| EdgeBank, adapted MIDAS-R, Isolation Forest | Implemented and checked with fixed settings in M4; fairly tuned in M6.2 | Pair memory, activity bursts and flat ML using causal summaries. M4 results are starting measurements, not final tuned results. |
-| Learned temporal-graph reference (`lambda=0`) versus proposed version (`lambda>0`) | M5 | Incremental value of the cross-relation objective with the same encoder, inputs and eligible histories. This is the main hypothesis comparison. |
-| M3 same-relation auxiliary control, shuffled-training control and inference disruption diagnostic | M5 | Generic auxiliary-training effects and dependence on cross-relation alignment, with M3's matching rules. Report inference disruption separately as a diagnostic. |
-| Optional additional established learned models with a reason and budget | M6.1; candidates may come from M5 | Broader comparison with stronger alternatives, potentially from the reviewed CTDG paper. Record omissions; implementing every paper model is not required. |
+**GitHub:** [06-Controlled-Evaluation](https://github.com/Hsenabbass/ADTG/milestone/6) — open with four planned issues: [6.1 / #37](https://github.com/Hsenabbass/ADTG/issues/37), [6.2 / #38](https://github.com/Hsenabbass/ADTG/issues/38), [6.3 / #39](https://github.com/Hsenabbass/ADTG/issues/39), [6.4 / #40](https://github.com/Hsenabbass/ADTG/issues/40). Verified 7 November 2026.
 
-Use the same scored population, split membership and evaluator throughout. Match history/input access and tuning budgets where required by M3, and disclose method-specific restrictions. An additional learned baseline complements the same-encoder comparison; it does not replace it. Fix missing core model/control behavior in M5; prepare optional baseline adapters in M6.1. Both must pass readiness checks before selection/final runs.
+## High-level goals
 
-## Fair tuning includes all three classical baselines
+1. Determine whether explicit cross-relation learning adds observed-event detection value beyond the same-information reference and matched controls.
+2. Give EdgeBank, adapted MIDAS-R and Isolation Forest fair validation tuning alongside learned comparisons.
+3. Produce traceable, comparable results with defensible statistical interpretation, uncertainty and resource costs.
+4. Separate development/selection from reviewed frozen held-out evaluation, preserving unfavorable findings and failures.
+5. Give M7 evidence suitable for claims/limitations and M8 a frozen reproducible result package.
 
-M4 used one configuration per method to verify the pipeline, full-data execution, costs and saved evidence. It did not establish any method's best performance. **EdgeBank, adapted MIDAS-R and Isolation Forest must each receive a fair validation-tuning opportunity in M6**, alongside the learned comparisons. Do not compare a tuned proposed model only against the untuned M4 settings.
+M6 requires a defensible comparison, not a favorable outcome. M5 is still unfinished: this plan fixes responsibilities and gates while leaving concrete model/search/resource choices open.
 
-| Method | Settings to consider in the bounded search declared in 6.1 |
+## Existing work and gaps
+
+The [6.1 review](../../docs/evaluation/06-1-Comparison-Readiness.md#existing-foundation) links M1–M5 findings and current source interfaces. M3 is settled and M4 complete. Reuse its prepared data/manifests, baseline adapters, replay and failure guards, evaluator, seed summaries, bootstrap and resource records. Existing fixed-setting baseline results establish execution, not tuned ceilings.
+
+M5 supplies the encoder/reference/proposed variants, same-relation and shuffled-training controls, inference disruption, actual history/eligibility contract, formal arguments, readiness results and development ledger. Do not duplicate those implementations in M6 or substitute optional learned baselines for the main same-encoder comparison.
+
+## Four issues and start conditions
+
+| Issue | Start now, once work is activated | Depends on M5 or earlier M6 gates | Completion |
+|---|---|---|---|
+| **6.1 — Comparison readiness** ([record](../../docs/evaluation/06-1-Comparison-Readiness.md)) | **6.1A:** baseline/search planning, reusable execution/record design, statistical specification and artificial-fixture checks. | **6.1B:** integrate accepted M5 delivery; finalize histories, comparisons, actual budgets and readiness. | Independent preparation accepted separately; full issue closes only after integrated readiness. |
+| **6.2 — Fair validation tuning and selection** ([record](../../docs/evaluation/06-2-Validation-Tuning-and-Selection.md)) | Draft trial/selection specifications under 6.1A; no automatic permission for search. | Ordinary execution requires 6.1B. A bounded early classical-only tranche is conditional on the explicit safeguards below. | Every required method has selected settings/checkpoints, with complete trials/seeds/costs. |
+| **6.3 — Freeze and review** ([record](../../docs/evaluation/06-3-Freeze-and-Review.md)) | Draft freeze schema/checklist and artificial audit cases under 6.1A. | Actual freeze requires accepted M5, 6.1 and 6.2. | Dated reviewed freeze accepted before real held-out access. |
+| **6.4 — Held-out evaluation and evidence handoff** ([record](../../docs/evaluation/06-4-Held-Out-Evaluation-and-Handoff.md)) | Draft run/analysis artifact requirements under 6.1A; artificial data only. | **6.4A:** frozen held-out runs after 6.3. **6.4B:** aggregate saved predictions and hand off evidence after valid runs. | Traceable results/failures, paired uncertainty, costs and M7/M8 package. |
+
+A/B are work packages within these four issues, not additional GitHub issues. Start-now means technically independent, not already started. This request creates plans only.
+
+## Parallel work without weakening dependencies
+
+**M4 → 6.1A can proceed alongside M5. Accepted M5 + 6.1A → 6.1B → 6.2 → 6.3 → 6.4A → 6.4B.**
+
+Independent work can be grouped into baseline/search preparation, statistical reasoning, and records/orchestration. Agree shared interfaces first. Use existing M4 tools and artificial fixtures; leave model-dependent settings visibly provisional. Avoid competing implementations of M5's trainer or another evaluator.
+
+The default is to prepare now and run tuning after 6.1B. An early classical-only validation tranche is optional, not required: before its first validation evaluation, record small actual search spaces, equal comparison trial allowances/per-trial compute caps, seed/selection/stopping rules, prior M4/M5 exposure known so far, and capacity reserved for unfinished learned comparisons. Do not make history/window choices that prejudge M5. Review this plan before runs; count every trial/checkpoint/failure cumulatively. If a defensible comparable allowance cannot yet be set, wait for 6.1B.
+
+Reconcile any early work in 6.1B. Preserve results as development history; reuse for final selection only when code/data/history/settings/evaluation match. Otherwise rerun the affected configuration and count both attempts. Never retroactively call an unbudgeted search fair.
+
+## Required comparison and tuning contract
+
+| Method | Candidate search dimensions, not a selected grid |
 |---|---|
-| EdgeBank | Memory retention/lookback and supported score variants. Disclose its endpoint-only information limit; do not silently redefine the method. |
-| Adapted MIDAS-R | Tick width, decay and sketch size. Keep the documented causal update adaptation and native score direction. |
-| Isolation Forest | Tree count, per-tree sample size and supported feature/window choices. Fit every candidate's transforms/parameters on training only; disclose and match history access where M3 requires it. |
+| EdgeBank | Retention/lookback and supported score variants; disclose endpoint-only information. |
+| Adapted MIDAS-R | Tick width, decay and sketch sizes; preserve causal adaptation/native direction. |
+| Isolation Forest | Trees, per-tree samples and supported feature/window choices; training-only transforms and matched/disclosed history access. |
+| Learned reference/proposed and auxiliary controls | M5-compatible history, training and loss settings under matched input/capacity/eligibility/training-step and tuning rules. |
+| Optional learned baseline | A named research reason, source/adaptation checks and bounded extra budget in 6.1B; omission documented if not included. |
 
-These are candidate search dimensions, not a grid to run now. In 6.1, declare the actual small search spaces, equal validation-scored trial allowances, equal per-trial compute caps, stopping/selection rules and accountable owners before further search. Fairness does not require identical hyperparameters or wasting budget on equivalent deterministic settings. Record genuinely unused budget, actual costs, timeouts and unsuccessful trials. Include the M4 configurations in the cumulative development history; say explicitly how earlier trials and M5 development fit within the comparison budgets. Reuse a valid saved result only when its code, data, settings and evaluation match, and count it rather than silently treating it as a free trial.
+All three classical baselines must receive fair tuning, not just reuse M4 settings unchanged against a tuned proposed model. Declare equal validation-scored trial allowances, equal per-trial compute caps, checkpoint-evaluation accounting and stopping/selection rules before dependent search. Log actual compute, failures, timeouts and unused deterministic budget; do not manufacture redundant trials. Include all earlier M4 settings and M5 development/checkpoint evaluations in the cumulative history.
 
-In 6.2, select each method using pooled full-validation AP under one declared seed/aggregation policy. Preserve per-seed results for stochastic methods and the three recorded seeds required by M3; identify deterministic runs without artificial repeats for selection. The zero-positive pilot supports mechanics/resources only. Retain M4 measurements unchanged, label new tuned results separately, and freeze every selected baseline configuration with the learned models in 6.3. Score real test only in 6.4, without refitting on validation or retuning from test results. Good results are not an acceptance requirement; a defensible search and complete record are.
+Select using pooled complete full-validation AP under one declared seed/aggregation policy. Use three recorded seeds (initial proposal: 42, 43, 44) for neural/stochastic methods and retain per-seed metrics; deterministic methods need no artificial repeats. Never average seed scores into an undeclared ensemble. The fixed pilot has zero positives and supports mechanics/resources only.
 
-## Ordered stages and dependencies
+## Formal reasoning and fixed evaluation rules
 
-Apply the [project-wide mathematical standard](../../docs/DOCUMENTATION.md#mathematical-specification-and-evidence). In 6.1, carry forward M5's formal contract and core arguments; define the compared populations/estimands, randomization and selection accounting. Before the 6.3 analysis freeze, record derivations or applicable sources for the metrics, expected-tie sensitivity and paired uncertainty procedure, with temporal-dependence, seed, sparse-label and selection limits. Preserve M3's fixed rules and distinguish approximate intervals from proved coverage guarantees. In 6.4, check that reported statistics follow those definitions; empirical improvement does not establish a universal detection or causal guarantee.
+Follow the [mathematical standard](../../docs/DOCUMENTATION.md#mathematical-specification-and-evidence) continuously. Define populations/estimands, trial/checkpoint accounting, selection/randomization and pseudocode before execution; carry proofs and numerical limits with the relevant issue. Statistical sources/arguments must state temporal dependence, sparse labels, seed and selection limits. Approximate bootstrap intervals are not exact coverage guarantees.
 
-**M5 core delivery + M4 tools → M6.1 ready comparisons → M6.2 validation selection → M6.3 frozen choices → M6.4 held-out evaluation.**
+Preserve M3: both streams and all eligible observed events, pooled AP primary, pooled/per-relation AP/AUROC and prevalence, a shared 50-event source-calendar daily budget with deterministic score/event-index ties, expected random-tie sensitivity, incident coverage distinct from scenario templates, and complete failure-aware predictions. Use three recorded stochastic seeds, 2,000 paired moving-block replicates, seven-day primary blocks, one-/fourteen-day sensitivities, 95% percentile intervals, paired blocks across models/seeds, undefined replicates retained without redrawing, and reliability warning below 95% valid replicates. Incident coverage remains descriptive.
 
-| Stage | Required work | Ready to advance when |
-|---|---|---|
-| **6.1 — Prepare comparisons** | Review M4/M5 outputs. Fix the bounded comparison list, owners, search spaces, trial/compute caps and M3 controls, explicitly including all three classical baselines and prior development trials. Include an optional additional learned baseline only with a clear question and budget; adapt/check it on development data. Verify shared schemas, causality, replay, features, score direction and evaluator behavior. | Every selected implementation passes checks; all three classical baselines have declared tuning plans; input/history restrictions and any exclusions are recorded. Optional additions cannot consume the budget reserved for required comparisons and reporting. |
-| **6.2 — Select on validation** | Run the predeclared bounded search for EdgeBank, adapted MIDAS-R, Isolation Forest and the learned comparisons on training/full validation. Match budgets and auxiliary eligibility under M3, record all trials/costs, select settings/checkpoints using pooled validation AP, and prepare the three recorded seeds. Use the zero-positive pilot only for mechanics/resources. | Each required method has a selected configuration, with actual costs, failures, unused budget and deviations recorded. Changes to implementations return to 6.1 (or M5 for core changes) and affected selection is repeated. |
-| **6.3 — Freeze and review** | Record exact code, data/manifest, preprocessing, model configurations, checkpoints, seeds, evaluator, comparison list and analysis settings. A different reviewer checks comparability and readiness. | A dated freeze record is accepted before any real held-out scoring. All M3 decisions, including deterministic primary ties and uncertainty rules, are carried through. |
-| **6.4 — Run final evaluation** | Restore frozen models, replay warmup + training + validation without optimization, score test and preserve complete artifacts/failures. Aggregate seeds, paired block intervals, costs and supporting checks. | Required results or justified omissions are traceable to the freeze record, ready for M7 analysis. No tuning or refitting on validation/test follows from test results. |
+## Flexibility and decision records
 
-- [ ] 6.1 comparison list, budgets (including all three classical baselines and earlier trials) and implementation checks accepted.
-- [ ] 6.2 fair validation tuning/selection for all three classical baselines and learned comparisons, with complete development records.
-- [ ] 6.3 freeze record independently reviewed and accepted.
-- [ ] 6.4 final runs, aggregation and provenance complete.
+Maintain decisions inside the relevant issue: settled M3 rule, provisional M5-dependent choice, or selected/frozen setting; record evidence, date/revision, reason and affected checks/runs. Leave actual grids, numerical budgets, hardware schedule, optional models, exact checkpoint policy and cost thresholds open until their dependencies are available. Resolve M3's practical-usefulness criterion before final evaluation commitments, and instructor constraint approval before any work that requires it.
 
-No real test scoring is allowed in 6.1–6.3. Before test access, a necessary change returns work to the affected earlier stage and produces a new freeze record. After test access, preserve the original results; any new development is exploratory and needs fresh held-out evaluation where feasible. Do not silently replace an unfavorable result.
+Before test access, implementation/history changes return to 6.1B (core defects to M5), repeat affected selection and create a new freeze. Budget changes are prospective and recorded before further trials. After test access, preserve original results and freeze; new development is exploratory and needs fresh held-out evaluation where feasible. No retuning, refitting on validation, favorable population changes or hidden result replacement.
 
-**Parallel work:** divide implementations/checks within 6.1 and run groups within 6.2/6.4 after agreeing common records. The stage dependencies still apply. Each active stage needs one accountable owner and a different reviewer.
+## Done when
 
-**Done when:** the agreed comparisons are complete or their omissions are justified, and every reported result is traceable. Results need not support the hypothesis.
+- [ ] 6.1A preparation and 6.1B integrated readiness have actual accepted evidence.
+- [ ] All three classical baselines and required learned comparisons have fair documented tuning/selection, prior-trial accounting and complete seed records.
+- [ ] 6.3 has a dated independently reviewed freeze covering exact code/data/preprocessing/models/checkpoints/seeds/evaluator/analysis choices.
+- [ ] 6.4A replays frozen warmup + training + validation without optimization, scores the full test population, and preserves results/failures.
+- [ ] 6.4B completes seed/paired uncertainty summaries, resources, formal/statistical limitations and traceable M7/M8 handoff.
+- [ ] Every omission is justified, does not hide a missing required comparison, and constrains the corresponding claims. A core defect or unperformed required comparison blocks completion until resolved or explicitly agreed as a scope revision.
+- [ ] Main report and issue records contain actual evidence and distinguish implementation verification, independent review and acceptance.
 
-**Handoff:** results, uncertainty, costs, and unresolved observations for 07/08. If results trigger new development, document it and seek fresh held-out evaluation where feasible.
+M8 retains independent reproduction of a final main result and representative baseline on another machine. M6 prepares its frozen recipes/artifacts; it does not claim that reproduction occurred.
 
-## Working record
-
-- Next action: enter 6.1 after M4 tools and the M5 core delivery are checked; prepare the bounded comparison list before selection.
-- M5 entry evidence: require its [six-issue exit checklist](05-Model-Development.md#done-before-m6), including verified variants/controls, three-seed fixed-pilot runs, four complete full-data readiness runs, checkpoint replay, measured resources and the cumulative trial/checkpoint ledger. Readiness settings/results are preliminary and count in prior development. Core correctness or feasibility defects return to M5.
-- M4 handoff: baseline development runs and verified bootstrap/seed-summary tools do not constitute final research comparisons. M6 owns real held-out scoring and final model/control comparisons, using M3's settled metrics, deterministic primary daily ties, three seeds and 2,000 paired day-block replicates (7-day primary; 1-/14-day sensitivities). Freeze settings/checkpoints before test access; do not refit on validation.
-- Output/evidence links: —
-- Decisions / open issues: exact runs follow the selected method and data.
+**Next action after activation:** begin 6.1A's design/specification work while M5 proceeds. No implementation, search or experiment is started by this plan.

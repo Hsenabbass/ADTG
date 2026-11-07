@@ -94,3 +94,5 @@ M6.1 receives runnable variants, controls/diagnostics/tests, starting configurat
 M7 consolidates final analysis/extensions. M8 owns independent reproduction of a frozen final main result and representative baseline **on another machine**. M1/M2 final review records and M3's instructor-approval/usefulness items remain visible; none is assumed complete.
 
 **Next action when development is requested:** carry out 5.1, then integrate histories/samplers and the reference before adding the objective. This report records a plan; the current request starts no implementation.
+
+**M6 coordination:** [6.1A preparation](../../Plan/Milestones/06-Controlled-Evaluation.md#four-issues-and-start-conditions) can proceed independently alongside M5; accepted M5 delivery gates 6.1B integration, ordinary selection and freezing. The M5 exit requirements remain unchanged.

@@ -75,6 +75,8 @@ Full-validation pooled AP may inform predeclared development decisions through t
 
 ## Done before M6
 
+This checklist gates M6.1B integrated readiness and dependent final comparisons. [M6.1A independent preparation](06-Controlled-Evaluation.md#four-issues-and-start-conditions) may proceed alongside M5 after activation; it does not waive any M5 completion requirement.
+
 - [ ] 5.1–5.6 have actual deliverables/evidence; planning text is not counted as completed work.
 - [ ] One encoder, feature/history contract, sampler, optimizer/schedule and starting configuration are documented, with source/runtime versions and a concrete novelty comparison.
 - [ ] Reference, proposed, same-relation auxiliary and shuffled-training variants share the required architecture/inputs and interface; inference disruption is separately runnable.

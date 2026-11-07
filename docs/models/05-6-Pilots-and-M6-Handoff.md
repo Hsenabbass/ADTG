@@ -48,6 +48,8 @@ The initial matrix has **16 fits**, plus repeats/diagnostics. Additional evaluat
 
 ## Later work and current state
 
+M6.1A may prepare baseline/search specifications, statistics and shared records independently while M5 proceeds. This issue's accepted package gates M6.1B integrated readiness and subsequent final comparisons; early preparation is not acceptance of incomplete models. See the [M6 split](../../Plan/Milestones/06-Controlled-Evaluation.md#four-issues-and-start-conditions).
+
 M6 prepares optional learned baselines, fairly tunes all three classical baselines and learned comparisons, completes full-scale seed runs, reviews the freeze and scores real test. Final paired uncertainty belongs there. M7 consolidates analysis; M8 reproduces a frozen final main result and representative baseline on another machine.
 
 **Current outcome:** planning only. No fit, readiness result, checkpoint, measured runtime or acceptance has been produced.
