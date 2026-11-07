@@ -1,5 +1,7 @@
 # 04.2 — Detector Base Contract, Causal Batching, and Classical Baselines
 
+**Team overview:** [Main M4 report](../milestones/04-Pipeline-and-Baselines.md). This file retains the detailed issue evidence.
+
 **Status:** Repaired and verified; teammate review pending | **Updated:** 7 November 2026 | **Milestone:** [04 — Shared pipeline and baselines](../../Plan/Milestones/04-Pipeline-and-Baselines.md)
 
 **Review note (7 November 2026):** The repair record below separates current checks from the original synthetic verification. Shared guards now cover separate state/scoring calls and strict warmup/training boundaries. Prediction helpers preserve failure artifacts while strict validation rejects failed runs. Subsequent 4.3/4.4 repairs and full development baseline runs are recorded in their reports; teammate acceptance remains pending here.

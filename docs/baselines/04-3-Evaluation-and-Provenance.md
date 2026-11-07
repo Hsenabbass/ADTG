@@ -1,5 +1,7 @@
 # 04.3 — Triage Evaluation Engine, Moving-Block Bootstrap, and Provenance Logger
 
+**Team overview:** [Main M4 report](../milestones/04-Pipeline-and-Baselines.md). This file retains the detailed issue evidence.
+
 **Status:** Repaired and verified; teammate review pending | **Updated:** 7 November 2026 | **Milestone:** [04 — Shared pipeline and baselines](../../Plan/Milestones/04-Pipeline-and-Baselines.md)
 
 **Current contract (7 November 2026):** Primary daily/event/incident results and their bootstrap use deterministic `(-score, event_idx)` selections. Expected random-tie yield is a supporting check under `expected_random_ties`. AP/AUROC keep shared-threshold ties. Both evaluation and bootstrap check complete membership and prediction status/reasons; annotations must cover exactly the requested target partition. Score-component summaries have been removed. See the repair record at the end for resource definitions, verification and remaining 4.4 work.

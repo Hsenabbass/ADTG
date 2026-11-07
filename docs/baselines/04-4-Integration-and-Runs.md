@@ -1,5 +1,7 @@
 # 04.4 — Integrated development runs
 
+**Team overview:** [Main M4 report](../milestones/04-Pipeline-and-Baselines.md). This file retains the detailed issue evidence.
+
 **Updated:** 7 November 2026 | **Status:** Implementation and full development runs verified; independent teammate reproduction/review pending.
 
 ## Scope and entry point

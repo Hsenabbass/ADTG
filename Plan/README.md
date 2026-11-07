@@ -52,6 +52,8 @@ M5 focuses on one encoder and the required proposed/reference variants and contr
 
 ## Scope and maintenance
 
+Follow the [milestone documentation standard](../docs/DOCUMENTATION.md): maintain one detailed issue file per issue and one plain-language milestone report outside `Plan/`, linked from its plan. The [M4 report](../docs/milestones/04-Pipeline-and-Baselines.md) is the team's main review reference for the current milestone.
+
 Aim for promising, reproducible comparisons that isolate cross-relation learning's value and costs. Report negative and inconclusive results honestly. Additional relation types, robust memory, calibration/false-alert control, and further datasets/domains are stretch goals after a stable version 1. Add an extension only with a question, resource budget, and evaluation plan.
 
 This file is the current source of direction; milestone files hold execution details and decisions. Expand only near-term work. Earlier LaTeX proposals remain background; the [course requirements](../Guidelines/Project%20Regulations.pdf) govern deliverables. Update this overview if the core question or scope changes.

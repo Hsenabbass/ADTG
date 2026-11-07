@@ -1,5 +1,7 @@
 # 04.1 — Canonical data pipeline, scoped feature engineering, and split manifests
 
+**Team overview:** [Main M4 report](../milestones/04-Pipeline-and-Baselines.md). This file retains the detailed issue evidence.
+
 **Issue:** #27 — [Canonical Data Pipeline](https://github.com/Hsenabbass/ADTG/issues/27)
 **Milestone:** 04 — Shared pipeline and baselines
 **Owner:** @akrabih (original delivery); Codex (repairs/revalidation) | **Reviewer:** Project teammates, approval reported by project owner

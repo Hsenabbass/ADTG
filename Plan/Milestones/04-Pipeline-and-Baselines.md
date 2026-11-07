@@ -8,6 +8,8 @@
 
 **Next review:** Record pending 4.2/4.3 reviews and independent 4.4 teammate reproduction; 4.1 is accepted.
 
+**Team reading:** [Main M4 report](../../docs/milestones/04-Pipeline-and-Baselines.md) summarizes the issues, method, formulas, results and handoff. This file remains the execution plan; detailed evidence stays in the linked issue reports.
+
 **Goal:** turn M3's agreed rules into trustworthy, reproducible baseline results: **source records → prepared events/splits → classical baseline scores → checked results**.
 
 ## Authority and approach
@@ -35,9 +37,9 @@ Full definitions remain in [03-Main](../../docs/protocol/03-Main.md) and its sup
 | Issue | Existing work | Remaining responsibility | Evidence |
 |---|---|---|---|
 | **4.1 — Data pipeline** | Ingestion, joins, causal features, full/pilot splits, separate annotations, preprocessing, manifests and loaders. Repaired full-data preparation/readback passed; teammate approval reported; accepted 7 November 2026. | Complete; preserve local source/prepared artifacts and evidence. | [Preparation report](../../docs/data/04-1-Canonical-Data-Pipeline.md), `src/data/`, `tests/test_data_pipeline.py`, [verification record](../../verification/issue41_verification.json). |
-| **4.2 — Detectors/baselines** | EdgeBank, adapted MIDAS-R, Isolation Forest, batching and prediction schemas; synthetic checks. | Enforce history boundaries across calls, check feature agreement and preserve failure rows. | [Baseline report](../../docs/baselines/04-2-Baselines-and-Detector-Contract.md), `src/models/`, `tests/test_baselines_causality.py`. |
+| **4.2 — Detectors/baselines** | EdgeBank, adapted MIDAS-R, Isolation Forest, checked history guards, feature agreement and preserved failure rows. | Obtain teammate review. | [Baseline report](../../docs/baselines/04-2-Baselines-and-Detector-Contract.md), `src/models/`, `tests/test_baselines_causality.py`. |
 | **4.3 — Evaluation/resources** | Repaired metrics/bootstrap, shared input checks and corrected resource records; 101-test suite passed. Teammate review pending. | Obtain teammate review; keep real runs in 4.4. | [Evaluation report](../../docs/baselines/04-3-Evaluation-and-Provenance.md), `src/eval/`, `tests/test_evaluator_synthetic.py`. |
-| **4.4 — Integration/reproduction** | Manifest-backed runner, failure records, pilot/full baseline runs, metric/checkpoint verification and fresh-process repeat passed. | Independent teammate reproduction and review. | `src/eval/runner.py`, [run guide](../../START_HERE.md); add a run report when performed. |
+| **4.4 — Integration/reproduction** | Manifest-backed runner, failure records, pilot/full baseline runs, metric/checkpoint verification and fresh-process repeat passed. | Independent teammate reproduction and review. | [Run report](../../docs/baselines/04-4-Integration-and-Runs.md), `src/eval/runner.py`, [run guide](../../START_HERE.md). |
 
 Earlier records called 4.2/4.3 complete. Their delivered work remains credited; review found unfinished checks and M3 alignment work. This plan does not sign off any issue. The previous review ran 40 passing tests; additional small examples exposed faults outside those tests. Preserve historical evidence and record new results separately.
 
