@@ -4,7 +4,7 @@ Daily selections and applicable bootstrap comparisons follow deterministic `(-sc
 
 The [4.3 report](../../docs/baselines/04-3-Evaluation-and-Provenance.md) records verification and resource definitions. RAM peaks are sampled RSS (10 ms; shorter spikes may be missed); unavailable RSS is null. Classical fit time includes internal preprocessing/replay, not pure optimization. CUDA peaks reset per stage. Final summary-refresh writing is explicitly excluded. Optional score-component summaries were removed.
 
-M4.4 still owns real-manifest propagation, complete replay checks, failed-run summaries and development baseline experiments. M6 owns final held-out comparisons. Examples below illustrate existing APIs, not a completed experiment runner.
+Use `python -m src.eval.experiments --prepared-root "<prepared>" --output-root "<new runs root>"` for the manifest-backed M4 development plan. See [04.4](../../docs/baselines/04-4-Integration-and-Runs.md) for fixed settings, complete replay/failure handling and reproduction. M6 owns final held-out comparisons. Bare synthetic examples below omit the production manifest and are labelled `manifest_verified=False`.
 
 ---
 

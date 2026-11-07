@@ -72,3 +72,5 @@ for name, detector in detectors.items():
 python -m pytest tests/test_baselines_causality.py -v
 ```
 
+
+4.4 execution: Isolation Forest may reuse checked training features when fitting, but its public scoring path computes causal elapsed times/masks/counts from live replay history. Frozen tree predictions are batched after those features are formed. The shared batch/replay equality checks and a real checkpoint restore passed; see the [integration report](../../docs/baselines/04-4-Integration-and-Runs.md).

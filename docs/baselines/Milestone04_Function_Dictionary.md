@@ -291,6 +291,8 @@ The optional score-component helper and result field were removed in the 4.3 rep
 
 ---
 
+4.4 adds `validate_replay` (whole-prefix preflight) and the `src/eval/experiments.py` development entry point. Loader frames carry manifest/dataset identity; production calls propagate the actual manifest, preserve runtime failures and save checkpoints/results. See [04.4](04-4-Integration-and-Runs.md) for the fixed plan and completion evidence.
+
 ### 2.2 `src/eval/bootstrap.py` — Temporal Block Bootstrap & Multi-Seed Summary
 
 #### Functions

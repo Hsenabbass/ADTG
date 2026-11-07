@@ -84,27 +84,17 @@ For the pilot, replace `dataset="full"` with `dataset="pilot"` on both calls. Do
 
 Model-facing tables contain raw elapsed seconds, masks, and raw causal counts. Existing Isolation Forest fits its own transformations, so **do not standardize these tables first**. The saved preprocessing JSON provides a frozen optional transform and train-only category mapping for later models; `src.data.features.TrainOnlyPreprocessor` implements those definitions.
 
-## 5. Connect the existing baselines
+## 5. Run the integrated development baselines
 
-```python
-from src.models import EdgeBankDetector
-from src.eval import run_detector_evaluation
+Install `requirements.txt`, then run the fixed pilot/full-validation plan into a new local directory:
 
-predictions, evaluation, tracker = run_detector_evaluation(
-    EdgeBankDetector(),
-    train_df=train_df,
-    warmup_df=warmup_df,
-    target_df=val_df,
-    annotations_df=val_annotations,
-    model_name="edgebank",
-    split="val",
-    seed=42,
-    train_applicable=False,
-    output_dir="local_data/baseline_runs",
-)
+```sh
+python -m src.eval.experiments --prepared-root "/Users/hsen/Desktop/CERT r5.2/prepared_m4_41_v2" --output-root "/Users/hsen/Desktop/CERT r5.2/prepared_m4_41_v2/runs/m4_v1"
 ```
 
-This demonstrates the connection only. Issue 4.3 owns metric-policy alignment; 4.4 owns the integrated runner and real-manifest propagation. The existing convenience runner does not accept a split-manifest argument; completed integration must pass the actual manifest identity to `evaluate_predictions` instead of relying on its fallback identity.
+Use your own local paths. Existing output roots are rejected; preserve earlier runs rather than overwriting them. The plan fixes configurations/seeds and a per-run time cap before metrics, verifies replay against the actual manifest, saves checkpoints/predictions/evaluation/checksums and compares a fresh-process EdgeBank repeat. It exposes no real-test option. See [04.4 Integration and Runs](docs/baselines/04-4-Integration-and-Runs.md) for settings, results and the independent teammate reproduction step.
+
+For a custom call to `run_detector_evaluation`, pass `split_manifest` with the actual manifest SHA-256, dataset name and partition records. Use frames returned by the loaders so their preparation identities remain attached. Bare fixture frames are supported for tests but do not establish production provenance.
 
 ## 6. Final-test access — M6 only
 
@@ -117,7 +107,7 @@ test_df = load_events(root, "test", allow_test=True)
 test_annotations = load_annotations(root, "test", allow_test=True)
 ```
 
-For final testing, restore the selected checkpoint and replay warmup + training + validation before scoring test. When using `run_detector_evaluation` with an already fitted selected model, use `fit_detector=False` and `additional_prefix_dfs=(val_df,)`. A flag is an accidental-access guard, not an operating-system access-control boundary.
+For final testing, restore the selected checkpoint and replay warmup + training + validation before scoring test. When using `run_detector_evaluation` with an already fitted selected model, use `fit_detector=False`, a recorded `checkpoint_id`, and `additional_prefix_dfs=(val_df,)`. A flag is an accidental-access guard, not an operating-system access-control boundary.
 
 ## Optional output verification
 

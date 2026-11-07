@@ -1,12 +1,12 @@
 # 04 — Shared pipeline and baselines
 
-**Status:** Active — existing implementation under review; milestone not complete
+**Status:** Active — implementation and development runs verified; teammate reproduction/review pending
 
 **Owner:** Codex (current repairs, preserving teammates' work) | **Reviewer:** Independent teammate to be named
 
 **Needs:** Agreed [M3 protocol](../../docs/protocol/03-Main.md) | **Updated:** 7 November 2026
 
-**Next review:** 4.2 detector checks; 4.1 accepted on 7 November 2026 with teammate approval reported by project owner.
+**Next review:** Record pending 4.2/4.3 reviews and independent 4.4 teammate reproduction; 4.1 is accepted.
 
 **Goal:** turn M3's agreed rules into trustworthy, reproducible baseline results: **source records → prepared events/splits → classical baseline scores → checked results**.
 
@@ -37,7 +37,7 @@ Full definitions remain in [03-Main](../../docs/protocol/03-Main.md) and its sup
 | **4.1 — Data pipeline** | Ingestion, joins, causal features, full/pilot splits, separate annotations, preprocessing, manifests and loaders. Repaired full-data preparation/readback passed; teammate approval reported; accepted 7 November 2026. | Complete; preserve local source/prepared artifacts and evidence. | [Preparation report](../../docs/data/04-1-Canonical-Data-Pipeline.md), `src/data/`, `tests/test_data_pipeline.py`, [verification record](../../verification/issue41_verification.json). |
 | **4.2 — Detectors/baselines** | EdgeBank, adapted MIDAS-R, Isolation Forest, batching and prediction schemas; synthetic checks. | Enforce history boundaries across calls, check feature agreement and preserve failure rows. | [Baseline report](../../docs/baselines/04-2-Baselines-and-Detector-Contract.md), `src/models/`, `tests/test_baselines_causality.py`. |
 | **4.3 — Evaluation/resources** | Repaired metrics/bootstrap, shared input checks and corrected resource records; 101-test suite passed. Teammate review pending. | Obtain teammate review; keep real runs in 4.4. | [Evaluation report](../../docs/baselines/04-3-Evaluation-and-Provenance.md), `src/eval/`, `tests/test_evaluator_synthetic.py`. |
-| **4.4 — Integration/reproduction** | Convenience runner/examples; raw-format fixture exercises baseline adapters. | Connect reviewed parts to the real manifest, preserve failures, run development baselines and reproduce independently. | `src/eval/runner.py`, [run guide](../../START_HERE.md); add a run report when performed. |
+| **4.4 — Integration/reproduction** | Manifest-backed runner, failure records, pilot/full baseline runs, metric/checkpoint verification and fresh-process repeat passed. | Independent teammate reproduction and review. | `src/eval/runner.py`, [run guide](../../START_HERE.md); add a run report when performed. |
 
 Earlier records called 4.2/4.3 complete. Their delivered work remains credited; review found unfinished checks and M3 alignment work. This plan does not sign off any issue. The previous review ran 40 passing tests; additional small examples exposed faults outside those tests. Preserve historical evidence and record new results separately.
 
@@ -86,16 +86,18 @@ Earlier records called 4.2/4.3 complete. Their delivered work remains credited; 
 
 ### 4.4 — Connect and reproduce
 
-- [ ] Provide one simple documented entry point using existing loaders/detectors/evaluator. Require actual manifest identity/checksum, dataset variant, settings, seeds, code/protocol versions and fitted-model identity where applicable.
-- [ ] Validate the entire replay sequence and target membership before scoring. Separately sorted tables are insufficient; reject mixed full/pilot preparations and incomplete history.
-- [ ] Save failed predictions and a failure summary before stopping. Exclude failed runs from primary results and retain their causes.
-- [ ] Check test lifecycle on artificial fixtures, including restoring a selected model and replaying validation without fitting. Do not score/select on the real held-out test during M4.
-- [ ] Run the fixed pilot for correctness/resources. It has no positives: record undefined AP/AUROC, use fixed settings/schedules and make no detection-selection claim.
-- [ ] Record baseline settings and bounded validation trial/compute budgets before search. Run all three classical baselines on full validation; use three recorded seeds for stochastic methods and identify deterministic runs. Save complete predictions, metrics, provenance and costs locally.
-- [ ] Investigate suspicious results without held-out behavior. Record data/resource blockers; do not mark M4 complete while required runs are missing.
+- [x] Provide one simple documented entry point using existing loaders/detectors/evaluator. Require actual manifest identity/checksum, dataset variant, settings, seeds, code/protocol versions and fitted-model identity where applicable.
+- [x] Validate the entire replay sequence and target membership before scoring. Separately sorted tables are insufficient; reject mixed full/pilot preparations and incomplete history.
+- [x] Save failed predictions and a failure summary before stopping. Exclude failed runs from primary results and retain their causes.
+- [x] Check test lifecycle on artificial fixtures, including restoring a selected model and replaying validation without fitting. Do not score/select on the real held-out test during M4.
+- [x] Run the fixed pilot for correctness/resources. It has no positives: record undefined AP/AUROC, use fixed settings/schedules and make no detection-selection claim.
+- [x] Record baseline settings and bounded validation trial/compute budgets before search. Run all three classical baselines on full validation; use three recorded seeds for stochastic methods and identify deterministic runs. Save complete predictions, metrics, provenance and costs locally.
+- [x] Investigate suspicious results without held-out behavior. Record data/resource blockers; do not mark M4 complete while required runs are missing.
 - [ ] Have another teammate repeat a baseline run and check matching membership, scores/metrics within stated tolerance and complete records. Publish only code, instructions and suitable aggregate evidence under the local-use scope.
 
 **Accepted when:** another member can reproduce a complete development baseline run and trace its scores/measures to its inputs.
+
+**Verification (7 November 2026):** all 116 tests and all 11 planned worker runs passed. Every saved metric dictionary recalculated identically; manual daily selections and artifact checksums passed. A restored actual Isolation Forest checkpoint matched 1,024 validation scores, and a fresh-process EdgeBank repeat matched all predictions/metrics. See [04.4 report](../../docs/baselines/04-4-Integration-and-Runs.md) and [aggregate evidence](../../verification/issue44_verification.json). Original data stayed unchanged in its folder; all generated run artifacts remain beneath its prepared-data directory. No real held-out scoring occurred. Independent teammate reproduction remains pending, so M4 is not yet signed off.
 
 ## Scope kept for later milestones
 
@@ -114,4 +116,4 @@ M4 is **Done** only after all four issue acceptance checks, required development
 
 Handoff to M5: checked interfaces, causal detectors, one working runner, evaluator/resource records, development baseline artifacts and known limits. Handoff to M6: reusable tools/provenance rules; final evaluation remains pending.
 
-**Next action:** review/repair 4.2 using the accepted 4.1 preparation. Log cross-component findings under their later issue; proceed in order and update evidence after each review. Instructor approval of the real-world constraint remains tracked by M3; implementation work does not grant it.
+**Next action:** have a teammate run the 4.4 reproduction recipe and record its comparison/date/environment, plus pending 4.2/4.3 review outcomes. Instructor approval of the real-world constraint remains tracked by M3; implementation work does not grant it.

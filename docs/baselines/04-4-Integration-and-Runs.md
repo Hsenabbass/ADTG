@@ -1,6 +1,6 @@
 # 04.4 — Integrated development runs
 
-**Updated:** 7 November 2026 | **Status:** Implementation verified; full runs and teammate reproduction pending.
+**Updated:** 7 November 2026 | **Status:** Implementation and full development runs verified; independent teammate reproduction/review pending.
 
 ## Scope and entry point
 
@@ -33,6 +33,45 @@ The frozen forest now scores a computational batch once after causal features ha
 
 ## Evidence and completion
 
-Integration regressions cover future/equal/overlapping/missing replay, mixed namespaces, real manifest propagation, fit/replay/scoring/nonfinite failures, timeout artifacts and restored-checkpoint test replay on fixtures. Initial full suite: **115 passed**. Full-data results will be recorded here after the fixed plan completes.
+Integration regressions cover future/equal/overlapping/missing replay, mixed namespaces, real manifest propagation, fit/replay/scoring/nonfinite failures, timeout artifacts and restored-checkpoint test replay on fixtures. Initial full suite: **115 passed**. Full-data results are recorded below after the fixed plan completed.
 
-Pending: successful pilot/full runs, saved-result verification, and independent teammate reproduction/review. M4 is not complete until those requirements and pending earlier reviews are satisfied. No issue or milestone is closed by implementation checks alone.
+Completed: pilot/full runs and saved-result verification. Pending: independent teammate reproduction/review. M4 is not complete until those requirements and pending earlier reviews are satisfied. No issue or milestone is closed by implementation checks alone.
+
+## Independent teammate reproduction
+
+Use the same code revision/package versions and each member's local prepared dataset. To repeat just EdgeBank in a new directory:
+
+```sh
+python -m src.eval.experiments --worker --prepared-root "<prepared>" --output-root "<new repeat directory>" --dataset full --model edgebank --seed 42
+```
+
+Compare source checksums and split membership digests first, then prediction identities/statuses/scores and evaluation metrics (tolerance 1e-12). Separately prepared manifest hashes can differ because they record environment and preparation time; each run must retain its own actual manifest hash. Timing/memory need not be identical on another machine. Record the teammate, command, environment, comparison outcome and date before sign-off. Checkpoints stay local and should only be loaded from trusted project outputs.
+
+Future M6 tuning budgets must account for the M4 development configurations already tried. A new validation-only search requires a new declared budget and fair limits; none of these M4 results are held-out research evidence.
+
+
+## Completed development results — 7 November 2026
+
+All 11 planned worker runs passed: 3 pilot runs, 7 main full-validation runs and a fresh-process EdgeBank repeat. Each full run scores all **391,196 validation events** (814 incident observations; prevalence **0.002081**), after the 39,008-event warmup and 1,825,644-event training partition. Source code revision: `7327406`. The final test suite passed **116 tests**.
+
+| Method | Seeds | Pooled AP | AUROC | Micro Precision@50 | Micro Recall@50 | Incident coverage |
+|---|---|---:|---:|---:|---:|---:|
+| edgebank | 42 (deterministic) | 0.005191 | 0.579747 | 0.008148 | 0.040541 | 0.400000 |
+| midas_r | 42, 43, 44 | 0.004989 ± 0.002199 | 0.514723 ± 0.008540 | 0.006914 ± 0.001283 | 0.034398 ± 0.006383 | 0.300000 ± 0.025000 |
+| iforest | 42, 43, 44 | 0.003726 ± 0.000284 | 0.736238 ± 0.019277 | 0.000576 ± 0.000377 | 0.002867 ± 0.001877 | 0.050000 ± 0.025000 |
+
+Values are fractions, not percentages. Stochastic entries show mean ± sample standard deviation across three seeds, not confidence intervals. EdgeBank uses one deterministic run; its repeat is a reproducibility check, not an extra seed. No model was selected or tuned from these results.
+
+| Method | Fit wall time, seconds | Prefix replay, seconds | Scoring, ms/1,000 events | Sampled peak RSS, MB |
+|---|---:|---:|---:|---:|
+| edgebank | N/A (no parameter fitting) | 68.39 | 57.77 | 1903.2 |
+| midas_r | N/A (no parameter fitting) | 91.48 | 99.10 | 2086.3 |
+| iforest | 5.84 | 3.63 | 81.12 | 5665.0 |
+
+Costs are observed CPU measurements on the recorded environment, averaged over the listed main runs. Fit wall time includes preprocessing/internal replay; it is not pure optimization time. Initial loading, shared data preparation and checkpoint-writing costs are stored separately. RSS is sampled at 10 ms and can miss brief spikes. Final metadata-refresh serialization is excluded. Do not treat these implementation timings as hardware-independent method rankings.
+
+**Checks:** all prediction tables and artifact hashes passed; all saved metric dictionaries recalculated identically. Independent sorting/grouping also confirmed daily selected positives, recall and incident coverage for every run. All 103 source-input checksums remain unchanged. A restored real Isolation Forest checkpoint reproduced the first 1,024 validation scores exactly after full prefix replay. The fresh-process EdgeBank predictions and metrics matched exactly. Aggregate evidence: [issue44_verification.json](../../verification/issue44_verification.json). Detailed outputs and checkpoints stay local under `prepared_m4_41_v2/runs/m4_v1/`.
+
+**Observed limits:** absolute AP/review yield remains low. MIDAS-R has visible seed variation. EdgeBank gives every device event score zero, consistent with its untyped pair memory and M2's finding that device pairs already have session history; it cannot distinguish those device events. Isolation Forest has higher AUROC but very poor top-50 review yield: these summarize different parts of the ranking. Score direction, complete populations and selected-positive counts were checked; poor results were retained, not used to change settings. These results do not establish a deployment-ready detector or our later cross-relation contribution.
+
+**Remaining acceptance:** an independent teammate must perform and record the reproduction recipe above, and the pending 4.2/4.3 reviews must be recorded before M4 sign-off. Automated fresh-process/checkpoint checks are complete but do not impersonate that reviewer. No real held-out test events or annotations were loaded during these development runs.

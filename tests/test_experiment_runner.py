@@ -74,6 +74,11 @@ def test_restored_checkpoint_replays_validation_without_refitting(stream, tmp_pa
     with pytest.raises(ValueError): run(stream, target_df=stream.test, split='test')
 
 
+def test_unfitted_forest_rejects_scoring(stream):
+    with pytest.raises(RuntimeError, match='fitted'):
+        IsolationForestDetector(n_estimators=8).score_and_update(stream.val)
+
+
 def test_actual_manifest_identity_and_membership_are_required(source_root, tmp_path):
     from src.data.pipeline import build_pipeline, sha256
     from src.data.loaders import load_development, load_annotations

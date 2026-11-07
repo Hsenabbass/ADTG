@@ -34,7 +34,7 @@ M5 focuses on one encoder and the required proposed/reference variants and contr
 | [01](Milestones/01-Research-Foundations.md) | Research foundations and contribution | Agreed direction | Ready — issues closed; awaiting final teammate review |
 | [02](Milestones/02-Data-Feasibility.md) | Data and resource feasibility | Agreed direction | Ready — issues closed; awaiting final teammate review |
 | [03](Milestones/03-Study-Design.md) | Task and study design | Findings from 01 + 02 | Complete — protocol agreed; implementation verification belongs to M4 |
-| [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Agreed protocol from 03 | Active — review/repair 4.1 → 4.2 → 4.3 → 4.4; existing code retained |
+| [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Agreed protocol from 03 | Active — implementation/development runs verified; independent reproduction/review pending |
 | [05](Milestones/05-Model-Development.md) | Version 1 model and pilots | 01 + 03; shared pipeline from 04 | Waiting |
 | [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | Validated baselines and model from 04 + 05 | Waiting |
 | [07](Milestones/07-Analysis-and-Extensions.md) | Analysis and extension decisions | Results from 06 | Waiting |
