@@ -7,11 +7,13 @@
 
 Draft data/method notes, commands, contribution records and reproduction instructions during M4–M6. Check that instructions work as each runnable part is delivered. M8 finalizes results, claims, independent main-result reproduction and presentation after M7; its final dependency does not postpone all writing until then.
 
+**Deferred from M4 (project-owner decision, 7 November 2026):** independent reproduction on another machine is performed here, near final release. M4 already passed local automated fresh-process/checkpoint checks and teammate review; no cross-machine reproduction has yet been claimed. Keep its recipe and artifacts available while M5/M6 proceed.
+
 ## Work
 
 - [ ] Write a paper-style report: problem, related work, method, protocol, results, analysis, limitations, and conclusions. Match every claim to evidence.
 - [ ] Document setup, data access/provenance, preprocessing/splits, dependencies, seeds/configurations, execution commands, outputs, and appropriate checkpoints.
-- [ ] Have a teammate reproduce a main result from the instructions; fix missing steps and record resource requirements.
+- [ ] Have a teammate independently reproduce a frozen final main result and a representative baseline on another machine from the instructions. Name the teammate and record date, hardware/software/package versions, source checksums, split membership, exact code/settings/seeds, commands, metric/score comparisons, tolerances and resource requirements. Use the retained [4.4 recipe](../../docs/baselines/04-4-Integration-and-Runs.md#independent-teammate-reproduction--m8) as a starting point, updated for M6's final selected baseline. Keep data local, fix missing instructions and record any numerical/hardware differences; do not retune from final test outcomes.
 - [ ] Address relevant responsible-ML issues with study evidence: interpretability, privacy/leakage, robustness, and human oversight.
 - [ ] Prepare the final presentation and member contribution record. Check the [course requirements](../../Guidelines/Project%20Regulations.pdf), instructor guidance, and actual deadlines; include other required deliverables.
 

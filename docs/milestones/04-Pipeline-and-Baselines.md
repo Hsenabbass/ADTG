@@ -2,7 +2,7 @@
 
 **Updated:** 7 November 2026
 
-**Status:** Implementation and development runs verified. Independent reproduction and reviews remain pending.
+**Status:** Complete under the scope approved by the project owner on 7 November 2026: implementation/runs verified and teammate reviews approved. Reproduction on another machine is deferred to M8, not claimed complete.
 
 **Purpose:** Main team review document. The [plan](../../Plan/Milestones/04-Pipeline-and-Baselines.md) tracks tasks; the issue reports below hold technical details.
 
@@ -17,11 +17,11 @@ The working sequence is **source files → prepared events → baseline scores �
 | Issue | Work and outcome | Review state |
 |---|---|---|
 | [4.1 — Data preparation](../data/04-1-Canonical-Data-Pipeline.md) | Checked source files and labels, built chronological splits and features from earlier events, separated labels from model inputs, and saved verified local data with checksums. | Accepted; teammate approval reported by project owner. |
-| [4.2 — Baselines](../baselines/04-2-Baselines-and-Detector-Contract.md) | Implemented EdgeBank, adapted MIDAS-R and Isolation Forest with the same scoring interface. Checked history boundaries, simultaneous events, reset/replay and failed-score records. | Implementation verified; teammate review pending. |
-| [4.3 — Evaluation](../baselines/04-3-Evaluation-and-Provenance.md) | Checked ranking and daily-review measures, incident coverage, bootstrap tools and timing/memory records. Failed or incomplete runs cannot enter primary comparisons. | Implementation verified; teammate review pending. |
-| [4.4 — Integration and runs](../baselines/04-4-Integration-and-Runs.md) | Connected the components, ran the fixed development plan, saved results/checkpoints and verified metrics and replay. | All planned runs passed; independent teammate reproduction pending. |
+| [4.2 — Baselines](../baselines/04-2-Baselines-and-Detector-Contract.md) | Implemented EdgeBank, adapted MIDAS-R and Isolation Forest with the same scoring interface. Checked history boundaries, simultaneous events, reset/replay and failed-score records. | Verified and accepted; teammate approval reported by owner. |
+| [4.3 — Evaluation](../baselines/04-3-Evaluation-and-Provenance.md) | Checked ranking and daily-review measures, incident coverage, bootstrap tools and timing/memory records. Failed or incomplete runs cannot enter primary comparisons. | Verified and accepted; teammate approval reported by owner. |
+| [4.4 — Integration and runs](../baselines/04-4-Integration-and-Runs.md) | Connected the components, ran the fixed development plan, saved results/checkpoints and verified metrics and replay. | Verified and accepted; cross-machine reproduction deferred to M8. |
 
-Original contributions and subsequent repairs are recorded in each issue report. Codex performed the current repairs and integration; an independent teammate must still record the outstanding review outcomes.
+Original contributions and subsequent repairs are recorded in each issue report. Codex performed the current repairs and integration; teammate review approval was reported by the project owner on 7 November 2026. Individual reviewer names were not supplied.
 
 ## 3. Data and method
 
@@ -56,7 +56,7 @@ All three methods consume the shared event tables directly; none needs a learned
 
 MIDAS-R is adapted to M3's earlier-history rule: each event is queried as a hypothetical addition without exposing simultaneous events to each other. Isolation Forest fits its transformations on training only; its scoring features come from live replay history. Computational batching was improved without changing the score definition.
 
-The budget was fixed before results: **one configuration per method, no parameter search, 7,200 seconds per worker**, batch target 500 with complete timestamp groups. Eleven workers ran: three pilot runs, seven main full-validation runs and one fresh-process EdgeBank repeat. Repeated seeds measure variation; they are not tuning trials.
+The budget was fixed before results: **one configuration per method, no parameter search, 7,200 seconds per worker**, batch target 500 with complete timestamp groups. Eleven workers ran: three pilot runs, seven main full-validation runs and one fresh-process EdgeBank repeat. Repeated seeds measure variation; they are not tuning trials. M4 checks that the pipeline works end to end and produces traceable results. It does not determine the best settings. M6 must fairly tune **all three baselines** alongside learned models, using declared validation-only budgets before the final freeze/test. These M4 settings remain the starting record, not performance ceilings.
 
 ## 4. Important formulas and measures
 
@@ -149,12 +149,12 @@ Run code revision: `7327406`. Verified environment: Python 3.14.5, NumPy 2.5.4, 
 
 Original data stays in each member's own local dataset folder. On this machine it is `/Users/hsen/Desktop/CERT r5.2/`; generated data is under `prepared_m4_41_v2/`, and predictions, checkpoints and detailed run records are grouped under `prepared_m4_41_v2/runs/m4_v1/`. Use a new output directory for a repeat. Data-bearing manifests, prepared data, predictions and checkpoints stay out of GitHub; code, instructions and suitable aggregate evidence are versioned.
 
-An independent teammate still needs to repeat a baseline and record their name, date, environment and outcome. Compare source checksums and split membership first, then predictions and measures within `1e-12`; timing/RAM may differ by machine. Separately prepared manifest hashes may differ because preparation records environment and time. Automated repeats do not replace this human acceptance step.
+Independent reproduction on another machine is assigned to [M8](../../Plan/Milestones/08-Report-and-Release.md), near final release, by project-owner decision on 7 November 2026. It has not occurred and is not required for M4 acceptance. At that stage, a teammate records their name, date, environment and outcome. Compare source checksums and split membership first, then predictions and measures within `1e-12`; timing/RAM may differ by machine. Separately prepared manifest hashes may differ because preparation records environment and time. Automated repeats verify the current run; M8 still checks portability and the final reproduction instructions.
 
 ## 7. Remaining work and handoff
 
-**Required before M4 sign-off:** an independent teammate records 4.2/4.3 reviews and performs the 4.4 reproduction. The project team must name that reviewer. Implementation checks alone do not close those issues or M4. M3's instructor-approval item remains tracked there; implementation does not grant approval.
+**Acceptance:** the project owner reported teammate approval of the delivered work on 7 November 2026 and deferred cross-machine reproduction to M8. M4 meets its revised acceptance requirements; no cross-machine success is claimed. M3's instructor-approval item remains tracked there; implementation does not grant approval.
 
-**Intentionally later:** M5 builds one encoder, the proposed/reference model and required matched controls. M6 prepares any optional stronger learned baselines, selects on validation, freezes choices, then evaluates the real held-out test with final comparisons. M7 handles analysis/extensions; M8 consolidates the report/release. M4 neither trained the proposed neural model nor scored the real held-out test.
+**Intentionally later:** M5 builds one encoder, the proposed/reference model and required matched controls. M6 fairly tunes EdgeBank, adapted MIDAS-R and Isolation Forest as well as the learned comparisons, prepares any optional stronger learned baselines, selects on validation, freezes choices, then evaluates the real held-out test. M7 handles analysis/extensions; M8 consolidates the report/release and performs independent reproduction on another machine. M4 neither trained the proposed neural model nor scored the real held-out test.
 
 M5 receives checked data/interfaces, causal baselines, reusable evaluation tools, a working runner and measured development results. Future comparisons must preserve M3's information/split rules and disclose tuning budgets, including the M4 configurations already tried. Any new search needs a declared validation-only budget.

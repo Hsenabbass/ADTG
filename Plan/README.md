@@ -29,12 +29,14 @@ Numbers show dependencies, not a rigid schedule. Reading, writing, and small dia
 
 M5 focuses on one encoder and the required proposed/reference variants and controls. Optional extra learned baselines may be prepared in M6.1. M6 proceeds in order: **comparison readiness → validation selection → reviewed freeze → held-out evaluation**. Development error analysis and report/reproduction notes continue alongside this work; M7/M8 consolidate and finish them.
 
+M4's single-configuration runs verify execution and provide starting measurements. M6 must fairly tune EdgeBank, adapted MIDAS-R and Isolation Forest alongside the learned models, accounting for prior trials before final freeze/testing. Teammate review of M4 is approved; independent reproduction on another machine is deferred to M8 by project-owner decision on 7 November 2026.
+
 | ID | Milestone | Depends on | Current status |
 |---|---|---|---|
 | [01](Milestones/01-Research-Foundations.md) | Research foundations and contribution | Agreed direction | Ready — issues closed; awaiting final teammate review |
 | [02](Milestones/02-Data-Feasibility.md) | Data and resource feasibility | Agreed direction | Ready — issues closed; awaiting final teammate review |
 | [03](Milestones/03-Study-Design.md) | Task and study design | Findings from 01 + 02 | Complete — protocol agreed; implementation verification belongs to M4 |
-| [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Agreed protocol from 03 | Active — implementation/development runs verified; independent reproduction/review pending |
+| [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Agreed protocol from 03 | Done — verified development runs and teammate approval; cross-machine reproduction assigned to M8 |
 | [05](Milestones/05-Model-Development.md) | Version 1 model and pilots | 01 + 03; shared pipeline from 04 | Waiting |
 | [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | Validated baselines and model from 04 + 05 | Waiting |
 | [07](Milestones/07-Analysis-and-Extensions.md) | Analysis and extension decisions | Results from 06 | Waiting |

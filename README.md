@@ -1,6 +1,6 @@
 # Cross-relation anomaly detection in temporal graphs
 
-This repository holds a research study on event-level anomaly detection in heterogeneous temporal graphs. The question is whether explicitly learning dependencies between relation types improves anomaly scores based on each event and its preceding history. Cybersecurity is the initial evaluation domain. The [M3 study protocol](docs/milestones/03-Study-Design.md) is agreed; M4 now reviews and completes the existing data pipeline, classical baselines and evaluation tools. Concrete neural-model design follows in M5.
+This repository holds a research study on event-level anomaly detection in heterogeneous temporal graphs. The question is whether explicitly learning dependencies between relation types improves anomaly scores based on each event and its preceding history. Cybersecurity is the initial evaluation domain. The [M3 study protocol](docs/milestones/03-Study-Design.md) is agreed; M4's pipeline, evaluation tools and fixed-configuration baseline runs are verified and team-approved. M5 develops the neural model; M6 fairly tunes all three classical baselines alongside learned comparisons before frozen testing. Reproduction on another machine is assigned to M8.
 
 ## Where work belongs now
 

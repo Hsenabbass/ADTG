@@ -92,7 +92,7 @@ Install `requirements.txt`, then run the fixed pilot/full-validation plan into a
 python -m src.eval.experiments --prepared-root "/Users/hsen/Desktop/CERT r5.2/prepared_m4_41_v2" --output-root "/Users/hsen/Desktop/CERT r5.2/prepared_m4_41_v2/runs/m4_v1"
 ```
 
-Use your own local paths. Existing output roots are rejected; preserve earlier runs rather than overwriting them. The plan fixes configurations/seeds and a per-run time cap before metrics, verifies replay against the actual manifest, saves checkpoints/predictions/evaluation/checksums and compares a fresh-process EdgeBank repeat. It exposes no real-test option. See [04.4 Integration and Runs](docs/baselines/04-4-Integration-and-Runs.md) for settings, results and the independent teammate reproduction step.
+Use your own local paths. Existing output roots are rejected; preserve earlier runs rather than overwriting them. The plan fixes configurations/seeds and a per-run time cap before metrics, verifies replay against the actual manifest, saves checkpoints/predictions/evaluation/checksums and compares a fresh-process EdgeBank repeat. It exposes no real-test option. See [04.4 Integration and Runs](docs/baselines/04-4-Integration-and-Runs.md) for fixed M4 settings, results and the reproduction recipe deferred to M8. These runs verify execution; fair tuning of all three baselines belongs to M6 before frozen final testing.
 
 For a custom call to `run_detector_evaluation`, pass `split_manifest` with the actual manifest SHA-256, dataset name and partition records. Use frames returned by the loaders so their preparation identities remain attached. Bare fixture frames are supported for tests but do not establish production provenance.
 

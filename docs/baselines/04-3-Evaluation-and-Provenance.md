@@ -2,7 +2,7 @@
 
 **Team overview:** [Main M4 report](../milestones/04-Pipeline-and-Baselines.md). This file retains the detailed issue evidence.
 
-**Status:** Repaired and verified; teammate review pending | **Updated:** 7 November 2026 | **Milestone:** [04 — Shared pipeline and baselines](../../Plan/Milestones/04-Pipeline-and-Baselines.md)
+**Status:** Repaired, verified and accepted; teammate approval reported by project owner on 7 November 2026 | **Updated:** 7 November 2026 | **Milestone:** [04 — Shared pipeline and baselines](../../Plan/Milestones/04-Pipeline-and-Baselines.md)
 
 **Current contract (7 November 2026):** Primary daily/event/incident results and their bootstrap use deterministic `(-score, event_idx)` selections. Expected random-tie yield is a supporting check under `expected_random_ties`. AP/AUROC keep shared-threshold ties. Both evaluation and bootstrap check complete membership and prediction status/reasons; annotations must cover exactly the requested target partition. Score-component summaries have been removed. See the repair record at the end for resource definitions, verification and remaining 4.4 work.
 
@@ -151,4 +151,4 @@ Given ordered source-calendar days $d_0, d_1, \dots, d_{D-1}$ and block length $
 
 **Tests:** the full suite completed with **101 passed** (24 evaluator, 41 detector, 36 data tests), using `python -B -m pytest -q -p no:cacheprovider --basetemp=<temporary directory>` in the clean setup from 4.1. See `tests/test_evaluator_contract.py` for hand-calculated deterministic ties, distinct incident/scenario identities, paired three-seed bootstrap differences, malformed inputs, transient RAM sampling/unavailable RSS, isolated CUDA peaks and completed saved timing records. Supporting random-tie tests retain independent analytical expectations. Aggregate verification is recorded in [verification/issue43_verification.json](../../verification/issue43_verification.json).
 
-**Scope:** teammate review remains pending. No dataset/model experiment or real held-out scoring is performed for this repair. These integration steps are implemented and verified in [04.4](04-4-Integration-and-Runs.md): actual manifest propagation, complete replay-prefix validation, failed-run artifacts/summaries and full development baseline experiments. Bootstrap verification here prepares tools for M6; it does not establish model benefit.
+**Scope:** teammate review approval was reported by the project owner on 7 November 2026. No dataset/model experiment or real held-out scoring is performed for this repair. These integration steps are implemented and verified in [04.4](04-4-Integration-and-Runs.md): actual manifest propagation, complete replay-prefix validation, failed-run artifacts/summaries and full development baseline experiments. Bootstrap verification here prepares tools for M6; it does not establish model benefit.

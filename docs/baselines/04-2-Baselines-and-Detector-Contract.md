@@ -2,9 +2,9 @@
 
 **Team overview:** [Main M4 report](../milestones/04-Pipeline-and-Baselines.md). This file retains the detailed issue evidence.
 
-**Status:** Repaired and verified; teammate review pending | **Updated:** 7 November 2026 | **Milestone:** [04 — Shared pipeline and baselines](../../Plan/Milestones/04-Pipeline-and-Baselines.md)
+**Status:** Repaired, verified and accepted; teammate approval reported by project owner on 7 November 2026 | **Updated:** 7 November 2026 | **Milestone:** [04 — Shared pipeline and baselines](../../Plan/Milestones/04-Pipeline-and-Baselines.md)
 
-**Review note (7 November 2026):** The repair record below separates current checks from the original synthetic verification. Shared guards now cover separate state/scoring calls and strict warmup/training boundaries. Prediction helpers preserve failure artifacts while strict validation rejects failed runs. Subsequent 4.3/4.4 repairs and full development baseline runs are recorded in their reports; teammate acceptance remains pending here.
+**Review note (7 November 2026):** The repair record below separates current checks from the original synthetic verification. Shared guards now cover separate state/scoring calls and strict warmup/training boundaries. Prediction helpers preserve failure artifacts while strict validation rejects failed runs. Subsequent 4.3/4.4 repairs and full development baseline runs are recorded in their reports; teammate acceptance was reported by the project owner on 7 November 2026.
 
 **Goal:** Implement the shared detector lifecycle contract (`StreamAnomalyDetector`), chronological timestamp-group batching utilities, standardized prediction artifact writer, and the three classical baseline tiers (`EdgeBankDetector`, `MidasRDetector`, and `IsolationForestDetector`) specified in [03-2 Evaluation and Comparisons](../protocol/03-2-Evaluation-and-Comparisons.md) and [03-3 Interface Spec](../protocol/03-3-Interface-Spec.md).
 
@@ -236,6 +236,6 @@ save_predictions_parquet(
 
 **Automated verification:** `python -B -m pytest -q -p no:cacheprovider --basetemp=<temporary directory>` completed with **84 passed**: 41 detector tests, 36 data tests and 7 evaluator tests. The detector checks include all four combinations of state/scoring calls, equal/future warmup rejection, distinct simultaneous events split between calls, reset/replay, 4.1 feature agreement and failure-artifact roundtrip/strict rejection. Documentation links and `git diff --check` also passed. Package versions and local mechanics settings are recorded in the aggregate verification JSON.
 
-**Acceptance:** implementation verification is recorded here; teammate review remains pending. This does not close M4 or claim credible full-data detection results. Continue with 4.3 evaluator alignment before 4.4 development baseline experiments.
+**Acceptance:** implementation verification is recorded here; teammate review approval was reported by the project owner on 7 November 2026. The subsequent 4.3/4.4 work and fixed-configuration full-data results are recorded in their reports. M4 is accepted under the owner's revised scope; fair tuning of all three baselines belongs to M6, and cross-machine reproduction belongs to M8.
 
 **4.4 execution follow-up:** frozen Isolation Forest predictions are batched after causal feature construction, and prefix replay uses chronological arrays. Checked training features may be reused for fitting; public scoring constructs elapsed times/masks/counts from live history. The complete suite and actual checkpoint replay checks pass. See [04.4](04-4-Integration-and-Runs.md) for measured runs; no score/model definition changes or real held-out evaluation are claimed.
