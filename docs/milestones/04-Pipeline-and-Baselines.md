@@ -4,6 +4,8 @@
 
 **Status:** Complete under the scope approved by the project owner on 7 November 2026: implementation/runs verified and teammate reviews approved. Reproduction on another machine is deferred to M8, not claimed complete.
 
+**GitHub:** [M4 is closed](https://github.com/Hsenabbass/ADTG/milestone/4), with issues #27–#30 all completed (7 November 2026).
+
 **Purpose:** Main team review document. The [plan](../../Plan/Milestones/04-Pipeline-and-Baselines.md) tracks tasks; the issue reports below hold technical details.
 
 ## 1. Goal and transition from M3

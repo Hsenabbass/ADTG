@@ -8,6 +8,8 @@
 
 **Acceptance:** Teammates reviewed the delivered work and approved it, as reported by the project owner on 7 November 2026. The owner moved reproduction on another machine to M8; it is not an M4 closure requirement.
 
+**GitHub closure (7 November 2026):** [Milestone 4](https://github.com/Hsenabbass/ADTG/milestone/4) is closed, with all four issues completed: [4.1 / #27](https://github.com/Hsenabbass/ADTG/issues/27), [4.2 / #28](https://github.com/Hsenabbass/ADTG/issues/28), [4.3 / #29](https://github.com/Hsenabbass/ADTG/issues/29), [4.4 / #30](https://github.com/Hsenabbass/ADTG/issues/30).
+
 **Team reading:** [Main M4 report](../../docs/milestones/04-Pipeline-and-Baselines.md) summarizes the issues, method, formulas, results and handoff. This file remains the execution plan; detailed evidence stays in the linked issue reports.
 
 **Goal:** turn M3's agreed rules into trustworthy, repeatable fixed-configuration development results: **source records → prepared events/splits → classical baseline scores → checked results**.
