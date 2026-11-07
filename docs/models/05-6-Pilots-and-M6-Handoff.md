@@ -53,3 +53,7 @@ M6.1A may prepare baseline/search specifications, statistics and shared records 
 M6 prepares optional learned baselines, fairly tunes all three classical baselines and learned comparisons, completes full-scale seed runs, reviews the freeze and scores real test. Final paired uncertainty belongs there. M7 consolidates analysis; M8 reproduces a frozen final main result and representative baseline on another machine.
 
 **Current outcome:** planning only. No fit, readiness result, checkpoint, measured runtime or acceptance has been produced.
+
+## Initial 5.1 handoff — 7 November 2026
+
+Apply the [5.1 numerical contract](05-1-Design-and-Development-Contract.md#7-runtime-reuse-and-numerical-development-budget): two epochs; twelve ≤1h pilot fits, four ≤8h full fits, eight total full-validation selection candidates, 8h diagnostics and 12h repairs within 64h total. Enforce 8 GiB process-tree RAM / 6 GiB incremental disk, measure the initial reference cost before full execution, and revise prospectively if infeasible. The required complete 16-fit population/matrix is unchanged.

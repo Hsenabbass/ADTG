@@ -43,3 +43,7 @@ Check epoch resets, fixed parameters/preprocessing during replay, validation iso
 **Done when:** the reference uses the proposed model's planned information/capacity; training/checkpoint replay follows M3; all targets get finite scores or explicit invalid-run records; restoration and actual resource metadata are checked. Favorable CERT metrics are not required.
 
 **Handoff:** reference adapter, trainer/controller, checkpoint format and artifact/resource support for 5.4/5.6. Record actual runtime, commands and measured checks here later; none is claimed now.
+
+## Initial 5.1 handoff — 7 November 2026
+
+Use [5.1's delivered contract](05-1-Design-and-Development-Contract.md): 32-dimensional stateless attention, shared 254 → 64 → 1 head, AdamW 0.001, two epochs and one step per timestamp group. Build the isolated pinned runtime and verify import/autograd before trials. Implement D1/D3/D5 checks, complete-group microbatching and the declared checkpoint/exposure/resource limits; no model implementation is claimed here.

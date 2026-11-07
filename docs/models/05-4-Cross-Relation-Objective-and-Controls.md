@@ -50,3 +50,7 @@ Use a fixture with multiple other-context input paths to test shuffled consisten
 **Done when:** all four trained variants and the diagnostic run through shared interfaces; capacity/loss/input/eligibility/randomness matching is checked; donor failures/difficulty are visible; original and diagnostic predictions stay distinct.
 
 **Handoff:** model configurations, matching audit and variants for 5.5/5.6. No experiment, detection gain, novelty or causal explanation is claimed yet.
+
+## Initial 5.1 handoff — 7 November 2026
+
+Use [5.1's initial contrast/control contract](05-1-Design-and-Development-Contract.md#3-contrasts-and-matched-variants): λ = 0.5, one auxiliary negative, common targets with two other-history donors plus one same-history donor. Shuffled training uses distinct donors for its auxiliary positive/negative and disrupts other-history throughout event-loss paths, including corrupted endpoints. Missing donor exceptions are counted. Verify D2/D4; keep ordinary evaluation histories genuine.

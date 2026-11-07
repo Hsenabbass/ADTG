@@ -2,13 +2,13 @@
 
 **Milestone:** [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [Main report](../milestones/05-Model-Development.md)
 
-**Status:** Planned — implementation and experiments not started.
+**Status:** Design-stage reasoning started in 5.1; implementation, probes and independent review not started.
 
 **Updated:** 7 November 2026
 
 **Contributors:** Codex (planning); assignments outside this request.
 
-**Review:** Implementation review and acceptance have not occurred.
+**Review:** 5.1 records author-checked design arguments; independent review, implementation verification and acceptance have not occurred.
 
 **GitHub:** [#35](https://github.com/Hsenabbass/ADTG/issues/35) — open, planned work.
 
@@ -54,3 +54,7 @@ Fix correctness failures before readiness runs. Weak detection, weak learned dep
 **Done when:** required core arguments and causal/loss/interface/replay/matching checks have recorded evidence; unresolved optional conjectures remain unclaimed; shortcuts and limitations are distinct from defects; all 16 combinations remain visible; probes document preservation and do not replace primary observed-event detection. No four-component score explanation or calibrated probability is required.
 
 **Handoff:** reproducible checks/probes, commands, aggregate evidence and limitations for 5.6 and M6/M7. Actual tolerances, tests and findings will be recorded during implementation; none has been produced now.
+
+## Initial 5.1 handoff — 7 November 2026
+
+The design-stage part has begun in [5.1 sections 5–6](05-1-Design-and-Development-Contract.md#5-conditional-correctness-arguments-and-review-obligations): D1–D7 conditional arguments, BCE interpretation and explicit initial S/T/C/R probe references are recorded. They are author-checked design reasoning, not independent review or implementation evidence. Continue code-linked checks and the full 16-pattern status table alongside 5.2–5.4; no probe implementation has started.

@@ -2,7 +2,7 @@
 
 **Team reading:** [Main M5 report](../../docs/milestones/05-Model-Development.md). Detailed issue records below hold decisions and later evidence.
 
-**Status:** Waiting — expanded plan saved; implementation and experiments have not started.
+**Status:** Active — 5.1 design delivered for review; implementation and experiments have not started.
 
 **Updated:** 7 November 2026
 
@@ -10,7 +10,7 @@
 
 **Needs:** M1 research/hypothesis, M2 data findings, approved M3 protocol and completed M4 delivery.
 
-**Assignments:** outside this planning request. Creating these issues starts no implementation.
+**Assignments:** Codex prepared 5.1; human implementation/review assignments remain open. This design task starts no implementation.
 
 ## High-level goals
 
@@ -35,14 +35,14 @@ Preserve M3's two user–computer relations, four actions, strictly earlier hist
 
 | Issue | Deliverable | Dependencies | Done when |
 |---|---|---|---|
-| **5.1 — Model design and development contract** | [Detailed record](../../docs/models/05-1-Design-and-Development-Contract.md): one design, novelty/reuse check, matching table, runtime and numerical budgets. | Accepted M1–M4 findings | The design is implementable and budgets are recorded before trials. |
+| **5.1 — Model design and development contract** | [Detailed record](../../docs/models/05-1-Design-and-Development-Contract.md): one design, novelty/reuse check, matching table, runtime and numerical budgets; delivered locally for review. | Accepted M1–M4 findings | The design is implementable and budgets are recorded before trials. |
 | **5.2 — Causal histories and contrast sampling** | [Detailed record](../../docs/models/05-2-Histories-and-Contrast-Sampling.md): separate contexts, valid event/history contrasts, feature reconstruction and eligibility records. | 5.1 | Independent fixture checks establish causal retrieval and faithful replacement. |
 | **5.3 — Reference model, training and checkpoints** | [Detailed record](../../docs/models/05-3-Reference-Training-and-Checkpoints.md): reference adapter, chronological optimization, checkpoint selection/replay and actual cost records. | 5.1; 5.2 for integration | The reference learns on controlled examples and reproduces complete predictions after reload/replay. |
 | **5.4 — Cross-relation objective and matched controls** | [Detailed record](../../docs/models/05-4-Cross-Relation-Objective-and-Controls.md): proposed, same-relation auxiliary, shuffled-training and inference-disruption support. | 5.2 + 5.3 | All variants run; capacity, loss, input and eligibility matching are checked. |
 | **5.5 — Correctness, shortcuts and taxonomy probes** | [Detailed record](../../docs/models/05-5-Correctness-and-Dependency-Probes.md): continuous formal review, causal tests, dependency/shortcut diagnostics and taxonomy/preservation arguments. | Begins during 5.1; alongside 5.2–5.4; integrated audit after them | Required core claims are justified, checks pass and diagnostic limits are explicit. |
 | **5.6 — Integrated pilots and M6 handoff** | [Detailed record](../../docs/models/05-6-Pilots-and-M6-Handoff.md): pilot/full readiness runs, measured resources, trial ledger and acceptance evidence. | 5.1–5.5 | Every exit requirement below has actual evidence. |
 
-All six issues are planned open work: [5.1 / #31](https://github.com/Hsenabbass/ADTG/issues/31), [5.2 / #32](https://github.com/Hsenabbass/ADTG/issues/32), [5.3 / #33](https://github.com/Hsenabbass/ADTG/issues/33), [5.4 / #34](https://github.com/Hsenabbass/ADTG/issues/34), [5.5 / #35](https://github.com/Hsenabbass/ADTG/issues/35), [5.6 / #36](https://github.com/Hsenabbass/ADTG/issues/36). Issue creation is not verification or acceptance.
+All six issues remain open on GitHub; 5.1 design is delivered for review, while later implementation remains planned: [5.1 / #31](https://github.com/Hsenabbass/ADTG/issues/31), [5.2 / #32](https://github.com/Hsenabbass/ADTG/issues/32), [5.3 / #33](https://github.com/Hsenabbass/ADTG/issues/33), [5.4 / #34](https://github.com/Hsenabbass/ADTG/issues/34), [5.5 / #35](https://github.com/Hsenabbass/ADTG/issues/35), [5.6 / #36](https://github.com/Hsenabbass/ADTG/issues/36). Issue creation is not verification or acceptance.
 
 ## Work order and effort boundaries
 
@@ -51,7 +51,7 @@ All six issues are planned open work: [5.1 / #31](https://github.com/Hsenabbass/
 - Finish 5.1 before model-guided trials. Reference scaffolding and retrieval can develop together after their interface is written. Integrate the reference before adding auxiliary losses.
 - Start 5.5 during 5.1: define notation, assumptions, pseudocode and proof obligations first; develop derivations/correctness arguments and small checks alongside 5.2–5.4. Finish with an integrated audit before 5.6 acceptance. Issue numbering does not postpone mathematical reasoning or verification.
 - Use one suitable encoder and shared code. Broad architecture search, adversarial generation and a separate explanation subsystem are not required. Start with simple valid contrasts.
-- In 5.1, record actual hardware/runtime and numerical caps for epochs, evaluated checkpoints, alternatives/history policies, per-run/total elapsed time, RAM/GPU memory and storage. Reserve resources for controls, retries, diagnostics and reporting.
+- The [5.1 contract](../../docs/models/05-1-Design-and-Development-Contract.md#7-runtime-reuse-and-numerical-development-budget) now records actual machine readings, a pinned starting runtime and numerical caps for epochs, evaluated checkpoints, alternatives/history policies, per-run/total elapsed time, RAM/GPU memory and storage. Its initial ceiling is 64 sequential compute-hours, 8 GiB process-tree RAM, 6 GiB incremental storage and eight full-validation selection candidates, with controls/retries/diagnostics reserved. Runtime installation and measured feasibility remain downstream gates.
 - Estimate effort by those stages and measured reference costs; refine after the first mechanics run. No unsupported calendar deadline is imposed now.
 - Maintain a cumulative ledger from the first trial, including failed/abandoned attempts, repairs and every checkpoint evaluated on validation. M6 accounts for M4 settings and M5 development; they are not free search.
 - A core implementation change returns to its relevant issue and repeats affected checks. Keep data-bearing artifacts local and update issue records and the main report as evidence arrives.
@@ -96,4 +96,4 @@ M7 consolidates final evidence/extensions. M8 owns independent reproduction of a
 
 M3's minimum-useful-gain decision must be recorded before M6's final evaluation commitments. Instructor constraint approval remains tracked where required; resolve it before dependent work and never infer it from implementation. Neither item reopens M4.
 
-**Next action when development is requested:** carry out 5.1's concrete design and numerical run contract. This planning task starts none of the six issues.
+**Next action:** review 5.1's delivered design, then implement 5.2 histories/contrasts when requested. The design task starts no model implementation or experiment; no independent acceptance is claimed.

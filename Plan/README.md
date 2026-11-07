@@ -35,7 +35,7 @@ Use notation that can describe a finite set of relation types while keeping the 
 
 Numbers show dependencies, not a rigid schedule. Reading, writing, and small diagnostic experiments continue throughout.
 
-M5's expanded six-issue plan covers design, causal histories/sampling, reference training/checkpoints, the objective/controls, correctness/probes and integrated pilots/M6 handoff. It requires three-seed fixed-pilot runs and complete full-data readiness runs; implementation has not started. Optional extra learned baselines may be prepared in M6.1. M6 proceeds in order: **comparison readiness → validation selection → reviewed freeze → held-out evaluation**. Development error analysis and report/reproduction notes continue alongside this work; M7/M8 consolidate and finish them.
+M5's six-issue plan covers design, causal histories/sampling, reference training/checkpoints, the objective/controls, correctness/probes and integrated pilots/M6 handoff. It requires three-seed fixed-pilot runs and complete full-data readiness runs; 5.1 now supplies the initial design, mathematical specification and numerical development budget; implementation has not started. Optional extra learned baselines may be prepared in M6.1. M6 proceeds in order: **comparison readiness → validation selection → reviewed freeze → held-out evaluation**. Development error analysis and report/reproduction notes continue alongside this work; M7/M8 consolidate and finish them.
 
 M4's single-configuration runs verify execution and provide starting measurements. M6 must fairly tune EdgeBank, adapted MIDAS-R and Isolation Forest alongside the learned models, accounting for prior trials before final freeze/testing. Teammate review of M4 is approved; independent reproduction on another machine is deferred to M8 by project-owner decision on 7 November 2026.
 
@@ -45,7 +45,7 @@ M4's single-configuration runs verify execution and provide starting measurement
 | [02](Milestones/02-Data-Feasibility.md) | Data and resource feasibility | Agreed direction | Ready — issues closed; awaiting final teammate review |
 | [03](Milestones/03-Study-Design.md) | Task and study design | Findings from 01 + 02 | Complete — protocol agreed; implementation verification belongs to M4 |
 | [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Agreed protocol from 03 | Done — verified development runs and teammate approval; cross-machine reproduction assigned to M8 |
-| [05](Milestones/05-Model-Development.md) | Version 1 model and pilots | Findings from 01 + 02; approved 03; completed pipeline from 04 | Waiting — six issues planned; implementation not started |
+| [05](Milestones/05-Model-Development.md) | Version 1 model and pilots | Findings from 01 + 02; approved 03; completed pipeline from 04 | Active — 5.1 design delivered for review; implementation not started |
 | [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | M4 supports 6.1A preparation; accepted M5 gates 6.1B integration onward | Waiting — four issues planned; no implementation/tuning started |
 | [07](Milestones/07-Analysis-and-Extensions.md) | Analysis and extension decisions | Results from 06 | Waiting |
 | [08](Milestones/08-Report-and-Release.md) | Report, reproduction, and presentation | Final evidence from 07; draft throughout | Waiting |
@@ -64,7 +64,7 @@ M6's four-issue plan separates **6.1A independent preparation**, which can proce
 
 ## Scope and maintenance
 
-Follow the [milestone documentation standard](../docs/DOCUMENTATION.md): maintain one detailed issue file per issue and one plain-language milestone report outside `Plan/`, linked from its plan. The [documentation index](../docs/README.md) links the main team reports for M1–M4 and planning-stage M5/M6 reports.
+Follow the [milestone documentation standard](../docs/DOCUMENTATION.md): maintain one detailed issue file per issue and one plain-language milestone report outside `Plan/`, linked from its plan. The [documentation index](../docs/README.md) links the main team reports for M1–M4 and active M5 and planning-stage M6 reports.
 
 Aim for promising, reproducible comparisons that isolate cross-relation learning's value and costs. Report negative and inconclusive results honestly. Additional relation types, robust memory, calibration/false-alert control, and further datasets/domains are stretch goals after a stable version 1. Add an extension only with a question, resource budget, and evaluation plan.
 
