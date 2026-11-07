@@ -72,7 +72,7 @@ On calendar day $`d`$ with $`N_d`$ scored events:
 Discrete-score baselines (such as `EdgeBankDetector` in binary mode, which outputs `1.0` for all unseen edges and `0.0` for seen edges) frequently produce large tie blocks spanning the rank-$`k_d`$ boundary. Breaking ties purely by ascending `event_idx` biases evaluation toward morning events.
 
 Let $`\tau_d = s_{(k_d)}`$ denote the $`k_d`$-th highest score on day $`d`$. Partition day $`d`$'s events into:
-- **Strictly above cutoff ($`S_{>, d}`$):** $`\{i \in d : s_i > \tau_d\}`$ with event count $`n_{>, d} = |S_{>, d}| < k_d`$ and positive count $`p_{>, d} = \sum_{i \in S_{>, d}} y_i`$.
+- **Strictly above cutoff ($`S_{>, d}`$):** $`\{i \in d : s_i > \tau_d\}`$ with event count $`n_{>, d} = |S_{>, d}| \lt  k_d`$ and positive count $`p_{>, d} = \sum_{i \in S_{>, d}} y_i`$.
 - **Tied at cutoff ($`S_{=, d}`$):** $`\{i \in d : s_i = \tau_d\}`$ with event count $`n_{=, d} = |S_{=, d}| \ge 1`$ and positive count $`p_{=, d} = \sum_{i \in S_{=, d}} y_i`$.
 - **Remaining slots filled from tied pool:** $`r_d = k_d - n_{>, d}`$, where $`1 \le r_d \le n_{=, d}`$.
 

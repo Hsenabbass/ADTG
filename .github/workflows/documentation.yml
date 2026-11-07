@@ -1,0 +1,11 @@
+name: Documentation checks
+on: [push, pull_request]
+jobs:
+  markdown:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check GitHub math and tables
+        run: python3 tools/check_docs.py --self-test

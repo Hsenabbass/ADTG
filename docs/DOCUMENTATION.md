@@ -76,3 +76,11 @@ Whenever an issue changes a result, method or milestone status, update its detai
 Before finishing documentation work, check local links, formulas against the current method, result values against saved evidence, and review/status claims against recorded approval. Documentation-only edits need link and consistency checks, not another model-training run.
 
 M1–M4 follow this structure. Apply it automatically to later milestones as they begin. Prefer updating an existing canonical document over adding another overview. Plans organize work; milestone reports explain outcomes; issue reports preserve details. Brief summaries and links across these levels are useful, but repeated full technical sections are not.
+
+## Required formula checks before publication
+
+Run `python3 tools/check_docs.py --self-test` before committing documentation. Enable the repository hook once per checkout with `git config core.hooksPath .githooks`; it checks staged contents, and GitHub Actions checks pushes and pull requests. No extra Python packages are required.
+
+Use `\mathrm{BCE}`, `\mathrm{ReLU}` and `\mathrm{latest}` for the named functions used here. GitHub rejected `\operatorname` on the published M5.1 page despite local MathJax accepting it. Escape every literal table pipe as `\|`, including within code or inline math. Keep the existing fenced-math and `\lt` conventions.
+
+After source checks, visually inspect every new/changed equation in GitHub's file preview or published page. Error banners, raw TeX/dollar delimiters, missing rows or clipped expressions mean the rendering check failed. A local render or an unavailable/unrendered GitHub preview must never be recorded as successful GitHub verification. Fix the rendering before declaring publication complete. The checker catches known source failures; it cannot guarantee compatibility with future GitHub renderer changes.

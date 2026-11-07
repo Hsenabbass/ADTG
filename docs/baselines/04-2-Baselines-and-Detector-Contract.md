@@ -67,7 +67,7 @@ Inside `score_and_update(batch)`, the base class enforces strict timestamp-group
 
 1. Partition `batch` into contiguous equal-timestamp groups $`G_{t_1}, G_{t_2}, \dots, G_{t_m}`$.
 2. For each group $`G_t`$:
-   - Call `group_scores = self._score_timestamp_group(G_t)`, which reads only historical state strictly prior to $`t`$ ($`\mathcal{H}^{<t}`$) without mutating persistent state. All simultaneous events in $`G_t`$ therefore observe the exact same pre-update state.
+   - Call `group_scores = self._score_timestamp_group(G_t)`, which reads only historical state strictly prior to $`t`$ ($`\mathcal{H}^{\lt t}`$) without mutating persistent state. All simultaneous events in $`G_t`$ therefore observe the exact same pre-update state.
    - Call `self._update_timestamp_group(G_t)` to commit $`G_t`$'s events into persistent state in deterministic order $`(\texttt{relation\_id}, \texttt{action\_id}, \texttt{raw\_id})`$.
 3. Concatenate and return a 1D `np.ndarray` (`dtype=float64`) aligned 1-to-1 with `batch` rows, where **higher values indicate greater anomaly**.
 
@@ -96,7 +96,7 @@ Formatting and saving default to `require_all_ok=False`, preserving failed targe
   - `"directed_pair"` (protocol default): $`k(e) = (\texttt{src\_id}, \texttt{dst\_id})`$. Ignores `action_id`, `role_id`, `dept_id`, and `relation_id`.
   - `"typed_pair"` (optional diagnostic): $`k(e) = (\texttt{src\_id}, \texttt{dst\_id}, \texttt{relation\_id})`$.
 - **Memory Retention (`mode`):**
-  - `"infinite"` ($`\text{EdgeBank}_\infty`$): Active prior count $`c^{<t}(k)`$ is the total number of times key $`k`$ was observed at timestamps $`t' < t`$:
+  - `"infinite"` ($`\text{EdgeBank}_\infty`$): Active prior count $`c^{\lt t}(k)`$ is the total number of times key $`k`$ was observed at timestamps $`t' \lt  t`$:
 
     ```math
     c_{\infty}^{\lt t}(k) = \left|\left\{ e' \in \mathcal{H}^{\lt t} : k(e') = k \right\}\right|
@@ -196,7 +196,7 @@ For each event $`e = (u, v, r, a, t, \text{role}, \text{dept})`$ at timestamp $`
    - `has_prior_pair_session`, `has_prior_pair_device`
 5. **Train-Scaled Continuous History Summaries (`StandardScaler` fitted strictly on `train`):**
    - **6 Log-Transformed Scoped Elapsed Times:** For each of the 6 `(scope, relation)` pairs, if `has_prior_*` is `True`, compute $`\log(1 + \max(\Delta t_{\text{sec}}, 0))`$; if `False`, impute with `0.0` (`missing_elapsed_strategy="zero"`, default) or the train-only median of observed log-elapsed times (`missing_elapsed_strategy="train_median"`). Because the 6 binary `has_prior_*` masks are always retained in Block 4, a `0.0` placeholder is never conflated with an observed $`\Delta t = 0`$.
-   - **$`6 \times |\mathcal{W}|`$ Log-Transformed Causal Rolling Activity Counts:** For each window $`W \in \texttt{rolling\_windows\_seconds}`$ (default $`(3600\text{ s}, 86400\text{ s})`$ = 1h and 24h) and each of the 6 `(user, computer, pair)` $`\times`$ `(session, device)` scopes, `CausalHistoryFeatureTracker` counts events with timestamp $`t' \in [t - W, t)`$ (strictly $`< t`$) and applies $`\log(1 + \text{count})`$.
+   - **$`6 \times |\mathcal{W}|`$ Log-Transformed Causal Rolling Activity Counts:** For each window $`W \in \texttt{rolling\_windows\_seconds}`$ (default $`(3600\text{ s}, 86400\text{ s})`$ = 1h and 24h) and each of the 6 `(user, computer, pair)` $`\times`$ `(session, device)` scopes, `CausalHistoryFeatureTracker` counts events with timestamp $`t' \in [t - W, t)`$ (strictly $`\lt  t`$) and applies $`\log(1 + \text{count})`$.
 
 #### Scoring Direction
 `IsolationForestDetector._score_timestamp_group` returns:

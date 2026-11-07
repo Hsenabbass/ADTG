@@ -478,7 +478,7 @@ The optional score-component helper and result field were removed in the 4.3 rep
 #### Functions
 
 * **`compute_causal_elapsed_features(df)`**
-  * **What it does:** Precomputes the 6 scoped elapsed-time features (`elapsed_user_session_seconds`, etc.) and 6 availability masks (`has_prior_user_session`, etc.) strictly using past events ($`t' < t`$). Simultaneous events never provide elapsed-time history for one another.
+  * **What it does:** Precomputes the 6 scoped elapsed-time features (`elapsed_user_session_seconds`, etc.) and 6 availability masks (`has_prior_user_session`, etc.) strictly using past events ($`t' \lt  t`$). Simultaneous events never provide elapsed-time history for one another.
   * **Inputs:** `df` (DataFrame sorted chronologically).
   * **Outputs:** DataFrame with all 12 elapsed and mask columns added.
 

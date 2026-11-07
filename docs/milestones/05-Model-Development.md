@@ -100,3 +100,5 @@ M7 consolidates final analysis/extensions. M8 owns independent reproduction of a
 **Next action:** review the delivered 5.1 design, then begin 5.2 history/sampler implementation when requested. Build the reference in 5.3 before adding the objective/controls. Only documentation has changed; no implementation or experiment has started.
 
 **M6 coordination:** [6.1A preparation](../../Plan/Milestones/06-Controlled-Evaluation.md#four-issues-and-start-conditions) can proceed independently alongside M5; accepted M5 delivery gates 6.1B integration, ordinary selection and freezing. The M5 exit requirements remain unchanged.
+
+**Documentation rendering correction:** replaced GitHub-rejected named-function macros in 5.1 and repaired its resource table. Added dependency-free math/table checks, a staged-content commit hook and CI; the publication procedure now requires actual GitHub visual verification as well as local checks. Model definitions and approved study decisions are unchanged.

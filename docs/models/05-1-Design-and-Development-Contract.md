@@ -61,7 +61,7 @@ Within one relation these do not double-count an event. Membership uses typed en
 
 ```math
  t-86400\ \le t'\lt t,\qquad
- B_{\rho,j}(e)=\operatorname{latest}_{32}
+ B_{\rho,j}(e)=\mathrm{latest}_{32}
  \{e'\in D_t:r'=\rho,\ e'\text{ belongs to channel }j\}.
 ```
 
@@ -119,7 +119,7 @@ Use a stable softmax; do not evaluate it on an empty set. Append that relation's
 
 ```math
 \begin{aligned}
- b_e&=w_2^T\operatorname{ReLU}
+ b_e&=w_2^T\mathrm{ReLU}
  (W_1[q,z_{\mathrm{session}},z_{\mathrm{device}}]+b_1)+b_2,\\
  p_\theta(e\mid D_t)&=\sigma(b_e),\\
  s_e&=1-p_\theta(e\mid D_t).
@@ -174,8 +174,8 @@ Pair initialization and event-corruption streams across variants for a given see
 For logit $`b`$ and synthetic contrast-task target $`y\in\{0,1\}`$:
 
 ```math
- \operatorname{BCE}(b,y)=\operatorname{softplus}(b)-yb,
- \qquad \frac{\partial\operatorname{BCE}}{\partial b}=\sigma(b)-y.
+ \mathrm{BCE}(b,y)=\mathrm{softplus}(b)-yb,
+ \qquad \frac{\partial\mathrm{BCE}}{\partial b}=\sigma(b)-y.
 ```
 
 For a timestamp group $`G`$ and common auxiliary subset $`A_G`$, define the actual training unit:
@@ -183,9 +183,9 @@ For a timestamp group $`G`$ and common auxiliary subset $`A_G`$, define the actu
 ```math
 \begin{aligned}
  L_G={}&\frac1{|G|}\sum_{e\in G}
- [\operatorname{BCE}(b_e,1)+\operatorname{BCE}(b_{\widetilde e},0)]\\
+ [\mathrm{BCE}(b_e,1)+\mathrm{BCE}(b_{\widetilde e},0)]\\
  &+\lambda\frac1{|A_G|}\sum_{e\in A_G}
- [\operatorname{BCE}(b_e^{+},1)+\operatorname{BCE}(b_e^{-},0)].
+ [\mathrm{BCE}(b_e^{+},1)+\mathrm{BCE}(b_e^{-},0)].
 \end{aligned}
 ```
 
@@ -245,7 +245,7 @@ These are design arguments checked by the author, conditional on the specified p
 | **D4 — Reference reduction / matching** | Same initialization, event inputs/streams, step order and deterministic arithmetic. Proposed with λ = 0 reduces to reference. | Removing the auxiliary summand leaves identical forward event losses/gradients and updates, inductively. Extra donor draws cannot consume event/init randomness. | 5.4 λ-zero numerical parity and parameter/step/eligibility audit. With λ > 0, gradients and weights are expected to differ. |
 | **D5 — Frozen replay** | Same raw prefix/config/η/θ; deterministic retrieval and fixed numerical stack. Reset/replay reconstructs scoring state. | Induction on observed groups; state stores raw records/summaries only, so it is independent of historical training weights. No evaluation optimizer or preprocessing mutation occurs. | 5.3 checkpoint/fresh-process tests plus mode/state checks. Numerical tolerances and platform differences remain separate. |
 | **D6 — Typed ID renaming** | Consistent bijection of IDs within user/computer namespaces, identical record order and fixed metadata. Genuine-input scores are invariant, with inputs held fixed rather than resampling contrasts after renaming. | Equality, channel membership, recurrence and counts are preserved; numeric ID values/embeddings never enter the head. Therefore token features and scores are unchanged. | 5.5 renaming fixture. This does not remove role, activity or population shortcuts. |
-| **D7 — Resource scope** | Indexed queues/counts; K bounded; fixed width d = 32. Per-target attention work is O(3|R|Kd²); raw storage O(N24h + number of observed scoped keys), excluding loaded tables. | At most 3|R|K tokens are encoded; last-seen maps persist while raw queues expire. Retrieval/recurrence still must scan/index the full eligible window; no O(K) total retrieval claim is made. | 5.2 index cost and 5.6 actual runtime/peak RAM. No measured throughput or feasibility guarantee yet. |
+| **D7 — Resource scope** | Indexed queues/counts; K bounded; fixed width d = 32. Per-target attention work is O(3\|R\|Kd²); raw storage O(N24h + number of observed scoped keys), excluding loaded tables. | At most 3\|R\|K tokens are encoded; last-seen maps persist while raw queues expire. Retrieval/recurrence still must scan/index the full eligible window; no O(K) total retrieval claim is made. | 5.2 index cost and 5.6 actual runtime/peak RAM. No measured throughput or feasibility guarantee yet. |
 
 BCE identities follow from differentiating softplus; D1–D6 are conditional algorithm arguments, not general detection theorems. Statistical confidence/coverage remains M3's approximate dependent-data procedure. Missing implementation evidence is expected downstream work, not a completed test. If a core claim fails, repair or narrow the design before dependent readiness runs.
 
@@ -349,3 +349,9 @@ Rejected for the first design: irreversibly mixed recurrent memory (breaks clean
 - Rendered the detailed issue and main M5 report locally using Markdown plus MathJax: **eight display equations, zero parser errors**; inspected the equation sheet and report layout. This is syntax/layout evidence, not a mathematical proof.
 - Attempted GitHub's unsaved comment/file previews: that session displayed raw math delimiters rather than typeset equations, so **GitHub rendering is not certified by this check**. Both temporary drafts were discarded; no comment, file change or commit was published. Recheck actual GitHub typesetting when publishing the reviewed docs; local rendering alone does not replace that check.
 - `git diff --check` passed. Only documentation changed; M4 tests were not rerun, no neural package/model was installed and no training or held-out scoring occurred. Existing implementation evidence remains historical M4 evidence.
+
+### GitHub rendering repair
+
+The published page exposed four rejected display equations: GitHub reported that `operatorname` was not allowed. Replaced those named functions with upright `mathrm` text, preserving their definitions and mathematical meaning. Escaped cardinality pipes in the D7 table row so its four columns remain intact. The earlier local MathJax result did not validate GitHub's macro restrictions.
+
+The dependency-free `python3 tools/check_docs.py --self-test` check now detects this macro, literal less-than signs in math, unbalanced braces/environments/fences, nested delimiters and inconsistent table columns. A staged-content pre-commit hook and GitHub Actions run the check. This is a guard against known failures; actual GitHub typesetting still needs visual inspection and raw/error output is a failed check.
