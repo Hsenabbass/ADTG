@@ -1,184 +1,322 @@
 # 5.1 — Model design and development contract
 
-**Milestone:** [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [Main report](../milestones/05-Model-Development.md)
+[M5 plan](../../Plan/Milestones/05-Model-Development.md) · [M5 report](../milestones/05-Model-Development.md) · [Issue #31](https://github.com/Hsenabbass/ADTG/issues/31)
 
-**Status:** Design deliverable complete — ready for project-owner review; implementation and experiments not started.
+**Status:** Initial design documented; implementation and experiments have not started. Independent review and acceptance remain pending; the GitHub issue remains open.
 
-**Updated:** 7 November 2026
+**Updated:** 7 November 2026. **Contributor:** Codex (review, design and documentation). Human implementation/review assignments remain open.
 
-**Contributors:** Codex (prior-work review and design). Human implementation/review assignments remain open.
+<a id="1-decision-in-plain-language"></a>
 
-**Review:** Documentation consistency and mathematical design checked by the author. Independent review and project-owner acceptance are not recorded; no implementation is being certified.
+## Purpose and reading route
 
-**GitHub:** [#31](https://github.com/Hsenabbass/ADTG/issues/31) — remains open pending independent review and acceptance of the delivered design.
+We want to test whether **explicitly teaching a model to connect different kinds of earlier activity improves event anomaly detection**. Giving it both kinds of history is already possible; our question concerns the extra training objective.
 
-**Depends on:** Accepted M1–M4 findings.
+This issue defines the model, its mathematics and its development budget before implementation. This rewrite changes the explanation and organization only. All current settings—including the 24h window and 32-record limit—remain unchanged for a separate design review.
 
-## Goal
-
-Choose one small implementable temporal-graph design and a bounded development contract. Make its difference from closest prior work concrete without reopening the approved M3 task, losses or evaluation.
-
-## Prior-work review
-
-The design review read the instructions, all M1–M4 main reports, relevant research/data/baseline issue records, all three protocol details, M5–M8 plans, loader/features, detector and runner/experiment interfaces, supporting tests and aggregate verification. It did not rerun tests, train models, download new papers or load real held-out records.
-
-| Evidence | Consequence for M5 |
+| M5 issue | Goal |
 |---|---|
-| [M1 report](../milestones/01-Research-Foundations.md), [paper/source review](../research/01-1-Paper-Review.md), [hypothesis](../research/01-2-Main-Hypothesis.md) | Typed aggregation already exists. Check the concrete objective/context construction against Reha/THGNN, KAIROS, ReadGraph/ExpGraph and relevant history contrasts. CTDG code offers candidates, not a winner. FusionITD/LAN remain focused follow-up leads, not mandatory implementations. |
-| [M2 report](../milestones/02-Data-Feasibility.md), [contents](../data/02-1-Contents-and-Graph-Mapping.md), [selection](../data/02-2-Access-and-Selection.md) | Keep session/device user–computer events, local use and weak/synthetic-label limits. Every device event has prior session history; only 447 users have device events. Learn more than missing login and handle expected absent device context. |
-| [M3 report](../milestones/03-Study-Design.md), [task](../protocol/03-1-Task-and-Splits.md), [training/comparisons](../protocol/03-2-Evaluation-and-Comparisons.md), [interface](../protocol/03-3-Interface-Spec.md) | Preserve settled chronology, inputs, losses, score, splits, controls, metrics and all 16 taxonomy combinations. Encoder/history, sampling and training details remain M5 choices. |
-| [M4 report](../milestones/04-Pipeline-and-Baselines.md), [4.1](../data/04-1-Canonical-Data-Pipeline.md), [4.2](../baselines/04-2-Baselines-and-Detector-Contract.md), [4.3](../baselines/04-3-Evaluation-and-Provenance.md), [4.4](../baselines/04-4-Integration-and-Runs.md) | Reuse prepared data/manifests, raw summaries/masks, preprocessing definitions, lifecycle, evaluator and artifacts. Low fixed-setting baseline yields do not establish neural benefit or replace fair tuning. |
-| [Recorded verification](../../verification/issue44_verification.json), [setup](../../START_HERE.md) | Earlier evidence records 116 tests, 11 workers and checkpoint/fresh-process checks. Preserve those artifacts; new classical runs are not a starting prerequisite. |
-| Current loader/features, base adapter, runner and experiment source | Development loading separates labels/test. Classical fit timing wraps one epoch with float64 metadata; neural checkpoint-hook wiring and actual model/sampler eligibility are not supplied. Extend these intentionally in M5. |
+| 5.1 | Specify what to build, how it works and the development limits. |
+| 5.2 | Implement earlier-history retrieval and artificial training examples. |
+| 5.3 | Build the reference model, trainer and repeatable saved checkpoints. |
+| 5.4 | Add cross-relation training and matched comparison variants. |
+| 5.5 | Check correctness, shortcuts and taxonomy alongside development, starting in 5.1. |
+| 5.6 | Run pilots/full readiness checks and deliver the M6 package. |
 
-**Gap conclusion:** no evidenced previous implementation defect requires M1–M4 to reopen. The earlier planning pass corrected two stale documentation statements: 4.1's final M4-active wording and 4.3's UTC wording. M1/M2 final review records and M3's instructor-approval/usefulness items remain visible, without changing approved findings or claiming approval.
+Read the pipeline below in order. The expandable specifications preserve exact implementation settings and mathematical obligations without interrupting the walkthrough.
 
-## 1. Decision in plain language
+**Scoring:** describe the event → retrieve earlier records → encode them → weight their relevance → combine summaries → return one anomaly score.
 
-Build a small **relation-separated temporal neighborhood encoder**, written locally using PyTorch primitives. For each event, it looks at recent activity involving its user, its computer and their pair, separately for session and device activity. It combines those six summaries with the event's attributes and existing causal count/elapsed features, then produces one compatibility score.
+**Training:** construct observed/altered examples → calculate penalties → update model weights, while keeping generated examples out of observed history.
 
-An embedding is a learned vector for a category; attention forms a weighted summary of earlier records. There is **no recurrent learned node memory**. Historical records are encoded again with the current weights. This keeps history replacement exact, avoids training gradients through an entire log and simplifies checkpoint replay. It is an initial, deliberately limited graph model: one-hop neighborhoods, not multi-hop paths or a reproduction of TGN, GraphMixer or another named encoder.
+**Running example:** Alice connects a removable device to PC-7 on Monday at 09:00. This is an illustrative event, not a measured CERT result.
 
-The reference and proposed models have exactly the same inputs and parameters. The proposed model additionally learns to distinguish real event/other-relation-history pairings from matched artificial replacements. This objective, its controls and measured value are the research question; the encoder itself is not claimed as novel.
+<a id="2-objects-information-and-history"></a>
 
-The following choices are the **initial M5 contract**, not M6's final frozen settings. Change them prospectively with a reason and ledger entry before new trials; repeat affected checks. Poor validation results alone do not authorize an unrecorded search.
+## Step 1 — Describe the event and the available information
 
-## 2. Objects, information and history
+One event is one action, such as Connect, rather than a complete session. There are two relation families: **session** (Logon/Logoff) and **device** (Connect/Disconnect).
 
-An event is $`e=(u,v,t,r,a,c)`$: user, computer, source-calendar timestamp, relation, valid action and fixed initial role/department context. Let $`\mathcal R`$ be a finite set of relations; the implemented experiment fixes $`\mathcal R=\{\mathrm{session},\mathrm{device}\}`$. State $`D_t`$ contains **observed events strictly before** $`t`$, never generated events or incident labels. Parameters $`\theta`$, fitted preprocessing $`\eta`$ and random streams are distinct from this dynamic state.
+Write the event as $`e=(u,v,t,r,a,c)`$:
 
-Assumptions: timestamps and permitted attributes are available when replayed; records are validated and canonically ordered; whole equal-time groups are supplied. Source timezone is unknown. Preprocessing and weights may use the permitted training partition: causal scoring claims below hold **conditional on fixed fitted parameters/preprocessing**, not on perturbing training data and refitting them.
-
-### History policy: recent records plus explicitly older summaries
-
-Use a 24-hour raw-event window and retain the latest **K = 32 records per channel**. The three disjoint channels for each relation are:
-
-- **Pair:** source is $`u`$ and destination is $`v`$.
-- **User remainder:** source is $`u`$, destination differs from $`v`$.
-- **Computer remainder:** destination is $`v`$, source differs from $`u`$.
-
-Within one relation these do not double-count an event. Membership uses typed endpoint identities, never their numerical magnitudes. Select the latest records in canonical order and present them chronologically. Raw records satisfy:
-
-```math
- t-86400\ \le t'\lt t,\qquad
- B_{\rho,j}(e)=\mathrm{latest}_{32}
- \{e'\in D_t:r'=\rho,\ e'\text{ belongs to channel }j\}.
-```
-
-The set inside `latest` is additionally restricted to the displayed time interval. Ties at the cutoff use M3's canonical ordering; no member of the current timestamp group is eligible. No random neighbor sampling is used initially. A day-long window aligns with the existing 24h summaries and bounds raw-state cost; K = 32 keeps multiple events per scope at small attention cost. Neither limit is claimed optimal. Longer raw dependencies are intentionally omitted, apart from the declared last-seen summaries.
-
-**The complete information horizon is not just 24 hours.** Keep the latest-ever timestamp and an ever-observed mask for each inclusive user/computer/pair × relation scope. These supply M3's six uncapped elapsed times. Counts use every eligible record in the inclusive scope over 1h/24h, not just 32 sampled tokens. Thus the policy is: **24h detailed neighborhoods + 1h/24h counts + all-prefix last-seen timestamps**. Do not silently feed another all-history cache into the model.
-
-A cold node has no records, zero counts, missing elapsed and false masks. An old but currently inactive node can have an ever-observed mask and elapsed value while its retained channels are empty. Each channel has a separate retained-record mask. Return zero for an empty attention vector and retain the masks; use the common scoring head for every event, with no fixed missing-history penalty.
-
-### Inputs and dimensions
-
-| Input | Exact initial representation | Size |
-|---|---|---:|
-| Current action / relation | Learned categorical embeddings, shared across all variants | 8 / 4 |
-| Current role / department | Train-vocabulary embeddings with separate missing and unknown entries; no later LDAP | 8 / 8 |
-| Current calendar | M4's hour sine/cosine, weekday sine/cosine, weekend flag | 5 |
-| Current vector | Concatenate the above, affine map and tanh | 33 → 32 |
-| Historical token | Action (8), relation (4), calendar (5), age (1), endpoint-match bits (2), counterpart recurrence (1) | 21 → 32 |
-| Relation context | Three attended vectors (3 × 32), six counts, three elapsed, three ever masks, three retained masks | 111 |
-| Shared head input | Current vector + two relation contexts in fixed session/device order | 254 |
-| Head | Affine 254 → 64, ReLU, affine 64 → 1, sigmoid | One scalar |
-
-Historical age is $`\log(1+(t-t')/\mathrm{second})/\log(86401)`$. Endpoint bits indicate $`u'=u`$ and $`v'=v`$. Counterpart recurrence is $`\log(1+n)/\log(1+N)`$: in the full 24h channel, $`n`$ counts records with that token's opposite endpoint and $`N`$ is channel size (for pair records, use the pair, so recurrence is one). These counts are computed before truncation. This preserves a small amount of neighborhood repetition without learned identity embeddings. Tokens have no role/department inputs; those describe the current user only.
-
-The 18 continuous summaries (six elapsed and twelve counts) use `log1p`, zero imputation of absent elapsed and training-only population standardization, as defined in `src/data/features.py`. Fit separate full/pilot preprocessing; keep availability masks unscaled. Reuse M4 category vocabulary identities with explicit missing/unknown embedding entries. Newly added age/recurrence features have the fixed formulas above and no fitted scale. Historical calendar uses the same source-calendar formula as current calendar. Do not feed already transformed columns through another transform.
-
-For $`R_c,D_c`$ role/department vocabulary sizes **including** missing/unknown, the specified network has $`20521+8(R_c+D_c)`$ parameters, below **30,000** for this data. Exceeding that cap means the implementation differs from this design and requires reconciliation. No dropout, normalization layer, pretrained weights, learned node ID vectors or auxiliary scoring head is included initially.
-
-### Feature/history matching and intervention paths
-
-| Information | All four learned variants at ordinary evaluation | Existing Isolation Forest / M6 responsibility |
+| Symbol | Meaning | Example |
 |---|---|---|
-| Action, relation, five calendar features, initial role/department | Same current fields and learned embeddings | Same raw fields; M4 uses train-fitted categorical encodings/unknown flags rather than embeddings |
-| Six elapsed values and ever-observed masks | All-prefix last-seen times; all six masks | Same historical reach and definitions; keep this parity when tuning |
-| Twelve 1h/24h counts | Inclusive user/computer/pair scopes, every eligible record | Same windows, scopes and boundaries already provided by M4 |
-| Ordered raw tokens and counterpart recurrence | Six channels × at most 32 recent records | No raw-token encoder in IF; disclose this representation difference |
-| Six retained-channel masks | Distinguish a sampled empty channel from older observed activity | Extra neural retention indicators, not IF's ever-observed masks |
-| Training perturbations | Proposed/control interventions differ exactly as specified below; genuine evaluation inputs match | IF gets no contrast loss; fair tuning remains M6 work |
+| u, v | User and computer, in separate identity namespaces | Alice, PC-7 |
+| t | Source-calendar time | Monday 09:00 |
+| r, a | Relation and valid action | Device, Connect |
+| c | Initial role and department | Alice's December 2009 directory context |
+| D_t | Genuine observed events strictly before t | Earlier session/device actions |
+| θ | Learned model parameters | Weights adjusted by training |
+| η | Preparation settings fitted on training only | Category vocabulary and feature scales |
 
-No IF rerun or M4 feature change is required to start M5. Matching historical reach does not make the graph and tabular representations identical. If a later window changes, reconcile counts, elapsed reach, token retention and baseline disclosure together before dependent comparisons. For destination corruption, rebuild both slots, their inclusive summaries and retained masks, token membership/recurrence and attention outputs. For one-slot replacement, replace every item owned by that relation only; fitted scalers and current attributes stay fixed. No original-slot summary can bypass replacement through the current vector or another cache.
+Keep history, learned parameters and preparation settings separate. Labels, incident IDs, later directory snapshots and `file_tree` are excluded from model inputs. IDs identify graph connections; their numerical size is not predictive information. Timestamps have no confirmed timezone.
 
-### Attention and scoring equations
+The replay assumption is that permitted fields are available when their event is observed. Every simultaneous event reads the same earlier state; events at 09:00 cannot supply history for one another.
 
-Let $`q=\tanh(W_x x_e+b_x)\in\mathbb R^{32}`$. For token input $`y_i\in\mathbb R^{21}`$, define $`h_i=\tanh(W_y y_i+b_y)`$, $`k_i=W_kh_i+b_k`$ and $`v_i=W_vh_i+b_v`$. All affine maps are shared across channels/relations; each channel has a learned query offset $`g_{\rho,j}\in\mathbb R^{32}`$.
+## Step 2 — Retrieve six groups of earlier records
+
+For each relation, retrieve three non-overlapping **channels** (groups of records):
+
+| Channel | Records relevant to Alice → PC-7 |
+|---|---|
+| Pair | Alice's earlier actions involving PC-7 |
+| User remainder | Alice's earlier actions involving other computers |
+| Computer remainder | Other users' earlier actions involving PC-7 |
+
+Two relations × three channels = **six channels**. Pair events are excluded from the remainder channels to avoid counting them twice.
+
+**Current setting:** take the latest 32 records in each channel from the previous 24 hours, in canonical chronological order. That is at most **192 records per target**, not 32 total. A historical time t′ must satisfy:
 
 ```math
-\begin{aligned}
- \alpha_i&=\frac{\exp((q+g_{\rho,j})^T k_i/\sqrt{32})}
- {\sum_{l\in B_{\rho,j}(e)}\exp((q+g_{\rho,j})^T k_l/\sqrt{32})},\\
- z_{\rho,j}&=\sum_{i\in B_{\rho,j}(e)}\alpha_i v_i.
-\end{aligned}
+ t-86400\le t'\lt t.
 ```
 
-Use a stable softmax; do not evaluate it on an empty set. Append that relation's own summaries/masks to its three vectors, obtaining $`z_\rho\in\mathbb R^{111}`$. No branch reads another relation's summaries. With concatenation denoted by brackets:
+86400 is one day in seconds; the strict upper bound excludes simultaneous events. Denote the retained set for relation ρ and channel j by $`B_{\rho,j}(e)`$. Fixed canonical ordering resolves cutoff ties; initial retrieval uses no random neighbor sampling.
+
+The model also receives summaries computed before the 32-record truncation:
+
+- **Counts:** all earlier events in each inclusive user/computer/pair scope over 1h and 24h, using [t−W, t).
+- **Elapsed time:** time since the latest event in each scope/relation, even if older than 24h.
+- **Availability indicators:** whether earlier history ever existed, and whether each detailed channel currently contains records.
+
+**Example:** Friday's records are outside Monday's detailed window. The model may know that the last pair login was three days ago, but it cannot examine Friday's full sequence. Older summaries do not restore discarded detail.
+
+Training across many days teaches general patterns. Retrieval supplies the specific evidence for one prediction. Warmup supplies history before the first training target without updating weights: its final day can supply detailed records, while earlier days can establish last-seen timestamps and observed identities.
+
+**Reason and limit:** 24h aligns with existing daily counts and bounds raw-state cost; 32 limits encoding cost. Neither is established as best or sufficient. Longer dependencies and the Monday/Friday gap remain limitations to discuss separately; this rewrite does not select a new policy.
+
+A new entity has zero counts, missing elapsed times and false availability indicators. An old inactive entity can have an elapsed value but no recent records. Both receive a score; absence of history adds no fixed anomaly penalty.
+
+## Step 3 — Turn the current event into a query
+
+A **vector** is a list of numbers. An **embedding** is a learned vector representing a category, such as Connect or a department. Calendar features describe cyclic time, so midnight can be close to 23:59.
+
+Collect the current action, relation, role, department and calendar features into a 33-number vector $`x_e`$. Convert it to a 32-number vector $`q`$:
 
 ```math
-\begin{aligned}
- b_e&=w_2^T\mathrm{ReLU}
- (W_1[q,z_{\mathrm{session}},z_{\mathrm{device}}]+b_1)+b_2,\\
- p_\theta(e\mid D_t)&=\sigma(b_e),\\
- s_e&=1-p_\theta(e\mid D_t).
-\end{aligned}
+ q=\tanh(W_xx_e+b_x).
 ```
 
-$`W_1\in\mathbb R^{64\times254}`$, $`w_2\in\mathbb R^{64}`$. Compute scores in float32 and export them as float64 without claiming extra precision. The reference already sees both contexts. Mathematical sigmoid values lie in (0,1); finite precision can round to 0/1, so score validation permits [0,1]. Training operates on logits with stable binary cross entropy, never `log` of rounded sigmoid outputs.
+- **W_x:** learned coefficients that mix the 33 inputs into 32 outputs.
+- **b_x:** a learned offset for each output.
+- **tanh:** a smooth function that maps each resulting number between −1 and 1.
+- **q:** the learned description of the current event. It will ask which historical records matter, hence the name **query**.
 
-For more than two relations, the definition supplies one 111-dimensional slot per relation and a head input of $`32+111|\mathcal R|`$. A future extension must choose which other relation(s) to replace and recheck eligibility/budgets; a two-relation proof or result does not establish that extension's detection quality.
+For a tiny illustration, one output could be tanh(0.8x₁ + 0.4x₂ + 0.3x₃ + 0.1). If the three inputs are (1, 0.5, −1), the sum is 0.8 and its output is about 0.66. These coefficients are illustrative; training learns the real ones. Individual coordinates have no assigned meaning such as “suspiciousness.”
 
-## 3. Contrasts and matched variants
+Encode each historical record too, using its action/relation, calendar, age, endpoint relationships and recurrence. For each record i, produce a **key k_i**, used to calculate relevance, and a **value v_i**, the information it can contribute. Their exact features and transformations are in specification A.
 
-### Event contrasts
+## Step 4 — Summarize each channel using attention
 
-Use **one** event contrast per observed training target. Keep user, relation, action, time and initial attributes fixed and sample a different computer uniformly from computers observed strictly before $`t`$. There is no rejection loop: enumerate eligible computer IDs in a stable order and draw one excluding the original. Rebuild **both relation contexts and all endpoint-dependent summaries** for the changed pair.
+**Attention is a learned weighted average.** Its purpose is to let different current events use the same available history differently. It does not retrieve excluded records or establish causal explanations.
 
-If no alternative computer exists, flip the action within the same relation (Logon ↔ Logoff, Connect ↔ Disconnect). This is always a different valid action for the initial schema and provides a defined event loss even on a first-event fixture. Rebuild action-dependent current features/query. This fallback is logged; it is not evidence of a real anomaly. No timestamp corruption or future-positive exclusion is used initially. Generated negatives can be plausible, including events that occur later; later activity must not be inspected to reject them.
+First calculate a match number for each record:
 
-### History donor distribution and replacement
+```math
+ m_i=\frac{(q+g_{\rho,j})^Tk_i}{\sqrt{32}}.
+```
 
-For a target relation slot $`\rho`$, consider distinct anchor pairs already observed in warmup/training strictly before the target. A donor anchor must have a different user **and** computer from the target. Build its history **at the target's actual time**, with the same policy; no time translation is used. Propose a uniform ordered sample of at most **16** anchors without replacement from that causal pool. Fingerprint the remapped ordered records (integer nanosecond times, relation/action, canonical local endpoint identities) plus raw inclusive counts, last-seen times and masks with SHA256 over compact canonical JSON. Exclude learned weights or transformed floating values. This is a bounded proposal/rejection sampler, not a promise to find every possible donor.
+The query q describes the current event. The learned vector $`g_{\rho,j}`$ adjusts it for this relation/channel. The dot product multiplies corresponding query/key numbers and sums them; division by √32 controls scale. A larger match means stronger alignment of these learned representations.
 
-Accept a candidate only if it has:
+Next convert the matches into weights and combine the values:
 
-1. Exactly the same three inclusive ever-observed masks and three retained-channel masks as the genuine slot.
-2. The same three inclusive 24h count bins $`\lfloor\log_2(1+c)\rfloor`$ (approximately, not exactly, matched volume).
-3. A nonempty retained slot, a different remapped record/summary fingerprint, and valid typed, earlier records.
+```math
+ \alpha_i=\frac{\exp(m_i)}{\sum_{l\in B_{\rho,j}(e)}\exp(m_l)},
+ \qquad z_{\rho,j}=\sum_{i\in B_{\rho,j}(e)}\alpha_iv_i.
+```
 
-Map the donor's central user/computer to the target's central user/computer. Map every other user/computer injectively to distinct anonymous typed local identities, preserving repeated identities and excluding the central identities. Only equality/incidence and recurrence are exposed to the encoder; original donor ID values never are. Recompute endpoint bits, recurrence and all slot features under this mapping. Calendar/age are unchanged because donor records keep their original earlier timestamps. The all-prefix elapsed values/masks come from the donor's corresponding scopes, not the target's original cache.
+Here exp is the exponential function. Dividing by the sum makes the weights α nonnegative and sum to one. The result z is a 32-number channel summary.
 
-The replacement is the **entire slot**: tokens, counts, elapsed values, ever/retained masks and any derived/cache representations. Current attributes and every input of the non-replaced relation remain byte-for-byte unchanged before numerical encoding. A donor is an artificial local context, not a claim that these events actually occurred for the target entity. Matching controls availability and coarse volume, not contrast difficulty, all marginal statistics or causal confounding.
+**Example:** match numbers (2, 1, 0) give weights about (0.67, 0.24, 0.09). The summary is 0.67v₁ + 0.24v₂ + 0.09v₃. These are illustrative weights, not a rule assigning importance to a particular action.
 
-Take the first accepted donors in proposal order. Record pool/proposal/accepted counts and each rejection reason. If insufficient valid donors exist in those 16 attempts, report failure and skip the affected auxiliary term, never broaden criteria silently. At inference-only disruption the same rule may use earlier replayed validation observations; training samplers use warmup/training only.
+Repeat independently for all six channels. An empty channel returns a zero vector and an availability indicator; do not compute a softmax over an empty set.
 
-### Common eligibility and shuffle details
+## Step 5 — Combine the summaries and score the event
 
-Prepare a model-independent donor plan using keyed random streams and raw observed state. A direct auxiliary target is eligible only when **both relation slots have retained records**, the sampler finds **two distinct other-relation donors** and **one same-relation donor**. The two other donors must also have distinct remapped fingerprints. This common population is deliberately narrower than the maximum possible cross-loss population; report the exclusion rate by relation. It changes auxiliary training only: event loss and ordinary scoring retain every target.
+For each relation, join its three channel summaries with its own counts, elapsed times and indicators. This creates one **111-number relation context**. The current event query has 32 numbers:
 
-| Variant | Event loss inputs | Auxiliary positive / negative; initial weight |
+```math
+ 32+111+111=254.
+```
+
+A shared scoring network combines these 254 inputs through a 64-number intermediate layer, then returns one unrestricted number $`b_e`$, called the **logit**. ReLU, used in that layer, keeps positive values and sets negative values to zero. Specification A gives the exact network equation.
+
+Convert the logit to compatibility p and anomaly score s:
+
+```math
+ p=\sigma(b_e)=\frac{1}{1+\exp(-b_e)},
+ \qquad s_e=1-p.
+```
+
+The sigmoid σ maps the logit between zero and one. Higher p means greater compatibility under the training task; higher s means more anomalous. For example, p = 0.9 gives s = 0.1. **Neither is a calibrated attack probability.**
+
+The two relation contexts remain separate until this final combination. There is no recurrent learned node memory: we retain raw records/summaries and encode them with current weights. This permits clean replacement of one relation and avoids gradients through an entire historical log. It is still a model with history, limited to one-hop neighborhoods rather than multi-hop paths.
+
+<a id="3-contrasts-and-matched-variants"></a>
+
+## Step 6 — Create the examples used for learning
+
+Training teaches compatibility by comparing genuine observations with **artificial contrasts**. A contrast is an altered input, not a verified anomaly. Only genuine observations ever enter persistent history.
+
+| Training task | Keep fixed | Change | Example |
+|---|---|---|---|
+| Event contrast | User, relation, action, time and initial attributes | Destination computer | Alice → PC-7 becomes Alice → another previously observed PC |
+| Cross-relation contrast | Current event and same-relation context | Entire other-relation context | Keep Connect/device history; replace session history |
+
+Use one event contrast per target. Choose the different computer uniformly from computers observed strictly earlier. If none exists, flip the action within its relation. Rebuild both contexts after an endpoint change. No timestamp corruption or future-activity checks are used initially.
+
+A **donor** supplies a replacement history from another earlier-observed pair. Require matching history availability and approximately similar activity volume, so absence/volume is not an easy discriminator. Examine at most 16 anchors; skip an unavailable auxiliary contrast and record why. Specification B defines remapping, matching, common eligibility and random streams exactly.
+
+Replace the entire affected relation context—including counts, elapsed values, indicators and caches. Otherwise the original history could remain visible through another input. Preserve the current event, non-replaced context and observed state.
+
+## Step 7 — Calculate the training penalty and compare variants
+
+A **loss** is a penalty the optimizer tries to reduce. For an observed-task example, penalize low compatibility with −log(p). For an altered-task example, penalize high compatibility with −log(1−p).
+
+The event task uses one observed/altered pair. The auxiliary task uses one genuine/replaced pairing. Their combination is:
+
+```math
+ L=L_{\mathrm{event}}+\lambda L_{\mathrm{cross}}.
+```
+
+Lambda controls the auxiliary term's weight: initially 0 for the reference and 0.5 for the proposed model. This is a loss coefficient, not a guarantee of a particular fraction of gradient influence. The auxiliary task intentionally repeats the observed-positive term.
+
+| Trained variant | Training difference | Question |
 |---|---|---|
-| Reference | Genuine contexts | None; λ = 0 |
-| Proposed | Genuine contexts | Genuine pairing / first other donor; λ = 0.5 |
-| Same-relation auxiliary | Genuine contexts | Genuine pairing / same-relation donor; λ = 0.5 |
-| Shuffled training | Replace other slot wherever it enters training | First other donor / second other donor; λ = 0.5 |
+| Reference | Event loss only; both genuine relation contexts | What does the same-information model learn without the extra task? |
+| Proposed | Add other-relation replacements | Does explicit cross-relation training help? |
+| Same-relation auxiliary | Replace same-relation history instead | Could generic extra training explain a gain? |
+| Shuffled training | Disrupt other-history alignment throughout training | Does genuine alignment matter? |
 
-For shuffled training, disruption also applies to each corrupted event's other-history path, rebuilding its own donor plan for its changed endpoints. Genuine same-relation histories remain unchanged. Outside common auxiliary eligibility, still shuffle the event-loss other slot whenever at least one valid donor is found; if none exists, keep it genuine and log that exception. Thus this control has a measured disruption rate, not an invented guarantee that every target is shuffled. All ordinary evaluation uses original histories. Inference disruption is a separately saved diagnostic of the proposed checkpoint, with no retraining or state modification.
+All four have the same architecture and ordinary evaluation inputs. Inference-only disruption is an additional diagnostic of a trained proposed checkpoint, not a fifth fit. Specification B gives the exact control inputs; specification C defines the group loss and its derivative.
 
-Pair initialization and event-corruption streams across variants for a given seed. Keep separate keyed streams for same donors, other donors and diagnostic disruption; key them by seed, namespace, epoch, event identity, hypothetical endpoint/action fields and purpose. Serialize this tuple as compact UTF-8 JSON, SHA256-hash it, interpret its first 16 digest bytes as an unsigned big-endian integer, and initialize a NumPy `Generator(PCG64)` for that purpose. Implement this exact convention in 5.2; never use Python's process-randomized `hash`. A variant cannot change another variant's eligibility by consuming more random draws. Auxiliary contrast count is one for all three trained auxiliary variants; their positive term, λ, target population and optimizer cadence match. Two sampled other donors support shuffling; only one auxiliary negative contributes per target. Optional broader-eligibility runs are excluded from this initial budget.
+## Step 8 — Train in time order, then evaluate a frozen checkpoint
 
-### Loss and its meaning
+An **epoch** is one complete pass over training. Start each epoch by resetting history and replaying warmup without optimization. For each complete timestamp group:
 
-For logit $`b`$ and synthetic contrast-task target $`y\in\{0,1\}`$:
+1. Read the unchanged earlier state and form every observed/contrast input.
+2. Calculate group-normalized losses and gradients with unchanged model weights.
+3. Commit only the group's genuine events to observed history.
+4. Take one optimizer step, adjusting the weights, and clear gradients.
+
+Large groups may use pieces of at most 64 targets to limit memory, but no state/weight update occurs between pieces. All four variants use this cadence. There is no learned hidden state carried between groups; historical encoder computations still receive gradients.
+
+A **checkpoint** saves the learned weights and everything needed to reconstruct scoring. To evaluate one, use a separate frozen instance: reset → replay warmup and training without optimization → score validation in time order. The external evaluator joins labels and returns aggregate metrics; the detector never receives event labels.
+
+Use two epochs. The zero-positive pilot uses epoch 2 without AP selection. Full readiness evaluates both epochs and selects higher pooled validation Average Precision (AP), with the earlier epoch winning an exact tie. AP measures ranking quality on observed validation events. Real test remains reserved for M6.
+
+## Step 9 — Check the design and enforce the development budget
+
+Correctness asks whether retrieval, replacement, training and replay obey their specifications. It does not prove good attack detection. Specification D records conditional arguments D1–D7 and their later implementation checks. Specification E defines taxonomy probes; they are separate from the model's single score.
+
+| Initial limit | Value |
+|---|---:|
+| Architecture | One design; width 32; below 30,000 parameters |
+| Required fits | 12 pilot + 4 full-readiness fits |
+| Full-validation selection candidates | Eight: two epochs × four full fits |
+| Total compute ceiling | 64 sequential hours, including diagnostics and repairs |
+| Process-tree RAM / incremental storage | 8 GiB / 6 GiB |
+
+These are ceilings, not measured feasibility. The first mechanics/reference runs must measure cost before full runs. Hitting a cap returns to design review; it does not permit partial validation, omitted controls or hidden search. Specification F preserves all per-run limits, the isolated CPU runtime and the trial ledger.
+
+## What 5.1 delivers and what happens next
+
+5.1 delivers this design contract. No neural implementation, environment installation, fit or test scoring has occurred. Independent review remains pending. **Next is 5.2 history/contrast implementation**, followed by the reference and controls, with 5.5 checking alongside them.
+
+The design is an adaptation for testing an event–other-history objective. Typed aggregation already exists; global novelty and detection benefit are unproved. The current history policy, size and training settings remain starting choices. Reconsidering them is separate design work; this readability rewrite changes none of them.
+
+M6 owns fair tuning of all three classical baselines and learned comparisons, final evaluation and trial accounting. M8 owns reproduction on another machine. M3's useful-gain threshold and any required instructor constraint approval remain open before their dependent decisions.
+
+## Specifications and evidence
+
+Open these when implementing or reviewing the corresponding step. They are part of this same canonical issue record.
+
+<details>
+<summary>A. Exact inputs and scoring network</summary>
+
+### Input sizes and transformations
+
+| Input | Exact size/settings |
+|---|---|
+| Current event x_e | Action embedding 8 + relation 4 + role 8 + department 8 + calendar 5 = 33 |
+| Historical record y_i | Action 8 + relation 4 + calendar 5 + age 1 + endpoint bits 2 + recurrence 1 = 21 |
+| Relation context z_ρ | Three 32-number summaries + six counts + three elapsed + three ever-observed indicators + three retained-channel indicators = 111 |
+| Head | Current query 32 + two relation contexts = 254; affine 254 → 64, ReLU, affine 64 → 1 |
+
+Calendar uses hour sine/cosine, weekday sine/cosine and weekend indicator. Historical age is log(1 + age in seconds)/log(86401). Endpoint bits indicate whether the historical user/computer equals the target's. Counterpart recurrence is log(1+n)/log(1+N): n counts that token's counterpart in the full 24h channel and N is channel size; pair recurrence is one. Compute these before truncation. Historical tokens have no role/department input.
+
+The 18 continuous summaries use log1p → zero imputation for absent elapsed → population standardization fitted on training only. Keep indicators unscaled. Use separate full/pilot preparation; category vocabularies have separate missing/unknown entries. Age/recurrence use their fixed formulas without fitted scales. No double transformation.
+
+For historical token i, shared learned affine maps give:
+
+```math
+ h_i=\tanh(W_yy_i+b_y),\qquad
+ k_i=W_kh_i+b_k,\qquad v_i=W_vh_i+b_v.
+```
+
+Each vector has 32 entries. Query offsets g are channel-specific; all other encoding maps are shared across relations/channels. The exact head is:
+
+```math
+ b_e=w_2^T\mathrm{ReLU}
+ (W_1[q,z_{\mathrm{session}},z_{\mathrm{device}}]+b_1)+b_2.
+```
+
+Brackets mean concatenation; W₁ has shape 64 × 254 and w₂ has 64 entries. Each relation's three summaries and its own engineered features form its context; no branch reads the other's history. Only current attributes enter q.
+
+Parameter count is $`20521+8(R_c+D_c)`$, where R_c/D_c include missing/unknown role/department entries. No ID embeddings, dropout, normalization layers, pretrained weights or extra head are included. Use float32 scores exported as float64; permit rounded [0,1] outputs. Use stable softmax and logit-based loss.
+
+**Feature matching:** all learned variants have identical genuine evaluation inputs. Isolation Forest already has the same current raw fields, all-prefix elapsed/masks and inclusive 1h/24h counts, but categorical encoding differs and it has no ordered-token encoder, recurrence input or retained-channel indicators. Disclose that representation difference. Changing destination rebuilds both slots and all affected features; replacing history rebuilds only the affected slot. Preserve M4 outputs; no baseline rerun is required here.
+
+For a finite relation set ℛ, head size becomes 32 + 111 times the number of relations. Adding relations requires specifying which other slots to replace and reviewing eligibility/cost; it is outside the initial experiment.
+
+</details>
+
+<details>
+<summary>B. Exact donor and comparison rules</summary>
+
+### Donor construction
+
+1. From the strictly earlier warmup/training prefix, uniformly propose up to 16 distinct observed anchor pairs without replacement. Both donor endpoints must differ from the target's.
+2. Build the donor slot at the target's actual time; do not shift timestamps. Require identical three inclusive ever-observed indicators and three retained-channel indicators, equal inclusive 24h count bins floor(log₂(1+c)) for each scope, nonempty retained history, valid earlier records and a different remapped fingerprint.
+3. Map the donor's central endpoints to the target's. Injectively map all other endpoints to distinct anonymous typed local identities, preserving recurrence and excluding central identities. Recompute membership bits/recurrence. Keep calendar/age; use donor counts and last-seen summaries. No donor ID values enter the head.
+4. Replace tokens, counts, elapsed, indicators and derived caches together. Take accepted donors in proposal order. Record pool/proposal/acceptance counts and rejection reasons; insufficient donors means skip the auxiliary term. This bounded sampler need not find every available donor.
+
+Fingerprint the remapped ordered records (integer nanosecond times, relation/action, canonical local IDs) plus raw inclusive counts, last-seen times and indicators using SHA256 over compact canonical JSON; exclude weights/transformed floats. Matching controls availability and coarse volume, not equal difficulty or all marginal statistics.
+
+### Common targets and controls
+
+Auxiliary targets must have both retained relation slots, two distinct other-history donors (also distinct remapped fingerprints) and one same-history donor. Use this same target population for proposed, same-relation and shuffled auxiliaries; retain event training/scoring for all targets. Report exclusions by relation. One negative contributes per auxiliary target:
+
+| Variant | Event-loss contexts | Auxiliary positive / negative |
+|---|---|---|
+| Reference | Genuine | None; λ = 0 |
+| Proposed | Genuine | Genuine / first other donor; λ = 0.5 |
+| Same-relation auxiliary | Genuine | Genuine / same donor; λ = 0.5 |
+| Shuffled training | Disrupted other slot | First other donor / second other donor; λ = 0.5 |
+
+Shuffle every other-history training path, including corrupted-event endpoints with their own rebuilt donor plan; preserve same-relation history. Outside common eligibility, still disrupt event-loss inputs if one donor exists; otherwise use genuine history and count the exception. Ordinary evaluation is genuine. Inference disruption uses only earlier replayed observations, changes no state and saves separate diagnostics. Broader-eligibility proposed fits are optional and excluded from the initial budget.
+
+### Random streams
+
+Pair initialization/event-corruption streams across variants. Separate same-donor, other-donor and diagnostic streams. Key each by seed, namespace, epoch, event identity, hypothetical endpoint/action fields and purpose; compact UTF-8 JSON → SHA256 → first 16 bytes as unsigned big-endian integer → NumPy Generator(PCG64). Never use Python's randomized hash. This prevents extra donor draws from changing event/init randomness or shared eligibility.
+
+</details>
+
+<details>
+<summary>C. Exact loss, optimizer and checkpoint procedures</summary>
+
+### Exact penalty and interpretation
+
+Let y = 1 mean the task's positive input and y = 0 its generated negative, never a CERT incident label. For logit b:
 
 ```math
  \mathrm{BCE}(b,y)=\mathrm{softplus}(b)-yb,
  \qquad \frac{\partial\mathrm{BCE}}{\partial b}=\sigma(b)-y.
 ```
 
-For a timestamp group $`G`$ and common auxiliary subset $`A_G`$, define the actual training unit:
+Softplus(b) = log(1+exp(b)), evaluated stably. It equals −log(p) when y = 1 and −log(1−p) when y = 0. Differentiating gives σ(b)−y. Thus gradients push positive compatibility up and negative compatibility down.
+
+For timestamp group G, common auxiliary subset A_G, changed event ẽ and the variant's auxiliary inputs +/−:
 
 ```math
 \begin{aligned}
@@ -189,76 +327,80 @@ For a timestamp group $`G`$ and common auxiliary subset $`A_G`$, define the actu
 \end{aligned}
 ```
 
-The auxiliary expression is defined as zero for $`|A_G|=0`$. Reference λ = 0 omits it. Superscripts +/− denote the variant's tabled auxiliary inputs, not CERT labels. This is M3's loss with $`m=q=1`$ and eligible-target averaging; the repeated observed term is intentional. One optimizer step per timestamp group weights training units by group, rather than asserting exact equivalence to one full-dataset averaged gradient. This cadence is shared across variants and recorded in costs.
+Define the auxiliary term as zero for empty A_G. This preserves M3 with one event and one auxiliary contrast. The repeated positive is intentional. One step per group weights training units by group; it is not an exact full-dataset averaged gradient.
 
-**Derived interpretation:** for fixed positive and generated-negative distributions with densities $`f_+,f_-`$ under equal class weighting, pointwise expected binary cross entropy is minimized at $`p^*(x)=f_+(x)/(f_+(x)+f_-(x))`$ wherever the denominator is positive. Differentiate $`-f_+\log p-f_-\log(1-p)`$, set its derivative to zero and use its positive second derivative. The actual auxiliary mixture/repeated positives changes these effective densities/weights. This explains compatibility with the chosen generation task; it proves neither attack calibration, optimizer convergence nor improved AP.
+**Conditional probability interpretation:** for fixed positive/negative densities f₊/f₋ with equal class weighting, minimizing expected BCE pointwise gives p* = f₊/(f₊+f₋) wherever the denominator is positive. Differentiate −f₊log(p)−f₋log(1−p); the stationary point has positive curvature. Auxiliary repeated positives/mixtures change effective weights/densities. This concerns the contrast task, not attack calibration, convergence or improved AP.
 
-## 4. Training, state and checkpoint procedures
+### Optimizer and lifecycle
 
-Initial settings: **AdamW**, learning rate **0.001**, weight decay **0.0001**, betas **(0.9, 0.999)**, epsilon **1e-8**, gradient global-norm clip **1.0**, **two complete epochs** for every fit. Use PyTorch's seeded default affine/embedding initialization; identical full state dictionaries start paired variants. No learning-rate schedule or data shuffle. One optimizer step after each whole timestamp group. Work in microbatches of at most **64 target events** for large groups, keeping the same weights/state, accumulating losses normalized by the group's precomputed target/eligibility counts; no optimizer step or observed update between pieces.
-
-No learned hidden state crosses groups, so there is no backpropagation through time or detached recurrent memory. Historical tokens are constants as records, but their current encoder computations receive gradients. Do not cache learned embeddings across optimizer steps/checkpoints; raw deterministic retrieval caches must carry their state/config identity.
+AdamW: learning rate 0.001, weight decay 0.0001, betas (0.9, 0.999), epsilon 1e-8, global gradient-norm clip 1.0; two epochs; seeded PyTorch default initialization with identical initial state dictionaries across paired variants. No schedule or data shuffle. Group-normalized gradients accumulate over at most 64-target pieces at fixed weights/state. Precompute group eligibility counts; never optimize or commit observed state between pieces.
 
 ```text
-RETRIEVE(e, D, config):
-  require validated observed state with timestamps strictly before e.time
-  read 24h relation/channel records and all-prefix last-seen summaries
-  compute inclusive counts, truncation, masks and token features
-  return current attributes and separately owned relation slots
+RETRIEVE(event, earlier_state):
+  require valid canonically ordered records and strictly earlier timestamps
+  read the six channels and declared summaries; build separately owned slots
+  return current attributes and slots without changing state
 
-TRAIN(epoch, theta):
-  reset observed state; replay warmup without losses/optimization
-  for each complete training timestamp group G in canonical order:
-    keep theta and D unchanged while forming every target/contrast input
-    create keyed event contrasts, donors and common eligibility
-    compute group-normalized losses/gradients, in microbatches if needed
-    commit only G's genuine observed events in canonical order
-    take one clipped optimizer step; clear gradient buffers
-  save candidate with weights, preprocessing/config identities and provenance
+TRAIN(epoch):
+  reset; replay warmup without optimization
+  for each complete chronological training timestamp group:
+    form every genuine/contrast input using unchanged state and weights
+    compute normalized losses/gradients
+    commit only genuine observed records; take one clipped optimizer step
+    clear gradients
+  save weights, settings and provenance
 
-EVALUATE(candidate, partition):
-  create separate instance; freeze theta and preprocessing; evaluation mode
-  reset state; replay full warmup + training with no optimization
-  score every validation timestamp group before committing its genuine events
-  send complete predictions to existing external evaluator
-  return aggregate metrics and costs; do not modify training instance
+EVALUATE(checkpoint):
+  create separate frozen instance; reset
+  replay warmup and training without optimization/preparation fitting
+  score each validation group, then commit its genuine records
+  external evaluator joins labels; return aggregate metrics and costs
 
-REPLACE(slot_rho, donor):
-  construct fresh slot from remapped donor records and donor summaries
-  preserve current event, all other slots and persistent state
-  return hypothetical scoring input only
+REPLACE(slot, donor):
+  return a fresh remapped donor slot with all its derived features
+  preserve current event, every other slot and persistent state
 ```
 
-These are specifications, not implemented procedures. At each full-fit epoch, use frozen reset/replay evaluation above: **two** validation candidates per variant, select highest pooled AP (earlier epoch wins an exact tie). Pilot checkpoints use the fixed second epoch only; score its complete pilot validation without AP selection. No extra best-of-many seeds/configurations. A nonfinite/incomplete run fails and cannot supply a result. Training resume is initially unsupported: restart cleanly and charge the repeat.
+Records are constants, but current encoder computations receive gradients. No backpropagation through recurrent history and no learned-embedding caches across updates/checkpoints. Identify raw deterministic caches by state/configuration.
 
-Checkpoint must include weights, preprocessing and vocabularies, configuration, epoch, seed/RNG identities, code revision plus uncommitted patch hash if applicable, source/data/manifest identities, library/device/precision/thread settings and parameter count. Dynamic state is reconstructed by replay. Future training resume requires a separate specification for optimizer and RNG restoration. Fresh-process score agreement target is `atol=1e-6, rtol=1e-5` on the same stack, with event identity/count equality; also check ranking/tie and metric differences explicitly because close scores can change AP. Do not promise bitwise or cross-machine equality from seeds alone.
+Save weights, preprocessing/vocabularies, configuration, epoch, seeds/RNG identities, code revision/patch hash, source/data/manifest hashes, packages/device/precision/threads and parameter count. Resume is unsupported; failures/nonfinite/incomplete predictions invalidate a run and require charged clean restarts. Dynamic state is reconstructed by replay. Same-stack reload targets atol=1e-6, rtol=1e-5 with identical event identities/counts; inspect ranking/ties and metric differences too. Seeds alone do not promise cross-platform equality.
 
-## 5. Conditional correctness arguments and review obligations
+</details>
 
-These are design arguments checked by the author, conditional on the specified procedures. They certify no unimplemented code. The component owner supplies implementation links and independent fixture evidence in 5.2–5.5; a different reviewer records the later audit.
+<a id="5-conditional-correctness-arguments-and-review-obligations"></a>
 
-| Claim | Assumptions and statement | Argument now | Required implementation evidence / limit |
-|---|---|---|---|
-| **D1 — Causal read/update** | Fixed θ/η; validated sorted groups; every historical input has time strictly before target. | Induction: reset state is empty; warmup commits earlier groups. A group reads unchanged prior state; retrieval filters strictly earlier records; only after all reads are genuine group events committed. Hence the next group has exactly its observed prefix, subject to declared retention/summaries. Donors use that same prefix. | 5.2 oracle/future-perturbation/group tests, then 5.3 integration. Refitting θ/η after changing training data is outside this claim. |
-| **D2 — Replacement isolation** | Slot construction reads only that relation plus fixed current attributes; no mixed cache. Replacing ρ preserves every other slot and observed state. | The score's dependency graph factors into q and separate z slots. Fresh replacement touches only zρ; no write to D occurs. Shared weights do not mix forward inputs before fusion. | 5.2/5.4 compare complete input trees and state snapshots. Both-relation endpoint corruption is intentionally different. |
-| **D3 — Finite sampling and scoring** | Finite validated prefix; four valid actions; finite model values. Each target has one event contrast; donor search terminates; empty histories score. | Destination draw excludes original, or the valid action flip differs. Donor loop examines at most 16 candidates. Empty attention is zero rather than division by zero; head still exists. | 5.2 shortage/first-event fixtures; 5.3 nonfinite handling. Finite inputs alone do not prove numerically finite weights after optimization. |
-| **D4 — Reference reduction / matching** | Same initialization, event inputs/streams, step order and deterministic arithmetic. Proposed with λ = 0 reduces to reference. | Removing the auxiliary summand leaves identical forward event losses/gradients and updates, inductively. Extra donor draws cannot consume event/init randomness. | 5.4 λ-zero numerical parity and parameter/step/eligibility audit. With λ > 0, gradients and weights are expected to differ. |
-| **D5 — Frozen replay** | Same raw prefix/config/η/θ; deterministic retrieval and fixed numerical stack. Reset/replay reconstructs scoring state. | Induction on observed groups; state stores raw records/summaries only, so it is independent of historical training weights. No evaluation optimizer or preprocessing mutation occurs. | 5.3 checkpoint/fresh-process tests plus mode/state checks. Numerical tolerances and platform differences remain separate. |
-| **D6 — Typed ID renaming** | Consistent bijection of IDs within user/computer namespaces, identical record order and fixed metadata. Genuine-input scores are invariant, with inputs held fixed rather than resampling contrasts after renaming. | Equality, channel membership, recurrence and counts are preserved; numeric ID values/embeddings never enter the head. Therefore token features and scores are unchanged. | 5.5 renaming fixture. This does not remove role, activity or population shortcuts. |
-| **D7 — Resource scope** | Indexed queues/counts; K bounded; fixed width d = 32. Per-target attention work is O(3\|R\|Kd²); raw storage O(N24h + number of observed scoped keys), excluding loaded tables. | At most 3\|R\|K tokens are encoded; last-seen maps persist while raw queues expire. Retrieval/recurrence still must scan/index the full eligible window; no O(K) total retrieval claim is made. | 5.2 index cost and 5.6 actual runtime/peak RAM. No measured throughput or feasibility guarantee yet. |
+<details>
+<summary>D. Conditional correctness claims</summary>
 
-BCE identities follow from differentiating softplus; D1–D6 are conditional algorithm arguments, not general detection theorems. Statistical confidence/coverage remains M3's approximate dependent-data procedure. Missing implementation evidence is expected downstream work, not a completed test. If a core claim fails, repair or narrow the design before dependent readiness runs.
+These are author-checked design arguments, not code certification. Conditional on validated ordered inputs, fixed θ/η and faithful implementation:
 
-## 6. Taxonomy contract and initial operational references
+| ID | Claim and argument | Required later check / limit |
+|---|---|---|
+| D1 | Causal access: induction over groups; each reads unchanged earlier state, then commits genuine records. Retrieval/donors filter strictly earlier times. | 5.2 oracle/future/group tests and 5.3 integration. Refitting θ/η after changing training data is outside this claim. |
+| D2 | Isolation: each slot depends only on its relation and fixed current attributes. Fresh replacement writes neither other slots nor observed state. | 5.2/5.4 whole-input/cache/state comparisons. Endpoint corruption intentionally rebuilds both slots. |
+| D3 | Termination/scoring: a different destination or valid action flip supplies an event contrast; donor proposals stop at 16; empty attention returns zero. | 5.2 first-event/shortage fixtures; 5.3 numerical failures. Finite inputs do not ensure finite optimized weights. |
+| D4 | Reference reduction: with identical initialization, streams, arithmetic and cadence, λ = 0 leaves identical event gradients/updates, by induction. | 5.4 zero-weight parity and capacity/steps/eligibility audit. Positive λ should change weights. |
+| D5 | Replay: identical prefix/configuration/frozen θ/η reproduces raw-record/summary state by induction, independent of earlier training weights. | 5.3 fresh-process checkpoint/mode/state checks; use numerical tolerances. |
+| D6 | ID invariance: typed bijections preserving order/metadata preserve equality, membership, recurrence and counts, hence genuine-input scores. | 5.5 renaming fixtures; hold hypothetical inputs fixed rather than resampling. Does not eliminate population/role shortcuts. |
+| D7 | Attention cost O(3\|ℛ\|Kd²), d=32: at most 3\|ℛ\|K tokens. Indexed raw storage O(N24h + observed scoped keys), excluding loaded tables. | 5.2 indexing and 5.6 measured resources. Full-window retrieval/recurrence still costs work; no O(K) total retrieval claim. |
 
-S/T/C/R are reference-relative predicates, **not** supervised CERT classes or four outputs of the network. For an explicit initial probe convention, use the following diagnostics; freeze their fitted references from training observations only, separately for full/pilot. They do not enter the loss, the primary score or checkpoint selection.
+Core failures require repair or a justified narrowed claim before dependent runs. Detection/calibration/convergence/causation guarantees remain unclaimed. M3's dependent-data bootstrap interpretation remains approximate.
 
-- **S (structure):** the directed pair has no same-relation event in the earlier 24h. This is a local recurrence criterion, not a universal definition of structural abnormality.
-- **T (time):** unusually high surprisal of the event's weekday/hour bin given user and relation.
-- **C (context):** unusually high surprisal of its action given relation, initial role and department. This intentionally excludes endpoint identity; it is distinct from S.
-- **R (cross relation):** unusually high surprisal of the current action given relation and the other relation's latest earlier **pair** action and elapsed bin. Elapsed bins are (0,1h], (1h,8h], (8h,24h], and older than 24h. No earlier other-pair event makes R **unknown**, not anomalous or false.
+</details>
 
-For T/C/R use additive-one empirical categorical probabilities:
+<details>
+<summary>E. Taxonomy diagnostic definitions</summary>
+
+A **predicate** is a stated true/false criterion relative to a reference. These initial diagnostic predicates support probes; they are neither supervised CERT classes nor four outputs of the network.
+
+| Flag | Initial criterion |
+|---|---|
+| S | No same-relation directed-pair event in the previous 24h. |
+| T | High weekday/hour surprisal given user/relation. |
+| C | High action surprisal given relation/initial role/department, excluding pair identity. |
+| R | High action surprisal given relation, latest other-relation pair action and elapsed bin: (0,1h], (1h,8h], (8h,24h], older. No earlier other-pair event means unknown. |
+
+For T/C/R, fit separate full/pilot reference counts on training targets only, using causal pair histories for R:
 
 ```math
  \widehat P(k\mid g)=\frac{n_{g,k}+1}{n_g+B},
@@ -266,15 +408,18 @@ For T/C/R use additive-one empirical categorical probabilities:
  \qquad F(e)=\mathbb I\{U(e)>\tau\}.
 ```
 
-$`B`$ is 168 calendar bins for T and 2 valid actions per relation for C/R. T groups are (user, relation); C groups are (relation, role, department); R groups are (relation, prior other-pair action, elapsed bin). $`n`$ counts eligible training targets; fit R counts using causal pair histories. For an unseen group, back off to relation-specific training frequencies with the same additive-one formula. If that relation has no training support, flag unknown instead of inventing a reference. Use the relation-specific empirical 99th percentile of training surprisals for each predicate, with the smallest observed value having cumulative proportion at least 0.99; use strict `>` and record ties. R calibration excludes unknown R. If a predicate/relation has no finite training calibration observations, its threshold and flag remain unknown. These are diagnostic thresholds fitted to training, not calibrated tail probabilities or a 1% false-alert guarantee.
+Here k is an outcome, g its tabled conditioning group, n its training count, B the number of outcomes (168 weekday/hour bins for T, two valid actions for C/R). Add-one smoothing avoids zero probabilities; rarer outcomes have larger surprisal U. F is one when U exceeds threshold τ. Unseen groups back off to relation frequencies with the same smoothing; absent relation support means unknown.
 
-This convention operationalizes probes; CERT labels remain separate. It captures only a small part of potentially learned structure/context/dependence. For example, the R diagnostic looks at one pair event while the encoder can use many neighboring events. A probe can change multiple flags, and the fitted T/C definitions are descriptive training references rather than a proof of online availability during training. Evaluate future-record perturbation claims with these fitted references fixed.
+For each predicate/relation, τ is the smallest observed training surprisal whose cumulative fraction reaches 0.99. Use strict >, record ties, exclude unknown R, and leave thresholds/flags unknown if calibration is empty. These descriptive references enter no loss, primary score or checkpoint selection; they establish no 1% false-alert guarantee. Hold fitted references fixed in future-perturbation checks.
 
-All $`2^4=16`$ binary patterns remain in the conceptual framework; unknown flags sit outside that complete-information binary table. Counting patterns proves only the size of a Cartesian product. It proves neither independence nor realizability/occurrence on CERT. S does **not** imply C by these definitions: an unseen user–computer pair can carry a frequent role/action combination, so S = 1 and C = 0. The C distribution contains no pair identity that would force an implication. This is a definitional counterexample, not an assertion that a particular incident has those flags.
+All 16 binary S/T/C/R patterns remain conceptually available; unknowns lie outside that complete-information table. Counting 2⁴ proves neither independence, realizability nor occurrence. S does not imply C: a new pair can perform a frequent role/action combination. R's one-event reference is narrower than the encoder's multi-event history. In 5.5, keep a 16-row tested/coupled/unsupported table and preservation checks; do not manufacture pure classes or equate these flags with incident labels.
 
-5.5 starts here: D1–D7 and these criteria are its initial review inputs. It must retain a 16-row status table, construct representative fixtures with preservation checks, identify coupled/unknown cases and audit shortcut routes. Do not require 16 supposedly pure empirical classes or infer a missing-login attack rule from M2. Broader reference models and probabilistic guarantees remain future research, requiring new assumptions and evidence.
+</details>
 
-## 7. Runtime, reuse and numerical development budget
+<a id="7-runtime-reuse-and-numerical-development-budget"></a>
+
+<details>
+<summary>F. Exact runtime, budget and trial ledger</summary>
 
 ### Observed machine and pinned starting stack
 
@@ -305,55 +450,37 @@ Reuse local source at base revision `dc7e5d98fd62726d31a958f1375186a4f7d45c36`: 
 | Memory | **8 GiB peak process-tree RSS**, including controller/evaluator; no GPU allocation. Microbatch target cap 64 must preserve complete-group semantics |
 | Storage | **6 GiB incremental** M5 environments/artifacts/caches; preserve existing data/M4 runs. Stop before free disk falls below **12 GiB** |
 
-The mandatory 16 fits are not reduced if a cap is hit. First use artificial fixtures and the initial reference pilot to measure I/O, optimization, replay and evaluation throughput/peak memory. Project the complete four-variant matrix **before** full fits. A cap violation stops the run, preserves failure/cost evidence and returns to design review; it does not authorize partial validation or silently dropping controls/seeds. The K fallback is for measured resource failure, not better AP, and invalidated earlier runs remain in the ledger. Unspent reserved time is not additional search permission. These are ceilings to test, **not measured feasibility or promised completion times**.
+Every failure/abandoned run consumes budget. Measure optimization, retrieval, replay, evaluation, I/O and memory on fixtures/reference pilot before full fits. If the matrix exceeds caps, stop and revise prospectively; do not omit populations/controls. Unspent reserves are not search permission. Keep data/predictions local and preserve M4 artifacts.
 
-### Cumulative ledger and M6 handoff
+**Append-only JSONL ledger:** trial/parent/purpose; code+patch, source/data/manifest/preprocessing/configuration hashes; namespace, variant, seed, epoch and random streams; parameter/input/contrast/eligibility counts; status/times/failure/retry; per-stage/total cost and peak memory; device/precision/threads; checkpoint/prediction/artifact hashes; every evaluator call, metrics/undefined reason, selection/exclusion decision and remaining budget. Keep failed attempts when retrying.
 
-Maintain append-only local JSONL from the first fixture/trial, with an aggregate non-data-bearing review export. Each record includes: trial ID/parent and purpose; base code revision + patch hash; source/data/split-manifest hashes; full/pilot namespace; fitted preprocessing/vocabulary and configuration hashes; variant/seed/epoch and RNG stream identities; parameter/input/contrast/eligible-target counts; start/end/status and failure/retry reason; measured training/replay/evaluation/I/O/total seconds; peak process-tree RSS/device/precision/thread count; artifact/checkpoint/prediction hashes; **each** evaluator call and metric/undefined reason; selection/repair/exclusion decision and remaining budget. Never overwrite a failed attempt with its retry. Restricted records/predictions remain local.
+M6 receives this cumulative history, including M4 settings and M5 checkpoint exposure. Candidate later dimensions remain learning rate, λ, K and possibly width after affordability review; no sweep is started here. Record the useful-gain threshold and required constraint approval before dependent commitments.
 
-M6.1 gets the initial fixed configuration and actual cumulative exposure, including M4's single settings and M5's eight allowed candidate evaluations. Candidate later search dimensions are learning rate, λ, K and possibly width, after measuring affordability; this does not start or pre-approve a sweep. M6 fairly tunes all three classical baselines as well as learned comparisons. Its final full-seed results and uncertainty remain later work; M8 still owns reproduction on another machine.
+</details>
 
-M3's **minimum useful AP/daily-yield gain relative to cost** stays an explicit project-owner decision before M6's evaluation commitments; there is no defensible measured cost yet from which to invent it. Instructor constraint approval stays open where required before dependent work. Neither blocks this mathematical design nor is treated as approved.
+<a id="prior-work-review"></a>
 
-## 8. Closest-work comparison and choices left for later
+<details>
+<summary>G. Prior-work review and scope</summary>
 
-| Earlier mechanism, from the [M1 source review](../research/01-1-Paper-Review.md) | Concrete distinction / limit of this design |
+| Foundation | Consequence for this design |
 |---|---|
-| Temporal encoders and learning-based link anomaly detection | Reuse the idea of prior-neighborhood encoding and observed/altered contrasts. This is a local one-hop attention adaptation, not a new general encoder or reproduced published baseline. |
-| Reha / THGNN: typed updates/aggregation, cross-type attention | Relation-aware aggregation already exists. Separately replaceable raw histories enable our controlled objective, but separation alone is not a novelty claim. |
-| KAIROS: predict current relation from earlier activity | Our head distinguishes observed/generated event-history compatibility; relation/action remains a current input. We do not train a relation-classification head. |
-| ReadGraph / ExpGraph: snapshot relation fusion, consistency/prototype/evolution/meta-path objectives | Our unit is a strictly earlier individual-event neighborhood; the auxiliary contrast holds event and same slot fixed, replacing the other slot. These broad differences do not establish that no equivalent contrast has been published. |
+| [M1 report](../milestones/01-Research-Foundations.md), [paper/source review](../research/01-1-Paper-Review.md), [hypothesis](../research/01-2-Main-Hypothesis.md) | Typed aggregation already exists. Reha/THGNN combine typed activity; KAIROS predicts relation; ReadGraph/ExpGraph model relation fusion/evolution. Our strictly earlier event–other-history replacement task is an evaluated adaptation; uniqueness is unverified. FusionITD/LAN remain follow-up leads. |
+| [M2 report](../milestones/02-Data-Feasibility.md), [contents](../data/02-1-Contents-and-Graph-Mapping.md), [selection](../data/02-2-Access-and-Selection.md) | CERT r5.2 user→computer session/device, local use and weak/synthetic labels. Every device event already has earlier pair session activity; only 447 users have device events. Missing-login rules are insufficient. |
+| [M3 report](../milestones/03-Study-Design.md), [task](../protocol/03-1-Task-and-Splits.md), [comparisons](../protocol/03-2-Evaluation-and-Comparisons.md), [interface](../protocol/03-3-Interface-Spec.md) | Preserve approved chronology, inputs, losses, controls, score, splits, metrics and taxonomy. |
+| [M4 report](../milestones/04-Pipeline-and-Baselines.md), [4.1](../data/04-1-Canonical-Data-Pipeline.md), [4.2](../baselines/04-2-Baselines-and-Detector-Contract.md), [4.3](../baselines/04-3-Evaluation-and-Provenance.md), [4.4](../baselines/04-4-Integration-and-Runs.md), [verification](../../verification/issue44_verification.json), [setup](../../START_HERE.md) | Reuse data/features, guards/lifecycle, evaluator and provenance. Historical evidence: 116 tests/11 workers. Neural controller, checkpoint hook wiring, actual epoch/precision timing and sampler eligibility remain M5 work. |
 
-The defensible contribution is **an evaluated event–other-history contrast adaptation and controlled comparison**, unless a focused later literature check supports a stronger novelty claim. M1's review supports these mechanism comparisons, not a global uniqueness theorem. No favorable detection result, causal attribution or new theoretical guarantee has been established. A closer equivalent method would narrow the claim rather than invalidate the ability to test this adaptation.
+The design review read these records, M5–M8 plans and relevant loader/feature/adapter/runner/test interfaces; it did not train, rerun historical tests or read held-out records. No evidenced prerequisite requires reopening M1–M4. Earlier planning repaired stale M4-active/UTC wording. M1/M2 final reviews and M3's usefulness/constraint-approval items remain visible, without invented approval.
 
-Rejected for the first design: irreversibly mixed recurrent memory (breaks clean replacement), multi-hop/recurrent/pretrained encoders (extra cost and confounding), learned entity vectors (identity-shortcut risk), timestamp corruption (extra reconstruction complexity), adversarial negatives and broad tuning (M5 scope). These are revisitable research choices, not missing prerequisites.
+Initial exclusions remain mixed recurrent memory (prevents clean replacement), multi-hop/pretrained/recurrent encoders (cost/confounding), learned entity vectors (identity shortcuts), timestamp corruption (reconstruction complexity), adversarial negatives and broad tuning (scope). Existing temporal/link-contrast ideas are reused without claiming reproduction of a named encoder; no external model repository is vendored.
 
-## 9. Completion and next work
+</details>
 
-- [x] Previous findings/interfaces reviewed; settled M3 and accepted M4 preserved.
-- [x] One initial design with exact input paths, dimensions, empty states, history policy, attention/fusion/head and gradient policy specified.
-- [x] Event/donor distributions, bounded failures, whole-slot interventions, common eligibility and controls specified.
-- [x] Loss derivation, core pseudocode, conditional arguments and downstream implementation/review obligations recorded.
-- [x] Concrete reference-relative taxonomy criteria and implication limits recorded; 5.5's design-stage review started.
-- [x] Machine readings, pinned starting source/runtime, license/reuse scope and unverified runtime smoke gate distinguished.
-- [x] Numerical budgets, validation exposure, failure reserve, ledger and M6 handoff recorded before trials.
+<details>
+<summary>H. Verification record</summary>
 
-**5.1 design is delivered.** This issue produces a design specification, not working code: no model, sampler, environment installation, fit or real-test access occurred. Documentation checks are recorded below. Independent review/acceptance is pending; GitHub issue closure is left until review is recorded. The project owner authorized committing and pushing the design documentation after its local delivery.
+**Earlier evidence, 7 November 2026:** original design checks covered 105 local links, dimension/parameter/budget arithmetic and eight locally rendered equations. Local MathJax missed GitHub's rejection of `operatorname`; the published repair used `mathrm` and escaped table pipes. Revision `2181eb9` was checked in a fresh GitHub session after typesetting: zero raw display equations/error messages, visual attention/head/loss checks and a four-cell D7 row. Earlier unsaved previews remained unrendered and were not counted as success.
 
-**Next authorized scope would be 5.2:** implement the raw-state/context/donor contract with independent fixture oracles. Then 5.3 builds the isolated runtime and reference, followed by 5.4 controls; 5.5 audits alongside them. Runtime smoke checks, measured feasibility and code-linked correctness are explicit downstream gates, not falsely completed 5.1 evidence. Full M5 acceptance still requires 5.2–5.6 and the milestone exit checklist.
+**This rewrite:** definitions/examples now precede equations; the main path follows scoring then training. Exact settings and obligations remain in expandable specifications. No design, implementation, experiment or approval changed. Rewrite checks passed: 94 local links (including existing anchors), all 52 Markdown files through `python3 tools/check_docs.py --self-test`, unchanged exact budget/runtime identities, and local rendering of both reports (14 display equations, zero parser errors). Inspected the walkthrough, expanded specifications and equation sheets; `git diff --check` passed. Actual GitHub visual verification is required before claiming this rewritten version is publication-verified. Historical rendering evidence above applies to its named revision, not automatically to this rewrite.
 
-### Documentation verification — 7 November 2026
-
-- Checked all **105 local document links**, including targeted heading anchors, across the ten changed Markdown files: no missing targets.
-- Recomputed the 33-dimensional current input, 21-dimensional token, 111-dimensional relation slot, 254-dimensional head input and parameter formula `20521 + 8*(role_entries + department_entries)` independently; budget arithmetic is 12 + 32 + 8 + 12 = 64 hours.
-- Rendered the detailed issue and main M5 report locally using Markdown plus MathJax: **eight display equations, zero parser errors**; inspected the equation sheet and report layout. This is syntax/layout evidence, not a mathematical proof.
-- Attempted GitHub's unsaved comment/file previews: that session displayed raw math delimiters rather than typeset equations, so **GitHub rendering is not certified by this check**. Both temporary drafts were discarded; no comment, file change or commit was published. Recheck actual GitHub typesetting when publishing the reviewed docs; local rendering alone does not replace that check.
-- `git diff --check` passed. Only documentation changed; M4 tests were not rerun, no neural package/model was installed and no training or held-out scoring occurred. Existing implementation evidence remains historical M4 evidence.
-
-### GitHub rendering repair
-
-The published page exposed four rejected display equations: GitHub reported that `operatorname` was not allowed. Replaced those named functions with upright `mathrm` text, preserving their definitions and mathematical meaning. Escaped cardinality pipes in the D7 table row so its four columns remain intact. The earlier local MathJax result did not validate GitHub's macro restrictions.
-
-The dependency-free `python3 tools/check_docs.py --self-test` check now detects this macro, literal less-than signs in math, unbalanced braces/environments/fences, nested delimiters and inconsistent table columns. A staged-content pre-commit hook and GitHub Actions run the check. This is a guard against known failures; actual GitHub typesetting still needs visual inspection and raw/error output is a failed check.
-
-**Published verification:** checked revision `2181eb9` in a fresh GitHub browser session after typesetting completed. The complete rendered document contained zero raw display equations and zero renderer error messages. Visually inspected attention/head and BCE/group-loss formulas; the D7 row retains four cells. Initial raw output during page loading was not treated as success. Source checks passed on all 52 Markdown files, including regression cases; the installed staged-content hook also passed during commit.
+</details>

@@ -46,4 +46,4 @@ Check the unchanged branch through the whole model, including features/caches. C
 
 ## Initial 5.1 handoff — 7 November 2026
 
-Implement [5.1 sections 2–3](05-1-Design-and-Development-Contract.md#2-objects-information-and-history): disjoint 24h channels with K = 32, inclusive 1h/24h counts, all-prefix elapsed/masks, whole-slot replacement, one event contrast with action fallback, and bounded 16-anchor donor proposals. Common auxiliary eligibility requires two distinct other donors and one same donor. Develop D1–D3/D7 against independent fixture oracles; any departure needs a prospective design/budget amendment.
+Implement [5.1 history and contrast specifications](05-1-Design-and-Development-Contract.md#2-objects-information-and-history): disjoint 24h channels with K = 32, inclusive 1h/24h counts, all-prefix elapsed/masks, whole-slot replacement, one event contrast with action fallback, and bounded 16-anchor donor proposals. Common auxiliary eligibility requires two distinct other donors and one same donor. Develop D1–D3/D7 against independent fixture oracles; any departure needs a prospective design/budget amendment.

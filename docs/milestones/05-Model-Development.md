@@ -20,7 +20,7 @@ The [5.1 audit](../models/05-1-Design-and-Development-Contract.md#prior-work-rev
 
 | Issue | Planned outcome | Evidence now |
 |---|---|---|
-| [5.1 — Design and development contract](../models/05-1-Design-and-Development-Contract.md) | One implementable design, concrete novelty check, runtime and budgets. | Design delivered: six relation/scope channels, exact math/contrasts, runtime and bounded development contract; independent review pending. |
+| [5.1 — Design and development contract](../models/05-1-Design-and-Development-Contract.md) | One implementable design, concrete novelty check, runtime and budgets. | Design delivered and rewritten as a step-by-step walkthrough, with exact specifications available below it; design choices unchanged, independent review pending. |
 | [5.2 — Histories and contrasts](../models/05-2-Histories-and-Contrast-Sampling.md) | Separate causal contexts, faithful replacements and eligibility diagnostics. | Plan only. |
 | [5.3 — Reference and checkpoints](../models/05-3-Reference-Training-and-Checkpoints.md) | Reference adapter, chronological training, selection/replay and actual cost records. | Plan only. |
 | [5.4 — Objective and controls](../models/05-4-Cross-Relation-Objective-and-Controls.md) | Proposed and two trained controls plus inference disruption, with matching checks. | Plan only. |

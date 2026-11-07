@@ -57,4 +57,4 @@ Fix correctness failures before readiness runs. Weak detection, weak learned dep
 
 ## Initial 5.1 handoff — 7 November 2026
 
-The design-stage part has begun in [5.1 sections 5–6](05-1-Design-and-Development-Contract.md#5-conditional-correctness-arguments-and-review-obligations): D1–D7 conditional arguments, BCE interpretation and explicit initial S/T/C/R probe references are recorded. They are author-checked design reasoning, not independent review or implementation evidence. Continue code-linked checks and the full 16-pattern status table alongside 5.2–5.4; no probe implementation has started.
+The design-stage part has begun in [5.1 correctness and taxonomy specifications](05-1-Design-and-Development-Contract.md#5-conditional-correctness-arguments-and-review-obligations): D1–D7 conditional arguments, BCE interpretation and explicit initial S/T/C/R probe references are recorded. They are author-checked design reasoning, not independent review or implementation evidence. Continue code-linked checks and the full 16-pattern status table alongside 5.2–5.4; no probe implementation has started.
