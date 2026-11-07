@@ -12,6 +12,14 @@ Start experiments with **two relation types**, while designing the method to acc
 
 The intended contribution is the **cross-relation mechanism and evidence of its value**. Its novelty needs verification. The agreed [M3 protocol](../docs/milestones/03-Study-Design.md) fixes self-supervised objectives, one shared scalar compatibility head, event scores, splits, comparisons and metrics. Pooled AP is primary; a shared daily review budget of 50 is a supporting retrospective evaluation. Encoder/history design, contrast-sampling details and training/search settings remain for M5 within those rules. Live deployment and calibrated attack probabilities are not established.
 
+## Mathematical foundation and credibility
+
+**Standing project requirement, recorded 7 November 2026:** the study must have a precise mathematical foundation throughout its design, implementation, evaluation, taxonomy and final paper. This supports credible claims and makes future additions, including more relation types and probabilistic guarantees, easier to reason about. Formal reasoning is part of the method throughout the project, rather than a final writing exercise or an isolated M5 test phase.
+
+State definitions, domains, assumptions, equations and core pseudocode before dependent implementation/experiments. Develop derivations and conditional correctness arguments with each component. Check numerical code against those specifications, distinguishing mathematical guarantees, statistical estimates and observed detection performance. Every substantive mathematical claim needs a derivation/proof, an applicable cited result, or an explicit unresolved status. The [documentation standard](../docs/DOCUMENTATION.md#mathematical-specification-and-evidence) defines how these records stay within the relevant issue files.
+
+Use notation that can describe a finite set of relation types while keeping the approved two-relation experiment fixed. Define taxonomy criteria and distinguish possible flag patterns from realizable or observed anomalies. Specify sampling distributions and uncertainty assumptions; compatibility outputs and approximate bootstrap intervals do not automatically provide probability guarantees. Future guarantees require their own assumptions and justification. M3 remains settled and M4 complete; no new proof or guarantee is claimed by this planning update.
+
 ## Questions the work must answer
 
 | Question | Main milestone |
@@ -27,7 +35,7 @@ The intended contribution is the **cross-relation mechanism and evidence of its 
 
 Numbers show dependencies, not a rigid schedule. Reading, writing, and small diagnostic experiments continue throughout.
 
-M5 focuses on one encoder and the required proposed/reference variants and controls. Optional extra learned baselines may be prepared in M6.1. M6 proceeds in order: **comparison readiness → validation selection → reviewed freeze → held-out evaluation**. Development error analysis and report/reproduction notes continue alongside this work; M7/M8 consolidate and finish them.
+M5's expanded six-issue plan covers design, causal histories/sampling, reference training/checkpoints, the objective/controls, correctness/probes and integrated pilots/M6 handoff. It requires three-seed fixed-pilot runs and complete full-data readiness runs; implementation has not started. Optional extra learned baselines may be prepared in M6.1. M6 proceeds in order: **comparison readiness → validation selection → reviewed freeze → held-out evaluation**. Development error analysis and report/reproduction notes continue alongside this work; M7/M8 consolidate and finish them.
 
 M4's single-configuration runs verify execution and provide starting measurements. M6 must fairly tune EdgeBank, adapted MIDAS-R and Isolation Forest alongside the learned models, accounting for prior trials before final freeze/testing. Teammate review of M4 is approved; independent reproduction on another machine is deferred to M8 by project-owner decision on 7 November 2026.
 
@@ -37,7 +45,7 @@ M4's single-configuration runs verify execution and provide starting measurement
 | [02](Milestones/02-Data-Feasibility.md) | Data and resource feasibility | Agreed direction | Ready — issues closed; awaiting final teammate review |
 | [03](Milestones/03-Study-Design.md) | Task and study design | Findings from 01 + 02 | Complete — protocol agreed; implementation verification belongs to M4 |
 | [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Agreed protocol from 03 | Done — verified development runs and teammate approval; cross-machine reproduction assigned to M8 |
-| [05](Milestones/05-Model-Development.md) | Version 1 model and pilots | 01 + 03; shared pipeline from 04 | Waiting |
+| [05](Milestones/05-Model-Development.md) | Version 1 model and pilots | Findings from 01 + 02; approved 03; completed pipeline from 04 | Waiting — six issues planned; implementation not started |
 | [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | Validated baselines and model from 04 + 05 | Waiting |
 | [07](Milestones/07-Analysis-and-Extensions.md) | Analysis and extension decisions | Results from 06 | Waiting |
 | [08](Milestones/08-Report-and-Release.md) | Report, reproduction, and presentation | Final evidence from 07; draft throughout | Waiting |
@@ -54,7 +62,7 @@ M4's single-configuration runs verify execution and provide starting measurement
 
 ## Scope and maintenance
 
-Follow the [milestone documentation standard](../docs/DOCUMENTATION.md): maintain one detailed issue file per issue and one plain-language milestone report outside `Plan/`, linked from its plan. The [documentation index](../docs/README.md) links the main team reports for M1–M4.
+Follow the [milestone documentation standard](../docs/DOCUMENTATION.md): maintain one detailed issue file per issue and one plain-language milestone report outside `Plan/`, linked from its plan. The [documentation index](../docs/README.md) links the main team reports for M1–M4 and the planning-stage M5 report.
 
 Aim for promising, reproducible comparisons that isolate cross-relation learning's value and costs. Report negative and inconclusive results honestly. Additional relation types, robust memory, calibration/false-alert control, and further datasets/domains are stretch goals after a stable version 1. Add an extension only with a question, resource budget, and evaluation plan.
 

@@ -68,26 +68,30 @@ For event `e` at time `t`, let `H<t` mean observed events strictly before `t`. A
 
 For a scope `a` (user, computer or pair) and relation `r`, elapsed time is:
 
-$$
-\Delta t_{a,r}=t-\max\{t' : t'<t,\ e'\text{ matches scope }a\text{ and relation }r\}.
-$$
+```math
+\Delta t_{a,r}=t-\max\{t' : t'\lt t,\ e'\text{ matches scope }a\text{ and relation }r\}.
+```
+
 
 If there is no matching earlier event, the value is missing and its availability mask is false.
 
 EdgeBank's recorded score is:
 
-$$
-s(e)=\begin{cases}1 & \text{if the directed pair is absent from earlier history},\\0 & \text{otherwise}.\end{cases}
-$$
+```math
+s(e)=\begin{cases}1 & \text{if the directed pair is absent from earlier history},\\
+0 & \text{otherwise}.\end{cases}
+```
+
 
 For MIDAS-R, let `k` be the current 60-second tick number from the first replayed event, `a` a decayed recent sketch count plus one hypothetical event, and `c` the cumulative sketch count plus that event. Its burst statistic is:
 
-$$
+```math
 B(a,c,k)=\begin{cases}
 \dfrac{(a-c/k)^2 k^2}{c(k-1)} & k>1,\ c>0,\ a>c/k,\\
 0 & \text{otherwise}.
 \end{cases}
-$$
+```
+
 
 The event score is the maximum statistic for its pair, user and computer. The implementation uses a `1e-12` numerical tolerance in its positive-count/difference/denominator checks. Recent counts decay by `0.5` for each elapsed tick; cumulative counts do not decay. These are approximate sketch counts. Isolation Forest uses `s(e) = -score_samples(x_e)`, where `x_e` is its transformed feature row. The minus sign makes larger values more anomalous. The [4.2 report](../baselines/04-2-Baselines-and-Detector-Contract.md) gives the full definitions and optional variants.
 
@@ -95,27 +99,30 @@ The event score is the maximum statistic for its pair, user and computer. The im
 
 **Average precision (AP)** is primary. At successive distinct score thresholds `j`, let `P_j` be precision (fraction of selected events labelled positive) and `R_j` recall (fraction of all positive events selected):
 
-$$
+```math
 \mathrm{AP}=\sum_j (R_j-R_{j-1})P_j.
-$$
+```
+
 
 Equal scores stay tied at a shared threshold. Supporting **AUROC** measures how often a positive event ranks above a background event, giving half credit to ties. Ranking results are saved overall and separately by relation. No-positive slices have undefined AP/AUROC, saved as null with a reason.
 
 For daily review, choose one shared budget `K=50` across both relations. Sort by descending score, then ascending `event_idx` for ties. Let `N_d` be the number of events on day `d`, `k_d=min(50,N_d)` the number selected, `TP_d` the selected positive count and `P_d` all positives that day:
 
-$$
+```math
 \mathrm{MicroPrecision@50}=\frac{\sum_d TP_d}{\sum_d k_d},\qquad
 \mathrm{MicroRecall@50}=\frac{\sum_d TP_d}{\sum_d P_d}.
-$$
+```
+
 
 Incident coverage is the number of represented incident instances with at least one selected observation divided by all represented incident instances in the evaluated split. It is distinct from scenario-template coverage. Empty days are excluded from daily denominators; nonempty days without positives contribute zero precision and `k_d` false alarms. Recall without any positives is undefined. Expected random tie-breaking remains a supporting calculation, not the primary daily selection rule.
 
 Stochastic results below are the mean and sample standard deviation across three seeds:
 
-$$
+```math
 \bar m=\frac{1}{S}\sum_{i=1}^{S}m_i,\qquad
 \mathrm{SD}=\sqrt{\frac{\sum_i(m_i-\bar m)^2}{S-1}},\quad S=3.
-$$
+```
+
 
 These spreads are **not confidence intervals**. M4 also verified paired day-block bootstrap tools: 2,000 replicates, seven-day primary blocks, one-/fourteen-day sensitivities and 95% percentile intervals. Real final comparisons using those tools belong to M6.
 

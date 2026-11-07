@@ -1,6 +1,7 @@
 # Issue 3.1 — Task definition, stream semantics, and chronological splits
 
 **Status:** Protocol decisions agreed by project owner | **Owner:** @akrabih | **Reviewer:** Project owner
+
 **Updated:** 4 November 2026 | **Issue:** [#22](https://github.com/Hsenabbass/ADTG/issues/22)
 
 **Goal:** define which events receive anomaly scores, what information each score may use, and how we separate training, validation and testing.
@@ -39,9 +40,10 @@ Milestone 02 found that every device event has a strictly earlier session event 
 
 Four flagged/unflagged dimensions give:
 
-$$
+```math
 2^4=16\text{ combinations: one empty combination and 15 nonempty combinations.}
-$$
+```
+
 
 | Number of dimensions flagged | Combinations |
 | --- | --- |
@@ -145,26 +147,28 @@ Define the notation before using it:
 
 | Symbol | Meaning |
 |---|---|
-| $e=(u,v,t,r,x)$ | An observed event: user $u$, computer $v$, relation $r$, timestamp $t$, and allowed current attributes $x$. |
-| $\mathcal{H}^{\lt t}$ | Observed events with timestamps strictly earlier than $t$. |
-| $\mathcal{H}^{\lt t}_r$ | Earlier history of the current event's relation family. |
-| $\mathcal{H}^{\lt t}_{\ne r}$ | Earlier history of the other relation family. |
-| $\theta$ | Model parameters learned during training. |
-| $s_e$ | The event's anomaly score; larger means more unusual. |
+| $`e=(u,v,t,r,x)`$ | An observed event: user $`u`$, computer $`v`$, relation $`r`$, timestamp $`t`$, and allowed current attributes $`x`$. |
+| $`\mathcal{H}^{\lt t}`$ | Observed events with timestamps strictly earlier than $`t`$. |
+| $`\mathcal{H}^{\lt t}_r`$ | Earlier history of the current event's relation family. |
+| $`\mathcal{H}^{\lt t}_{\ne r}`$ | Earlier history of the other relation family. |
+| $`\theta`$ | Model parameters learned during training. |
+| $`s_e`$ | The event's anomaly score; larger means more unusual. |
 
 The permitted scoring form is:
 
-$$
+```math
 s_e = S_{\theta}\left(e \mid \mathcal{H}_{r}^{\lt t},\, \mathcal{H}_{\neq r}^{\lt t}\right)
-$$
+```
+
 
 For the CTDG models in Section 3.2, this is implemented through the shared compatibility output:
 
-$$
+```math
 s_e = 1 - p_{\theta}\left(e \mid \mathcal{H}_{r}^{\lt t},\, \mathcal{H}_{\neq r}^{\lt t}\right)
-$$
+```
 
-Here, $p_{\theta}$ is trained to distinguish observed events and contexts from generated mismatches. It is not a calibrated probability that an event is benign.
+
+Here, $`p_{\theta}`$ is trained to distinguish observed events and contexts from generated mismatches. It is not a calibrated probability that an event is benign.
 
 The model may summarize or sample history; it need not store every event. History length and sampling limits must be recorded and matched between the proposed model and its same-history reference.
 
@@ -238,9 +242,9 @@ Replaying validation builds historical state; it does not refit parameters on va
 
 Remove warmup from the target population, then divide the remaining **combined stream** into approximately **70% training, 15% validation and 15% test by event count**, preserving chronology. These percentages refer to events, not elapsed days, and are not calculated independently per user or relation.
 
-Let $N$ be the number of events after warmup. Construct the boundaries as follows:
+Let $`N`$ be the number of events after warmup. Construct the boundaries as follows:
 
-1. Set target cumulative positions to $\lceil0.70N\rceil$ and $\lceil0.85N\rceil$, where $\lceil\cdot\rceil$ rounds upward to an integer.
+1. Set target cumulative positions to $`\lceil0.70N\rceil`$ and $`\lceil0.85N\rceil`$, where $`\lceil\cdot\rceil`$ rounds upward to an integer.
 2. Move each position forward to the end of its timestamp group.
 3. Assign events through the first boundary to training, the next events through the second boundary to validation, and the remainder to test.
 

@@ -1,6 +1,7 @@
 # 03.2 — Supervision, Comparisons, and Evaluation Protocol
 
 **Status:** Protocol decisions agreed by project owner
+
 **Updated:** 4 November 2026
 
 **Goal:** Define the self-supervised training objectives, comparison controls, anomaly score and evaluation protocol.
@@ -58,31 +59,34 @@ The particular encoder, representation dimensions, lookback and sampling limits 
 
 Let the observed event be:
 
-$$
+```math
 e=(u,v,t,r,x).
-$$
+```
+
 
 Here `u` and `v` are source and destination; in the initial CERT graph they are a user and computer, stored separately as `src_id` and `dst_id`. Its permitted historical context is:
 
-$$
+```math
 H=
 \left(
 \mathcal{H}_{r}^{\lt t},
 \mathcal{H}_{\neq r}^{\lt t}
 \right).
-$$
+```
+
 
 Use one shared scalar normality head:
 
-$$
+```math
 p_\theta(e\mid H)\in(0,1).
-$$
+```
+
 
 It measures compatibility under the observed-versus-generated training task. It is not a calibrated probability that an event is benign.
 
-For an observed event and its $m$ valid event corruptions:
+For an observed event and its $`m`$ valid event corruptions:
 
-$$
+```math
 \ell_{\mathrm{event}}(e)
 =
 -\log p_\theta(e\mid H)
@@ -92,13 +96,14 @@ $$
 \log\left[
 1-p_\theta(\widetilde{e}_j\mid H_j)
 \right].
-$$
+```
 
-Here, $H_j$ contains only history permitted for the corrupted event. Recompute features affected by the corruption.
 
-For an eligible observed pairing and its $q$ other-relation mismatches:
+Here, $`H_j`$ contains only history permitted for the corrupted event. Recompute features affected by the corruption.
 
-$$
+For an eligible observed pairing and its $`q`$ other-relation mismatches:
+
+```math
 \ell_{\mathrm{cross}}(e)
 =
 -\log p_\theta(e\mid H)
@@ -112,17 +117,19 @@ e\mid
 \widetilde{\mathcal{H}}_{\neq r,j}^{\lt t}
 \right)
 \right].
-$$
+```
+
 
 Average each loss over its eligible target events and optimize:
 
-$$
+```math
 L
 =
 L_{\mathrm{event}}
 +
 \lambda L_{\mathrm{cross}}.
-$$
+```
+
 
 The repeated observed-example term is intentional: the auxiliary objective adds both observed-pair and mismatched-pair supervision. Match this structure in the auxiliary controls.
 
@@ -130,7 +137,7 @@ If no eligible cross-relation contrasts exist in a training unit, its cross loss
 
 For every observed evaluation event, use:
 
-$$
+```math
 s_e
 =
 1-p_\theta\left(
@@ -138,7 +145,8 @@ e\mid
 \mathcal{H}_{r}^{\lt t},
 \mathcal{H}_{\neq r}^{\lt t}
 \right).
-$$
+```
+
 
 **Higher means more anomalous.**
 
@@ -150,18 +158,18 @@ Donor events must come from permitted training/warmup history and have timestamp
 
 Warmup events provide history but are not training targets. Incident labels never enter warmup state, and no contrast-training objective is applied to warmup. Separately stored audit annotations do not make warmup supervised or guaranteed benign.
 
-For a corrupted timestamp $\widetilde{t}$:
+For a corrupted timestamp $`\widetilde{t}`$:
 
 - Keep it within the training target interval and no later than the original timestamp.
-- Retrieve or rebuild historical state strictly before $\widetilde{t}$.
+- Retrieve or rebuild historical state strictly before $`\widetilde{t}`$.
 - Recompute calendar and elapsed-time features.
-- Do not reuse target-time memory containing events after $\widetilde{t}$.
+- Do not reuse target-time memory containing events after $`\widetilde{t}`$.
 
 Synthetic examples never update persistent observed history.
 
 Larger batches are containers for timestamp groups. Process groups chronologically:
 
-1. Score all events at timestamp $t$ using history strictly before $t$.
+1. Score all events at timestamp $`t`$ using history strictly before $`t`$.
 2. Commit the group's observed updates in 3.1's fixed order.
 3. Process the next timestamp group.
 
@@ -341,13 +349,14 @@ For AP/AUROC, equal scores remain tied at a shared threshold. Do not break these
 
 ### Daily review budget
 
-Use a primary budget of $K=50$ events per source-calendar day, shared across both relation families.
+Use a primary budget of $`K=50`$ events per source-calendar day, shared across both relation families.
 
-On day $d$, with $n_d$ scored events, select:
+On day $`d`$, with $`n_d`$ scored events, select:
 
-$$
+```math
 k_d=\min(K,n_d).
-$$
+```
+
 
 Rank by descending anomaly score. Break ties by ascending `event_idx`, derived from 3.1's deterministic order.
 
@@ -355,9 +364,10 @@ Rank by descending anomaly score. Break ties by ascending `event_idx`, derived f
 
 For that supporting check, let `n_>`/`p_>` count events/positives strictly above the cutoff and `n_=`/`p_=` those tied at it. Uniform random selection within the tie gives:
 
-$$
+```math
 E[a_d]=p_{>}+(k_d-n_{>})\frac{p_{=}}{n_{=}}.
-$$
+```
+
 
 This is expected yield, not an actual selected alert set. AP/AUROC continue to keep equal scores tied at shared thresholds.
 
@@ -365,21 +375,23 @@ Do not give each relation a separate additional budget. This is retrospective en
 
 ### Event-level metrics
 
-Let $a_d$ be selected answer-key matches and $p_d$ all answer-key matches among that day's scored events.
+Let $`a_d`$ be selected answer-key matches and $`p_d`$ all answer-key matches among that day's scored events.
 
-$$
+```math
 \mathrm{Precision@K}_d
 =
 \frac{a_d}{k_d},
 \qquad k_d>0.
-$$
+```
 
-$$
+
+```math
 \mathrm{Recall@K}_d
 =
 \frac{a_d}{p_d},
 \qquad p_d>0.
-$$
+```
+
 
 On a day with selected alerts but no positives, precision is **zero** and recall is undefined. A day with no scored events has neither metric defined.
 
@@ -389,17 +401,19 @@ Report:
 - Macro recall over days containing positives, with the day count.
 - Micro precision and recall:
 
-$$
+```math
 \mathrm{MicroPrecision@K}
 =
 \frac{\sum_d a_d}{\sum_d k_d}.
-$$
+```
 
-$$
+
+```math
 \mathrm{MicroRecall@K}
 =
 \frac{\sum_d a_d}{\sum_d p_d}.
-$$
+```
+
 
 Use null with a reason when a denominator is zero.
 

@@ -34,6 +34,41 @@ Create the report while the milestone is active and update it through acceptance
 
 The report must make sense without opening the plan or reading the conversation. Include significant decisions and findings, but leave file-by-file implementation notes and full test logs in issue files. Prefer a small table over repeated paragraphs when comparing methods or results.
 
+## Mathematical specification and evidence
+
+Mathematical rigor is a standing project requirement, recorded by the project owner on 7 November 2026. It applies to definitions, algorithms, losses, sampling, statistical evaluation and taxonomy, so that claims can be checked and future extensions reasoned about. Clear notation and honest assumptions matter more than the number of theorems. Keep explanations readable in simple language.
+
+### Required record
+
+Keep the following with the method in its detailed issue file and summarize key results/limits in the main report. Do not create parallel proof reports for an issue.
+
+1. Define objects, domains, dimensions, notation and available information. Distinguish random variables, observations, learned parameters and dynamic state; state missing/undefined cases.
+2. State assumptions, the exact claim, scope and dependencies. Label definitions, proved conditional propositions, applicable cited results, implementation checks, empirical findings and unresolved hypotheses separately.
+3. Supply a derivation/proof or precise applicable source for theoretical claims, checking source assumptions. Narrow unsupported claims explicitly. Intuition or successful tests alone cannot establish a universal theorem.
+4. Specify core procedures in pseudocode: inputs/outputs, preconditions/postconditions, transitions and invariants. Justify claimed correctness and finite termination of retry/rejection procedures. State complexity assumptions for resource bounds.
+5. Link the specification to implementation and targeted checks. State approximation, clipping, finite precision and tolerances where relevant; exact-arithmetic reasoning does not automatically certify numerical code.
+6. Record a claim identifier, assumptions, statement, derivation/proof/source, code/test/experiment reference, limits and review status. These fields belong in each issue, not a duplicate project-wide ledger. Distinguish sketches from completed checked arguments and keep pending claims pending.
+
+### Probability, statistics and taxonomy
+
+- Define sampling support, conditioning, normalization, rejection/fallback behavior and randomization. Explain what outputs mean under the specified contrast task; a sigmoid is not automatically an attack probability.
+- Define each statistic's estimand, population, aggregation and undefined cases. State uncertainty assumptions and limits, including temporal dependence, seed variation, selection and repeated development. Preserve M3's fixed metric/bootstrap rules; justify interpretation without asserting unestablished exact finite-sample coverage.
+- Define taxonomy flags as predicates or operational criteria relative to specified history/reference behavior. Separate formal combinations, realizability, identifiability and empirical occurrence. Four binary flags give 16 patterns without establishing independent dimensions or occurrence of every pattern. Missing information is distinct from a negative flag. Implications/exclusions need assumptions and proof or appropriately scoped evidence; retain M3's full framework meanwhile.
+- Use definitions over a finite relation set where appropriate. Future extensions must specify whether other-history is an aggregate, a selected relation or separate per-relation contexts, and which arguments still hold. This does not expand the initial experiment or promise extension guarantees.
+- A probabilistic guarantee requires an exact event, probability space, quantifiers, assumptions and bound. Do not infer detection, calibration, optimization-convergence or causal guarantees from correct code, probes or favorable metrics.
+
+### Timing and milestone use
+
+Begin definitions, assumptions, pseudocode and proof obligations during design. Develop feasible derivations/correctness arguments and implementation checks with each component, before relying on its claimed properties. Integration reconciles the arguments and tests and resolves or narrows unsupported claims. Required core properties need justification before dependent runs; optional unproved theorems remain unclaimed future questions.
+
+In M5, 5.1 sets the formal contract; 5.2–5.4 develop arguments alongside their components. **5.5 begins during 5.1 and runs throughout**, reviewing assumptions, taxonomy logic and evidence; its integrated audit precedes 5.6 acceptance. Proof writing is not postponed to issue 5.5 or the final report.
+
+M6 carries this into fair comparisons and statistical interpretation before analysis freeze. M7 checks claim/evidence alignment and extension assumptions. M8 consolidates definitions, pseudocode and proofs in the paper and reproduces the implementation. M1–M4 keep their approved statuses: stronger documentation cannot relabel earlier tests as proofs or claim new independent verification. Record actual formal gaps when relying on earlier components and handle any genuine defect explicitly.
+
+## Formula and layout conventions
+
+Use GitHub's fenced math blocks for display equations: a fence labelled math, the unchanged LaTeX body, then the closing fence. Do not put dollar delimiters inside that fence. For inline expressions containing Markdown-sensitive braces, underscores or backslashes, use GitHub's dollar-plus-backtick delimiters. Use the LaTeX command \lt instead of a literal less-than sign in display expressions, because GitHub can interpret the latter as markup. Keep TeX row separators on separate source lines so cases remain readable. A direct LaTeX parser bypasses Markdown and cannot establish GitHub rendering correctness: also check the GitHub preview itself. Split long equations without changing their meaning. Separate metadata paragraphs. Preserve unavailable historical citation identifiers in comments rather than broken visible widgets. See [GitHub's supported math syntax](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions).
+
 ## Keep the documents consistent
 
 Whenever an issue changes a result, method or milestone status, update its detailed file and the affected part of the milestone report. Link the report from `docs/README.md` and its milestone plan; make it the first reading link for that milestone. The approved protocol remains authoritative for study rules, issue files hold technical evidence, and the report summarizes that evidence for review. Correct conflicting summaries rather than treating them as new protocol decisions.

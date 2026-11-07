@@ -3,6 +3,7 @@
 **Team reading:** [Main milestone report](../../docs/milestones/01-Research-Foundations.md). Detailed issue evidence is linked there; this file tracks execution and acceptance.
 
 **Status:** Ready — 1.1 and 1.2 closed; final milestone closure awaits teammate review | **Owner:** Not recorded | **Reviewer:** Project team (individual names not recorded)
+
 **Needs:** [Agreed direction](../README.md) | **Approval reported:** 25 October 2026
 
 **Goal:** explain what existing methods establish and what our cross-relation mechanism could add.

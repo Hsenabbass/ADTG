@@ -3,9 +3,13 @@
 **Team overview:** [Main M4 report](../milestones/04-Pipeline-and-Baselines.md). This file retains the detailed issue evidence.
 
 **Issue:** #27 — [Canonical Data Pipeline](https://github.com/Hsenabbass/ADTG/issues/27)
+
 **Milestone:** 04 — Shared pipeline and baselines
+
 **Owner:** @akrabih (original delivery); Codex (repairs/revalidation) | **Reviewer:** Project teammates, approval reported by project owner
+
 **Status:** Complete — repaired pipeline verified on full local inputs; teammate approval reported
+
 **Updated:** 7 November 2026
 
 **Current review (7 November 2026):** Sections 1–10 and the original verification JSON describe the earlier delivery. [Section 11](#11--repair-record-7-november-2026) records the current 4.1 repairs separately. Full-data revalidation passed and teammate approval was reported by the project owner on 7 November 2026. Detector guards belong to 4.2; metric/resource fixes to 4.3; complete runner/provenance/reproduction to 4.4.
@@ -211,4 +215,4 @@ Original inputs remain in their folder, unchanged. Generated artifacts are group
 python -m src.data.pipeline --input-root "/Users/hsen/Desktop/CERT r5.2" --output-root "/Users/hsen/Desktop/CERT r5.2/prepared_m4_41_v2"
 ```
 
-That output now exists; verify it with `verify_prepared` rather than overwriting it. Use a new output directory only for a deliberate new preparation. Teammate approval was reported by the project owner in chat; no individual names or independent reproduction by a named reviewer are claimed. Issue 4.1 is accepted. M4 itself remains active; see the milestone plan for the current acceptance step. Held-out files were checked for preparation/integrity only: no real held-out detection evaluation or new baseline experiment was performed.
+That output now exists; verify it with `verify_prepared` rather than overwriting it. Use a new output directory only for a deliberate new preparation. Teammate approval was reported by the project owner in chat; no individual names or independent reproduction by a named reviewer are claimed. Issue 4.1 is accepted. M4 is complete under the scope recorded in its main report and plan; cross-machine reproduction belongs to M8. Held-out files were checked for preparation/integrity only: no real held-out detection evaluation or new baseline experiment was performed by this 4.1 revalidation.

@@ -1,6 +1,7 @@
 # 07 — Analysis and extension decisions
 
 **Status:** Waiting | **Owner:** Unassigned | **Reviewer:** Unassigned  
+
 **Needs:** Results from 06; investigate pilot failures earlier as needed | **Next review:** Set when assigned
 
 **Goal:** explain what version 1 establishes and choose justified follow-up work.
@@ -8,6 +9,8 @@
 Investigate development failures during M5/M6 rather than waiting for this milestone. M7 consolidates final evidence from M6.4 into claims, limitations and extension decisions. Changes prompted by held-out results are new exploratory work, not another hidden tuning round on the same test set. Extensions are optional and must not delay the core M8 delivery.
 
 ## Work
+
+- [ ] Audit mathematical claims against their exact assumptions, derivations/proofs or applicable cited results, implementation evidence and empirical scope under the [project-wide standard](../../docs/DOCUMENTATION.md#mathematical-specification-and-evidence). For any extension, state which definitions/invariants still hold and which need new arguments; new relation types or probabilistic guarantees require a precise new question and justified assumptions. Do not retrofit guarantees from final test outcomes.
 
 - [ ] Map each proposed claim to its supporting/contradicting evidence. Separate no benefit, insufficient evidence, and implementation failure.
 - [ ] Inspect representative successes/errors and relevant historical dependencies. Examine alternative explanations: volume, identities, labels, sampling artifacts, or drift.

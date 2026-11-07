@@ -1,6 +1,7 @@
 # 06 — Controlled evaluation
 
 **Status:** Waiting | **Owner:** Unassigned | **Reviewer:** Unassigned  
+
 **Needs:** Validated baselines and model from 04 + 05 | **Next review:** Set when assigned
 
 **Goal:** determine whether explicit cross-relation learning improves detection and justifies its cost.
@@ -34,6 +35,8 @@ In 6.2, select each method using pooled full-validation AP under one declared se
 
 ## Ordered stages and dependencies
 
+Apply the [project-wide mathematical standard](../../docs/DOCUMENTATION.md#mathematical-specification-and-evidence). In 6.1, carry forward M5's formal contract and core arguments; define the compared populations/estimands, randomization and selection accounting. Before the 6.3 analysis freeze, record derivations or applicable sources for the metrics, expected-tie sensitivity and paired uncertainty procedure, with temporal-dependence, seed, sparse-label and selection limits. Preserve M3's fixed rules and distinguish approximate intervals from proved coverage guarantees. In 6.4, check that reported statistics follow those definitions; empirical improvement does not establish a universal detection or causal guarantee.
+
 **M5 core delivery + M4 tools → M6.1 ready comparisons → M6.2 validation selection → M6.3 frozen choices → M6.4 held-out evaluation.**
 
 | Stage | Required work | Ready to advance when |
@@ -59,6 +62,7 @@ No real test scoring is allowed in 6.1–6.3. Before test access, a necessary ch
 ## Working record
 
 - Next action: enter 6.1 after M4 tools and the M5 core delivery are checked; prepare the bounded comparison list before selection.
+- M5 entry evidence: require its [six-issue exit checklist](05-Model-Development.md#done-before-m6), including verified variants/controls, three-seed fixed-pilot runs, four complete full-data readiness runs, checkpoint replay, measured resources and the cumulative trial/checkpoint ledger. Readiness settings/results are preliminary and count in prior development. Core correctness or feasibility defects return to M5.
 - M4 handoff: baseline development runs and verified bootstrap/seed-summary tools do not constitute final research comparisons. M6 owns real held-out scoring and final model/control comparisons, using M3's settled metrics, deterministic primary daily ties, three seeds and 2,000 paired day-block replicates (7-day primary; 1-/14-day sensitivities). Freeze settings/checkpoints before test access; do not refit on validation.
 - Output/evidence links: —
 - Decisions / open issues: exact runs follow the selected method and data.
