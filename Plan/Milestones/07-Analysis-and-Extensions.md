@@ -5,6 +5,8 @@
 
 **Goal:** explain what version 1 establishes and choose justified follow-up work.
 
+Investigate development failures during M5/M6 rather than waiting for this milestone. M7 consolidates final evidence from M6.4 into claims, limitations and extension decisions. Changes prompted by held-out results are new exploratory work, not another hidden tuning round on the same test set. Extensions are optional and must not delay the core M8 delivery.
+
 ## Work
 
 - [ ] Map each proposed claim to its supporting/contradicting evidence. Separate no benefit, insufficient evidence, and implementation failure.

@@ -27,6 +27,8 @@ The intended contribution is the **cross-relation mechanism and evidence of its 
 
 Numbers show dependencies, not a rigid schedule. Reading, writing, and small diagnostic experiments continue throughout.
 
+M5 focuses on one encoder and the required proposed/reference variants and controls. Optional extra learned baselines may be prepared in M6.1. M6 proceeds in order: **comparison readiness → validation selection → reviewed freeze → held-out evaluation**. Development error analysis and report/reproduction notes continue alongside this work; M7/M8 consolidate and finish them.
+
 | ID | Milestone | Depends on | Current status |
 |---|---|---|---|
 | [01](Milestones/01-Research-Foundations.md) | Research foundations and contribution | Agreed direction | Ready — issues closed; awaiting final teammate review |

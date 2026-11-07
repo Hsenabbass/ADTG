@@ -5,6 +5,8 @@
 
 **Goal:** deliver a coherent research study that another person can understand and reproduce.
 
+Draft data/method notes, commands, contribution records and reproduction instructions during M4–M6. Check that instructions work as each runnable part is delivered. M8 finalizes results, claims, independent main-result reproduction and presentation after M7; its final dependency does not postpone all writing until then.
+
 ## Work
 
 - [ ] Write a paper-style report: problem, related work, method, protocol, results, analysis, limitations, and conclusions. Match every claim to evidence.

@@ -13,13 +13,15 @@ M5 selects and prepares a learned temporal-graph encoder and history representat
 
 The required central pair uses **the same encoder, features, eligible histories, fusion and scalar head**: the reference trains with `L_event` (`lambda=0`); the proposed version adds `L_cross`. Match capacity, selection effort and the other controls required by M3. A gain over the three simple baselines alone does not isolate the added objective's value.
 
-Select any additional established learned comparison models during M5, with a reason and bounded resource budget. Implement/adapt and verify their scoring interfaces and chronological behavior before their M6 runs. Document any omission or information restriction; do not postpone model construction until final held-out evaluation.
+Keep M5 focused on **one encoder** for the required reference/proposed pair and M3 controls. Share code across variants; start with simple eligible sampling and bounded history pilots. A broad architecture search is not required. Four trained variants across three seeds already imply at least 12 fits before tuning; inference disruption reuses a trained model. Additional matched-eligibility runs may be needed under M3 and must be budgeted.
+
+Additional established learned baselines are optional. Record candidates during M5 if useful, but their selection, adaptation and checks may be completed in **M6.1**, before validation selection and the final freeze. They do not block M5 acceptance. They must have a reason, owner and bounded budget; document exclusions and information restrictions.
 
 ## Work
 
 - [ ] Select the smallest initial encoder/history design and implement M3's agreed event/cross-relation losses, shared compatibility head and scalar score (`s = 1 - p`). Preserve separately replaceable relation contexts.
 - [ ] Establish a reference model, then introduce the proposed mechanism so its effect can be isolated.
-- [ ] Select and prepare any additional established learned comparison models; record versions, adaptations, budgets and exclusions for M6.
+- [ ] Record any optional additional learned-baseline candidates for M6.1; keep them outside M5's required completion condition.
 - [ ] Run small development experiments: verify learning, historical ordering, score behavior, and use of other-relation history.
 - [ ] Compare manageable history policies. Check shortcuts involving types, identity, activity volume, or generated examples; investigate instability and cost.
 - [ ] Record the chosen version, alternatives tried, and remaining hypotheses before larger comparisons.
@@ -28,9 +30,9 @@ Select any additional established learned comparison models during M5, with a re
 
 **Parallel work:** model design can begin after 03 while 04 proceeds. Divide targeted pilots once the reference model works; use the same evaluator and change one interpretable factor at a time where appropriate.
 
-**Done when:** version 1 produces reproducible event scores and the proposed mechanism behaves as intended well enough for evaluation. Favorable performance is not a completion requirement.
+**Done when:** the reference/proposed variants and required M3 controls run reproducibly, pass causal/interface checks, and have recorded development findings and configuration choices sufficient to begin M6.1. Favorable performance and optional additional learned baselines are not completion requirements.
 
-**Handoff:** runnable proposed/reference variants, M3 controls, any selected additional learned models, recorded configurations/versions and development findings for 06. All selected comparison adapters must pass the shared data/history checks before final runs.
+**Handoff:** runnable proposed/reference variants, M3 controls, recorded configurations/versions and development findings for M6.1, plus any optional baseline candidates. Final benchmark readiness and selection are explicit M6 stages.
 
 ## Working record
 
