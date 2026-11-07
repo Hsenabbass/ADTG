@@ -10,13 +10,13 @@
 
 **GitHub:** [#40](https://github.com/Hsenabbass/ADTG/issues/40) — open in [M6](https://github.com/Hsenabbass/ADTG/milestone/6).
 
-**Depends on:** [6.3](06-3-Freeze-and-Review.md). A/B are two packages within one issue.
+**Depends on:** [6.3](06-3-Freeze-and-Review.md). Execution, aggregation and handoff are ordered tasks within this single issue.
 
 ## Goal and early preparation
 
 Execute the frozen study and deliver honest, traceable evidence. Run/aggregation schemas and artificial checks may be drafted in 6.1A; this creates no authorization for real test access before the freeze.
 
-## 6.4A — Frozen held-out runs
+## Frozen held-out runs
 
 - [ ] Verify freeze acceptance, exact artifacts, environment and resource plan before opening real held-out events/annotations.
 - [ ] Restore each selected per-seed checkpoint/preprocessing; reset dynamic state and replay warmup + training + validation with no optimization. Score all test targets chronologically with complete timestamp groups and score-before-update semantics.
@@ -25,9 +25,9 @@ Execute the frozen study and deliver honest, traceable evidence. Run/aggregation
 - [ ] Check score direction, exact membership, seed/configuration identities and saved metric recalculation. A timeout/numerical issue is investigated against frozen rules, not used for tuning. Any rerun is logged with cause; never replace an unfavorable valid result.
 - [ ] Apply only diagnostic interventions fixed in 6.3, preserving original primary predictions. No real-test response drives new features, sampling, hyperparameters or stopping decisions.
 
-**6.4A exit:** frozen runs or explicit failures/approved scoped omissions have complete provenance. Required unresolved failures block the corresponding comparison and milestone acceptance.
+**Execution check:** frozen runs or explicit failures/approved scoped omissions have complete provenance. Required unresolved failures block the corresponding comparison and milestone acceptance.
 
-## 6.4B — Aggregation, uncertainty and handoff
+## Aggregation, uncertainty and handoff
 
 - [ ] Summarize full-population pooled/per-relation AP/AUROC, counts/prevalence, shared deterministic daily top-50 metrics, apparent unmatched alerts and incident coverage. Preserve expected random-tie sensitivity separately.
 - [ ] Report per-seed values and mean/sample SD for stochastic methods; deterministic baselines are labelled. Do not average scores into an undeclared ensemble.

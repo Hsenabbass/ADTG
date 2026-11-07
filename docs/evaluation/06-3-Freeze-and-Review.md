@@ -25,7 +25,7 @@ Establish one precise reviewed version of the comparisons and analysis before re
 - [ ] Include the cumulative M4/M5/M6 search/checkpoint ledger, final selection rationale, actual resource costs and input/history restrictions. Verify saved results being reused match the exact selected contract.
 - [ ] Record practical-usefulness criteria before final evaluation commitments and required instructor approval before its dependent work. Retain limitations if an item does not establish a deployment claim.
 - [ ] Have a different reviewer check comparability, required implementation/formal evidence, artifacts, full coverage, replay/failure behavior, statistical assumptions and absence of test-guided choices.
-- [ ] Record reviewer identity, date, findings, corrections and explicit freeze acceptance before 6.4A; never infer acceptance from a file existing.
+- [ ] Record reviewer identity, date, findings, corrections and explicit freeze acceptance before 6.4; never infer acceptance from a file existing.
 - [ ] Keep data-bearing artifacts local; publish only code, methods and suitable aggregate records. Provide reproducible commands and a bounded run/resource plan for final execution.
 
 ## Formal review
@@ -36,6 +36,6 @@ Review propositions/invariants for reset/frozen replay, complete membership and 
 
 Before test access, necessary changes return to the affected earlier issue, repeat affected checks/selection and produce a new dated freeze. After access, retain original freeze/results; new development is exploratory and requires fresh held-out evaluation where feasible.
 
-**Done when:** the dated freeze is explicitly accepted and identifies every artifact/analysis setting needed to execute 6.4A without a modeling or selection decision.
+**Done when:** the dated freeze is explicitly accepted and identifies every artifact/analysis setting needed to execute 6.4 without a modeling or selection decision.
 
 **Handoff:** accepted frozen run/analysis manifest and recipes for 6.4. No real-test access or freeze has occurred during planning.

@@ -35,13 +35,13 @@ M5 supplies the encoder/reference/proposed variants, same-relation and shuffled-
 | **6.1 — Comparison readiness** ([record](../../docs/evaluation/06-1-Comparison-Readiness.md)) | **6.1A:** baseline/search planning, reusable execution/record design, statistical specification and artificial-fixture checks. | **6.1B:** integrate accepted M5 delivery; finalize histories, comparisons, actual budgets and readiness. | Independent preparation accepted separately; full issue closes only after integrated readiness. |
 | **6.2 — Fair validation tuning and selection** ([record](../../docs/evaluation/06-2-Validation-Tuning-and-Selection.md)) | Draft trial/selection specifications under 6.1A; no automatic permission for search. | Ordinary execution requires 6.1B. A bounded early classical-only tranche is conditional on the explicit safeguards below. | Every required method has selected settings/checkpoints, with complete trials/seeds/costs. |
 | **6.3 — Freeze and review** ([record](../../docs/evaluation/06-3-Freeze-and-Review.md)) | Draft freeze schema/checklist and artificial audit cases under 6.1A. | Actual freeze requires accepted M5, 6.1 and 6.2. | Dated reviewed freeze accepted before real held-out access. |
-| **6.4 — Held-out evaluation and evidence handoff** ([record](../../docs/evaluation/06-4-Held-Out-Evaluation-and-Handoff.md)) | Draft run/analysis artifact requirements under 6.1A; artificial data only. | **6.4A:** frozen held-out runs after 6.3. **6.4B:** aggregate saved predictions and hand off evidence after valid runs. | Traceable results/failures, paired uncertainty, costs and M7/M8 package. |
+| **6.4 — Held-out evaluation and evidence handoff** ([record](../../docs/evaluation/06-4-Held-Out-Evaluation-and-Handoff.md)) | Draft run/analysis artifact requirements under 6.1A; artificial data only. | After 6.3, run frozen held-out evaluation, then aggregate saved predictions and hand off evidence. | Traceable results/failures, paired uncertainty, costs and M7/M8 package. |
 
-A/B are work packages within these four issues, not additional GitHub issues. Start-now means technically independent, not already started. This request creates plans only.
+Only 6.1 uses A/B work packages to separate independent preparation from M5-dependent integration; 6.2–6.4 remain single issues with ordinary ordered tasks. Start-now means technically independent, not already started. This request creates plans only.
 
 ## Parallel work without weakening dependencies
 
-**M4 → 6.1A can proceed alongside M5. Accepted M5 + 6.1A → 6.1B → 6.2 → 6.3 → 6.4A → 6.4B.**
+**M4 → 6.1A can proceed alongside M5. Accepted M5 + 6.1A → 6.1B → 6.2 → 6.3 → 6.4.**
 
 Independent work can be grouped into baseline/search preparation, statistical reasoning, and records/orchestration. Agree shared interfaces first. Use existing M4 tools and artificial fixtures; leave model-dependent settings visibly provisional. Avoid competing implementations of M5's trainer or another evaluator.
 
@@ -80,8 +80,8 @@ Before test access, implementation/history changes return to 6.1B (core defects 
 - [ ] 6.1A preparation and 6.1B integrated readiness have actual accepted evidence.
 - [ ] All three classical baselines and required learned comparisons have fair documented tuning/selection, prior-trial accounting and complete seed records.
 - [ ] 6.3 has a dated independently reviewed freeze covering exact code/data/preprocessing/models/checkpoints/seeds/evaluator/analysis choices.
-- [ ] 6.4A replays frozen warmup + training + validation without optimization, scores the full test population, and preserves results/failures.
-- [ ] 6.4B completes seed/paired uncertainty summaries, resources, formal/statistical limitations and traceable M7/M8 handoff.
+- [ ] 6.4 replays frozen warmup + training + validation without optimization, scores the full test population, and preserves results/failures.
+- [ ] 6.4 completes seed/paired uncertainty summaries, resources, formal/statistical limitations and traceable M7/M8 handoff.
 - [ ] Every omission is justified, does not hide a missing required comparison, and constrains the corresponding claims. A core defect or unperformed required comparison blocks completion until resolved or explicitly agreed as a scope revision.
 - [ ] Main report and issue records contain actual evidence and distinguish implementation verification, independent review and acceptance.
 
