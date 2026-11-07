@@ -5,6 +5,19 @@
 
 **Goal:** determine whether explicit cross-relation learning improves detection and justifies its cost.
 
+## Comparisons brought forward from M4 and M5
+
+M6 evaluates implementations already prepared and checked in earlier milestones. It does not begin constructing new encoders after viewing test results.
+
+| Comparison | Prepared in | What it tests |
+|---|---|---|
+| EdgeBank, adapted MIDAS-R, Isolation Forest | M4 | Pair memory, activity bursts and flat ML using causal summaries. |
+| Learned temporal-graph reference (`lambda=0`) versus proposed version (`lambda>0`) | M5 | Incremental value of the cross-relation objective with the same encoder, inputs and eligible histories. This is the main hypothesis comparison. |
+| M3 same-relation auxiliary control, shuffled-training control and inference disruption diagnostic | M5 | Generic auxiliary-training effects and dependence on cross-relation alignment, with M3's matching rules. Report inference disruption separately as a diagnostic. |
+| Additional established learned models selected with a reason and budget in M5 | M5 | Broader comparison with stronger alternatives, potentially from the reviewed CTDG paper. Record omissions; implementing every paper model is not required. |
+
+Use the same scored population, split membership and evaluator throughout. Match history/input access and tuning budgets where required by M3, and disclose method-specific restrictions. An additional learned baseline complements the same-encoder comparison; it does not replace it. If an adapter still needs development, return that work to M5 before its final run and preserve test isolation.
+
 ## Work
 
 - [ ] Finalize the experiment matrix and resource budget: established baselines, reference model, proposed mechanism, and targeted ablations. Separate added information, graph structure, and the explicit learning mechanism's benefit.
