@@ -13,7 +13,7 @@ This guide applies to the checked-out ADTG repository. The data pipeline, baseli
 | `.gitignore` | Existing exclusions for local artifacts |
 | `verification/issue41_verification.json` | Historical aggregate evidence; no raw records |
 
-The [M4 plan](Plan/Milestones/04-Pipeline-and-Baselines.md) records remaining checks in order, beginning with 4.1. Commands below describe existing functionality; they do not establish milestone completion. Use `requirements.txt` as well for baseline/evaluator work; dependency compatibility is part of the 4.1 review. Do not copy data archives or prepared data into GitHub.
+The [M4 plan](Plan/Milestones/04-Pipeline-and-Baselines.md) records checks in order. Commands below do not establish milestone completion. `requirements.txt` includes the data requirements and adds baseline/evaluator dependencies. Do not copy data archives or prepared data into GitHub. Input files may stay in any accessible local folder outside this repository.
 
 ## 1. Extract the dataset locally
 
@@ -37,9 +37,13 @@ The pipeline reads the extracted files. RAR extraction software is not a Python 
 Open a terminal in the repository root. Windows PowerShell commands:
 
 ```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-issue41.txt
 python -m pytest tests/test_data_pipeline.py -v
 ```
+
+On macOS/Linux activate with `source .venv/bin/activate`. Install `requirements.txt` instead for the complete baseline/evaluator setup. The data-only setup intentionally skips the optional baseline adapter test when those dependencies are absent.
 
 The new pipeline is independent of `src.models` and `src.eval`. Its optional adapter test skips when those packages are absent. With the existing project files present, that test runs all three classical baselines on the raw-format fixture.
 

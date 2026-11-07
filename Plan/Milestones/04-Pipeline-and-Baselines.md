@@ -56,6 +56,8 @@ Earlier records called 4.2/4.3 complete. Their delivered work remains credited; 
 
 **Accepted when:** preparation follows M3, checks support that claim, actual local artifacts can be verified, and a separate reviewer records acceptance. Do not rebuild detectors/evaluation in the data package.
 
+**Repair progress (7 November 2026):** Implemented shared partition/annotation checks for loaders and readback, count-feature validation, current protocol identity, declared count windows, narrower Git exclusions and unified dependency setup. Regression checks cover wrong paths before file access, incorrect contents despite matching checksums, custom windows, exact split boundaries and time-window edges. See the [4.1 repair record](../../docs/data/04-1-Canonical-Data-Pipeline.md#11--repair-record-7-november-2026) for results. Full-data revalidation and independent teammate review remain pending; no 4.1 sign-off yet. Work in 4.2–4.4 is unchanged.
+
 ### 4.2 — Detector behavior
 
 - [ ] Reject backward/repeated timestamps across state/scoring calls and warmup/training boundaries. Reset these guards with dynamic state; equal timestamps cannot be split between calls.

@@ -1,9 +1,7 @@
 """Explicit split access. Development loads only model-facing warmup/train/val."""
 import json
 from pathlib import Path
-import pandas as pd
-from .pipeline import sha256
-from .schema import validate_events
+from .pipeline import read_partition
 
 
 def _read(root, dataset, split, kind, *, allow_test=False):
@@ -13,17 +11,7 @@ def _read(root, dataset, split, kind, *, allow_test=False):
     if split == 'test' and not allow_test:
         raise PermissionError('Test access requires explicit allow_test=True after choices are frozen')
     manifest = json.loads((root / 'manifests/split_manifest_v1.json').read_text())
-    record = manifest['datasets'][dataset]['partitions'][split]
-    rel = record[f'{kind}_file']
-    path = (root / rel).resolve()
-    if not path.is_relative_to(root.resolve()):
-        raise ValueError('Artifact path escapes preparation directory')
-    if sha256(path) != manifest['artifacts'][rel]['sha256']:
-        raise ValueError('Artifact checksum mismatch')
-    frame = pd.read_parquet(path)
-    if kind == 'events':
-        validate_events(frame)
-    return frame
+    return read_partition(root, manifest, dataset, split, kind)
 
 
 def load_development(root, *, dataset='full'):

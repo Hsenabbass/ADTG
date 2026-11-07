@@ -6,7 +6,7 @@
 **Status:** Implemented and verified on the supplied complete session/device subset; team review pending  
 **Updated:** 3 November 2026
 
-**Review plan (7 November 2026):** This report and its measured counts remain historical evidence. Begin the current repair pass with [M4 issue 4.1](../../Plan/Milestones/04-Pipeline-and-Baselines.md#41--start-here-preparation-and-setup): review preparation, setup, features, split/preprocessing separation, manifests and local artifact verification. Record new changes/checks separately before acceptance. Detector guards belong to 4.2; metric/resource fixes to 4.3; complete runner/provenance/reproduction to 4.4. This documentation update does not claim those repairs have been made or the report independently reproduced.
+**Current review (7 November 2026):** Sections 1–10 and the original verification JSON describe the earlier delivery. [Section 11](#11--repair-record-7-november-2026) records the current 4.1 repairs separately. Full-data revalidation and independent review remain pending. Detector guards belong to 4.2; metric/resource fixes to 4.3; complete runner/provenance/reproduction to 4.4.
 
 ## 1. Purpose and scope
 
@@ -183,3 +183,22 @@ These are disclosed integration tasks in existing components, not unrecorded cha
 - [ ] Team review and sign-off.
 
 Run and installation instructions: [START_HERE.md](../../START_HERE.md) at the repository root. The root-relative path from this document is `../../START_HERE.md`.
+
+## 11 — Repair record: 7 November 2026
+
+This repair builds on the original delivery above. It changes 4.1 only, not the M3 rules or the detector/evaluator logic owned by 4.2–4.4.
+
+- Loaders and preparation readback now share partition validation. They require the canonical path for the requested full/pilot split before opening a Parquet, then check its checksum, schema, row count and ordered membership digest. Event split values and time boundaries must match the manifest. Wrong paths cannot silently load training or test records as validation.
+- Annotation validation checks identity/label types, unique keys, binary labels, list memberships and the incident-to-scenario mapping. Labels and incident memberships must agree; annotations must match the manifest's positive count and membership.
+- Observed-event validation requires all declared elapsed/mask/count columns. Counts must be nonmissing nonnegative integers. Count windows are now recorded per dataset variant; older default-window manifests remain readable with the existing defaults.
+- New manifests identify the agreed protocol as `03-Main-2026-11-04`. Existing preparation evidence is retained, not relabelled as a new run.
+- Git now ignores root `/data/` rather than every folder named `data`, allowing new `src/data/` code and `docs/data/` reports to be tracked. Local data, Parquets and experiment outputs remain excluded.
+- `requirements.txt` includes `requirements-issue41.txt` as the common data dependency set and adds baseline/evaluator dependencies. The run guides describe a virtual environment and external input directories.
+
+Tests add rejection of wrong dataset/split paths before file reads, content errors with matching checksums, custom-window roundtrip, exact full/pilot boundaries and left-inclusive windows with simultaneous-event exclusion.
+
+**Verification:** `python -B -m pytest -q -p no:cacheprovider --basetemp=<temporary directory>` completed with **61 passed** (36 data tests and 25 existing baseline/evaluator tests). Environment: Python 3.14.5, NumPy 2.5.4, pandas 3.1.0, PyArrow 26.0.0 and scikit-learn 1.9.1. `python -m pip check` found no broken requirements; the preparation CLI help and changed documentation links also passed checks. Existing pandas deprecation warnings originate in the unchanged 4.2 Isolation Forest code. Git ignore checks confirmed new data-package source/reports are trackable while local Parquets/raw data remain ignored.
+
+**Clean setup:** created a separate temporary virtual environment and installed `requirements.txt` from scratch. The data suite completed with **36 passed**, including the adapter integration test, and `pip check` passed. Resolved versions: Python 3.14.5, NumPy 2.5.4, pandas 3.1.1, PyArrow 26.0.1, scikit-learn 1.9.1, SciPy 1.18.1, psutil 7.2.2 and pytest 9.2.0. This checks one fresh installation; it does not claim every allowed package combination or operating system was tested.
+
+**Pending:** repeat full CERT preparation/readback when the project owner supplies the local dataset path, then obtain independent teammate review. The counts and full-data checks in sections 2–8 and `verification/issue41_verification.json` describe the earlier delivery; they have not been rerun for this repair. No real held-out detection evaluation or new baseline experiment is performed here.

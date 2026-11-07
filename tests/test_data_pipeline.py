@@ -11,7 +11,7 @@ from src.data.features import TrainOnlyPreprocessor, compute_causal_features, co
 from src.data.loaders import load_annotations, load_development, load_events
 from src.data.pipeline import (WARMUP_END, assign_splits, build_pipeline,
     prepare_variants, read_annotations, read_sources, sha256, verify_prepared)
-from src.data.schema import CANONICAL_DTYPES, ELAPSED, MASKS
+from src.data.schema import CANONICAL_DTYPES, ELAPSED, MASKS, validate_events
 
 
 def write_csv(path, rows):
@@ -79,9 +79,10 @@ def test_bad_raw_inputs_fail_without_silent_cleaning(source_root, mutation):
         read_sources(source_root)
 
 
-def test_strict_group_features_against_independent_oracle(source_root):
+@pytest.mark.parametrize('window', [3600, 86400])
+def test_strict_group_features_against_independent_oracle(source_root, window):
     raw, _, _ = read_sources(source_root)
-    f = compute_causal_features(raw, windows=(86400,))
+    f = compute_causal_features(raw, windows=(window,))
     for i in [0, 1, 2, 3, 20, 51, 200, len(f)-1]:
         row = raw.iloc[i]
         prior = raw[raw.timestamp < row.timestamp]
@@ -96,8 +97,8 @@ def test_strict_group_features_against_independent_oracle(source_root):
                 assert f.iloc[i][ELAPSED[scope]] == (row.timestamp - p.timestamp.max()).total_seconds()
             else: assert pd.isna(f.iloc[i][ELAPSED[scope]])
             # Includes the exact t-W boundary; excludes all events at t.
-            expected = int((p.timestamp >= row.timestamp-pd.Timedelta(days=1)).sum())
-            assert f.iloc[i][count_columns((86400,))[scope]] == expected
+            expected = int((p.timestamp >= row.timestamp-pd.Timedelta(seconds=window)).sum())
+            assert f.iloc[i][count_columns((window,))[scope]] == expected
     assert not f.iloc[1].has_prior_user_session  # Session at same timestamp is invisible.
 
 
@@ -231,3 +232,83 @@ def test_canonical_tiebreak_uses_action_then_raw_id(source_root):
         (0, 0, 'AAA'), (0, 0, 'ID0000'), (0, 0, 'ZZZ'),
         (0, 1, '000'), (1, 2, 'ID0000')]
     np.testing.assert_array_equal(raw.event_idx, np.arange(len(raw)))
+
+
+@pytest.mark.parametrize('kind', ['events', 'annotations'])
+@pytest.mark.parametrize('wrong', ['train', 'test', 'pilot', 'escape'])
+def test_loaders_reject_wrong_manifest_paths_before_opening(source_root, tmp_path, monkeypatch, kind, wrong):
+    root = tmp_path / 'prepared'
+    manifest = build_pipeline(source_root, root, verify_expected_counts=False)
+    rel = ('../outside.parquet' if wrong == 'escape' else
+           manifest['datasets']['pilot' if wrong == 'pilot' else 'full']['partitions'][
+               'val' if wrong == 'pilot' else wrong][kind + '_file'])
+    manifest['datasets']['full']['partitions']['val'][kind + '_file'] = rel
+    (root / 'manifests/split_manifest_v1.json').write_text(json.dumps(manifest))
+    def unexpected_read(*args, **kwargs):
+        pytest.fail('Wrong partition must be rejected before opening its Parquet')
+    monkeypatch.setattr(pd, 'read_parquet', unexpected_read)
+    loader = load_events if kind == 'events' else load_annotations
+    with pytest.raises(ValueError, match='requested dataset/split'):
+        loader(root, 'val')
+
+
+@pytest.mark.parametrize('fault', ['membership', 'split', 'counts_missing', 'counts_negative',
+                                  'counts_fractional', 'label', 'scenario', 'annotation_order'])
+def test_loaders_reject_invalid_content_even_with_matching_checksum(source_root, tmp_path, fault):
+    root = tmp_path / 'prepared'
+    manifest = build_pipeline(source_root, root, verify_expected_counts=False)
+    kind = 'annotations' if fault in ('label', 'scenario', 'annotation_order') else 'events'
+    # Full validation contains the fixture's positive observation.
+    part = manifest['datasets']['full']['partitions']['val']
+    rel = part[kind + '_file']
+    path = root / rel
+    frame = pd.read_parquet(path)
+    col = 'count_user_session_3600s'
+    if fault == 'membership': frame.loc[0, 'event_idx'] = -1
+    elif fault == 'split': frame['split'] = pd.Series('train', index=frame.index, dtype='string')
+    elif fault == 'counts_missing': frame = frame.drop(columns=col)
+    elif fault == 'counts_negative': frame.loc[0, col] = -1
+    elif fault == 'counts_fractional': frame[col] = frame[col].astype(float) + 0.5
+    elif fault == 'label': frame.loc[0, 'label'] = 2
+    elif fault == 'scenario':
+        positive = frame.index[frame.label == 1][0]
+        frame.at[positive, 'scenario_ids'] = ['wrong-scenario']
+    else: frame = frame.iloc[::-1]
+    frame.to_parquet(path, index=False)
+    manifest['artifacts'][rel]['sha256'] = sha256(path)
+    (root / 'manifests/split_manifest_v1.json').write_text(json.dumps(manifest))
+    loader = load_events if kind == 'events' else load_annotations
+    with pytest.raises(ValueError): loader(root, 'val')
+
+
+def test_declared_custom_windows_roundtrip(source_root, tmp_path):
+    root = tmp_path / 'custom'
+    manifest = build_pipeline(source_root, root, verify_expected_counts=False, windows=(7200,))
+    assert manifest['datasets']['full']['rolling_windows_seconds'] == [7200]
+    frame = load_events(root, 'val')
+    validate_events(frame, windows=(7200,))
+    assert 'count_user_session_7200s' in frame
+
+
+def test_exact_full_and_pilot_split_boundaries():
+    times = [pd.Timestamp('2010-01-02')] * 2
+    for day, size in enumerate([5, 5, 5, 3, 2], start=9):
+        times.extend([pd.Timestamp(2010, 1, day)] * size)
+    events = pd.DataFrame({'timestamp': times})
+    full = assign_splits(events)
+    assert full.split.value_counts().to_dict() == {'train': 15, 'val': 3, 'test': 2, 'warmup': 2}
+    pilot = assign_splits(events, pilot=True)
+    assert pilot.split.value_counts().to_dict() == {'train': 15, 'val': 5, 'warmup': 2}
+
+
+@pytest.mark.parametrize('window', [3600, 86400])
+def test_count_window_includes_left_edge_but_not_current_group(window):
+    base = pd.Timestamp('2010-01-02')
+    offsets = [0, 1, window + 1, window + 1, window + 2]
+    events = pd.DataFrame({'timestamp': [base + pd.Timedelta(seconds=s) for s in offsets],
+                           'src_id': [0]*5, 'dst_id': [0]*5, 'relation_id': [0]*5})
+    frame = compute_causal_features(events, windows=(window,))
+    for scope in ('user', 'computer', 'pair'):
+        assert frame[f'count_{scope}_session_{window}s'].tolist() == [0, 1, 1, 1, 2]
+        assert frame[f'count_{scope}_device_{window}s'].tolist() == [0]*5
+        assert frame.loc[2, f'elapsed_{scope}_session_seconds'] == window

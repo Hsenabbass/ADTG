@@ -15,9 +15,9 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 from .features import DEFAULT_WINDOWS, TrainOnlyPreprocessor, compute_causal_features
-from .schema import CANONICAL_DTYPES, SORT_KEY, validate_events
+from .schema import CANONICAL_DTYPES, SORT_KEY, validate_events, validate_annotations
 
-PROTOCOL_VERSION = '03.1-2026-10-29_03.2-2026-10-30_03.3-2026-10-30_issue4.1-v1'
+PROTOCOL_VERSION = '03-Main-2026-11-04'
 WARMUP_START = pd.Timestamp('2010-01-02')
 WARMUP_END = pd.Timestamp('2010-01-09')
 SOURCE_FORMAT = '%m/%d/%Y %H:%M:%S'
@@ -228,7 +228,7 @@ def prepare_variants(raw, windows=DEFAULT_WINDOWS):
         for col, dtype in CANONICAL_DTYPES.items():
             frame[col] = frame[col].astype(dtype)
         frame = frame[list(CANONICAL_DTYPES) + [c for c in frame if c not in CANONICAL_DTYPES]]
-        validate_events(frame)
+        validate_events(frame, windows=windows)
         variants[name] = (frame, pre.record)
     return variants, pilot_end
 
@@ -300,7 +300,9 @@ def build_pipeline(input_root, output_root, *, verify_expected_counts=True, wind
             mapping.to_parquet(path, index=False)
         annotation_index = annotations.set_index('event_idx', drop=False)
         for name, (events, preprocessing) in variants.items():
-            entry = {'partitions': {}, 'membership_total': len(events), 'preprocessing': f'preprocessing/{name}_train.json'}
+            entry = {'partitions': {}, 'membership_total': len(events),
+                     'rolling_windows_seconds': list(windows),
+                     'preprocessing': f'preprocessing/{name}_train.json'}
             write_json(stage / entry['preprocessing'], preprocessing)
             for split, subset in events.groupby('split', sort=False, observed=True):
                 ann = annotation_index.loc[subset.event_idx.to_numpy()].reset_index(drop=True)
@@ -339,6 +341,40 @@ def build_pipeline(input_root, output_root, *, verify_expected_counts=True, wind
     return manifest
 
 
+def read_partition(root, manifest, dataset, split, kind):
+    """Read one canonical artifact and check its declared partition, not just its bytes."""
+    root = Path(root).resolve()
+    entry = manifest['datasets'][dataset]
+    if split not in entry['partitions']:
+        raise ValueError(f'No {split} partition for {dataset}')
+    part = entry['partitions'][split]
+    rel = part[f'{kind}_file']
+    location = 'holdout' if split == 'test' else 'development'
+    expected = f'{location}/{dataset}/{kind}/{split}.parquet'
+    if rel != expected:
+        raise ValueError('Artifact path does not match requested dataset/split')
+    path = (root / rel).resolve()
+    if not path.is_relative_to(root):
+        raise ValueError('Artifact path escapes preparation directory')
+    if sha256(path) != manifest['artifacts'][rel]['sha256']:
+        raise ValueError('Artifact checksum mismatch')
+    frame = pd.read_parquet(path)
+    if kind == 'events':
+        validate_events(frame, windows=entry.get('rolling_windows_seconds', DEFAULT_WINDOWS))
+        if not (frame.split == split).all():
+            raise ValueError('Incorrect split column')
+        if (str(frame.timestamp.min()) != part['start_inclusive']
+                or str(frame.timestamp.max()) != part['last_timestamp_inclusive']):
+            raise ValueError('Partition timestamp mismatch')
+    else:
+        validate_annotations(frame, manifest['annotation_audit']['incident_to_scenario'])
+        if int(frame.label.sum()) != part['positives']:
+            raise ValueError('Label count mismatch')
+    if len(frame) != part['events'] or membership_sha256(frame.event_idx) != part['membership_sha256']:
+        raise ValueError('Partition membership mismatch')
+    return frame
+
+
 def verify_prepared(output_root, *, include_test=False):
     root = Path(output_root)
     manifest = json.loads((root / 'manifests/split_manifest_v1.json').read_text())
@@ -347,6 +383,8 @@ def verify_prepared(output_root, *, include_test=False):
         if not include_test and rel.startswith('holdout/'):
             continue
         p = root / rel
+        if not p.resolve().is_relative_to(root.resolve()):
+            raise ValueError('Artifact path escapes preparation directory')
         if not p.is_file() or sha256(p) != info['sha256']:
             raise ValueError(f'Artifact checksum mismatch: {rel}')
     for dataset, entry in manifest['datasets'].items():
@@ -355,24 +393,13 @@ def verify_prepared(output_root, *, include_test=False):
             if split not in entry['partitions'] or (split == 'test' and not include_test):
                 continue
             part = entry['partitions'][split]
-            events = pd.read_parquet(root / part['events_file'])
-            ann = pd.read_parquet(root / part['annotations_file'])
-            validate_events(events)
+            events = read_partition(root, manifest, dataset, split, 'events')
+            ann = read_partition(root, manifest, dataset, split, 'annotations')
             if not np.array_equal(events.event_idx, ann.event_idx):
                 raise ValueError('Annotation alignment mismatch')
-            if not ann.label.isin([0, 1]).all():
-                raise ValueError('Invalid annotation label')
-            if len(events) != part['events'] or membership_sha256(events.event_idx) != part['membership_sha256']:
-                raise ValueError('Partition membership mismatch')
-            if not (events.split == split).all():
-                raise ValueError('Incorrect split column')
             if prev_last is not None and prev_last >= events.timestamp.iloc[0]:
                 raise ValueError('Timestamp group split or backwards partition')
             prev_last = events.timestamp.iloc[-1]
-            if int(ann.label.sum()) != part['positives']:
-                raise ValueError('Label count mismatch')
-            if any(bool(label) != bool(len(incs)) for label, incs in zip(ann.label, ann.incident_ids)):
-                raise ValueError('Incident membership/label disagreement')
             all_ids.append(events.event_idx.to_numpy())
             checked += len(events)
         ids = np.concatenate(all_ids)

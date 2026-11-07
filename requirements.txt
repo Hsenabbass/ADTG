@@ -1,14 +1,11 @@
 # Core Numerical & Data Processing
-numpy>=1.24.0
-pandas>=2.0.0
+-r requirements-issue41.txt
 scipy>=1.10.0
-pyarrow>=12.0.0
 
 # Machine Learning & Baselines (Isolation Forest, Encoders, Preprocessing)
-scikit-learn>=1.3.0
+scikit-learn>=1.3,<2
 
 # Benchmarking & Resource Monitoring (RAM Tracking)
-psutil>=5.9.0
+psutil>=5.9,<8
 
 # Testing & Verification
-pytest>=7.4.0
