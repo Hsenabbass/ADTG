@@ -1,7 +1,9 @@
 # Milestone 4 — Shared pipeline and baselines
 
-**Updated:** 7 November 2026  
-**Status:** Implementation and development runs verified. Independent reproduction and reviews remain pending.  
+**Updated:** 7 November 2026
+
+**Status:** Implementation and development runs verified. Independent reproduction and reviews remain pending.
+
 **Purpose:** Main team review document. The [plan](../../Plan/Milestones/04-Pipeline-and-Baselines.md) tracks tasks; the issue reports below hold technical details.
 
 ## 1. Goal and transition from M3
