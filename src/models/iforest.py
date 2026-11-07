@@ -250,14 +250,13 @@ class CausalHistoryFeatureTracker:
         if n == 0:
             return
 
-        ts_ns = int(
-            timestamp_group["timestamp"].to_numpy(dtype="datetime64[ns]").view(np.int64)[0]
-        )
+        timestamps = timestamp_group["timestamp"].to_numpy(dtype="datetime64[ns]").view(np.int64)
         u_arr = timestamp_group["src_id"].to_numpy(dtype=np.int64)
         v_arr = timestamp_group["dst_id"].to_numpy(dtype=np.int64)
         rel_arr = timestamp_group["relation_id"].to_numpy(dtype=np.int64)
 
         for i in range(n):
+            ts_ns = int(timestamps[i])
             u = int(u_arr[i])
             v = int(v_arr[i])
             rel = int(rel_arr[i])
@@ -399,6 +398,26 @@ class IsolationForestDetector(StreamAnomalyDetector):
         self._reset_replay_guard()
         self._tracker.reset()
 
+    def update_state(self, events):
+        # Replay has no scoring queries: commit the chronological arrays directly.
+        validate_observed_event_dataframe(events)
+        self._check_replay_boundary(events)
+        self._tracker.update_group(events)
+        if len(events): self._last_committed_timestamp = events.timestamp.iloc[-1]
+
+    def score_and_update(self, batch):
+        # Build each timestamp group's features causally; the frozen forest can
+        # then score the resulting feature rows together without changing history.
+        if not self._is_fitted:
+            raise RuntimeError('IsolationForestDetector must be fitted before scoring')
+        validate_observed_event_dataframe(batch)
+        self._check_replay_boundary(batch)
+        if not len(batch): return np.empty(0, dtype=float)
+        blocks = self._collect_causal_raw_blocks(batch, use_precomputed_elapsed=False)
+        result = -self._clf.score_samples(self._transform_blocks(*blocks))
+        self._last_committed_timestamp = batch.timestamp.iloc[-1]
+        return result
+
     @staticmethod
     def _extract_calendar_features(timestamps: pd.Series) -> np.ndarray:
         """Extract 5 cyclical and weekend calendar features from ``timestamp`` Series."""
@@ -440,6 +459,7 @@ class IsolationForestDetector(StreamAnomalyDetector):
     def _collect_causal_raw_blocks(
         self,
         df: pd.DataFrame,
+        *, use_precomputed_elapsed=None,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Iterate timestamp groups in ``df``, extracting raw feature blocks and updating tracker."""
         n = len(df)
@@ -459,12 +479,25 @@ class IsolationForestDetector(StreamAnomalyDetector):
         masks_all = np.empty((n, 6), dtype=bool)
         counts_all = np.empty((n, 6 * num_w), dtype=np.float64)
 
+        count_cols = [f'count_{scope}_{int(w)}s' for w in self.rolling_windows_seconds
+                      for scope in ('user_session', 'user_device', 'computer_session',
+                                    'computer_device', 'pair_session', 'pair_device')]
+        # Cached TRAIN features are allowed, but scoring still constructs counts
+        # from live history so inference timings include that causal work.
+        if (getattr(self, "_collecting_fit_features", False) and self.use_precomputed_elapsed and df.split.eq('train').all()
+                and all(c in df for c in (*ELAPSED_TIME_COLUMNS, *AVAILABILITY_MASK_COLUMNS, *count_cols))):
+            self._tracker.update_group(df)
+            return (cat_all, cal_all, df[list(ELAPSED_TIME_COLUMNS)].to_numpy(dtype=float),
+                    df[list(AVAILABILITY_MASK_COLUMNS)].to_numpy(dtype=bool),
+                    df[count_cols].to_numpy(dtype=float))
+
         offset = 0
         for group in iter_consecutive_timestamp_groups(df, validate=False):
             g_len = len(group)
             el_g, mk_g, cnt_g = self._tracker.extract_group_history_features(
                 group,
-                use_precomputed_elapsed=self.use_precomputed_elapsed,
+                use_precomputed_elapsed=(self.use_precomputed_elapsed if use_precomputed_elapsed is None
+                                         else use_precomputed_elapsed),
             )
             elapsed_all[offset : offset + g_len] = el_g
             masks_all[offset : offset + g_len] = mk_g
@@ -553,13 +586,14 @@ class IsolationForestDetector(StreamAnomalyDetector):
 
         # 1. Replay warmup through the causal tracker without collecting training targets
         if warmup is not None and len(warmup) > 0:
-            for group in iter_consecutive_timestamp_groups(warmup, validate=False):
-                self._tracker.update_group(group)
+            self.update_state(warmup)
 
         # 2. Collect causal raw feature blocks over train targets while advancing tracker
-        cat_mat, cal_mat, elapsed_sec, masks, rolling_counts = (
-            self._collect_causal_raw_blocks(train)
-        )
+        self._collecting_fit_features = True
+        try:
+            cat_mat, cal_mat, elapsed_sec, masks, rolling_counts = self._collect_causal_raw_blocks(train)
+        finally:
+            self._collecting_fit_features = False
 
         # 3. Fit categorical encoders strictly on train
         self._known_categories.clear()

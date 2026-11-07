@@ -1,7 +1,7 @@
 """Explicit split access. Development loads only model-facing warmup/train/val."""
 import json
 from pathlib import Path
-from .pipeline import read_partition
+from .pipeline import read_partition, sha256
 
 
 def _read(root, dataset, split, kind, *, allow_test=False):
@@ -10,8 +10,11 @@ def _read(root, dataset, split, kind, *, allow_test=False):
         raise ValueError('Unknown dataset or split')
     if split == 'test' and not allow_test:
         raise PermissionError('Test access requires explicit allow_test=True after choices are frozen')
-    manifest = json.loads((root / 'manifests/split_manifest_v1.json').read_text())
-    return read_partition(root, manifest, dataset, split, kind)
+    manifest_path = root / 'manifests/split_manifest_v1.json'
+    manifest = json.loads(manifest_path.read_text())
+    frame = read_partition(root, manifest, dataset, split, kind)
+    frame.attrs['preparation'] = {'sha256': sha256(manifest_path), 'dataset': dataset}
+    return frame
 
 
 def load_development(root, *, dataset='full'):

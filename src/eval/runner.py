@@ -53,7 +53,45 @@ from src.models.base import (
     format_predictions_table,
     iter_timestamp_group_batches,
     save_predictions_parquet,
+    validate_observed_event_dataframe,
 )
+
+
+def validate_replay(train, warmup, target, extra, split, manifest=None):
+    """Check the whole sequence before fitting, rather than trusting sorted parts."""
+    if split not in ('val', 'test'):
+        raise ValueError('Evaluation target must be val or test')
+    if warmup is None or len(extra) != (1 if split == 'test' else 0):
+        raise ValueError('Replay requires warmup/train and, for test, validation')
+    names = ['warmup', 'train'] + (['val'] if split == 'test' else []) + [split]
+    frames = [warmup, train, *extra, target]
+    identity = frames[0].attrs.get('preparation')
+    for name, frame in zip(names, frames):
+        validate_observed_event_dataframe(frame, require_full_schema=True)
+        if not len(frame) or not frame.split.eq(name).all():
+            raise ValueError(f'Incorrect or empty {name} partition')
+        ids = frame.event_idx.to_numpy(dtype=np.int64)
+        if not np.all(np.diff(ids) == 1):
+            raise ValueError('Incomplete partition membership')
+        tag = frame.attrs.get('preparation')
+        if tag != identity:
+            raise ValueError('Mixed preparation or full/pilot namespaces')
+        if manifest is not None:
+            from src.data.pipeline import membership_sha256
+            if tag != {k: manifest[k] for k in ('sha256', 'dataset')}:
+                raise ValueError('Missing/mismatched preparation identity')
+            part = manifest['partitions'][name]
+            if len(frame) != part['events'] or membership_sha256(ids) != part['membership_sha256']:
+                raise ValueError('Membership does not match actual manifest')
+            if str(frame.timestamp.min()) != part['start_inclusive'] or str(frame.timestamp.max()) != part['last_timestamp_inclusive']:
+                raise ValueError('Timestamp bounds do not match manifest')
+    if frames[0].event_idx.iloc[0] != 0:
+        raise ValueError('Missing initial history')
+    for previous, current in zip(frames, frames[1:]):
+        if previous.timestamp.iloc[-1] >= current.timestamp.iloc[0]:
+            raise ValueError('Overlapping/future replay or split timestamp group')
+        if current.event_idx.iloc[0] != previous.event_idx.iloc[-1] + 1:
+            raise ValueError('Missing/overlapping replay events')
 
 try:
     import psutil as _psutil
@@ -1016,6 +1054,7 @@ def run_detector_evaluation(
     protocol_version: str = "03.3",
     data_version: str = "cert_r5.2",
     checkpoint_id: str | None = None,
+    split_manifest: Mapping[str, Any] | None = None,
     budgets: Sequence[int] = DEFAULT_TRIAGE_BUDGETS,
     primary_k: int = PRIMARY_TRIAGE_BUDGET,
 ) -> tuple[pd.DataFrame, dict[str, Any], ResourceTracker]:
@@ -1024,47 +1063,53 @@ def run_detector_evaluation(
     Strictly separates timing of training, prefix replay, causal target inference,
     and disk I/O + metric evaluation via ``ResourceTracker``.
     """
+    validate_replay(train_df, warmup_df, target_df, additional_prefix_dfs, split, split_manifest)
+    require_exact_ids(annotations_df, target_df.event_idx, context='Target annotations')
+    if split == 'test' and (fit_detector or not checkpoint_id):
+        raise ValueError('Test requires a restored checkpoint and fit_detector=False')
+    if split_manifest is not None and annotations_df.attrs.get('preparation') != {k: split_manifest[k] for k in ('sha256', 'dataset')}:
+        raise ValueError('Annotations use a different preparation')
+    config = {**(detector.get_config() if hasattr(detector, 'get_config') else {}), **dict(config or {})}
+    config['manifest_verified'] = split_manifest is not None
     tracker = ResourceTracker(
         train_applicable=train_applicable,
         batch_size=batch_size,
         precision_mode="float64",
     )
 
-    # 1. Fit on train (with warmup context only)
-    if fit_detector:
-        with tracker.measure_training(num_epochs=1, applicable=train_applicable):
-            detector.fit(train_df, warmup=warmup_df)
+    scores = np.full(len(target_df), np.nan)
+    reasons = [None] * len(target_df)
+    failure = None
+    offset = 0
+    try:
+        if fit_detector:
+            with tracker.measure_training(num_epochs=1, applicable=train_applicable):
+                detector.fit(train_df, warmup=warmup_df)
+        with tracker.measure_prefix_replay():
+            detector.reset_state()
+            for frame in (warmup_df, train_df, *additional_prefix_dfs):
+                detector.update_state(frame)
+        with tracker.measure_target_inference(num_events=len(target_df), also_record_as_validation=(split == 'val')):
+            for batch in iter_timestamp_group_batches(target_df, batch_size=batch_size):
+                chunk = np.asarray(detector.score_and_update(batch), dtype=float)
+                if chunk.shape != (len(batch),):
+                    raise ValueError('Detector returned the wrong score shape')
+                scores[offset:offset+len(batch)] = chunk
+                offset += len(batch)
+    except Exception as exc:
+        failure = f'{type(exc).__name__}: {exc}'
+        for i in range(offset, len(scores)):
+            reasons[i] = failure if i == offset else 'not_scored_after_failure: ' + failure
+    for i, value in enumerate(scores):
+        if not np.isfinite(value) and reasons[i] is None:
+            reasons[i] = 'nonfinite_score'
 
-    # 2. Reset dynamic state and replay prefix history without parameter optimization
-    with tracker.measure_prefix_replay():
-        detector.reset_state()
-        if warmup_df is not None and len(warmup_df) > 0:
-            detector.update_state(warmup_df)
-        if len(train_df) > 0:
-            detector.update_state(train_df)
-        for extra_df in additional_prefix_dfs:
-            if len(extra_df) > 0:
-                detector.update_state(extra_df)
-
-    # 3. Causal target inference in timestamp-group batches (strictly excluding I/O and eval)
-    batches = iter_timestamp_group_batches(target_df, batch_size=batch_size)
-    score_chunks: list[np.ndarray] = []
-    with tracker.measure_target_inference(
-        num_events=len(target_df),
-        also_record_as_validation=(split == "val"),
-    ):
-        for batch in batches:
-            score_chunks.append(detector.score_and_update(batch))
-
-    scores = (
-        np.concatenate(score_chunks)
-        if score_chunks
-        else np.empty(0, dtype=np.float64)
-    )
+    if hasattr(detector, 'get_config'):
+        config.update(detector.get_config())
 
     # 4. Format predictions, evaluate metrics, and optionally write Parquet & JSON artifacts
     with tracker.measure_io_or_eval():
-        pred_df = format_predictions_table(target_df, scores)
+        pred_df = format_predictions_table(target_df, scores, error_reason=reasons)
         out_json_path: Path | None = None
         if output_dir is not None:
             out_dir = Path(output_dir)
@@ -1088,14 +1133,17 @@ def run_detector_evaluation(
             protocol_version=protocol_version,
             data_version=data_version,
             checkpoint_id=checkpoint_id,
+            split_manifest=split_manifest,
             config=config,
             resources=tracker,
             budgets=budgets,
             primary_k=primary_k,
-            strict=True,
+            strict=False,
             output_json_path=out_json_path,
         )
 
+    if failure is not None:
+        eval_dict["run_status"]["failure"] = failure
     eval_dict["resources"] = tracker.to_dict()
     if out_json_path is not None:
         save_evaluation_json(eval_dict, out_json_path)
