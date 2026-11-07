@@ -38,5 +38,5 @@ Additional established learned baselines are optional. Record candidates during 
 
 - Next action: choose the smallest mechanism worth testing.
 - Output/evidence links: —
-- M4 handoff: reuse its checked pipeline, interfaces and evaluator; neural models, matched controls and taxonomy probes belong here. Existing optional score-component summary code is referenced in [M4's scope record](04-Pipeline-and-Baselines.md#scope-kept-for-later-milestones) for later review, not adopted as a requirement or validated explanation.
+- M4 handoff: reuse its checked pipeline, interfaces and evaluator; neural models, matched controls and taxonomy probes belong here. Retired optional score-component summary code is referenced in [M4's scope record](04-Pipeline-and-Baselines.md#scope-kept-for-later-milestones) for later review, not adopted as a requirement or validated explanation.
 - Decisions / open issues: mechanism and implementation remain provisional.

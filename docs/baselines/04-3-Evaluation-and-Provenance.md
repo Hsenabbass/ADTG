@@ -1,10 +1,10 @@
 # 04.3 — Triage Evaluation Engine, Moving-Block Bootstrap, and Provenance Logger
 
-**Status:** Implemented & Verified on Synthetic Fixture | **Updated:** 1 November 2026 | **Milestone:** [04 — Shared pipeline and baselines](../../Plan/Milestones/04-Pipeline-and-Baselines.md)
+**Status:** Repaired and verified; teammate review pending | **Updated:** 7 November 2026 | **Milestone:** [04 — Shared pipeline and baselines](../../Plan/Milestones/04-Pipeline-and-Baselines.md)
 
-**Review note (7 November 2026):** This report preserves the original implementation and verification. Its expected random-tie primary calculations describe existing behavior, not the agreed policy. [M3](../protocol/03-Main.md) requires deterministic daily/incident selection as primary and expected-tie yield as a supporting check. [M4's 4.3 checklist](../../Plan/Milestones/04-Pipeline-and-Baselines.md#43--measures-and-resource-records) owns this alignment, complete-input checks for evaluation/bootstrap, and corrected timing/memory records. Actual manifest propagation, failed-run persistence and complete runs belong to 4.4.
+**Current contract (7 November 2026):** Primary daily/event/incident results and their bootstrap use deterministic `(-score, event_idx)` selections. Expected random-tie yield is a supporting check under `expected_random_ties`. AP/AUROC keep shared-threshold ties. Both evaluation and bootstrap check complete membership and prediction status/reasons; annotations must cover exactly the requested target partition. Score-component summaries have been removed. See the repair record at the end for resource definitions, verification and remaining 4.4 work.
 
-Bootstrap and seed-summary tools remain M4 measurement infrastructure; final research comparisons using them belong to M6. Optional score-component summaries are excluded from M4 requirements and scheduled for removal from its active evaluation path in 4.3. They are not validated explanations or a requirement for separate model heads. This update changes documentation only; the implementation faults remain pending.
+The equations for hypergeometric expectation below document supporting sensitivity calculations. They do not define current primary metrics. The original delivery evidence is historical; new checks are recorded separately.
 
 **Goal:** Implement and mathematically verify the standalone evaluation pipeline (`src/eval/`), tie-aware daily SOC triage metrics, paired moving-block temporal bootstrap, and computational provenance logger specified in [03-2 Evaluation and Comparisons](../protocol/03-2-Evaluation-and-Comparisons.md) and [03-3 Interface Spec](../protocol/03-3-Interface-Spec.md).
 
@@ -14,7 +14,7 @@ Bootstrap and seed-summary tools remain M4 measurement infrastructure; final res
 
 | Module | Responsibility | Key Classes / Functions |
 | :--- | :--- | :--- |
-| [`src/eval/metrics.py`](../../src/eval/metrics.py) | Threshold-free ranking metrics (pooled & per-relation AP and AUROC), tie-aware daily SOC triage metrics ($K \in \{20, 50, 100\}$) with analytical hypergeometric expectation, deterministic `event_idx` top-$K$ comparisons, scenario/incident Recall@$K$, peaceful-day false-alarm tracking, and decomposed score diagnostics. | `compute_ranking_metrics`, `compute_daily_triage_metrics`, `compute_daily_triage_metrics_for_k`, `derive_calendar_days`, `extract_entity_memberships`, `summarize_decomposed_scores` |
+| [`src/eval/metrics.py`](../../src/eval/metrics.py) | Threshold-free ranking metrics (pooled & per-relation AP and AUROC), tie-aware daily SOC triage metrics ($K \in \{20, 50, 100\}$) with analytical hypergeometric expectation, deterministic `event_idx` top-$K$ comparisons, scenario/incident Recall@$K$, peaceful-day false-alarm tracking. | `compute_ranking_metrics`, `compute_daily_triage_metrics`, `compute_daily_triage_metrics_for_k`, `derive_calendar_days`, `extract_entity_memberships` |
 | [`src/eval/bootstrap.py`](../../src/eval/bootstrap.py) | Paired moving-block temporal bootstrap (2,000 replicates, 7-day primary block length, 1-day and 14-day sensitivity checks) and multi-seed summary aggregator (`ddof=1`). | `run_paired_block_bootstrap`, `run_bootstrap_with_sensitivity`, `summarize_multi_seed_runs` |
 | [`src/eval/runner.py`](../../src/eval/runner.py) | Wall-clock timing and peak memory tracker (`ResourceTracker`), 1-to-1 `event_idx` & finite-score validator, history-coverage calculator, and strict RFC 8259 JSON artifact writer. | `ResourceTracker`, `evaluate_predictions`, `run_detector_evaluation`, `compute_history_coverage`, `save_evaluation_json`, `build_evaluation_filename` |
 | [`src/eval/__init__.py`](../../src/eval/__init__.py) | Public package exports for `src/eval/`. | All public evaluation functions, constants, and `ResourceTracker` |
@@ -48,7 +48,7 @@ Per [03-3](../protocol/03-3-Interface-Spec.md) §4 (*"Use JSON null with an expl
 
 ---
 
-## 3. Tie-Aware Daily SOC Triage Metrics (`src/eval/metrics.py`)
+## 3. Daily Review Metrics and Supporting Random-Tie Calculations (`src/eval/metrics.py`)
 
 Events are grouped by source-calendar UTC day (`YYYY-MM-DD` derived via `derive_calendar_days`, supporting both `datetime64[ns]` and `int64` UNIX epoch seconds). Triage metrics are evaluated at budgets $K \in \{20, 50, 100\}$, with $K = 50$ designated as the primary headline budget ([03-2](../protocol/03-2-Evaluation-and-Comparisons.md) §6).
 
@@ -69,7 +69,7 @@ Let $\tau_d = s_{(k_d)}$ denote the $k_d$-th highest score on day $d$. Partition
 Under uniform random tie-breaking without replacement (hypergeometric expectation), the expected number of true positives and false alarms on day $d$ are:
 $$\mathbb{E}[\text{TP}_d(K)] = p_{>, d} + r_d \cdot \frac{p_{=, d}}{n_{=, d}}, \qquad \mathbb{E}[\text{FP}_d(K)] = k_d - \mathbb{E}[\text{TP}_d(K)]$$
 
-When $n_{=, d} == r_d$ (no tie split across the boundary), $\mathbb{E}[\text{TP}_d(K)] = p_{>, d} + p_{=, d}$ reduces identically to standard top-$K$ selection. Alongside the primary analytical expectation, `compute_daily_triage_metrics` also computes and logs the deterministic `(-score, +event_idx)` top-$k_d$ metrics under `"deterministic"` for side-by-side auditability.
+When $n_{=, d} == r_d$ (no tie split across the boundary), $\mathbb{E}[\text{TP}_d(K)] = p_{>, d} + p_{=, d}$ reduces identically to standard top-$K$ selection. Alongside the supporting analytical expectation, `compute_daily_triage_metrics` also computes and logs the deterministic `(-score, +event_idx)` top-$k_d$ metrics under `"deterministic"` for side-by-side auditability.
 
 ### 3.3 Daily Precision@$K$, Event Recall@$K$, and Peaceful-Day False Alarms
 Let $D_{\text{eval}} = \{d : N_d \ge 1\}$ be all non-empty evaluated days, $D^+ = \{d : P_d \ge 1\}$ be positive days, and $D^0 = \{d : N_d \ge 1 \;\wedge\; P_d == 0\}$ be peaceful days:
@@ -133,5 +133,20 @@ Given ordered source-calendar days $d_0, d_1, \dots, d_{D-1}$ and block length $
 
 ### 5.2 Evaluation JSON Schema (`evaluation_<model>_<split>_seed<S>.json`)
 `evaluate_predictions` and `save_evaluation_json` enforce 1-to-1 `event_idx` matching, finite-score validation, and strict RFC 8259 JSON serialization (`allow_nan=False`), writing all required [03-3](../protocol/03-3-Interface-Spec.md) §4 top-level fields:
-`model`, `split`, `seed`, `protocol_version`, `code_commit`, `data_version`, `split_manifest`, `checkpoint_id`, `config`, `run_status`, `counts`, `metrics`, `evaluation_settings`, `history_coverage`, `resources`, and optional `decomposed_scores`.
+`model`, `split`, `seed`, `protocol_version`, `code_commit`, `data_version`, `split_manifest`, `checkpoint_id`, `config`, `run_status`, `counts`, `metrics`, `evaluation_settings`, `history_coverage`, `resources`.
 
+
+
+## Repair and verification — 7 November 2026
+
+- Primary aliases, per-day records, incident/scenario coverage and shared-budget relation metrics now describe one deterministic selected set. Expected yields and detection probabilities remain labelled supporting checks; no extra per-relation review budget is allocated. The existing `deterministic` aliases remain for compatibility.
+- `src/eval/validation.py` shares exact identity and successful-score checks between the evaluator and bootstrap. Missing/extra/duplicate keys, noninteger identities, nonfinite scores, absent status/reason columns, error statuses and nonnull success reasons are rejected. Invalid prediction runs retain the evaluator's failed/null-metric result when `strict=False`; malformed annotation/target populations fail before metrics. Pass annotations for the target split only, not the whole collection.
+- Bootstrap daily statistics use deterministic selections. Reordered mappings of the same seed keys align correctly. Existing rules for paired blocks, repeated day occurrences, undefined replicates, three-seed differences and tied-threshold AP/AUROC remain unchanged. Incident coverage stays descriptive. Missing incident IDs no longer fall back to scenario templates, or vice versa.
+- RAM is sampled during timed stages every 10 ms with boundary samples. The result is a sampled process-RSS peak, not an exact high-water guarantee; shorter spikes can be missed. Unavailable RSS is null with a reason, never Python allocations mislabeled as process RAM. Scoring peaks exclude replay samples. CUDA peaks are reset per stage and current allocation initializes a new tracker, preventing inherited earlier-run peaks. CUDA behavior is checked with a controlled fake device; no real GPU benchmark is claimed.
+- The existing classical `fit` wrapper measures total adapter fitting, including internal preprocessing/history replay. This is explicitly labelled `training_measurement`; it must not be reported as pure neural optimization time. Neural epoch/optimization instrumentation belongs with the M5 adapter. Repeated measured training calls accumulate their epoch counts correctly.
+- Batch iteration/validation now occurs inside scoring timing. Saved summaries refresh resource records after evaluation and the first JSON write finish. The final metadata-refresh write is excluded and labelled `summary_refresh_write_excluded`; there is no recursive claim that the summary times its own final write.
+- Removed `DECOMPOSED_SCORE_COLUMNS`, `summarize_decomposed_scores`, exports, runner calls and result field. M5 may revisit justified diagnostics under M3's scalar-score contract. Previous implementation remains available in Git history at `75e8485:src/eval/metrics.py`; no unused archive copy is added.
+
+**Tests:** the full suite completed with **101 passed** (24 evaluator, 41 detector, 36 data tests), using `python -B -m pytest -q -p no:cacheprovider --basetemp=<temporary directory>` in the clean setup from 4.1. See `tests/test_evaluator_contract.py` for hand-calculated deterministic ties, distinct incident/scenario identities, paired three-seed bootstrap differences, malformed inputs, transient RAM sampling/unavailable RSS, isolated CUDA peaks and completed saved timing records. Supporting random-tie tests retain independent analytical expectations. Aggregate verification is recorded in [verification/issue43_verification.json](../../verification/issue43_verification.json).
+
+**Scope:** teammate review remains pending. No dataset/model experiment or real held-out scoring is performed for this repair. M4.4 still owns actual manifest propagation, complete replay-prefix validation, automatic failed-run artifact/summary handling and full development baseline experiments. Bootstrap verification here prepares tools for M6; it does not establish model benefit.

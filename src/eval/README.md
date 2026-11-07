@@ -1,8 +1,10 @@
 # `src/eval` — Triage Evaluation Engine, Moving-Block Bootstrap & Provenance Runner
 
-Existing evaluation, daily-review, block-bootstrap and resource-tracking tools. The examples below describe current APIs; [M4's plan](../../Plan/Milestones/04-Pipeline-and-Baselines.md) records pending tie-policy, input-validation, resource and runner fixes. See the [implementation report](../../docs/baselines/04-3-Evaluation-and-Provenance.md) for historical details and [M3](../../docs/protocol/03-Main.md) for the agreed rules.
+Daily selections and applicable bootstrap comparisons follow deterministic `(-score, event_idx)` ordering. Expected random-tie metrics are supporting checks under `expected_random_ties`. AP/AUROC keep equal scores tied. Supply **exactly the target split's annotations** and complete prediction tables with status/reason columns; incomplete inputs are rejected.
 
-M4 verifies bootstrap/seed-summary tools on fixtures. Final proposed/reference model comparisons and real held-out runs belong to M6. Optional score-component summaries are not required M4 outputs or validated explanations. These examples do not establish protocol compliance.
+The [4.3 report](../../docs/baselines/04-3-Evaluation-and-Provenance.md) records verification and resource definitions. RAM peaks are sampled RSS (10 ms; shorter spikes may be missed); unavailable RSS is null. Classical fit time includes internal preprocessing/replay, not pure optimization. CUDA peaks reset per stage. Final summary-refresh writing is explicitly excluded. Optional score-component summaries were removed.
+
+M4.4 still owns real-manifest propagation, complete replay checks, failed-run summaries and development baseline experiments. M6 owns final held-out comparisons. Examples below illustrate existing APIs, not a completed experiment runner.
 
 ---
 
@@ -22,7 +24,7 @@ pred_df, eval_dict, tracker = run_detector_evaluation(
     detector,
     train_df=bundle.train,
     target_df=bundle.val,
-    annotations_df=bundle.annotations,
+    annotations_df=bundle.annotations[bundle.annotations.event_idx.isin(bundle.val.event_idx)],
     warmup_df=bundle.warmup,
     model_name="iforest",
     split="val",
@@ -46,7 +48,7 @@ from src.eval import evaluate_predictions, save_evaluation_json
 
 eval_dict = evaluate_predictions(
     predictions_df=pred_df,
-    annotations_df=bundle.annotations,
+    annotations_df=bundle.annotations[bundle.annotations.event_idx.isin(bundle.val.event_idx)],
     events_df=bundle.val,
     model_name="iforest",
     split="val",
@@ -68,7 +70,7 @@ seed_summary = summarize_multi_seed_runs({42: eval_s42, 43: eval_s43, 44: eval_s
 bootstrap_results = run_bootstrap_with_sensitivity(
     predictions_model_a={42: preds_a_42, 43: preds_a_43, 44: preds_a_44},
     predictions_model_b={42: preds_b_42, 43: preds_b_43, 44: preds_b_44},
-    annotations_df=bundle.annotations,
+    annotations_df=bundle.annotations[bundle.annotations.event_idx.isin(bundle.val.event_idx)],
     events_df=bundle.val,
     n_replicates=2000,
     primary_block_days=7,

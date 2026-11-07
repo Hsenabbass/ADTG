@@ -4,14 +4,13 @@ Implements the mathematical evaluation protocol from ``docs/protocol/03-2-Evalua
 and ``docs/protocol/03-3-Interface-Spec.md``:
 - Pooled and per-relation Average Precision (AP) and AUROC with shared-threshold tie handling
 - Undefined-slice guards returning ``None`` (JSON ``null``) with explicit machine-readable reasons
-- Source-calendar UTC day grouping supporting both ``datetime64[ns]`` and UNIX epoch timestamps
+- Source-calendar day grouping supporting both ``datetime64[ns]`` and UNIX epoch timestamps
 - Analytical hypergeometric expectation for tied scores at the daily review budget cutoff $k_d = \\min(K, N_d)$
-- Deterministic ``(-score, +event_idx)`` top-$k_d$ triage metrics for side-by-side comparison
+- Deterministic ``(-score, +event_idx)`` primary daily/incident selections
 - Macro precision (all days vs. positive days), micro precision, macro/micro event recall, and
   peaceful-day false-alarm volume tracking across $K \\in \\{20, 50, 100\\}$
 - Analytical hypergeometric and deterministic Scenario / Incident-level Recall@$K$
-- Shared-budget and independent per-relation daily triage breakdowns
-- Decomposed interpretability score summaries when optional sub-score columns are present
+- Per-relation triage breakdowns from the shared daily budget
 """
 
 from __future__ import annotations
@@ -26,15 +25,6 @@ from src.models.base import RELATION_DEVICE_EVENT, RELATION_SESSION_EVENT
 
 DEFAULT_TRIAGE_BUDGETS: tuple[int, ...] = (20, 50, 100)
 PRIMARY_TRIAGE_BUDGET: int = 50
-
-DECOMPOSED_SCORE_COLUMNS: tuple[str, ...] = (
-    "score_struct",
-    "score_temp",
-    "score_context",
-    "score_cross",
-    "score_event",
-)
-
 
 # ---------------------------------------------------------------------------
 # 1. Schema Harmonization & Input Extraction Helpers
@@ -810,7 +800,7 @@ def compute_daily_triage_metrics_for_k(
     # Scenario & Incident Recall@K
     scen_memberships, scen_col = extract_entity_memberships(
         df,
-        preferred_columns=("scenario_id", "scenario_ids", "incident_ids", "incident_id"),
+        preferred_columns=("scenario_id", "scenario_ids"),
     )
     scen_res = _compute_entity_recall_from_day_results(
         day_Order=ordered_days,
@@ -822,7 +812,7 @@ def compute_daily_triage_metrics_for_k(
 
     inc_memberships, inc_col = extract_entity_memberships(
         df,
-        preferred_columns=("incident_ids", "incident_id", "scenario_id", "scenario_ids"),
+        preferred_columns=("incident_ids", "incident_id"),
     )
     inc_res = _compute_entity_recall_from_day_results(
         day_Order=ordered_days,
@@ -939,7 +929,7 @@ def compute_daily_triage_metrics_for_k(
                 }
             )
 
-    return {
+    result = {
         "budget_k": int(budget_k),
         "total_calendar_days": len(ordered_days),
         "evaluated_days_count": evaluated_days_count,
@@ -996,6 +986,39 @@ def compute_daily_triage_metrics_for_k(
         "reasons": reasons,
         "per_day": per_day_records,
     }
+
+    # Preserve expected random-tie yield as supporting analysis, then promote the
+    # already computed deterministic selected set to every primary alias.
+    primary_keys = list(result['deterministic'])
+    result['expected_random_ties'] = {
+        key: result[key] for key in primary_keys if key in result
+    }
+    result['expected_random_ties'].update(
+        total_true_positives=total_exp_tp, total_false_alarms=total_exp_fp,
+        per_incident_detection_prob=inc_res['per_entity_detection_prob'],
+        per_scenario_detection_prob=scen_res['per_entity_detection_prob'])
+    result.update(result['deterministic'])
+    result.update(macro_precision_at_k=det_macro_prec_all,
+                  macro_recall_at_k=det_macro_rec_pos, recall_at_k=det_macro_rec_pos,
+                  tie_policy='deterministic_descending_score_ascending_event_idx')
+    result.pop('per_incident_detection_prob')
+    result.pop('per_scenario_detection_prob')
+    result['per_incident_detected'] = inc_res['per_entity_deterministic_detected']
+    result['per_scenario_detected'] = scen_res['per_entity_deterministic_detected']
+    for row in result['per_day']:
+        row['precision'] = row['deterministic_precision']
+        row['recall'] = row['deterministic_recall']
+        row['true_positives'] = row['deterministic_tp']
+        row['false_alarms'] = row['deterministic_fp']
+    for row in result['by_relation_from_shared_budget'].values():
+        row['expected_random_ties'] = {
+            k: row[k] for k in ('micro_precision_from_shared_budget', 'micro_recall_from_shared_budget')}
+        for metric in ('micro_precision_from_shared_budget', 'micro_recall_from_shared_budget'):
+            row[metric] = row['deterministic_' + metric]
+        row['selected_alerts'] = row['deterministic_selected_alerts']
+        row['true_positives'] = row['deterministic_tp']
+        row['false_alarms'] = row['selected_alerts'] - row['true_positives']
+    return result
 
 
 def compute_daily_triage_metrics(
@@ -1054,80 +1077,3 @@ def compute_daily_triage_metrics(
         ]
 
     return out
-
-
-# ---------------------------------------------------------------------------
-# 4. Decomposed Interpretability Score Diagnostics (03-3 §4 Optional Columns)
-# ---------------------------------------------------------------------------
-
-
-def summarize_decomposed_scores(
-    df: pd.DataFrame,
-    *,
-    top_k: int = PRIMARY_TRIAGE_BUDGET,
-) -> dict[str, Any] | None:
-    """Summarize optional decomposed sub-score columns when present in ``df``.
-
-    Inspects ``score_struct``, ``score_temp``, ``score_context``, ``score_cross``, and ``score_event``.
-    Returns ``None`` if none of these columns are present.
-    """
-    present_cols = [c for c in DECOMPOSED_SCORE_COLUMNS if c in df.columns]
-    if not present_cols:
-        return None
-
-    n = len(df)
-    summary: dict[str, Any] = {
-        "present_columns": present_cols,
-        "all_finite": True,
-        "components": {},
-    }
-
-    if n == 0:
-        return summary
-
-    # Determine top-K overall rows for top-alert contribution diagnostics
-    top_mask = np.zeros(n, dtype=bool)
-    if "score" in df.columns or "score_total" in df.columns:
-        s_main = resolve_score_series(df).to_numpy(dtype=np.float64, na_value=np.nan)
-        if np.all(np.isfinite(s_main)):
-            k_eff = min(int(top_k), n)
-            top_idx = np.argsort(-s_main, kind="mergesort")[:k_eff]
-            top_mask[top_idx] = True
-
-    comp_arrays: dict[str, np.ndarray] = {}
-    for col in present_cols:
-        arr = df[col].to_numpy(dtype=np.float64, na_value=np.nan)
-        is_fin = bool(np.all(np.isfinite(arr)))
-        if not is_fin:
-            summary["all_finite"] = False
-        fin_vals = arr[np.isfinite(arr)]
-        comp_arrays[col] = arr
-
-        if len(fin_vals) == 0:
-            summary["components"][col] = {
-                "all_finite": is_fin,
-                "finite_count": 0,
-                "mean": None,
-                "std": None,
-                "median": None,
-                "p90": None,
-                "p99": None,
-                "top_k_mean": None,
-            }
-        else:
-            top_vals = arr[top_mask & np.isfinite(arr)]
-            summary["components"][col] = {
-                "all_finite": is_fin,
-                "finite_count": int(len(fin_vals)),
-                "mean": float(np.mean(fin_vals)),
-                "std": float(np.std(fin_vals)),
-                "median": float(np.median(fin_vals)),
-                "p90": float(np.percentile(fin_vals, 90.0)),
-                "p99": float(np.percentile(fin_vals, 99.0)),
-                "top_k_mean": (
-                    float(np.mean(top_vals)) if len(top_vals) > 0 else None
-                ),
-            }
-
-    return summary
-

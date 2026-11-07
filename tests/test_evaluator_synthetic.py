@@ -255,26 +255,28 @@ def test_hypergeometric_tie_breaking_at_rank_k_vs_row_order_bias() -> None:
             res["expected_true_positives"], 2.5, rtol=0, atol=1e-12
         )
         np.testing.assert_allclose(
-            res["macro_precision_at_k_all_days"], 0.05, rtol=0, atol=1e-12
+            res["expected_random_ties"]["macro_precision_at_k_all_days"], 0.05, rtol=0, atol=1e-12
         )
         np.testing.assert_allclose(
-            res["macro_precision_at_k_positive_days"], 0.05, rtol=0, atol=1e-12
+            res["expected_random_ties"]["macro_precision_at_k_positive_days"], 0.05, rtol=0, atol=1e-12
         )
-        np.testing.assert_allclose(res["micro_precision_at_k"], 0.05, rtol=0, atol=1e-12)
+        np.testing.assert_allclose(res["expected_random_ties"]["micro_precision_at_k"], 0.05, rtol=0, atol=1e-12)
         np.testing.assert_allclose(
-            res["macro_recall_at_k_positive_days"], 0.25, rtol=0, atol=1e-12
+            res["expected_random_ties"]["macro_recall_at_k_positive_days"], 0.25, rtol=0, atol=1e-12
         )
-        np.testing.assert_allclose(res["micro_recall_at_k"], 0.25, rtol=0, atol=1e-12)
+        np.testing.assert_allclose(res["expected_random_ties"]["micro_recall_at_k"], 0.25, rtol=0, atol=1e-12)
         np.testing.assert_allclose(
             res["expected_false_alarms"], 47.5, rtol=0, atol=1e-12
         )
         np.testing.assert_allclose(
-            res["mean_false_alarms_per_day"], 47.5, rtol=0, atol=1e-12
+            res["expected_random_ties"]["mean_false_alarms_per_day"], 47.5, rtol=0, atol=1e-12
         )
         assert res["max_tied_at_cutoff"] == 200
         assert res["per_day"][0]["num_tied_at_cutoff"] == 200
         assert res["per_day"][0]["has_boundary_tie"] is True
 
+    assert res_late['micro_precision_at_k'] == 0.0
+    assert res_early['micro_precision_at_k'] == 0.2
     # Partial boundary tie test:
     # n_> = 30 events at score = 2.0 (p_> = 4 positives)
     # n_= = 40 events at score = 1.0 (p_= = 8 positives)
@@ -303,10 +305,10 @@ def test_hypergeometric_tie_breaking_at_rank_k_vs_row_order_bias() -> None:
         res_partial["expected_true_positives"], 8.0, rtol=0, atol=1e-12
     )
     np.testing.assert_allclose(
-        res_partial["macro_precision_at_k_all_days"], 0.16, rtol=0, atol=1e-12
+        res_partial["expected_random_ties"]["macro_precision_at_k_all_days"], 0.16, rtol=0, atol=1e-12
     )
     np.testing.assert_allclose(
-        res_partial["macro_recall_at_k_positive_days"], 2.0 / 3.0, rtol=0, atol=1e-12
+        res_partial["expected_random_ties"]["macro_recall_at_k_positive_days"], 2.0 / 3.0, rtol=0, atol=1e-12
     )
     assert res_partial["per_day"][0]["num_strictly_above"] == 30
     assert res_partial["per_day"][0]["num_tied_at_cutoff"] == 40
@@ -439,16 +441,16 @@ def test_scenario_incident_level_recall_at_k_exact_and_tied() -> None:
 
     assert res["active_scenarios_count"] == 3
     np.testing.assert_allclose(
-        res["per_scenario_detection_prob"]["1"], 1.0, rtol=0, atol=1e-12
+        res["expected_random_ties"]["per_scenario_detection_prob"]["1"], 1.0, rtol=0, atol=1e-12
     )
     np.testing.assert_allclose(
-        res["per_scenario_detection_prob"]["2"], 0.0, rtol=0, atol=1e-12
+        res["expected_random_ties"]["per_scenario_detection_prob"]["2"], 0.0, rtol=0, atol=1e-12
     )
     np.testing.assert_allclose(
-        res["per_scenario_detection_prob"]["3"], 0.70, rtol=0, atol=1e-12
+        res["expected_random_ties"]["per_scenario_detection_prob"]["3"], 0.70, rtol=0, atol=1e-12
     )
     np.testing.assert_allclose(
-        res["scenario_recall_at_k"], (1.0 + 0.0 + 0.70) / 3.0, rtol=0, atol=1e-12
+        res["expected_random_ties"]["scenario_recall_at_k"], (1.0 + 0.0 + 0.70) / 3.0, rtol=0, atol=1e-12
     )
 
 
@@ -494,12 +496,8 @@ def test_paired_moving_block_bootstrap_determinism_and_reliability_guard() -> No
         scores_a = rng_s.uniform(0.05, 0.45, size=n_total) + labels * 0.50
         scores_b = rng_s.uniform(0.10, 0.70, size=n_total) + labels * 0.15
 
-        preds_a[seed_val] = pd.DataFrame(
-            {"event_idx": annot_df["event_idx"], "score": scores_a}
-        )
-        preds_b[seed_val] = pd.DataFrame(
-            {"event_idx": annot_df["event_idx"], "score": scores_b}
-        )
+        preds_a[seed_val] = format_predictions_table(annot_df.event_idx, scores_a)
+        preds_b[seed_val] = format_predictions_table(annot_df.event_idx, scores_b)
         eval_dicts_a[seed_val] = evaluate_predictions(
             preds_a[seed_val], annot_df, model_name="model_a", split="test", seed=seed_val
         )
@@ -636,7 +634,7 @@ def test_runner_validation_guards_and_end_to_end_synthetic_fixture(
     """Verify runner failure guards and full end-to-end integration with Issue 4.2 baselines."""
     bundle = generate_synthetic_stream(num_events=600, seed=2026)
     val_df = bundle.val
-    annot_df = bundle.annotations
+    annot_df = bundle.annotations[bundle.annotations.event_idx.isin(val_df.event_idx)].copy()
 
     # Construct a valid prediction table first
     good_scores = np.linspace(0.1, 0.9, len(val_df))
@@ -685,22 +683,8 @@ def test_runner_validation_guards_and_end_to_end_synthetic_fixture(
     epoch_days = derive_calendar_days(pd.Series([0, 86400, 172800], dtype="int64"))
     assert list(epoch_days) == ["1970-01-01", "1970-01-02", "1970-01-03"]
 
-    decomp_pred = good_pred.copy()
-    decomp_pred["score_struct"] = good_scores * 0.4
-    decomp_pred["score_temp"] = good_scores * 0.3
-    decomp_pred["score_context"] = good_scores * 0.2
-    decomp_pred["score_cross"] = good_scores * 0.1
-    eval_decomp = evaluate_predictions(
-        decomp_pred, annot_df, events_df=val_df, strict=True
-    )
-    assert eval_decomp["decomposed_scores"] is not None
-    assert eval_decomp["decomposed_scores"]["all_finite"] is True
-    assert set(eval_decomp["decomposed_scores"]["present_columns"]) == {
-        "score_struct",
-        "score_temp",
-        "score_context",
-        "score_cross",
-    }
+    assert 'decomposed_scores' not in evaluate_predictions(
+        good_pred, annot_df, events_df=val_df, strict=True)
 
     # 6. End-to-end integration across EdgeBank, MIDAS-R, and Isolation Forest
     detectors = [
@@ -732,7 +716,7 @@ def test_runner_validation_guards_and_end_to_end_synthetic_fixture(
             det,
             train_df=bundle.train,
             target_df=bundle.val,
-            annotations_df=bundle.annotations,
+            annotations_df=annot_df,
             warmup_df=bundle.warmup,
             model_name=model_name,
             split="val",

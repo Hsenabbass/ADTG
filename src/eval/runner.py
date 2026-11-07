@@ -26,12 +26,14 @@ import platform
 import subprocess
 import sys
 import time
-import tracemalloc
+import threading
 from typing import Any, Iterator, Mapping, Sequence
 
 import numpy as np
 import pandas as pd
 import sklearn
+
+from src.eval.validation import require_exact_ids, require_valid_scores
 
 from src.eval.metrics import (
     DEFAULT_TRIAGE_BUDGETS,
@@ -40,7 +42,6 @@ from src.eval.metrics import (
     compute_ranking_metrics,
     extract_entity_memberships,
     resolve_score_series,
-    summarize_decomposed_scores,
 )
 from src.models.base import (
     AVAILABILITY_MASK_COLUMNS,
@@ -179,7 +180,7 @@ def _sync_accelerator_if_needed() -> None:
             pass
 
 
-def _current_process_rss_mb() -> float:
+def _current_process_rss_mb() -> float | None:
     """Return current process resident set size (RSS) in decimal MB ($10^6$ bytes)."""
     if _psutil is not None:
         try:
@@ -189,19 +190,16 @@ def _current_process_rss_mb() -> float:
         except Exception:
             pass
 
-    if tracemalloc.is_tracing():
-        _, peak_bytes = tracemalloc.get_traced_memory()
-        return float(max(peak_bytes, 1)) / 1e6
-    return 0.0
+    return None
 
 
-def _current_vram_mb() -> tuple[float, float]:
+def _current_vram_mb(*, peak=False) -> tuple[float, float]:
     """Return ``(allocated_mb, reserved_mb)`` GPU memory in decimal MB ($10^6$ bytes)."""
     if _torch is not None and hasattr(_torch, "cuda"):
         try:
             if _torch.cuda.is_initialized() and _torch.cuda.is_available():
-                alloc = float(_torch.cuda.max_memory_allocated()) / 1e6
-                resv = float(_torch.cuda.max_memory_reserved()) / 1e6
+                alloc = float((_torch.cuda.max_memory_allocated if peak else _torch.cuda.memory_allocated)()) / 1e6
+                resv = float((_torch.cuda.max_memory_reserved if peak else _torch.cuda.memory_reserved)()) / 1e6
                 return alloc, resv
         except Exception:
             pass
@@ -241,9 +239,6 @@ class ResourceTracker:
         self.batch_size: int | None = batch_size
         self.precision_mode: str = precision_mode
 
-        if _psutil is None and not tracemalloc.is_tracing():  # pragma: no cover
-            tracemalloc.start()
-
         initial_rss = _current_process_rss_mb()
         self.peak_ram_mb: float = initial_rss
         self.train_peak_ram_mb: float = initial_rss
@@ -257,14 +252,14 @@ class ResourceTracker:
     def sample_memory(self, *, stage: str = "general") -> None:
         """Sample current RSS and GPU VRAM and update peak high-water marks."""
         rss_mb = _current_process_rss_mb()
-        if rss_mb > self.peak_ram_mb:
+        if rss_mb is not None and (self.peak_ram_mb is None or rss_mb > self.peak_ram_mb):
             self.peak_ram_mb = rss_mb
-        if stage == "train" and rss_mb > self.train_peak_ram_mb:
+        if stage == "train" and rss_mb is not None and (self.train_peak_ram_mb is None or rss_mb > self.train_peak_ram_mb):
             self.train_peak_ram_mb = rss_mb
-        if stage in {"inference", "val", "replay"} and rss_mb > self.inference_peak_ram_mb:
+        if stage in {"inference", "val"} and rss_mb is not None and (self.inference_peak_ram_mb is None or rss_mb > self.inference_peak_ram_mb):
             self.inference_peak_ram_mb = rss_mb
 
-        alloc_vram, resv_vram = _current_vram_mb()
+        alloc_vram, resv_vram = _current_vram_mb(peak=stage != "general")
         if alloc_vram > self.peak_vram_allocated_mb:
             self.peak_vram_allocated_mb = alloc_vram
         if resv_vram > self.peak_vram_reserved_mb:
@@ -272,6 +267,25 @@ class ResourceTracker:
         self.peak_vram_mb = max(
             self.peak_vram_mb, self.peak_vram_allocated_mb, self.peak_vram_reserved_mb
         )
+
+    @contextmanager
+    def _memory_sampling(self, stage):
+        _sync_accelerator_if_needed()
+        if _torch is not None and hasattr(_torch, 'cuda') and _torch.cuda.is_initialized():
+            _torch.cuda.reset_peak_memory_stats()
+        stop = threading.Event()
+        def sample():
+            while not stop.wait(0.01):
+                self.sample_memory(stage=stage)
+        worker = threading.Thread(target=sample, daemon=True)
+        self.sample_memory(stage=stage)
+        worker.start()
+        try:
+            yield
+        finally:
+            stop.set()
+            worker.join()
+            self.sample_memory(stage=stage)
 
     @property
     def infer_ms_per_1k(self) -> float | None:
@@ -289,52 +303,55 @@ class ResourceTracker:
     ) -> Iterator[None]:
         """Context manager timing parameter optimization / fitting."""
         self.train_applicable = bool(applicable)
-        self.sample_memory(stage="train")
-        _sync_accelerator_if_needed()
-        t0 = time.perf_counter()
-        try:
-            yield
-        finally:
-            _sync_accelerator_if_needed()
-            elapsed = max(time.perf_counter() - t0, 0.0)
+        with self._memory_sampling("train"):
             self.sample_memory(stage="train")
-            if applicable:
-                prev = self.train_time_sec if self.train_time_sec is not None else 0.0
-                self.train_time_sec = float(prev + elapsed)
-                self.num_epochs = int(max(num_epochs, 1))
-                self.train_sec_per_epoch = float(self.train_time_sec / float(self.num_epochs))
-            else:
-                self.train_time_sec = None
-                self.train_sec_per_epoch = None
-                self.num_epochs = None
+            _sync_accelerator_if_needed()
+            t0 = time.perf_counter()
+            try:
+                yield
+            finally:
+                _sync_accelerator_if_needed()
+                elapsed = max(time.perf_counter() - t0, 0.0)
+                self.sample_memory(stage="train")
+                if applicable:
+                    prev = self.train_time_sec if self.train_time_sec is not None else 0.0
+                    self.train_time_sec = float(prev + elapsed)
+                    self.num_epochs = int((self.num_epochs or 0) + max(num_epochs, 1))
+                    self.train_sec_per_epoch = float(self.train_time_sec / float(self.num_epochs))
+                else:
+                    self.train_time_sec = None
+                    self.train_sec_per_epoch = None
+                    self.num_epochs = None
 
     @contextmanager
     def measure_prefix_replay(self) -> Iterator[None]:
         """Context manager timing warmup and prefix history replay."""
-        self.sample_memory(stage="replay")
-        _sync_accelerator_if_needed()
-        t0 = time.perf_counter()
-        try:
-            yield
-        finally:
-            _sync_accelerator_if_needed()
-            elapsed = max(time.perf_counter() - t0, 0.0)
-            self.prefix_replay_sec = float(self.prefix_replay_sec + elapsed)
+        with self._memory_sampling("replay"):
             self.sample_memory(stage="replay")
+            _sync_accelerator_if_needed()
+            t0 = time.perf_counter()
+            try:
+                yield
+            finally:
+                _sync_accelerator_if_needed()
+                elapsed = max(time.perf_counter() - t0, 0.0)
+                self.prefix_replay_sec = float(self.prefix_replay_sec + elapsed)
+                self.sample_memory(stage="replay")
 
     @contextmanager
     def measure_validation(self) -> Iterator[None]:
         """Context manager timing validation scoring."""
-        self.sample_memory(stage="val")
-        _sync_accelerator_if_needed()
-        t0 = time.perf_counter()
-        try:
-            yield
-        finally:
-            _sync_accelerator_if_needed()
-            elapsed = max(time.perf_counter() - t0, 0.0)
-            self.val_time_sec = float(self.val_time_sec + elapsed)
+        with self._memory_sampling("val"):
             self.sample_memory(stage="val")
+            _sync_accelerator_if_needed()
+            t0 = time.perf_counter()
+            try:
+                yield
+            finally:
+                _sync_accelerator_if_needed()
+                elapsed = max(time.perf_counter() - t0, 0.0)
+                self.val_time_sec = float(self.val_time_sec + elapsed)
+                self.sample_memory(stage="val")
 
     @contextmanager
     def measure_target_inference(
@@ -346,37 +363,41 @@ class ResourceTracker:
         """Context manager timing causal target-split inference (excluding I/O and metric calculation)."""
         if int(num_events) < 0:
             raise ValueError(f"num_events must be >= 0, got {num_events}.")
-        self.sample_memory(stage="inference")
-        _sync_accelerator_if_needed()
-        t0 = time.perf_counter()
-        try:
-            yield
-        finally:
-            _sync_accelerator_if_needed()
-            elapsed = max(time.perf_counter() - t0, 0.0)
-            self.target_inference_sec = float(self.target_inference_sec + elapsed)
-            self.target_event_count += int(num_events)
-            if also_record_as_validation:
-                self.val_time_sec = float(self.val_time_sec + elapsed)
+        with self._memory_sampling("inference"):
             self.sample_memory(stage="inference")
+            _sync_accelerator_if_needed()
+            t0 = time.perf_counter()
+            try:
+                yield
+            finally:
+                _sync_accelerator_if_needed()
+                elapsed = max(time.perf_counter() - t0, 0.0)
+                self.target_inference_sec = float(self.target_inference_sec + elapsed)
+                self.target_event_count += int(num_events)
+                if also_record_as_validation:
+                    self.val_time_sec = float(self.val_time_sec + elapsed)
+                self.sample_memory(stage="inference")
 
     @contextmanager
     def measure_io_or_eval(self) -> Iterator[None]:
         """Context manager timing excluded disk I/O and metric calculation."""
-        self.sample_memory(stage="general")
-        t0 = time.perf_counter()
-        try:
-            yield
-        finally:
-            elapsed = max(time.perf_counter() - t0, 0.0)
-            self.excluded_io_and_eval_sec = float(self.excluded_io_and_eval_sec + elapsed)
+        with self._memory_sampling("general"):
             self.sample_memory(stage="general")
+            t0 = time.perf_counter()
+            try:
+                yield
+            finally:
+                elapsed = max(time.perf_counter() - t0, 0.0)
+                self.excluded_io_and_eval_sec = float(self.excluded_io_and_eval_sec + elapsed)
+                self.sample_memory(stage="general")
 
     def to_dict(self) -> dict[str, Any]:
         """Return the ``resources`` dictionary matching ``03-3`` §4."""
         self.sample_memory(stage="general")
         return {
             "train_applicable": self.train_applicable,
+            "training_measurement": "adapter_fit_wall_time_includes_preprocessing_and_internal_replay",
+            "summary_refresh_write_excluded": True,
             "train_time_sec": self.train_time_sec,
             "train_sec_per_epoch": self.train_sec_per_epoch,
             "num_epochs": self.num_epochs,
@@ -386,12 +407,15 @@ class ResourceTracker:
             "target_event_count": int(self.target_event_count),
             "infer_ms_per_1k": self.infer_ms_per_1k,
             "excluded_io_and_eval_sec": float(self.excluded_io_and_eval_sec),
-            "peak_ram_mb": float(self.peak_ram_mb),
-            "train_peak_ram_mb": float(self.train_peak_ram_mb),
-            "inference_peak_ram_mb": float(self.inference_peak_ram_mb),
+            "peak_ram_mb": self.peak_ram_mb,
+            "train_peak_ram_mb": self.train_peak_ram_mb,
+            "inference_peak_ram_mb": self.inference_peak_ram_mb,
             "peak_vram_mb": float(self.peak_vram_mb),
             "peak_vram_allocated_mb": float(self.peak_vram_allocated_mb),
             "peak_vram_reserved_mb": float(self.peak_vram_reserved_mb),
+            "ram_measurement": "sampled_process_rss_10ms; transient peaks may be missed",
+            "ram_unavailable_reason": "RSS unavailable" if self.peak_ram_mb is None else None,
+            "vram_measurement": "CUDA allocator peaks; zero when CUDA is inactive",
             "memory_unit": "decimal_mb_1e6_bytes",
             "environment": collect_environment_metadata(
                 batch_size=self.batch_size,
@@ -637,6 +661,12 @@ def evaluate_predictions(
     if "event_idx" not in annotations_df.columns or "label" not in annotations_df.columns:
         raise ValueError("annotations_df must contain 'event_idx' and 'label' columns.")
 
+    require_exact_ids(annotations_df, annotations_df.event_idx, context="Annotations")
+    if not annotations_df.label.isin([0, 1]).all():
+        raise ValueError("Annotations must have binary labels")
+    if events_df is not None:
+        require_exact_ids(events_df, annotations_df.event_idx, context="Events/annotations")
+
     # Build target reference frame (events_df + annotations_df aligned on target split)
     if events_df is not None:
         if "event_idx" not in events_df.columns:
@@ -718,7 +748,6 @@ def evaluate_predictions(
             "evaluation_settings": {"primary_k": int(primary_k), "budgets": list(budgets)},
             "history_coverage": compute_history_coverage(target_ref),
             "resources": empty_resources,
-            "decomposed_scores": None,
         }
         if output_json_path is not None:
             save_evaluation_json(payload, output_json_path)
@@ -787,6 +816,11 @@ def evaluate_predictions(
     scored_events_count = int(np.sum(valid_row_mask))
     failed_events_count = int(expected_count - scored_events_count)
 
+    try:
+        require_valid_scores(predictions_df, expected_ids)
+    except (ValueError, TypeError) as exc:
+        failure_reasons.append(f'invalid_prediction_contract:{exc}')
+
     if failure_reasons and strict:
         raise ValueError(
             f"Prediction validation failed for {model_name} ({split}, seed={seed}): "
@@ -802,10 +836,10 @@ def evaluate_predictions(
     prevalence = float(pos_count / float(expected_count)) if expected_count > 0 else None
 
     scen_memberships, _ = extract_entity_memberships(
-        target_ref, preferred_columns=("scenario_id", "scenario_ids", "incident_ids")
+        target_ref, preferred_columns=("scenario_id", "scenario_ids")
     )
     inc_memberships, _ = extract_entity_memberships(
-        target_ref, preferred_columns=("incident_ids", "incident_id", "scenario_id", "scenario_ids")
+        target_ref, preferred_columns=("incident_ids", "incident_id")
     )
     active_scenarios = sorted(
         {s for lbl, ms in zip(labels_ref, scen_memberships, strict=True) if lbl == 1 for s in ms}
@@ -869,7 +903,6 @@ def evaluate_predictions(
         else:
             triage_res = {}
 
-        decomposed_res = summarize_decomposed_scores(eval_df, top_k=primary_k)
 
         metrics_dict: dict[str, Any] = {
             "ap_overall": ranking_res["ap_overall"],
@@ -900,7 +933,6 @@ def evaluate_predictions(
         metrics_dict = _build_undefined_metrics_skeleton(
             "invalid_run_failed_or_missing_predictions", budgets, primary_k
         )
-        decomposed_res = summarize_decomposed_scores(predictions_df, top_k=primary_k)
 
     history_cov = compute_history_coverage(target_ref)
 
@@ -928,8 +960,8 @@ def evaluate_predictions(
         "budgets_k": sorted({int(k) for k in budgets} | {int(primary_k)}),
         "score_direction": "higher_is_more_anomalous",
         "ranking_tie_handling": "shared_threshold_exact",
-        "triage_primary_tie_handling": "analytical_hypergeometric_expectation_at_cutoff",
-        "triage_secondary_tie_handling": "deterministic_descending_score_ascending_event_idx",
+        "triage_primary_tie_handling": "deterministic_descending_score_ascending_event_idx",
+        "triage_secondary_tie_handling": "analytical_hypergeometric_expectation_at_cutoff",
         "daily_budget_allocation": "shared_across_both_relations",
         "peaceful_day_precision_rule": "zero_when_k_d_gt_0_excluded_from_positive_day_average",
         "empty_day_rule": "excluded_from_daily_denominators_logged_in_empty_days_count",
@@ -956,7 +988,6 @@ def evaluate_predictions(
         "evaluation_settings": evaluation_settings,
         "history_coverage": history_cov,
         "resources": resources_dict,
-        "decomposed_scores": decomposed_res,
     }
 
     clean_payload = sanitize_for_json(payload)
@@ -1016,7 +1047,7 @@ def run_detector_evaluation(
                 detector.update_state(extra_df)
 
     # 3. Causal target inference in timestamp-group batches (strictly excluding I/O and eval)
-    batches = list(iter_timestamp_group_batches(target_df, batch_size=batch_size))
+    batches = iter_timestamp_group_batches(target_df, batch_size=batch_size)
     score_chunks: list[np.ndarray] = []
     with tracker.measure_target_inference(
         num_events=len(target_df),
@@ -1065,5 +1096,8 @@ def run_detector_evaluation(
             output_json_path=out_json_path,
         )
 
+    eval_dict["resources"] = tracker.to_dict()
+    if out_json_path is not None:
+        save_evaluation_json(eval_dict, out_json_path)
     return pred_df, eval_dict, tracker
 

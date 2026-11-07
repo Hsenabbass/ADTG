@@ -7,7 +7,6 @@ from src.eval.bootstrap import (
     summarize_multi_seed_runs,
 )
 from src.eval.metrics import (
-    DECOMPOSED_SCORE_COLUMNS,
     DEFAULT_TRIAGE_BUDGETS,
     PRIMARY_TRIAGE_BUDGET,
     compute_daily_triage_metrics,
@@ -16,7 +15,6 @@ from src.eval.metrics import (
     derive_calendar_days,
     extract_entity_memberships,
     resolve_score_series,
-    summarize_decomposed_scores,
 )
 from src.eval.runner import (
     ResourceTracker,
@@ -33,7 +31,6 @@ from src.eval.runner import (
 )
 
 __all__ = [
-    "DECOMPOSED_SCORE_COLUMNS",
     "DEFAULT_SUMMARY_METRICS",
     "DEFAULT_TRIAGE_BUDGETS",
     "PRIMARY_TRIAGE_BUDGET",
@@ -56,7 +53,6 @@ __all__ = [
     "run_paired_block_bootstrap",
     "sanitize_for_json",
     "save_evaluation_json",
-    "summarize_decomposed_scores",
     "summarize_multi_seed_runs",
 ]
 

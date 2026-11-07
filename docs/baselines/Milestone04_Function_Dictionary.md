@@ -1,6 +1,6 @@
 # Milestone 04 — Global Function & Class Dictionary
 
-**Review note (7 November 2026):** This inventory describes existing code, not completed M4 acceptance. Follow the [current M4 plan](../../Plan/Milestones/04-Pipeline-and-Baselines.md) and agreed M3 rules where older descriptions differ. Expected random-tie calculations are supporting checks; deterministic selections must be primary. Bootstrap tooling belongs to M4, final comparison runs to M6. Optional score-component summaries are excluded from current requirements and scheduled for removal from the active M4 evaluation path in 4.3, with references retained for M5 review.
+**Review note (7 November 2026):** This inventory describes existing code, not completed M4 acceptance. Follow the [current M4 plan](../../Plan/Milestones/04-Pipeline-and-Baselines.md) and agreed M3 rules where older descriptions differ. Expected random-tie calculations are supporting checks; deterministic selections must be primary. Bootstrap tooling belongs to M4, final comparison runs to M6. Optional score-component summaries were removed from the active evaluation path in 4.3, with historical references retained for M5 review.
 
 This document serves as an accessible, high-level reference guide for all Python modules, classes, and functions implemented in **Milestone 04 (Issues 4.2 & 4.3)** across the following directories:
 1. [`src/models/`](#1-model-contracts--classical-baselines-srcmodels) — Base contracts, schema validation guards, temporal batching, and baseline anomaly detectors (`EdgeBank`, `MIDAS-R`, `IsolationForest`).
@@ -33,7 +33,7 @@ Predictions Table (predictions_df: event_idx, score, status, error_reason)
        ▼
 [src/eval/metrics.py] ───────► Ranking Metrics: AP and AUROC (tied scores stay at shared threshold)
        │                        Daily Triage Metrics: SOC review budget (K=50 alerts/day)
-       │                        Analytical Hypergeometric Expectation for boundary tied scores
+       │                        Deterministic primary selections; expected random-tie yield as a supporting check
        │                        Scenario / Incident Recall@K
        ▼
 [src/eval/bootstrap.py] ─────► 2,000-Replicate Paired Moving-Block Temporal Bootstrap (7-day blocks)
@@ -287,10 +287,7 @@ Outputs: `predictions_<model>_<split>_seed<S>.parquet` & `evaluation_<model>_<sp
   * **Inputs:** `df` (DataFrame), `budgets` (list of integers), `primary_k` (headline budget).
   * **Outputs:** Complete evaluation dictionary containing results for all budgets and top-level aliases for $K=50$.
 
-* **`summarize_decomposed_scores(df, *, top_k=50)`**
-  * **What it does:** Existing optional summary helper, excluded from M4 requirements and pending removal from its evaluation path. It summarizes supplied sub-score columns; it does not establish interpretability or justify separate score heads. M5 may reconsider diagnostics under M3's single-score rule.
-  * **Inputs:** `df` (DataFrame), `top_k` (integer).
-  * **Outputs:** Summary dictionary or `None` if decomposed columns are not present.
+The optional score-component helper and result field were removed in the 4.3 repair. Historical reference: `75e8485:src/eval/metrics.py` (`summarize_decomposed_scores`). M5 may reconsider diagnostics only with justification under M3.
 
 ---
 
@@ -524,7 +521,7 @@ Outputs: `predictions_<model>_<split>_seed<S>.parquet` & `evaluation_<model>_<sp
 * **`test_undefined_slices_handled_without_crash_or_nan()`**
   * **What it does:** Tests slices with 0 positive labels, 0 negative labels, and 0 events. Verifies that metrics return `None` (JSON `null`) with explicit reasons (`"no_positive_labels"`, etc.) and serialize cleanly under RFC 8259 rules.
 * **`test_hypergeometric_tie_breaking_at_rank_k_vs_row_order_bias()`**
-  * **What it does:** Proves that while naive sorting by `event_idx` causes massive bias depending on whether an attack happens in the morning or afternoon, analytical hypergeometric expectation gives the exact same unbiased result in both cases. Also tests partial boundary ties.
+  * **What it does:** Checks deterministic primary selections against event order and separately checks expected random-tie sensitivity against analytical values, including partial boundary ties.
 * **`test_peaceful_days_empty_days_and_small_days_triage()`**
   * **What it does:** Verifies daily triage metrics across days with attacks, peaceful days (0 attacks), small days (fewer events than budget $K$), and empty days (0 events) against hand-calculated values.
 * **`test_scenario_incident_level_recall_at_k_exact_and_tied()`**
@@ -532,7 +529,7 @@ Outputs: `predictions_<model>_<split>_seed<S>.parquet` & `evaluation_<model>_<sp
 * **`test_paired_moving_block_bootstrap_determinism_and_reliability_guard()`**
   * **What it does:** Tests 2,000-replicate paired moving-block bootstrap: proves exact reproducibility with fixed seed, self-comparison $0.0$ identity, and verifies that sparse attacks flag `interval_reliable = False` without redrawing undefined replicates.
 * **`test_runner_validation_guards_and_end_to_end_synthetic_fixture(tmp_path)`**
-  * **What it does:** Tests `ResourceTracker`, decomposed score summaries, failure guards, and runs end-to-end evaluation across `EdgeBankDetector`, `MidasRDetector`, and `IsolationForestDetector`, verifying output Parquet and JSON files.
+  * **What it does:** Tests `ResourceTracker`, prediction validation, failure guards, and runs end-to-end evaluation across `EdgeBankDetector`, `MidasRDetector`, and `IsolationForestDetector`, verifying output Parquet and JSON files.
 
 ---
 

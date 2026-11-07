@@ -23,6 +23,8 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 import pandas as pd
 
+from src.eval.validation import require_exact_ids, require_valid_scores
+
 from src.eval.metrics import (
     PRIMARY_TRIAGE_BUDGET,
     _evaluate_single_day_at_k,
@@ -277,8 +279,8 @@ class _PrecomputedSeedDayStats:
     day_n: np.ndarray  # shape (D,), int64
     day_k: np.ndarray  # shape (D,), int64
     day_pos: np.ndarray  # shape (D,), int64
-    day_exp_tp: np.ndarray  # shape (D,), float64
-    day_exp_fp: np.ndarray  # shape (D,), float64
+    day_tp: np.ndarray  # shape (D,), float64
+    day_fp: np.ndarray  # shape (D,), float64
     day_prec: np.ndarray  # shape (D,), float64 (NaN on empty days)
     day_rec: np.ndarray  # shape (D,), float64 (NaN on non-positive days)
     observed_metrics: dict[str, float | None]
@@ -315,10 +317,12 @@ def _prepare_canonical_annotation_frame(
     if "label" not in annotations_df.columns:
         raise ValueError("annotations_df must contain 'label'.")
 
+    require_exact_ids(annotations_df, annotations_df.event_idx, context="Annotations")
     base = annotations_df.copy()
     if events_df is not None:
         if "event_idx" not in events_df.columns:
             raise ValueError("events_df must contain 'event_idx'.")
+        require_exact_ids(events_df, annotations_df.event_idx, context="Events/annotations")
         cols_to_join = [
             c
             for c in ("timestamp", "calendar_day", "relation_id")
@@ -363,6 +367,7 @@ def _precompute_seed_day_stats(
             f"Predictions for seed '{seed_key}' must contain 'score' or 'score_total'."
         )
 
+    require_valid_scores(pred_df, canonical_annot.event_idx)
     merged = canonical_annot.merge(
         pred_df[["event_idx", score_col]].rename(columns={score_col: "score"}),
         on="event_idx",
@@ -411,8 +416,8 @@ def _precompute_seed_day_stats(
     day_n = np.zeros(num_days, dtype=np.int64)
     day_k = np.zeros(num_days, dtype=np.int64)
     day_pos = np.zeros(num_days, dtype=np.int64)
-    day_exp_tp = np.zeros(num_days, dtype=np.float64)
-    day_exp_fp = np.zeros(num_days, dtype=np.float64)
+    day_tp = np.zeros(num_days, dtype=np.float64)
+    day_fp = np.zeros(num_days, dtype=np.float64)
     day_prec = np.full(num_days, np.nan, dtype=np.float64)
     day_rec = np.full(num_days, np.nan, dtype=np.float64)
 
@@ -435,12 +440,12 @@ def _precompute_seed_day_stats(
         day_n[d_i] = res_d["n_events"]
         day_k[d_i] = res_d["k_d"]
         day_pos[d_i] = res_d["n_positives"]
-        day_exp_tp[d_i] = res_d["expected_tp"]
-        day_exp_fp[d_i] = res_d["expected_fp"]
-        if res_d["precision"] is not None:
-            day_prec[d_i] = res_d["precision"]
-        if res_d["recall"] is not None:
-            day_rec[d_i] = res_d["recall"]
+        day_tp[d_i] = res_d["deterministic_tp"]
+        day_fp[d_i] = res_d["deterministic_fp"]
+        if res_d["deterministic_precision"] is not None:
+            day_prec[d_i] = res_d["deterministic_precision"]
+        if res_d["deterministic_recall"] is not None:
+            day_rec[d_i] = res_d["deterministic_recall"]
 
     return _PrecomputedSeedDayStats(
         seed_key=seed_key,
@@ -449,8 +454,8 @@ def _precompute_seed_day_stats(
         day_n=day_n,
         day_k=day_k,
         day_pos=day_pos,
-        day_exp_tp=day_exp_tp,
-        day_exp_fp=day_exp_fp,
+        day_tp=day_tp,
+        day_fp=day_fp,
         day_prec=day_prec,
         day_rec=day_rec,
         observed_metrics=observed_metrics,
@@ -504,12 +509,12 @@ def run_paired_block_bootstrap(
         predictions_model_b, arg_name="predictions_model_b"
     )
 
-    if list(seeds_a.keys()) != list(seeds_b.keys()):
+    if set(seeds_a) != set(seeds_b):
         raise ValueError(
             f"Aligned seed keys mismatch between Model A ({list(seeds_a.keys())}) "
             f"and Model B ({list(seeds_b.keys())})."
         )
-    seed_keys = list(seeds_a.keys())
+    seed_keys = sorted(seeds_a)
     n_seeds = len(seed_keys)
 
     canonical_annot = _prepare_canonical_annotation_frame(annotations_df, events_df=events_df)
@@ -638,12 +643,12 @@ def run_paired_block_bootstrap(
                 prec_b = float(np.mean(sb.day_prec[sampled_days][eval_mask]))
                 d_mac_prec_all += prec_a - prec_b
 
-                tp_sum_a = float(np.sum(sa.day_exp_tp[sampled_days][eval_mask]))
-                tp_sum_b = float(np.sum(sb.day_exp_tp[sampled_days][eval_mask]))
+                tp_sum_a = float(np.sum(sa.day_tp[sampled_days][eval_mask]))
+                tp_sum_b = float(np.sum(sb.day_tp[sampled_days][eval_mask]))
                 d_mic_prec += (tp_sum_a - tp_sum_b) / float(total_k_rep)
 
-                fa_a = float(np.mean(sa.day_exp_fp[sampled_days][eval_mask]))
-                fa_b = float(np.mean(sb.day_exp_fp[sampled_days][eval_mask]))
+                fa_a = float(np.mean(sa.day_fp[sampled_days][eval_mask]))
+                fa_b = float(np.mean(sb.day_fp[sampled_days][eval_mask]))
                 d_fa_all += fa_a - fa_b
 
             replicate_deltas["delta_macro_precision_at_k_all_days"][b_idx] = (
@@ -680,8 +685,8 @@ def run_paired_block_bootstrap(
                 rec_pos_b = float(np.mean(sb.day_rec[sampled_days][pos_day_mask]))
                 d_mac_rec_pos += rec_pos_a - rec_pos_b
 
-                tp_sum_a = float(np.sum(sa.day_exp_tp[sampled_days][eval_mask]))
-                tp_sum_b = float(np.sum(sb.day_exp_tp[sampled_days][eval_mask]))
+                tp_sum_a = float(np.sum(sa.day_tp[sampled_days][eval_mask]))
+                tp_sum_b = float(np.sum(sb.day_tp[sampled_days][eval_mask]))
                 d_mic_rec += (tp_sum_a - tp_sum_b) / float(total_pos_rep)
 
             replicate_deltas["delta_macro_precision_at_k_positive_days"][b_idx] = (
@@ -826,6 +831,7 @@ def run_paired_block_bootstrap(
         "blocks_sampled_per_replicate": blocks_per_rep,
         "calendar_days": ordered_days,
         "budget_k": int(budget_k),
+        "triage_tie_handling": "deterministic_descending_score_ascending_event_idx",
         "bootstrap_seed": int(seed),
         "rng_algorithm": "PCG64",
         "reliability_threshold": float(reliability_threshold),

@@ -36,7 +36,7 @@ Full definitions remain in [03-Main](../../docs/protocol/03-Main.md) and its sup
 |---|---|---|---|
 | **4.1 — Data pipeline** | Ingestion, joins, causal features, full/pilot splits, separate annotations, preprocessing, manifests and loaders. Repaired full-data preparation/readback passed; teammate approval reported; accepted 7 November 2026. | Complete; preserve local source/prepared artifacts and evidence. | [Preparation report](../../docs/data/04-1-Canonical-Data-Pipeline.md), `src/data/`, `tests/test_data_pipeline.py`, [verification record](../../verification/issue41_verification.json). |
 | **4.2 — Detectors/baselines** | EdgeBank, adapted MIDAS-R, Isolation Forest, batching and prediction schemas; synthetic checks. | Enforce history boundaries across calls, check feature agreement and preserve failure rows. | [Baseline report](../../docs/baselines/04-2-Baselines-and-Detector-Contract.md), `src/models/`, `tests/test_baselines_causality.py`. |
-| **4.3 — Evaluation/resources** | Ranking/daily metrics, incident coverage, bootstrap, seed summaries and resource tracker; synthetic checks. | Align primary ties, validate complete inputs and correct resource records. | [Evaluation report](../../docs/baselines/04-3-Evaluation-and-Provenance.md), `src/eval/`, `tests/test_evaluator_synthetic.py`. |
+| **4.3 — Evaluation/resources** | Repaired metrics/bootstrap, shared input checks and corrected resource records; 101-test suite passed. Teammate review pending. | Obtain teammate review; keep real runs in 4.4. | [Evaluation report](../../docs/baselines/04-3-Evaluation-and-Provenance.md), `src/eval/`, `tests/test_evaluator_synthetic.py`. |
 | **4.4 — Integration/reproduction** | Convenience runner/examples; raw-format fixture exercises baseline adapters. | Connect reviewed parts to the real manifest, preserve failures, run development baselines and reproduce independently. | `src/eval/runner.py`, [run guide](../../START_HERE.md); add a run report when performed. |
 
 Earlier records called 4.2/4.3 complete. Their delivered work remains credited; review found unfinished checks and M3 alignment work. This plan does not sign off any issue. The previous review ran 40 passing tests; additional small examples exposed faults outside those tests. Preserve historical evidence and record new results separately.
@@ -72,15 +72,17 @@ Earlier records called 4.2/4.3 complete. Their delivered work remains credited; 
 
 ### 4.3 — Measures and resource records
 
-- [ ] Make deterministic daily selections primary in metrics, incident coverage, bootstrap and saved descriptions. Expected ties stay separate; AP/AUROC retain tied thresholds.
-- [ ] Require exact event/annotation/prediction membership before evaluation or bootstrap; reject missing/extra/duplicate events, failed statuses and invalid scores. Reuse checks instead of silent inner-join filtering.
-- [ ] Keep incidents separate from scenario templates. Verify shared-budget/by-relation totals, peaceful/empty days and undefined values with small examples.
-- [ ] Verify paired bootstrap/seed summaries on fixtures, including repeated sampled days, missing inputs and undefined replicates. Real final comparisons are M6 work.
-- [ ] Finish timing before saving records. Measure the complete causal scoring pass; separate replay, loading, evaluation and writing. State/check peak-memory measurement; do not label Python allocations as process RAM or reuse earlier GPU peaks.
-- [ ] Exclude the optional score-component summary helper from the M4 evaluation path and required outputs; preserve the reference below for later review.
-- [ ] Update examples, tests and report together. Historical expected-tie calculations may remain as supporting checks, not current primary policy.
+- [x] Make deterministic daily selections primary in metrics, incident coverage, bootstrap and saved descriptions. Expected ties stay separate; AP/AUROC retain tied thresholds.
+- [x] Require exact event/annotation/prediction membership before evaluation or bootstrap; reject missing/extra/duplicate events, failed statuses and invalid scores. Reuse checks instead of silent inner-join filtering.
+- [x] Keep incidents separate from scenario templates. Verify shared-budget/by-relation totals, peaceful/empty days and undefined values with small examples.
+- [x] Verify paired bootstrap/seed summaries on fixtures, including repeated sampled days, missing inputs and undefined replicates. Real final comparisons are M6 work.
+- [x] Finish timing before saving records. Measure the complete causal scoring pass; separate replay, loading, evaluation and writing. State/check peak-memory measurement; do not label Python allocations as process RAM or reuse earlier GPU peaks.
+- [x] Exclude the optional score-component summary helper from the M4 evaluation path and required outputs; preserve the reference below for later review.
+- [x] Update examples, tests and report together. Historical expected-tie calculations may remain as supporting checks, not current primary policy.
 
 **Accepted when:** outputs follow M3, incomplete comparisons cannot be accepted, and cost measurements have clear, checked meanings.
+
+**Repair progress (7 November 2026):** deterministic primary metrics/bootstrap, shared input checks, sampled RSS and isolated CUDA peaks, completed timing records and removal of component summaries are implemented. See the [4.3 report](../../docs/baselines/04-3-Evaluation-and-Provenance.md) for tests and measurement limits. Teammate review remains pending. Actual manifest propagation, replay-prefix completeness, automatic failure summaries and full runs remain 4.4 work.
 
 ### 4.4 — Connect and reproduce
 
@@ -102,7 +104,7 @@ Earlier records called 4.2/4.3 complete. Their delivered work remains credited; 
 | Schema, detector lifecycle, checkpoint-selection hook and replay helpers | Keep as shared interfaces; check with fixtures. No neural implementation required now. | M5 supplies neural fitting/checkpoints; M6 uses the frozen final choice. |
 | Seed-summary/bootstrap code in `src/eval/bootstrap.py` | Keep and verify as measurement tools. | M6 runs final paired comparisons, intervals and sensitivity analyses. |
 | Proposed/reference CTDG, losses/samplers, matched controls, inference disruptions and taxonomy probes | Excluded from M4 implementation/completion. No trained neural detector was delivered by 4.1. | [M5](05-Model-Development.md), then observed-event evaluation in [M6](06-Controlled-Evaluation.md). |
-| `summarize_decomposed_scores` / `DECOMPOSED_SCORE_COLUMNS` in `src/eval/metrics.py`, calls in `runner.py`, tests and function dictionary | Existing optional code is not a required output or validated explanation. During 4.3 remove it from the active evaluation path. Preserve these path/symbol references and Git history rather than an unused archive copy. | M5 first decides whether a separate diagnostic is justified under M3's single-score rule; M6 validates any resulting claim. |
+| `summarize_decomposed_scores` / `DECOMPOSED_SCORE_COLUMNS` in `src/eval/metrics.py`, calls in `runner.py`, tests and function dictionary | Removed in the 4.3 repair. Historical code: `75e8485:src/eval/metrics.py`; preserve this reference rather than an unused archive copy. | M5 first decides whether a separate diagnostic is justified under M3's single-score rule; M6 validates any resulting claim. |
 | Real held-out scoring, final model/control comparisons and research claims | Excluded from M4 runs; check final-test plumbing on artificial fixtures only. | M6 after M5 and frozen choices. |
 | Extra relations, calibrated scores, robust memory and further domains | Excluded. | M7 extension decision with its own scope/budget. |
 
