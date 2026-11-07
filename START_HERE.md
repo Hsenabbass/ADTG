@@ -1,23 +1,19 @@
 # Issue 4.1 installation and run guide
 
-This ZIP is an **addition** to the existing ADTG repository. Extract it into the repository root (the folder already containing `src/`, `tests/`, and `docs/`). It contains no CERT records, prepared Parquet data, or replacement baseline/evaluator modules.
+This guide applies to the checked-out ADTG repository. The data pipeline, baseline/evaluator modules and tests are already included; no code ZIP needs to be extracted. CERT records and prepared Parquet data are kept separately on local PCs.
 
-## Exact GitHub destinations
+## Included data-pipeline files
 
-| Included path | Action |
+| Included path | Purpose |
 |---|---|
-| `src/data/__init__.py` | Add |
-| `src/data/schema.py` | Add |
-| `src/data/features.py` | Add |
-| `src/data/pipeline.py` | Add |
-| `src/data/loaders.py` | Add |
-| `tests/test_data_pipeline.py` | Add |
-| `docs/data/04-1-Canonical-Data-Pipeline.md` | Add the Issue 4.1 report |
-| `requirements-issue41.txt` | Add alongside existing requirements |
-| `gitignore-issue41.txt` | Append its entries to your existing `.gitignore` |
-| `verification/issue41_verification.json` | Optional aggregate verification evidence; no raw records |
+| `src/data/__init__.py`, `schema.py`, `features.py`, `pipeline.py`, `loaders.py` | Preparation and explicit split loading |
+| `tests/test_data_pipeline.py` | Data checks and fixture adapter integration |
+| `docs/data/04-1-Canonical-Data-Pipeline.md` | Implementation report |
+| `requirements-issue41.txt` | Data preparation dependencies |
+| `.gitignore` | Existing exclusions for local artifacts |
+| `verification/issue41_verification.json` | Historical aggregate evidence; no raw records |
 
-Keep the existing `src/models/`, `src/eval/`, and their tests. There is no need to overwrite them. Do not copy the supplied data archive into GitHub.
+The [M4 plan](Plan/Milestones/04-Pipeline-and-Baselines.md) records remaining checks in order, beginning with 4.1. Commands below describe existing functionality; they do not establish milestone completion. Use `requirements.txt` as well for baseline/evaluator work; dependency compatibility is part of the 4.1 review. Do not copy data archives or prepared data into GitHub.
 
 ## 1. Extract the dataset locally
 
@@ -104,11 +100,11 @@ predictions, evaluation, tracker = run_detector_evaluation(
 )
 ```
 
-This demonstrates the connection only. Issue 4.4 still owns the integrated experiment runner and metric-policy reconciliation described in the report. The existing convenience runner does not accept a split-manifest argument; production integration should pass the actual manifest identity to `evaluate_predictions` instead of relying on its fallback identity.
+This demonstrates the connection only. Issue 4.3 owns metric-policy alignment; 4.4 owns the integrated runner and real-manifest propagation. The existing convenience runner does not accept a split-manifest argument; completed integration must pass the actual manifest identity to `evaluate_predictions` instead of relying on its fallback identity.
 
-## 6. Final-test access
+## 6. Final-test access — M6 only
 
-Development loading never opens the held-out event or annotation Parquets. After selecting/fixing the model and preprocessing, explicit access is:
+Development loading never opens the held-out event or annotation Parquets. M4 checks this lifecycle on artificial fixtures only. In M6, after freezing the selected model, preprocessing and evaluation choices, explicit access is:
 
 ```python
 from src.data.loaders import load_events, load_annotations

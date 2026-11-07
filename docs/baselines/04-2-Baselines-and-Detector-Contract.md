@@ -2,6 +2,8 @@
 
 **Status:** Implemented & Verified on Synthetic Fixture | **Updated:** 31 October 2026 | **Milestone:** [04 — Shared pipeline and baselines](../../Plan/Milestones/04-Pipeline-and-Baselines.md)
 
+**Review note (7 November 2026):** The status above records the original delivery. Current acceptance follows [M4's issue-by-issue plan](../../Plan/Milestones/04-Pipeline-and-Baselines.md). 4.2 still needs guards across separate scoring/state calls and strict warmup/training boundaries, feature agreement checks and support for preserving failed prediction rows. Within-call checks described below do not establish these broader guards. No implementation fix is claimed by this documentation update.
+
 **Goal:** Implement the shared detector lifecycle contract (`StreamAnomalyDetector`), chronological timestamp-group batching utilities, standardized prediction artifact writer, and the three classical baseline tiers (`EdgeBankDetector`, `MidasRDetector`, and `IsolationForestDetector`) specified in [03-2 Evaluation and Comparisons](../protocol/03-2-Evaluation-and-Comparisons.md) and [03-3 Interface Spec](../protocol/03-3-Interface-Spec.md).
 
 ---

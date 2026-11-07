@@ -1,6 +1,8 @@
 # `src/eval` — Triage Evaluation Engine, Moving-Block Bootstrap & Provenance Runner
 
-Implements the evaluation, operational SOC triage, temporal block-bootstrap, and resource-tracking specifications from [`docs/protocol/03-2-Evaluation-and-Comparisons.md`](../../docs/protocol/03-2-Evaluation-and-Comparisons.md) and [`docs/protocol/03-3-Interface-Spec.md`](../../docs/protocol/03-3-Interface-Spec.md). See [`docs/baselines/04-3-Evaluation-and-Provenance.md`](../../docs/baselines/04-3-Evaluation-and-Provenance.md) for full mathematical derivations.
+Existing evaluation, daily-review, block-bootstrap and resource-tracking tools. The examples below describe current APIs; [M4's plan](../../Plan/Milestones/04-Pipeline-and-Baselines.md) records pending tie-policy, input-validation, resource and runner fixes. See the [implementation report](../../docs/baselines/04-3-Evaluation-and-Provenance.md) for historical details and [M3](../../docs/protocol/03-Main.md) for the agreed rules.
+
+M4 verifies bootstrap/seed-summary tools on fixtures. Final proposed/reference model comparisons and real held-out runs belong to M6. Optional score-component summaries are not required M4 outputs or validated explanations. These examples do not establish protocol compliance.
 
 ---
 
@@ -83,4 +85,3 @@ bootstrap_results = run_bootstrap_with_sensitivity(
 ```powershell
 python -m pytest tests/test_evaluator_synthetic.py -v
 ```
-

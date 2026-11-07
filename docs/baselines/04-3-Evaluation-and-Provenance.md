@@ -2,6 +2,10 @@
 
 **Status:** Implemented & Verified on Synthetic Fixture | **Updated:** 1 November 2026 | **Milestone:** [04 — Shared pipeline and baselines](../../Plan/Milestones/04-Pipeline-and-Baselines.md)
 
+**Review note (7 November 2026):** This report preserves the original implementation and verification. Its expected random-tie primary calculations describe existing behavior, not the agreed policy. [M3](../protocol/03-Main.md) requires deterministic daily/incident selection as primary and expected-tie yield as a supporting check. [M4's 4.3 checklist](../../Plan/Milestones/04-Pipeline-and-Baselines.md#43--measures-and-resource-records) owns this alignment, complete-input checks for evaluation/bootstrap, and corrected timing/memory records. Actual manifest propagation, failed-run persistence and complete runs belong to 4.4.
+
+Bootstrap and seed-summary tools remain M4 measurement infrastructure; final research comparisons using them belong to M6. Optional score-component summaries are excluded from M4 requirements and scheduled for removal from its active evaluation path in 4.3. They are not validated explanations or a requirement for separate model heads. This update changes documentation only; the implementation faults remain pending.
+
 **Goal:** Implement and mathematically verify the standalone evaluation pipeline (`src/eval/`), tie-aware daily SOC triage metrics, paired moving-block temporal bootstrap, and computational provenance logger specified in [03-2 Evaluation and Comparisons](../protocol/03-2-Evaluation-and-Comparisons.md) and [03-3 Interface Spec](../protocol/03-3-Interface-Spec.md).
 
 ---

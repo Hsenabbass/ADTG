@@ -22,5 +22,6 @@
 ## Working record
 
 - Next action: define the bounded experiment matrix from 03–05.
+- M4 handoff: baseline development runs and verified bootstrap/seed-summary tools do not constitute final research comparisons. M6 owns real held-out scoring and final model/control comparisons, using M3's settled metrics, deterministic primary daily ties, three seeds and 2,000 paired day-block replicates (7-day primary; 1-/14-day sensitivities). Freeze settings/checkpoints before test access; do not refit on validation.
 - Output/evidence links: —
 - Decisions / open issues: exact runs follow the selected method and data.

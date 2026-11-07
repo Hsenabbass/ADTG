@@ -1,6 +1,6 @@
 # Project plan
 
-Updated: 26 October 2026
+Updated: 7 November 2026
 
 ## Vision and direction
 
@@ -10,7 +10,7 @@ For each selected observed event, produce an anomaly score using its properties 
 
 Start experiments with **two relation types**, while designing the method to accommodate more. Two types can involve many historical events, node types, and paths. Cybersecurity is the initial experimental setting; the formulation remains generic. An anomaly score expresses deviation from learned behavior, not proof of an attack.
 
-The intended contribution is the **cross-relation mechanism and evidence of its value**. Its novelty needs verification. Architecture, separate score heads, training/generation, history length, metrics, and operational use remain open. Daily top-K ranking is not a requirement.
+The intended contribution is the **cross-relation mechanism and evidence of its value**. Its novelty needs verification. The agreed [M3 protocol](../docs/protocol/03-Main.md) fixes self-supervised objectives, one shared scalar compatibility head, event scores, splits, comparisons and metrics. Pooled AP is primary; a shared daily review budget of 50 is a supporting retrospective evaluation. Encoder/history design, contrast-sampling details and training/search settings remain for M5 within those rules. Live deployment and calibrated attack probabilities are not established.
 
 ## Questions the work must answer
 
@@ -31,8 +31,8 @@ Numbers show dependencies, not a rigid schedule. Reading, writing, and small dia
 |---|---|---|---|
 | [01](Milestones/01-Research-Foundations.md) | Research foundations and contribution | Agreed direction | Ready — issues closed; awaiting final teammate review |
 | [02](Milestones/02-Data-Feasibility.md) | Data and resource feasibility | Agreed direction | Ready — issues closed; awaiting final teammate review |
-| [03](Milestones/03-Study-Design.md) | Task and study design | Findings from 01 + 02 | Waiting |
-| [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Initial protocol from 03 | Waiting |
+| [03](Milestones/03-Study-Design.md) | Task and study design | Findings from 01 + 02 | Complete — protocol agreed; implementation verification belongs to M4 |
+| [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Agreed protocol from 03 | Active — review/repair 4.1 → 4.2 → 4.3 → 4.4; existing code retained |
 | [05](Milestones/05-Model-Development.md) | Version 1 model and pilots | 01 + 03; shared pipeline from 04 | Waiting |
 | [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | Validated baselines and model from 04 + 05 | Waiting |
 | [07](Milestones/07-Analysis-and-Extensions.md) | Analysis and extension decisions | Results from 06 | Waiting |

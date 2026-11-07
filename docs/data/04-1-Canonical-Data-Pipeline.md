@@ -6,6 +6,8 @@
 **Status:** Implemented and verified on the supplied complete session/device subset; team review pending  
 **Updated:** 3 November 2026
 
+**Review plan (7 November 2026):** This report and its measured counts remain historical evidence. Begin the current repair pass with [M4 issue 4.1](../../Plan/Milestones/04-Pipeline-and-Baselines.md#41--start-here-preparation-and-setup): review preparation, setup, features, split/preprocessing separation, manifests and local artifact verification. Record new changes/checks separately before acceptance. Detector guards belong to 4.2; metric/resource fixes to 4.3; complete runner/provenance/reproduction to 4.4. This documentation update does not claim those repairs have been made or the report independently reproduced.
+
 ## 1. Purpose and scope
 
 Implement the canonical CERT r5.2 preparation required by [03.1](../protocol/03-1-Task-and-Splits.md), [03.2](../protocol/03-2-Evaluation-and-Comparisons.md), and [03.3](../protocol/03-3-Interface-Spec.md). The pipeline prepares every observed session/device action, physically separate evaluator annotations, causal features, full and pilot splits, train-only preprocessing records, and a versioned manifest.
@@ -146,7 +148,7 @@ Raw data, prepared Parquets, mappings and data-bearing manifests remain local un
 
 See `verification/issue41_verification.json` for machine-readable measured counts, versions, checksums and verification outcomes. Preparation and small-fixture adapter checks do not establish baseline detection performance, neural-model correctness, or deployment guarantees.
 
-## 9. Integration decisions and remaining 4.4 work
+## 9. Integration decisions and remaining M4 work
 
 This implementation follows the revised 03.1–03.3 protocol: unlabeled potentially contaminated training traffic, scalar downstream scores, strict timestamp-group causality, train-only fitting, source-calendar time, and evaluator-only incident labels. It introduces no learned cross-relation objective or four-component score requirement.
 
@@ -157,13 +159,13 @@ Existing 4.2 integration:
 - Isolation Forest may use the supplied elapsed columns, but they must remain paired with the matching replay prefix. The raw-format tests independently verify precomputed/dynamic agreement on the fixture.
 - Inference requires complete timestamp groups and monotonically advancing calls. The prepared split boundaries and loader ordering ensure this; the existing base class alone is not a guard against every incorrect caller sequence.
 
-Existing 4.3 integration concerns to settle in Issue 4.4:
+Existing integration concerns, assigned by the current M4 plan:
 
-1. **Daily tie policy:** 03.2/03.3 specify deterministic `(-score, event_idx)` top-K as primary. Existing 4.3 uses hypergeometric expected metrics as primary and deterministic results as secondary. Issue 4.1 does not silently revise the protocol. Integration must use the protocol's deterministic primary policy or record an explicit agreed protocol revision; expected-tie metrics may remain separately labeled diagnostics. Bootstrap triage must use the same selected policy.
-2. **Incident versus scenario identity:** use `incident_recall_at_k` for incident coverage, with the original `incident_ids`; scenario-template coverage is separate. Supply both annotation columns so fallback parsing cannot conflate the two.
-3. **Manifest propagation:** pass the generated manifest identity/checksum through production evaluation. The existing convenience runner does not currently expose that argument; its fallback hash is not the full 4.1 split manifest.
-4. **Resource provenance:** investigate the intermittent zero-RAM reading before claiming reliable resource benchmarks, even though the final suite passed. RSS and Python-allocation measurements are different quantities.
-5. **Final replay:** restore the selected model with frozen preprocessing, then replay warmup + training + validation before test. No refitting on validation is part of the current protocol.
+1. **Daily tie policy (4.3):** 03.2/03.3 specify deterministic `(-score, event_idx)` top-K as primary. Existing 4.3 uses hypergeometric expected metrics as primary and deterministic results as secondary. Correct the implementation to follow M3; expected-tie metrics remain separately labeled supporting checks. Bootstrap triage must use the same deterministic primary selections.
+2. **Incident versus scenario identity (4.3/4.4):** 4.3 verifies separate incident/scenario metrics; 4.4 supplies both annotation columns. Use `incident_recall_at_k` with original `incident_ids`, not scenario templates.
+3. **Manifest propagation (4.4):** pass the generated manifest identity/checksum through production evaluation. The existing convenience runner does not currently expose that argument; its fallback hash is not the full 4.1 split manifest.
+4. **Resource provenance (4.3):** investigate the intermittent zero-RAM reading before claiming reliable resource benchmarks, even though the final suite passed. RSS and Python-allocation measurements are different quantities.
+5. **Final replay (4.4 fixtures; M6 real test):** restore the selected model with frozen preprocessing, then replay warmup + training + validation before test. No refitting on validation is part of the protocol. M4 verifies this path using artificial fixtures only.
 
 These are disclosed integration tasks in existing components, not unrecorded changes to their implementations or evidence that the new data preparation is a complete experiment runner.
 

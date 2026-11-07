@@ -1,5 +1,7 @@
 # Milestone 04 — Global Function & Class Dictionary
 
+**Review note (7 November 2026):** This inventory describes existing code, not completed M4 acceptance. Follow the [current M4 plan](../../Plan/Milestones/04-Pipeline-and-Baselines.md) and agreed M3 rules where older descriptions differ. Expected random-tie calculations are supporting checks; deterministic selections must be primary. Bootstrap tooling belongs to M4, final comparison runs to M6. Optional score-component summaries are excluded from current requirements and scheduled for removal from the active M4 evaluation path in 4.3, with references retained for M5 review.
+
 This document serves as an accessible, high-level reference guide for all Python modules, classes, and functions implemented in **Milestone 04 (Issues 4.2 & 4.3)** across the following directories:
 1. [`src/models/`](#1-model-contracts--classical-baselines-srcmodels) — Base contracts, schema validation guards, temporal batching, and baseline anomaly detectors (`EdgeBank`, `MIDAS-R`, `IsolationForest`).
 2. [`src/eval/`](#2-evaluation-engine-bootstrap--provenance-srceval) — Ranking metrics, tie-aware daily triage evaluation, moving-block temporal bootstrap, and resource/provenance tracking.
@@ -284,7 +286,7 @@ Outputs: `predictions_<model>_<split>_seed<S>.parquet` & `evaluation_<model>_<sp
   * **Outputs:** Complete evaluation dictionary containing results for all budgets and top-level aliases for $K=50$.
 
 * **`summarize_decomposed_scores(df, *, top_k=50)`**
-  * **What it does:** Optional interpretability helper. If the model outputs decomposed sub-scores (`score_struct`, `score_temp`, `score_context`, `score_cross`), this function checks their finiteness and computes summary statistics (mean, std, percentiles, and top-$K$ shares).
+  * **What it does:** Existing optional summary helper, excluded from M4 requirements and pending removal from its evaluation path. It summarizes supplied sub-score columns; it does not establish interpretability or justify separate score heads. M5 may reconsider diagnostics under M3's single-score rule.
   * **Inputs:** `df` (DataFrame), `top_k` (integer).
   * **Outputs:** Summary dictionary or `None` if decomposed columns are not present.
 
@@ -335,7 +337,7 @@ Outputs: `predictions_<model>_<split>_seed<S>.parquet` & `evaluation_<model>_<sp
   * **Outputs:** Dictionary containing 95% confidence intervals `[lower, upper]`, bootstrap mean, standard error, observed difference, and reliability diagnostics.
 
 * **`run_bootstrap_with_sensitivity(...)`**
-  * **What it does:** Runs the primary 7-day moving-block bootstrap and automatically executes 1-day and 14-day sensitivity checks to confirm results do not depend on the chosen block size.
+  * **What it does:** Runs the primary 7-day moving-block bootstrap and 1-day and 14-day sensitivity checks to inspect dependence on block size; agreement is not guaranteed.
   * **Inputs:** Same as paired bootstrap, with `primary_block_days=7` and `sensitivity_block_days=(1, 14)`.
   * **Outputs:** Dictionary containing primary 7-day results and sensitivity comparisons.
 
