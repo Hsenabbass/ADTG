@@ -4,7 +4,7 @@
 
 **Owner:** Codex (current repairs, preserving teammates' work) | **Reviewer:** Independent teammate to be named
 
-**Needs:** Agreed [M3 protocol](../../docs/protocol/03-Main.md) | **Updated:** 7 November 2026
+**Needs:** Agreed [M3 protocol](../../docs/milestones/03-Study-Design.md) | **Updated:** 7 November 2026
 
 **Next review:** Record pending 4.2/4.3 reviews and independent 4.4 teammate reproduction; 4.1 is accepted.
 
@@ -30,7 +30,7 @@ Reuse existing code and work in order: **4.1 → 4.2 → 4.3 → 4.4**. Keep cha
 - Implement/check three-seed summaries and paired day-block bootstrap tools: 2,000 replicates, seven-day primary blocks, one-/fourteen-day sensitivities and 95% percentile intervals. Final research comparisons using them belong to M6.
 - Keep raw/prepared data, mappings and data-bearing manifests local under M2's recorded scope. No hosted data processing or test-guided development.
 
-Full definitions remain in [03-Main](../../docs/protocol/03-Main.md) and its supporting documents. The CTDG losses, shared scalar head and matched controls are settled requirements for M5, not additional M4 implementation tasks.
+Full definitions remain in [M3 main report](../../docs/milestones/03-Study-Design.md) and its supporting documents. The CTDG losses, shared scalar head and matched controls are settled requirements for M5, not additional M4 implementation tasks.
 
 ## Existing work and remaining sequence
 

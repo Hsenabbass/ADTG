@@ -9,7 +9,7 @@
 
 ---
 
-Read [03-Main.md](03-Main.md) first for the complete milestone protocol; this file supplies training and evaluation detail.
+Read [M3 main report](../milestones/03-Study-Design.md) first for the complete milestone protocol; this file supplies training and evaluation detail.
 
 ## 1. Self-Supervised Training Objectives
 
@@ -142,7 +142,7 @@ $$
 
 **Higher means more anomalous.**
 
-The two training losses do not define four independently interpretable scores. The [full 16-combination taxonomy](03-Main.md#taxonomy-keep-all-16-combinations-available) retains every subset of S/T/C/R, including the empty subset. It neither assumes independence nor establishes that every combination occurs or can be distinguished. These are not supervised classes. Later exclusions require a defensible argument or evidence, with assumptions and scope recorded. Four-component decomposition is not required by this protocol.
+The two training losses do not define four independently interpretable scores. The [full 16-combination taxonomy](../milestones/03-Study-Design.md#taxonomy-keep-all-16-combinations-available) retains every subset of S/T/C/R, including the empty subset. It neither assumes independence nor establishes that every combination occurs or can be distinguished. These are not supervised classes. Later exclusions require a defensible argument or evidence, with assumptions and scope recorded. Four-component decomposition is not required by this protocol.
 
 ### Causal sampling and temporal batching
 

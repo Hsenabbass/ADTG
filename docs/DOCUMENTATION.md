@@ -12,7 +12,7 @@ This is the team's standing format for every milestone. It applies to human auth
 
 Keep existing issue-file locations when they already work. For new files use `NN-I-Short-Title.md` for issues and `NN-Short-Title.md` for the milestone report. Do not create a second report for the same issue or move files only to make the folders look uniform. Supporting function dictionaries and machine-readable verification records remain supporting material.
 
-**Existing main-report exception:** M3's approved `docs/protocol/03-Main.md` already serves as its main report and authoritative study protocol. Keep that one file in place and link to it from the index; do not add a parallel M3 summary in `docs/milestones/`. M1, M2 and M4 use `docs/milestones/`. Source/code inspection prose belongs in the relevant issue file; JSON evidence and original papers are supporting evidence, not redundant reports.
+All main milestone reports belong in `docs/milestones/`, with no location exceptions. M3's `03-Study-Design.md` is also the authoritative study protocol; its issue details stay in `docs/protocol/`. Keep one main report per milestone and update references when moving a report. Source/code inspection prose belongs in the relevant issue file; JSON evidence and original papers are supporting evidence, not redundant reports.
 
 ## Detailed issue file
 

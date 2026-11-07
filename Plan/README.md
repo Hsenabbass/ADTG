@@ -10,7 +10,7 @@ For each selected observed event, produce an anomaly score using its properties 
 
 Start experiments with **two relation types**, while designing the method to accommodate more. Two types can involve many historical events, node types, and paths. Cybersecurity is the initial experimental setting; the formulation remains generic. An anomaly score expresses deviation from learned behavior, not proof of an attack.
 
-The intended contribution is the **cross-relation mechanism and evidence of its value**. Its novelty needs verification. The agreed [M3 protocol](../docs/protocol/03-Main.md) fixes self-supervised objectives, one shared scalar compatibility head, event scores, splits, comparisons and metrics. Pooled AP is primary; a shared daily review budget of 50 is a supporting retrospective evaluation. Encoder/history design, contrast-sampling details and training/search settings remain for M5 within those rules. Live deployment and calibrated attack probabilities are not established.
+The intended contribution is the **cross-relation mechanism and evidence of its value**. Its novelty needs verification. The agreed [M3 protocol](../docs/milestones/03-Study-Design.md) fixes self-supervised objectives, one shared scalar compatibility head, event scores, splits, comparisons and metrics. Pooled AP is primary; a shared daily review budget of 50 is a supporting retrospective evaluation. Encoder/history design, contrast-sampling details and training/search settings remain for M5 within those rules. Live deployment and calibrated attack probabilities are not established.
 
 ## Questions the work must answer
 

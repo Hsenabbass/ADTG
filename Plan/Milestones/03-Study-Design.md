@@ -3,7 +3,7 @@
 **Needs:** Findings from 01 + the team-reviewed [dataset selection](../../docs/milestones/02-Data-Feasibility.md) in 02 | **Updated:** 4 November 2026
 **Goal:** define a fair, measurable experiment before substantial implementation.
 
-**Main deliverable:** [03-Main — Main study protocol](../../docs/protocol/03-Main.md) is the self-contained guide. Supporting 03.1–03.3 documents follow it. The project owner agreed the taxonomy, endpoint/information/interface boundaries, deterministic primary daily ties and exact pilot construction on 4 November 2026. This agreement does not claim implementation correctness or instructor approval of the real-world constraint.
+**Main deliverable:** [M3 — Main study protocol](../../docs/milestones/03-Study-Design.md) is the self-contained guide. Supporting 03.1–03.3 documents follow it. The project owner agreed the taxonomy, endpoint/information/interface boundaries, deterministic primary daily ties and exact pilot construction on 4 November 2026. This agreement does not claim implementation correctness or instructor approval of the real-world constraint.
 
 #### Work
 *  [x] Define scored events, graph types/attributes, and normality assumptions. Decide whether one or both relation types receive scores. *(Completed in [03-1 Task and Splits](../../docs/protocol/03-1-Task-and-Splits.md))*

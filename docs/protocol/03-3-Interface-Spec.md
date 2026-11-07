@@ -6,7 +6,7 @@
 
 **Based on:** [Data Feasibility](../milestones/02-Data-Feasibility.md), [Task and Splits](03-1-Task-and-Splits.md), and [Evaluation and Comparisons](03-2-Evaluation-and-Comparisons.md).
 
-Read [03-Main.md](03-Main.md) first for the complete milestone protocol; this file supplies schema and lifecycle detail.
+Read [M3 main report](../milestones/03-Study-Design.md) first for the complete milestone protocol; this file supplies schema and lifecycle detail.
 
 ## 1. Scope and dataset
 
@@ -201,7 +201,7 @@ $$
 
 This is an observed-versus-generated compatibility score, not a calibrated attack probability. Other baselines retain their native scores, with any direction conversion recorded.
 
-The [16-combination taxonomy](03-Main.md#taxonomy-keep-all-16-combinations-available) is an analytical framework, not 16 supervised classes. Keep all combinations available unless a later defensible argument or evidence supports exclusions. Neither independent dimensions nor four interpretable score components are established; one scalar score remains required.
+The [16-combination taxonomy](../milestones/03-Study-Design.md#taxonomy-keep-all-16-combinations-available) is an analytical framework, not 16 supervised classes. Keep all combinations available unless a later defensible argument or evidence supports exclusions. Neither independent dimensions nor four interpretable score components are established; one scalar score remains required.
 
 For absent cross-relation context:
 

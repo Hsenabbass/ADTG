@@ -9,7 +9,7 @@
 
 The scoring, supervision and evaluation choices are defined in [Section 3.2](03-2-Evaluation-and-Comparisons.md). Section 3.3 must implement the information boundary and replay rules defined here.
 
-Read [03-Main.md](03-Main.md) first for the complete milestone protocol; this file supplies task and split detail.
+Read [M3 main report](../milestones/03-Study-Design.md) first for the complete milestone protocol; this file supplies task and split detail.
 
 ## 1. Task and normality assumptions
 

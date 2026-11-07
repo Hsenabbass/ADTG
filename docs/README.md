@@ -6,7 +6,7 @@ Start with one main team report per milestone. Each explains the goal, issue sum
 |---|---|
 | M1 — Research foundations | [Research foundations and hypothesis](milestones/01-Research-Foundations.md) |
 | M2 — Data feasibility | [CERT data feasibility and selection](milestones/02-Data-Feasibility.md) |
-| M3 — Study design | [Main study protocol](protocol/03-Main.md) — existing authoritative report, reused in place |
+| M3 — Study design | [Main study protocol](milestones/03-Study-Design.md) — authoritative study protocol |
 | M4 — Pipeline and baselines | [Pipeline and baselines](milestones/04-Pipeline-and-Baselines.md) |
 
 The [documentation standard](DOCUMENTATION.md) defines this format. `Plan/` tracks work and acceptance; `docs/` holds findings. M1/M2 issues are closed but final milestone review remains pending, including the FusionITD addition. M3 decisions are agreed. M4 implementation/development runs are verified; independent reproduction and reviews remain pending.
