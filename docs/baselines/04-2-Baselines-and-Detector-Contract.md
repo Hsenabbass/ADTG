@@ -1,8 +1,8 @@
 # 04.2 — Detector Base Contract, Causal Batching, and Classical Baselines
 
-**Status:** Implemented & Verified on Synthetic Fixture | **Updated:** 31 October 2026 | **Milestone:** [04 — Shared pipeline and baselines](../../Plan/Milestones/04-Pipeline-and-Baselines.md)
+**Status:** Repaired and verified; teammate review pending | **Updated:** 7 November 2026 | **Milestone:** [04 — Shared pipeline and baselines](../../Plan/Milestones/04-Pipeline-and-Baselines.md)
 
-**Review note (7 November 2026):** The status above records the original delivery. Current acceptance follows [M4's issue-by-issue plan](../../Plan/Milestones/04-Pipeline-and-Baselines.md). 4.2 still needs guards across separate scoring/state calls and strict warmup/training boundaries, feature agreement checks and support for preserving failed prediction rows. Within-call checks described below do not establish these broader guards. No implementation fix is claimed by this documentation update.
+**Review note (7 November 2026):** The repair record below separates current checks from the original synthetic verification. Shared guards now cover separate state/scoring calls and strict warmup/training boundaries. Prediction helpers preserve failure artifacts while strict validation rejects failed runs. Full baseline runs and automatic failed-run summaries remain 4.4 work; primary tie-policy and resource fixes remain 4.3 work.
 
 **Goal:** Implement the shared detector lifecycle contract (`StreamAnomalyDetector`), chronological timestamp-group batching utilities, standardized prediction artifact writer, and the three classical baseline tiers (`EdgeBankDetector`, `MidasRDetector`, and `IsolationForestDetector`) specified in [03-2 Evaluation and Comparisons](../protocol/03-2-Evaluation-and-Comparisons.md) and [03-3 Interface Spec](../protocol/03-3-Interface-Spec.md).
 
@@ -76,7 +76,7 @@ Produces and validates the exact schema required for `predictions_<model>_<split
 | `status` | `string` | Restricted to `"ok"` or `"error"`. |
 | `error_reason` | `string` (nullable) | `NA` when `status == "ok"`; non-empty string when `status == "error"`. |
 
-By default (`require_all_ok=True`), any failed target event raises a `ValueError` in accordance with [03-3](../protocol/03-3-Interface-Spec.md) §4 (*"A run with failed or missing target scores is invalid for primary comparisons"*).
+Formatting and saving default to `require_all_ok=False`, preserving failed targets and reasons. `validate_predictions_table` remains strict by default (`require_all_ok=True`); failed runs raise a `ValueError` when checked for comparison eligibility, in accordance with [03-3](../protocol/03-3-Interface-Spec.md) §4 (*"A run with failed or missing target scores is invalid for primary comparisons"*).
 
 ---
 
@@ -220,3 +220,18 @@ save_predictions_parquet(
 )
 ```
 
+
+
+## 5. Repair and verification record — 7 November 2026
+
+- Each detector remembers its last committed timestamp. Both `update_state` and `score_and_update` reject calls starting at or before it, before scoring/updating that call. Complete timestamp groups are required; a group split between calls is rejected. Empty calls do not advance state. Input validation rejects duplicate event keys within each call; preparation/runner checks still own complete stream identity and prefix membership.
+- `reset_state` clears this guard and history while retaining fitted settings/parameters. Warmup must end strictly before training starts for all three methods. Isolation Forest also records the end-of-training state after its direct training feature pass, so scoring training again requires a reset/replay.
+- Independent feature checks compare 4.1 elapsed times, masks and both count windows against Isolation Forest's dynamic tracker. Matched precomputed/dynamic runs produce identical scores. Stored features still require the correct preparation and full eligible replay prefix; runtime guards do not prove that no historical events were omitted. That complete-prefix check belongs to 4.4.
+- Formatting/saving preserves nonfinite scores as null scores with `error` status and reasons. Strict eligibility validation rejects these artifacts. Successful rows require null reasons; error rows require null/NaN scores (infinity is rejected). The complete runner still needs failure-summary handling in 4.4.
+- Replaced the deprecated pandas calendar accessor with its supported equivalent; calendar feature meaning is unchanged.
+
+**Real-data mechanics check:** used all 39,008 warmup events and the first 1,024 training events to configure/fit small baseline instances, then scored the following 128 training events. This checks execution only, not detection quality or full training performance. All four runs (three methods, with both Isolation Forest feature modes) returned finite scores and identical scores after reset/replay. All elapsed/mask/count feature values agreed across 1,152 training events, and the two Isolation Forest modes returned identical scores. No validation labels or held-out events were read. Aggregate counts, settings and environment are in [verification/issue42_verification.json](../../verification/issue42_verification.json).
+
+**Automated verification:** `python -B -m pytest -q -p no:cacheprovider --basetemp=<temporary directory>` completed with **84 passed**: 41 detector tests, 36 data tests and 7 evaluator tests. The detector checks include all four combinations of state/scoring calls, equal/future warmup rejection, distinct simultaneous events split between calls, reset/replay, 4.1 feature agreement and failure-artifact roundtrip/strict rejection. Documentation links and `git diff --check` also passed. Package versions and local mechanics settings are recorded in the aggregate verification JSON.
+
+**Acceptance:** implementation verification is recorded here; teammate review remains pending. This does not close M4 or claim credible full-data detection results. Continue with 4.3 evaluator alignment before 4.4 development baseline experiments.

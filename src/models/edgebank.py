@@ -128,6 +128,7 @@ class EdgeBankDetector(StreamAnomalyDetector):
 
     def reset_state(self) -> None:
         """Clear dynamic edge memory while preserving configuration and fitted window span."""
+        self._reset_replay_guard()
         self._edge_counts.clear()
         self._edge_last_seen_ns.clear()
         self._edge_window_timestamps_ns.clear()
@@ -151,9 +152,9 @@ class EdgeBankDetector(StreamAnomalyDetector):
             if len(warmup) > 0 and len(train) > 0:
                 max_warmup_ts = warmup["timestamp"].iloc[-1]
                 min_train_ts = train["timestamp"].iloc[0]
-                if max_warmup_ts > min_train_ts:
+                if max_warmup_ts >= min_train_ts:
                     raise ValueError(
-                        f"Warmup last timestamp ({max_warmup_ts}) exceeds train first timestamp ({min_train_ts})."
+                        f"Warmup last timestamp ({max_warmup_ts}) overlaps train first timestamp ({min_train_ts})."
                     )
 
         if self.mode == "windowed" and self.window_seconds is None:

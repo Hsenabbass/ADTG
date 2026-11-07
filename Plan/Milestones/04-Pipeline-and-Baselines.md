@@ -56,17 +56,19 @@ Earlier records called 4.2/4.3 complete. Their delivered work remains credited; 
 
 **Accepted when:** preparation follows M3, checks support that claim, actual local artifacts can be verified, and a separate reviewer records acceptance. Do not rebuild detectors/evaluation in the data package.
 
-**Repair progress (7 November 2026):** Implemented shared partition/annotation checks for loaders and readback, count-feature validation, current protocol identity, declared count windows, narrower Git exclusions and unified dependency setup. Regression checks cover wrong paths before file access, incorrect contents despite matching checksums, custom windows, exact split boundaries and time-window edges. See the [4.1 repair record](../../docs/data/04-1-Canonical-Data-Pipeline.md#11--repair-record-7-november-2026) for results. Full-data revalidation and sampled independent feature checks passed; teammate approval was reported by the project owner. See the report and aggregate revalidation evidence. 4.1 is accepted. Work in 4.2–4.4 is unchanged.
+**Repair progress (7 November 2026):** Implemented shared partition/annotation checks for loaders and readback, count-feature validation, current protocol identity, declared count windows, narrower Git exclusions and unified dependency setup. Regression checks cover wrong paths before file access, incorrect contents despite matching checksums, custom windows, exact split boundaries and time-window edges. See the [4.1 repair record](../../docs/data/04-1-Canonical-Data-Pipeline.md#11--repair-record-7-november-2026) for results. Full-data revalidation and sampled independent feature checks passed; teammate approval was reported by the project owner. See the report and aggregate revalidation evidence. 4.1 is accepted. 4.2 repairs are recorded below; 4.3/4.4 remain pending.
 
 ### 4.2 — Detector behavior
 
-- [ ] Reject backward/repeated timestamps across state/scoring calls and warmup/training boundaries. Reset these guards with dynamic state; equal timestamps cannot be split between calls.
-- [ ] Verify three baselines under complete-group batching, cold starts, reset and frozen replay. Document native score directions and MIDAS-R adaptations.
-- [ ] Check Isolation Forest's precomputed/dynamic features against the same history, with training-only transforms and no double scaling.
-- [ ] Support prediction records containing failed targets/reasons while marking their runs invalid. Successful scores must be finite and aligned one-to-one.
-- [ ] Add regression cases for review failures and update the baseline report, preserving working implementations.
+- [x] Reject backward/repeated timestamps across state/scoring calls and warmup/training boundaries. Reset these guards with dynamic state; equal timestamps cannot be split between calls.
+- [x] Verify three baselines under complete-group batching, cold starts, reset and frozen replay. Document native score directions and MIDAS-R adaptations.
+- [x] Check Isolation Forest's precomputed/dynamic features against the same history, with training-only transforms and no double scaling.
+- [x] Support prediction records containing failed targets/reasons while marking their runs invalid. Successful scores must be finite and aligned one-to-one.
+- [x] Add regression cases for review failures and update the baseline report, preserving working implementations.
 
 **Accepted when:** causal behavior and prediction records hold within and between calls, with review evidence recorded.
+
+**Repair progress (7 November 2026):** guards, failure-artifact helpers and feature-parity checks implemented and verified; see the [4.2 repair record](../../docs/baselines/04-2-Baselines-and-Detector-Contract.md#5-repair-and-verification-record--7-november-2026). A small real-data mechanics run used warmup plus a training prefix, without held-out access or detection claims. Teammate review remains pending; evaluator fixes and complete experiment/failure-summary handling stay in 4.3/4.4.
 
 ### 4.3 — Measures and resource records
 

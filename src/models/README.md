@@ -13,6 +13,14 @@ For full mathematical equations, protocol adaptations, and test verification det
 | [`midas.py`](midas.py) | `MidasRDetector` — Tier 2 streaming Count-Min Sketch burst detector adapted to strict score-before-update timestamp-group causality. |
 | [`iforest.py`](iforest.py) | `IsolationForestDetector` & `CausalHistoryFeatureTracker` — Tier 3 fair non-graph tabular baseline using train-only fitted preprocessing and causal cross-relation summaries. |
 
+## Calling rules and failure records
+
+Pass complete timestamp groups in strictly advancing order, including between calls to `update_state` and `score_and_update`. Repeated/backward timestamps and equal warmup/training boundaries raise an error. `fit` leaves end-of-training history; reset and replay the permitted prefix before a new scoring pass. `reset_state` clears time/history guards but keeps fitted parameters.
+
+`format_predictions_table` and `save_predictions_parquet` preserve failed rows by default, with null scores and explicit reasons. Use `validate_predictions_table` with its strict default before treating any run as eligible for comparison. Saved failure records are not successful runs. Automatic runner failure summaries belong to 4.4.
+
+4.1's stored elapsed features must correspond to the actual replay prefix. Precomputed and dynamic modes are checked for agreement; the complete runner must still verify that no history is missing or from another preparation.
+
 ## Quick Reference
 
 ```python

@@ -46,6 +46,94 @@ from tests.fixtures.synthetic_stream import (
 )
 
 
+@pytest.mark.parametrize('factory', [EdgeBankDetector, MidasRDetector,
+    lambda: IsolationForestDetector(n_estimators=8)])
+@pytest.mark.parametrize('first_method,next_method', [
+    ('update_state', 'update_state'), ('update_state', 'score_and_update'),
+    ('score_and_update', 'update_state'), ('score_and_update', 'score_and_update')])
+def test_replay_boundaries_between_calls(factory, first_method, next_method, synthetic_bundle):
+    model = factory()
+    model.fit(synthetic_bundle.train, warmup=synthetic_bundle.warmup)
+    model.reset_state()
+    model.update_state(synthetic_bundle.warmup)
+    model.update_state(synthetic_bundle.train)
+    groups = list(iter_consecutive_timestamp_groups(synthetic_bundle.val))
+    getattr(model, first_method)(groups[1])
+    for invalid in (groups[0], groups[1]):
+        with pytest.raises(ValueError, match='advance strictly'):
+            getattr(model, next_method)(invalid)
+    # Rejection must not commit anything; the next strictly later group is valid.
+    getattr(model, next_method)(groups[2])
+    model.reset_state()
+    model.update_state(synthetic_bundle.warmup)
+
+
+@pytest.mark.parametrize('factory', [EdgeBankDetector, MidasRDetector,
+    lambda: IsolationForestDetector(n_estimators=8)])
+@pytest.mark.parametrize('offset', [0, 1])
+def test_fit_rejects_equal_or_future_warmup(factory, offset, synthetic_bundle):
+    warm = synthetic_bundle.warmup.iloc[-1:].copy()
+    warm['timestamp'] = synthetic_bundle.train.timestamp.iloc[0] + pd.Timedelta(seconds=offset)
+    with pytest.raises(ValueError):
+        factory().fit(synthetic_bundle.train, warmup=warm)
+
+
+@pytest.mark.parametrize('factory', [EdgeBankDetector, MidasRDetector,
+    lambda: IsolationForestDetector(n_estimators=8)])
+def test_simultaneous_group_cannot_be_split_between_calls(factory, synthetic_bundle):
+    model = factory()
+    model.fit(synthetic_bundle.train, warmup=synthetic_bundle.warmup)
+    # The validation fixture has single-event timestamps; add a distinct simultaneous event.
+    group = pd.concat([synthetic_bundle.val.iloc[:1]]*2, ignore_index=True)
+    group.loc[1, 'raw_id'] = str(group.loc[0, 'raw_id']) + '_COPY'
+    group.loc[1, 'event_idx'] += 100000
+    model.score_and_update(group.iloc[:1])
+    with pytest.raises(ValueError, match='advance strictly'):
+        model.score_and_update(group.iloc[1:])
+
+
+def test_isolation_forest_agrees_with_41_features(synthetic_bundle):
+    from src.data.features import compute_causal_features, count_columns
+    events = synthetic_bundle.events.drop(columns=[*ELAPSED_TIME_COLUMNS, *AVAILABILITY_MASK_COLUMNS])
+    prepared = compute_causal_features(events)
+    tracker = CausalHistoryFeatureTracker()
+    for group in iter_consecutive_timestamp_groups(prepared):
+        elapsed, masks, counts = tracker.extract_group_history_features(group, use_precomputed_elapsed=False)
+        np.testing.assert_allclose(elapsed, group[list(ELAPSED_TIME_COLUMNS)], rtol=0, atol=0, equal_nan=True)
+        np.testing.assert_array_equal(masks, group[list(AVAILABILITY_MASK_COLUMNS)])
+        np.testing.assert_array_equal(counts, group[list(count_columns())])
+        tracker.update_group(group)
+    parts = {s: prepared[prepared.split == s] for s in ('warmup', 'train', 'val')}
+    predictions = []
+    for precomputed in (True, False):
+        model = IsolationForestDetector(n_estimators=8, seed=42, use_precomputed_elapsed=precomputed)
+        model.fit(parts['train'], warmup=parts['warmup'])
+        with pytest.raises(ValueError, match='advance strictly'):
+            model.score_and_update(parts['train'])  # fit leaves end-of-training state
+        predictions.append(model.score_and_update(parts['val']))
+    np.testing.assert_array_equal(*predictions)
+
+
+def test_failure_artifacts_save_by_default_but_fail_primary_validation(tmp_path):
+    predictions = format_predictions_table([1, 2, 3], [0.2, np.nan, np.inf])
+    path = save_predictions_parquet(predictions, tmp_path / 'failed.parquet')
+    saved = pd.read_parquet(path)
+    assert saved.status.tolist() == ['ok', 'error', 'error']
+    assert saved.loc[1:, 'score'].isna().all()
+    assert saved.loc[1:, 'error_reason'].tolist() == ['nonfinite_score']*2
+    with pytest.raises(ValueError, match='failed event'):
+        validate_predictions_table(saved)
+    custom = format_predictions_table([1], [0.1], status=['error'], error_reason=['scoring failed'])
+    assert custom.error_reason.iloc[0] == 'scoring failed'
+    bad = format_predictions_table([1], [0.1])
+    bad.loc[0, 'error_reason'] = 'should be null'
+    with pytest.raises(ValueError, match='null error_reason'):
+        validate_predictions_table(bad)
+    custom.loc[0, 'score'] = np.inf
+    with pytest.raises(ValueError, match='null/NaN'):
+        validate_predictions_table(custom, require_all_ok=False)
+
+
 @pytest.fixture(scope="module")
 def synthetic_bundle() -> SyntheticStreamBundle:
     """Reusable deterministic synthetic stream fixture (~800 events across 4 splits)."""

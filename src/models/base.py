@@ -486,6 +486,15 @@ class StreamAnomalyDetector(ABC):
     def _update_timestamp_group(self, timestamp_group: pd.DataFrame) -> None:
         """Commit one equal-timestamp group $G_t$ into persistent state without parameter optimization."""
 
+    def _reset_replay_guard(self) -> None:
+        self._last_committed_timestamp = None
+
+    def _check_replay_boundary(self, batch: pd.DataFrame) -> None:
+        last = getattr(self, '_last_committed_timestamp', None)
+        if len(batch) and last is not None and batch['timestamp'].iloc[0] <= last:
+            raise ValueError('History must advance strictly beyond the last committed timestamp; '
+                             'do not repeat events or split a timestamp group between calls.')
+
     def update_state(self, timestamp_group: pd.DataFrame) -> None:
         """Incorporate observed event(s) into dynamic history without parameter optimization.
 
@@ -495,17 +504,16 @@ class StreamAnomalyDetector(ABC):
         chronological order.
         """
         validate_observed_event_dataframe(
-            timestamp_group, context=f"{self.__class__.__name__}.update_state", check_unique_keys=False
+            timestamp_group, context=f"{self.__class__.__name__}.update_state"
         )
         if len(timestamp_group) == 0:
             return
-
+        self._check_replay_boundary(timestamp_group)
         boundaries = timestamp_group_boundaries(timestamp_group)
-        if len(boundaries) == 2:
-            self._update_timestamp_group(timestamp_group)
-        else:
-            for start, end in zip(boundaries[:-1], boundaries[1:], strict=True):
-                self._update_timestamp_group(timestamp_group.iloc[int(start) : int(end)])
+        for start, end in zip(boundaries[:-1], boundaries[1:], strict=True):
+            group = timestamp_group.iloc[int(start) : int(end)]
+            self._update_timestamp_group(group)
+            self._last_committed_timestamp = group['timestamp'].iloc[0]
 
     def score_and_update(self, batch: pd.DataFrame) -> np.ndarray:
         """Score a chronological batch of events and causally update observed history.
@@ -523,12 +531,12 @@ class StreamAnomalyDetector(ABC):
         4. Return a 1D ``np.ndarray`` of ``float64`` scores aligned 1-to-1 with ``batch``.
         """
         validate_observed_event_dataframe(
-            batch, context=f"{self.__class__.__name__}.score_and_update", check_unique_keys=False
+            batch, context=f"{self.__class__.__name__}.score_and_update"
         )
         n = len(batch)
         if n == 0:
             return np.empty(0, dtype=np.float64)
-
+        self._check_replay_boundary(batch)
         boundaries = timestamp_group_boundaries(batch)
         scores_out = np.empty(n, dtype=np.float64)
 
@@ -547,6 +555,7 @@ class StreamAnomalyDetector(ABC):
 
             # Commit observed events only after every event in the timestamp group is scored
             self._update_timestamp_group(group)
+            self._last_committed_timestamp = group['timestamp'].iloc[0]
 
         return scores_out
 
@@ -563,7 +572,7 @@ def format_predictions_table(
     status: Sequence[str] | None = None,
     error_reason: Sequence[str | None] | None = None,
     validate: bool = True,
-    require_all_ok: bool = True,
+    require_all_ok: bool = False,
 ) -> pd.DataFrame:
     """Construct a standardized prediction table matching ``03-3`` §4.
 
@@ -572,6 +581,9 @@ def format_predictions_table(
     - ``score``: ``float64`` (nullable; ``NaN`` when ``status == "error"``)
     - ``status``: ``string`` (``"ok"`` or ``"error"``)
     - ``error_reason``: ``string`` (nullable; non-empty when ``status == "error"``)
+
+    Preserve failed rows by default so they can be saved. Use
+    ``validate_predictions_table`` (strict by default) for comparison eligibility.
     """
     if isinstance(events_or_indices, pd.DataFrame):
         assert_no_forbidden_columns(events_or_indices, context="format_predictions_table")
@@ -692,12 +704,14 @@ def validate_predictions_table(
             f"Found {bad_count} row(s) with status=='ok' but non-finite (NaN/Inf) score."
         )
 
-    if np.any(err_mask & np.isfinite(scores_arr)):
+    if np.any(err_mask & ~np.isnan(scores_arr)):
         raise ValueError(
             "Rows with status=='error' must have a null/NaN score."
         )
 
     reasons = pred_df["error_reason"]
+    if reasons[ok_mask].notna().any():
+        raise ValueError("Rows with status=='ok' must have a null error_reason.")
     if np.any(err_mask):
         err_reasons = reasons[err_mask]
         if err_reasons.isna().any() or (err_reasons.str.strip() == "").any():
@@ -727,9 +741,12 @@ def save_predictions_parquet(
     output_path: str | Path,
     *,
     expected_event_idx: pd.Series | Sequence[int] | np.ndarray | None = None,
-    require_all_ok: bool = True,
+    require_all_ok: bool = False,
 ) -> Path:
-    """Validate and write a predictions table to a Parquet file."""
+    """Validate and save all target rows, including failures by default.
+
+    Saving an error artifact does not make the run valid for comparison.
+    """
     validate_predictions_table(
         pred_df,
         expected_event_idx=expected_event_idx,

@@ -48,6 +48,8 @@ Outputs: `predictions_<model>_<split>_seed<S>.parquet` & `evaluation_<model>_<sp
 
 ### 1.1 `src/models/base.py` — Contracts, Guards, Batching & Parquet I/O
 
+4.2 repair: detector calls must advance strictly beyond the last committed timestamp; reset clears that guard. Formatting/saving retains failure rows by default, while `validate_predictions_table` remains strict for comparison eligibility. See the baseline report for current verification.
+
 #### Functions
 
 * **`assert_no_forbidden_columns(df, *, context="model input")`**
@@ -90,7 +92,7 @@ Outputs: `predictions_<model>_<split>_seed<S>.parquet` & `evaluation_<model>_<sp
   * **Inputs:** `df` (DataFrame of events), `batch_size` (target size in events), `validate` (boolean).
   * **Outputs:** Yields mini-batch DataFrames containing whole timestamp groups.
 
-* **`format_predictions_table(events_or_indices, scores, *, status=None, error_reason=None, validate=True, require_all_ok=True)`**
+* **`format_predictions_table(events_or_indices, scores, *, status=None, error_reason=None, validate=True, require_all_ok=False)`**
   * **What it does:** Creates the standard prediction table matching protocol specifications (`event_idx`, `score`, `status`, `error_reason`).
   * **Inputs:** `events_or_indices` (event DataFrame or index array), `scores` (array of anomaly scores), optional `status` and `error_reason` lists, `validate` and `require_all_ok` flags.
   * **Outputs:** Standardized Pandas DataFrame ready to be saved as Parquet.
@@ -105,7 +107,7 @@ Outputs: `predictions_<model>_<split>_seed<S>.parquet` & `evaluation_<model>_<sp
   * **Inputs:** `model_name` (e.g. `"iforest"`), `split` (e.g. `"val"`), `seed` (e.g. `42`).
   * **Outputs:** String filename.
 
-* **`save_predictions_parquet(pred_df, output_path, *, expected_event_idx=None, require_all_ok=True)`**
+* **`save_predictions_parquet(pred_df, output_path, *, expected_event_idx=None, require_all_ok=False)`**
   * **What it does:** Validates a predictions DataFrame and writes it to disk in Apache Parquet format.
   * **Inputs:** `pred_df` (DataFrame), `output_path` (file path), optional validation arguments.
   * **Outputs:** `Path` object pointing to the written file.

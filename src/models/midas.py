@@ -249,6 +249,7 @@ class MidasRDetector(StreamAnomalyDetector):
 
     def reset_state(self) -> None:
         """Clear all Count-Min Sketch tables and tick counters while keeping hash functions."""
+        self._reset_replay_guard()
         self._edge_total.clear()
         self._edge_current.clear()
         self._src_total.clear()
@@ -270,8 +271,8 @@ class MidasRDetector(StreamAnomalyDetector):
         if warmup is not None:
             validate_observed_event_dataframe(warmup, context="MidasRDetector.fit(warmup)")
             if len(warmup) > 0 and len(train) > 0:
-                if warmup["timestamp"].iloc[-1] > train["timestamp"].iloc[0]:
-                    raise ValueError("Warmup timestamps must not exceed train start timestamp.")
+                if warmup["timestamp"].iloc[-1] >= train["timestamp"].iloc[0]:
+                    raise ValueError("Warmup must end strictly before training starts.")
 
         self.reset_state()
         if warmup is not None and len(warmup) > 0:

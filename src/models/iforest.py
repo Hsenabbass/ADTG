@@ -396,6 +396,7 @@ class IsolationForestDetector(StreamAnomalyDetector):
 
     def reset_state(self) -> None:
         """Clear dynamic history tracker while preserving fitted scalers, encoders, and trees."""
+        self._reset_replay_guard()
         self._tracker.reset()
 
     @staticmethod
@@ -407,7 +408,7 @@ class IsolationForestDetector(StreamAnomalyDetector):
             + dt.minute.to_numpy(dtype=np.float64) / 60.0
             + dt.second.to_numpy(dtype=np.float64) / 3600.0
         )
-        dow = dt.dayofweek.to_numpy(dtype=np.float64)
+        dow = dt.day_of_week.to_numpy(dtype=np.float64)
 
         two_pi = 2.0 * np.pi
         hour_sin = np.sin(two_pi * hour_frac / 24.0)
@@ -545,8 +546,8 @@ class IsolationForestDetector(StreamAnomalyDetector):
             validate_observed_event_dataframe(
                 warmup, context="IsolationForestDetector.fit(warmup)"
             )
-            if len(warmup) > 0 and warmup["timestamp"].iloc[-1] > train["timestamp"].iloc[0]:
-                raise ValueError("Warmup timestamps must not exceed train start timestamp.")
+            if len(warmup) > 0 and warmup["timestamp"].iloc[-1] >= train["timestamp"].iloc[0]:
+                raise ValueError("Warmup must end strictly before training starts.")
 
         self.reset_state()
 
@@ -654,6 +655,7 @@ class IsolationForestDetector(StreamAnomalyDetector):
             n_jobs=self.n_jobs,
         )
         self._clf.fit(x_train)
+        self._last_committed_timestamp = train["timestamp"].iloc[-1]
 
         if selection_hook is not None:
             selection_hook(self, checkpoint_id=f"iforest_seed{self.seed}")
