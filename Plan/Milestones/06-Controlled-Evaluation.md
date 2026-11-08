@@ -58,7 +58,7 @@ No real test scoring is allowed in 6.1–6.3. Before test access, a necessary ch
 
 ## Working record
 
-- Next action: enter 6.1 after M4 tools and the M5 core delivery are checked; prepare the bounded comparison list before selection.
+- Next action: complete M5 core delivery to resolve provisional M5 dependencies in [`docs/evaluation/06-1-Comparison-Readiness.md`](../../docs/evaluation/06-1-Comparison-Readiness.md), then lock the full 6.1 comparison list before Stage 6.2 selection.
 - M4 handoff: baseline development runs and verified bootstrap/seed-summary tools do not constitute final research comparisons. M6 owns real held-out scoring and final model/control comparisons, using M3's settled metrics, deterministic primary daily ties, three seeds and 2,000 paired day-block replicates (7-day primary; 1-/14-day sensitivities). Freeze settings/checkpoints before test access; do not refit on validation.
-- Output/evidence links: —
-- Decisions / open issues: exact runs follow the selected method and data.
+- Output/evidence links: Task 6.1A independent comparison preparation documented in [`docs/evaluation/06-1-Comparison-Readiness.md`](../../docs/evaluation/06-1-Comparison-Readiness.md) and implemented/verified on synthetic fixtures in [`src/eval/comparison_readiness.py`](../../src/eval/comparison_readiness.py) and [`tests/test_comparison_readiness.py`](../../tests/test_comparison_readiness.py) (M5 neural specifics remain provisional; independent review pending).
+- Decisions / open issues: exact runs follow the selected method and data; Isolation Forest rolling windows beyond `(3600s, 86400s)`, neural CTDG checkpoints/grids, and neural compute caps wait on M5 completion.

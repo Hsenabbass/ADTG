@@ -286,7 +286,7 @@ def build_pipeline(input_root, output_root, *, verify_expected_counts=True, wind
             'boundary_rule': 'ceil cumulative event position; advance to end of timestamp group',
             'event_idx_namespace': 'global canonical stream, preserved in pilot',
             'preprocessing_namespace': 'independent full/pilot train-only category encodings and statistics',
-            'input_files': [{'path': str(p.relative_to(root)), 'bytes': p.stat().st_size,
+            'input_files': [{'path': p.relative_to(root).as_posix(), 'bytes': p.stat().st_size,
                              'sha256': sha256(p)} for p in [*source_paths, *answer_paths]],
             'input_audit': audit, 'annotation_audit': label_audit,
             'code_files': {p.name: sha256(p) for p in sorted(Path(__file__).parent.glob('*.py'))},
@@ -329,7 +329,7 @@ def build_pipeline(input_root, output_root, *, verify_expected_counts=True, wind
             manifest['datasets'][name] = entry
         for p in sorted(stage.rglob('*')):
             if p.is_file():
-                manifest['artifacts'][str(p.relative_to(stage))] = {'sha256': sha256(p), 'bytes': p.stat().st_size}
+                manifest['artifacts'][p.relative_to(stage).as_posix()] = {'sha256': sha256(p), 'bytes': p.stat().st_size}
         manifest['preparation_seconds'] = time.perf_counter() - started
         write_json(stage / 'manifests/split_manifest_v1.json', manifest)
         # Reopen and validate every written artifact before publishing the directory.
