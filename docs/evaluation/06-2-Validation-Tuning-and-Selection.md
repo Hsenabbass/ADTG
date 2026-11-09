@@ -24,6 +24,8 @@ If comparability cannot be specified yet, do preparation only. Reconcile early o
 
 ## Planned work after readiness
 
+- [ ] Use the [5.1 tuning register](../models/05-1-Design-and-Development-Contract.md#tuning-register) for learned-model candidates and constraints. Reconcile it with actual M5 results and the [Gate F accounting rules](../models/05-1-Design-and-Development-Contract.md#gate-f-approved) before declaring the M6 search space. Count M5 full-validation candidates as prior exposure, including failed evaluations. The preflight uses training-only inputs. Any later M5 full-validation candidates are preliminary development evidence.
+
 - [ ] Execute bounded training/full-validation searches for EdgeBank, adapted MIDAS-R, Isolation Forest, reference/proposed and required auxiliary controls; include only optional models accepted in 6.1.
 - [ ] Keep canonical splits/populations and training-only preprocessing. Every checkpoint evaluation resets/replays warmup + training under frozen parameters; the evaluator returns aggregate selection metrics only.
 - [ ] Match/disclose feature/history access, auxiliary eligibility, capacity, training steps and tuning opportunity as M3 requires. Baseline-specific hyperparameters need not be identical.

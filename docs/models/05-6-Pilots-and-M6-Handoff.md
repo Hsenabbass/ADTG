@@ -4,7 +4,7 @@
 
 **Status:** Planned — implementation and experiments not started.
 
-**Updated:** 7 November 2026
+**Updated:** 9 November 2026
 
 **Contributors:** Codex (planning); assignments outside this request.
 
@@ -14,25 +14,20 @@
 
 **Depends on:** [5.1](05-1-Design-and-Development-Contract.md)–[5.5](05-5-Correctness-and-Dependency-Probes.md).
 
+**Current planning, 9 November:** the owner approved the [design in Gate E](05-1-Design-and-Development-Contract.md#gate-e-approved). The owner approved the [Gate F preflight](05-1-Design-and-Development-Contract.md#gate-f-approved). Later run limits await measurements.
+
 ## Goal and entry condition
 
 Demonstrate complete model-family execution on existing data within known resources. Readiness is stronger than toy tests but is not final selection or held-out evidence.
 
 Before expensive runs, verify the design/budget record, causal/sampler checks, reference/checkpoints and required controls. Reuse prepared data and actual manifest identity; preserve M4 artifacts and independent full/pilot preprocessing.
 
-## Planned runs
+## Preflight and later run budget
 
-- [ ] Save the development run plan, numerical schedule/checkpoint/time/memory limits and new output root before execution; retain failed/abandoned trials.
-- [ ] Run the fixed M3 pilot with original warmup, every observed user/action and targets in [2010-01-09, 2010-03-09). Pilot train/validation counts are 225,251 / 96,521. Run reference/proposed/same-relation/shuffled variants with seeds **42, 43, 44**, one declared configuration per variant and fixed schedule: **12 fits**.
-- [ ] Keep pilot AP/AUROC null with reasons. Report learning behavior, scores, eligibility, seed variation and cost; no AP selection or label-based pilot replacement.
-- [ ] Run all four trained variants at full development scale using seed **42**: train on **1,825,644** events, reset/replay **39,008** warmup plus training under frozen checkpoint parameters, then score all **391,196** validation events: **4 additional fits**.
-- [ ] Save pooled/per-relation AP/AUROC, shared daily-budget results, incident coverage, context strata and complete predictions using the existing evaluator. The recorded full validation has **814** incident observations; verify actual preparation identity/counts.
-- [ ] Run separately saved inference disruption and agreed shortcut/taxonomy probes. Broader-eligibility proposed runs are optional and separately budgeted.
-- [ ] Restore a learned checkpoint in a fresh process and reproduce its complete readiness validation predictions/metrics within a written tolerance. Check reload/replay on every variant with focused tests. This is local repetition; another-machine reproduction remains M8.
-- [ ] Record actual optimization/epoch, replay, validation, inference including retrieval/features/updates, I/O, total development, memory and hardware/precision. Estimate M6 capacity from measured costs.
-- [ ] Investigate incomplete/nonfinite scores, seed instability, trivial contrasts and surprising results on development only. Log repairs/retries and repeat affected checks/runs within declared budgets.
-
-The initial matrix has **16 fits**, plus repeats/diagnostics. Additional evaluated checkpoints, alternatives and repairs consume explicit resources/development opportunity; this issue grants no unlimited retries. Reuse in M6 requires matching code/data/settings/evaluation and cumulative trial accounting. Full/pilot fits are not interchangeable.
+- [ ] Use the [8-hour Gate F preflight](05-1-Design-and-Development-Contract.md#gate-f-approved) to compare CPU and Mac GPU on the same chronological training blocks. Record time, memory, backend limitations and shuffle coverage. Keep it separate from the fixed pilot and full-validation candidate runs.
+- [ ] Use those measurements to set the later run matrix, epoch schedule, seeds, checkpoint exposure, diagnostics and retry limits. Prioritize the full-input reference and proposed model, then the auxiliary controls. Keep the remaining comparison configurations in Gate E’s inventory.
+- [ ] When budgeted, use the existing pilot and full-development splits and frozen replay. Pilot AP/AUROC remain null with reasons. Full runs score all validation targets and retain complete predictions, metrics, eligibility and cost records.
+- [ ] Budget checkpoint replay and inference disruption separately from selection. Retain cumulative validation exposure, failures and repairs. Cross-machine reproduction remains M8.
 
 ## Acceptance evidence and M6 package
 
@@ -54,6 +49,14 @@ M6 prepares optional learned baselines, fairly tunes all three classical baselin
 
 **Current outcome:** planning only. No fit, readiness result, checkpoint, measured runtime or acceptance has been produced.
 
-## Initial 5.1 handoff — 7 November 2026
+## Superseded handoff and current dependency
 
-Apply the [5.1 numerical contract](05-1-Design-and-Development-Contract.md#7-runtime-reuse-and-numerical-development-budget): two epochs; twelve ≤1h pilot fits, four ≤8h full fits, eight total full-validation selection candidates, 8h diagnostics and 12h repairs within 64h total. Enforce 8 GiB process-tree RAM / 6 GiB incremental disk, measure the initial reference cost before full execution, and revise prospectively if infeasible. The required complete 16-fit population/matrix is unchanged.
+The numerical handoff below is historical. See the current [5.1 design and preflight](05-1-Design-and-Development-Contract.md).
+
+<details>
+<summary>Historical 7 November candidate — not the current contract</summary>
+
+
+Apply the [5.1 numerical contract](https://github.com/Hsenabbass/ADTG/blob/69d62aa3cfac5331a0df6cf1b45b812aabef4695/docs/models/05-1-Design-and-Development-Contract.md): two epochs; twelve ≤1h pilot fits, four ≤8h full fits, eight total full-validation selection candidates, 8h diagnostics and 12h repairs within 64h total. Enforce 8 GiB process-tree RAM / 6 GiB incremental disk, measure the initial reference cost before full execution, and revise prospectively if infeasible. The required complete 16-fit population/matrix is unchanged.
+
+</details>

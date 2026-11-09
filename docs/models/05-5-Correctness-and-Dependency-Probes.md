@@ -2,17 +2,19 @@
 
 **Milestone:** [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [Main report](../milestones/05-Model-Development.md)
 
-**Status:** Design-stage reasoning started in 5.1; implementation, probes and independent review not started.
+**Status:** Requirements/formal-review planning active; earlier candidate arguments archived, implementation/probes/independent review not started.
 
-**Updated:** 7 November 2026
+**Updated:** 9 November 2026
 
 **Contributors:** Codex (planning); assignments outside this request.
 
-**Review:** 5.1 records author-checked design arguments; independent review, implementation verification and acceptance have not occurred.
+**Review:** the previous candidate had author-checked arguments; these do not certify the replacement design. Independent review, implementation verification and acceptance have not occurred.
 
 **GitHub:** [#35](https://github.com/Hsenabbass/ADTG/issues/35) — open, planned work.
 
 **Depends on:** Begin definitions/proof review during [5.1](05-1-Design-and-Development-Contract.md), continue alongside [5.2](05-2-Histories-and-Contrast-Sampling.md)–[5.4](05-4-Cross-Relation-Objective-and-Controls.md); final checks need their integrated code. This is a continuous workstream, not a late testing/proof phase.
+
+**Current planning, 9 November:** the owner approved the [design in Gate E](05-1-Design-and-Development-Contract.md#gate-e-approved). The owner approved the [Gate F preflight](05-1-Design-and-Development-Contract.md#gate-f-approved). Later run limits await measurements.
 
 ## Goal
 
@@ -42,7 +44,7 @@ Follow the [project-wide standard](../DOCUMENTATION.md#mathematical-specificatio
 - [ ] Construct small histories with different cross-relation alignment but approximately matched marginal activity/current attributes. Include multiple historical events; missing-login detection is insufficient.
 - [ ] Show both context branches can influence compatibility and receive gradients; test learning on a controlled dependency. Do not require every CERT model to show a favorable disruption response.
 - [ ] Inspect identity/type, volume, length, missingness, timestamp and duplicate-contrast shortcuts; report observed/generated distribution differences and easy discrimination routes.
-- [ ] Use shuffled-training and inference interventions to measure alignment sensitivity, documenting precisely what changes and remains fixed.
+- [ ] Use shuffled-training and inference interventions to measure alignment sensitivity, documenting precisely what changes and remains fixed. Inference disruption remains separate from selection. Its budget follows preflight, which tracks available and failed shuffle paths.
 - [ ] Define structural (S), temporal (T), contextual (C) and cross-relation (R) probes. Keep a table of all 16 combinations, including the empty combination, with tested/coupled/not-yet-supported status and reasons.
 - [ ] Implement representative dimension/overlap probes with explicit preservation checks and residual coupling. Do not manufacture 16 supposedly pure categories or exclude combinations for convenience.
 - [ ] Report diagnostics by relation and observed/retained context availability; distinguish availability from donor eligibility. Diagnostic detection metrics still use evaluator-only labels.
@@ -55,6 +57,14 @@ Fix correctness failures before readiness runs. Weak detection, weak learned dep
 
 **Handoff:** reproducible checks/probes, commands, aggregate evidence and limitations for 5.6 and M6/M7. Actual tolerances, tests and findings will be recorded during implementation; none has been produced now.
 
-## Initial 5.1 handoff — 7 November 2026
+## Superseded handoff and current dependency
 
-The design-stage part has begun in [5.1 correctness and taxonomy specifications](05-1-Design-and-Development-Contract.md#5-conditional-correctness-arguments-and-review-obligations): D1–D7 conditional arguments, BCE interpretation and explicit initial S/T/C/R probe references are recorded. They are author-checked design reasoning, not independent review or implementation evidence. Continue code-linked checks and the full 16-pattern status table alongside 5.2–5.4; no probe implementation has started.
+The numerical handoff below is historical. See the current [5.1 design and preflight](05-1-Design-and-Development-Contract.md).
+
+<details>
+<summary>Historical 7 November candidate — not the current contract</summary>
+
+
+The design-stage part has begun in [5.1 correctness and taxonomy specifications](https://github.com/Hsenabbass/ADTG/blob/69d62aa3cfac5331a0df6cf1b45b812aabef4695/docs/models/05-1-Design-and-Development-Contract.md): D1–D7 conditional arguments, BCE interpretation and explicit initial S/T/C/R probe references are recorded. They are author-checked design reasoning, not independent review or implementation evidence. Continue code-linked checks and the full 16-pattern status table alongside 5.2–5.4; no probe implementation has started.
+
+</details>

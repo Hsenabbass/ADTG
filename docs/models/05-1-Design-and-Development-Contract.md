@@ -1,486 +1,699 @@
-# 5.1 — Model design and development contract
+# 5.1 — Requirements and model-design workflow
 
-[M5 plan](../../Plan/Milestones/05-Model-Development.md) · [M5 report](../milestones/05-Model-Development.md) · [Issue #31](https://github.com/Hsenabbass/ADTG/issues/31)
+[M5 plan](../../Plan/Milestones/05-Model-Development.md) · [Main M5 report](../milestones/05-Model-Development.md) · [Issue #31](https://github.com/Hsenabbass/ADTG/issues/31)
 
-**Status:** Initial design documented; implementation and experiments have not started. Independent review and acceptance remain pending; the GitHub issue remains open.
+**Updated:** 9 November 2026. **Contributor:** Codex (documentation and source review). Human design owner and independent reviewer remain unassigned.
 
-**Updated:** 7 November 2026. **Contributor:** Codex (review, design and documentation). Human implementation/review assignments remain open.
+**Status:** The project owner agreed Gates A–C on 8 November 2026 and approved Gates D–F on 9 November 2026 in this conversation. The Gate F approval covers preflight only. The remaining run budget awaits measurements. Independent technical review remains pending.
 
-<a id="1-decision-in-plain-language"></a>
+## Goal and reading route
 
-## Purpose and reading route
+Build the basis for a credible, controllable temporal-graph anomaly model before choosing its architecture. We want to test what structure (S), time (T), context (C) and cross-relation interaction (R) contribute, separately and together. Gate A approves investigating explicit versus joint S/T/C/R learning, useful dimensions/interactions and the added value of cross-relation learning. Novelty and empirical benefit remain questions, not findings.
 
-We want to test whether **explicitly teaching a model to connect different kinds of earlier activity improves event anomaly detection**. Giving it both kinds of history is already possible; our question concerns the extra training objective.
+**Our route:** agree requirements → define controllable information and learning → justify retrieval and representations → compare architecture options → specify mathematics and experiments → agree preflight and measure costs → implement and verify later.
 
-This issue defines the model, its mathematics and its development budget before implementation. This rewrite changes the explanation and organization only. All current settings—including the 24h window and 32-record limit—remain unchanged for a separate design review.
+Sections 1–4 record the approved design decisions in order. [Gate E](#gate-e-approved) follows one event through the approved equations and training procedure, then defines the comparisons and probe checks. Section 5 tracks gates and section 6 keeps the tuning register. [Gate F](#gate-f-approved) budgets preflight and explains how we’ll set later run limits.
 
-| M5 issue | Goal |
+### What happened to the previous design?
+
+The earlier attention model is a candidate, not the default. Its 24h/32-record policy, dimensions, tanh/attention formulas, donor rules, optimizer, runtime pins, two epochs and 64-hour budget are withdrawn as current commitments. They are neither disproved nor automatically carried forward. No experiments depended on them.
+
+The exact previous 5.1 is saved temporarily at `/private/tmp/adtg-m5-reset-2026-11-08/05-1-previous-design.md`. It is also recoverable from Git revision `69d62aa3cfac5331a0df6cf1b45b812aabef4695` at this document's path. The temporary file is not a second maintained report. Its arguments and rendering checks concern that design, not the design we will develop next.
+
+## 1. Agree requirements before implementation choices
+
+A requirement describes behavior we need. An implementation choice describes one way to obtain it. For example, “no future information” is a requirement; “retrieve the latest 32 records” is a choice.
+
+| Requirement | What we must specify and check |
 |---|---|
-| 5.1 | Specify what to build, how it works and the development limits. |
-| 5.2 | Implement earlier-history retrieval and artificial training examples. |
-| 5.3 | Build the reference model, trainer and repeatable saved checkpoints. |
-| 5.4 | Add cross-relation training and matched comparison variants. |
-| 5.5 | Check correctness, shortcuts and taxonomy alongside development, starting in 5.1. |
-| 5.6 | Run pilots/full readiness checks and deliver the M6 package. |
+| Earlier information only | Every feature, neighbor, donor and learned state uses its permitted prefix. Simultaneous events cannot observe one another. |
+| Honest training and evaluation | Incident labels remain outside detector inputs, losses and sampling; preprocessing fits training only. Selection exposure is logged; real test stays reserved. |
+| Explicit graph use | Define nodes, event edges, direction, relation types and how connections affect retrieval or propagation. Tabular storage alone neither establishes nor prevents graph learning. |
+| Controllable S/T/C/R learning | Identify information paths, training signals and interactions for each dimension; support deliberate component and combination comparisons. |
+| Reliable state and outputs | Generated examples never alter genuine history. Missing/new entities remain scoreable; failures are recorded. Frozen checkpoints reconstruct the right prefix. |
+| Fair comparisons | Match or disclose information, capacity, training effort, eligibility and development opportunity. Added branches must not confound the proposed-versus-reference comparison. |
+| Mathematical accountability | Define assumptions and procedures before relying on them; distinguish conditional arguments, code checks, empirical findings and unproved hypotheses. |
+| Practical and reproducible work | Reuse verified infrastructure; declare resource ceilings, seeds, configurations, provenance and stopping rules before execution. |
 
-Read the pipeline below in order. The expandable specifications preserve exact implementation settings and mathematical obligations without interrupting the walkthrough.
+The existing M3 rules are our current starting contract, not an obstacle to reasoned improvement. The owner authorized revisiting earlier decisions on 8 November. For a disputed rule, record **old decision → problem/evidence → alternatives → proposed change → affected code/data/comparisons → adoption and rechecks**. A proposal does not silently change the operative protocol. Update M3 and dependent records together when a change is adopted; retain the old version and findings. M4's historical completion remains true, even if a new requirement needs new work or invalidates reuse of an artifact.
 
-**Scoring:** describe the event → retrieve earlier records → encode them → weight their relevance → combine summaries → return one anomaly score.
+<a id="gate-a-approved"></a>
 
-**Training:** construct observed/altered examples → calculate penalties → update model weights, while keeping generated examples out of observed history.
+### Gate A decision — approved, 8 November 2026
 
-**Running example:** Alice connects a removable device to PC-7 on Monday at 09:00. This is an illustrative event, not a measured CERT result.
+**Approval:** the project owner explicitly approved the five-part Gate A recommendation in this conversation. Codex records that decision; no separate independent reviewer approval or proof review is implied.
 
-<a id="2-objects-information-and-history"></a>
+1. **Goal:** develop a detector that supports explicit investigation of S/T/C/R individually and in relevant combinations. Ask whether separation helps compared with joint learning, which dimensions/interactions help, and whether explicit cross-relation learning adds value beyond access to both histories. Separation is a hypothesis, not an assumed benefit.
+2. **Task/scope:** rank observed CERT session/device events on the existing user–computer graph, covering Logon/Logoff/Connect/Disconnect. Use permitted current attributes and strictly earlier graph activity; return one overall anomaly score. The design exposes relation types through an extensible interface; implementing or guaranteeing new relation types is outside the initial scope. Attack classification, incident reconstruction and future-event prediction are outside the initial task.
+3. **Capabilities:** learn from connections, timing, attributes and cross-relation relationships; support controlled dimension/interaction comparisons and separated-versus-joint processing; respect information boundaries; handle absent history/new entities; reproduce saved-model scoring; state mathematics and testable claims. Four branches/losses/scores are not required or selected.
+4. **Foundation:** retain graph mapping, prepared data, chronological partitions, annotation separation, reserved test and M4 infrastructure. M3 scoring/training rules remain operative starting choices; argue and record concrete conflicts before adopting replacements. The previous 5.1 settings remain unselected candidates. No specific M3 amendment is adopted here.
+5. **M5 success/limits:** deliver a justified, implemented, verified and full-development-feasible model family, agreed comparisons, reproducible artifacts, costs and limitations for M6. Favorable performance, global optimality, perfectly independent dimensions, calibrated attack probabilities and exhaustive combination/model searches are not acceptance requirements.
 
-## Step 1 — Describe the event and the available information
+**Handoff:** Gate B defines controllability and diagnostic meanings; C handles retention/representation; D selects architecture/objectives; E specifies equations/procedures/experiments; F sets run priorities and resource limits. Gate A does not choose those solutions. Independent review and named implementation assignments remain outstanding before dependent implementation.
 
-One event is one action, such as Connect, rather than a complete session. There are two relation families: **session** (Logon/Logoff) and **device** (Connect/Disconnect).
+<a id="gate-b-approved"></a>
 
-Write the event as $`e=(u,v,t,r,a,c)`$:
+## 2. Gate B — Controllability and comparisons (approved)
 
-| Symbol | Meaning | Example |
+**Approval:** the project owner approved Gate B, including the 16-option table, priorities and reasons, on 8 November 2026 in this conversation. Codex records the decision. No independent technical review, implementation or empirical validation is implied.
+
+**Goal:** turn Gate A's requirement for controllable S/T/C/R learning into a clear organization and comparison policy. **Outcome:** separately identifiable S/T/C processing within each relation, learned cross-relation interaction, targeted learning signals, and the prioritized configurations below. C records retrieval and retention, and D records the approved architecture and objectives. E specifies numerical anomaly criteria and exact loss equations. F sets execution budgets.
+
+### B1. Organize information and learning
+
+Keep session and device activity distinct. Within each relation, use separately identifiable learned processing of structure, time and context. R learns alignment across those relation-specific representations. This selects an organization, not six particular neural modules. A matched joint-S/T/C version tests whether separation helps. All variants return one overall anomaly score.
+
+| Aspect | Learning target | Agreed training signal |
 |---|---|---|
-| u, v | User and computer, in separate identity namespaces | Alice, PC-7 |
-| t | Source-calendar time | Monday 09:00 |
-| r, a | Relation and valid action | Device, Connect |
-| c | Initial role and department | Alice's December 2009 directory context |
-| D_t | Genuine observed events strictly before t | Earlier session/device actions |
-| θ | Learned model parameters | Weights adjusted by training |
-| η | Preparation settings fitted on training only | Category vocabulary and feature scales |
+| S — Structure | Connection patterns: pair recurrence, neighborhoods and graph relationships | Valid alternative destination computers; reconstruct affected histories/features. |
+| T — Time | Calendar patterns, gaps, order and activity rates | Permitted earlier timestamps; reconstruct history at the altered time. |
+| C — Context | Compatibility of actions and permitted attributes, including relation/role/department | Alternative valid actions within the same relation; do not arbitrarily corrupt immutable attributes. |
+| R — Cross-relation interaction | How the event and its same-relation behavior fit the other relation's earlier activity | Matched replacement of the other-relation history, preserving the target and non-replaced information. |
 
-Keep history, learned parameters and preparation settings separate. Labels, incident IDs, later directory snapshots and `file_tree` are excluded from model inputs. IDs identify graph connections; their numerical size is not predictive information. Timestamps have no confirmed timezone.
+Use S/T/C contrasts in the common event-training task. The proposed variant adds R training; its reference has the same information, architecture and S/T/C training without the R objective. Four separate losses are not selected. Exact sampling distributions, eligibility, fallback, weights and update rules belong in E under the current M3 contract or an explicitly adopted amendment.
 
-The replay assumption is that permitted fields are available when their event is observed. Every simultaneous event reads the same earlier state; events at 09:00 cannot supply history for one another.
+Generated examples are artificial contrasts, not guaranteed attacks or pure anomaly types. An endpoint or timestamp change can also change context or relation alignment. Check those effects rather than assuming isolation. Receiving an input or gradient does not establish learning the intended behavior.
 
-## Step 2 — Retrieve six groups of earlier records
+### B2. Give each switch one meaning
 
-For each relation, retrieve three non-overlapping **channels** (groups of records):
+Distinguish three controls:
 
-| Channel | Records relevant to Alice → PC-7 |
-|---|---|
-| Pair | Alice's earlier actions involving PC-7 |
-| User remainder | Alice's earlier actions involving other computers |
-| Computer remainder | Other users' earlier actions involving PC-7 |
+- **Information control:** retrain without specified S/T/C input paths, or without the other relation's history. This asks what can be learned without that information.
+- **Training control:** retain information but remove its targeted contrast family or the R objective. This asks what the explicit training signal contributes.
+- **Interaction control:** retain specified representations but restrict their combination. Such a claim requires a verifiable architectural restriction later; zeroing a loss weight is insufficient.
 
-Two relations × three channels = **six channels**. Pair events are excluded from the remainder channels to avoid counting them twice.
+For the configuration table, **R means cross-relation training on**, not access to the other history and not a claim that only R abnormalities are present. Without R, both histories remain available and the model may still learn their dependencies implicitly. Apply each S/T/C input switch consistently across both relations for the main comparison family; asymmetric exclusions are separate, optional questions.
 
-**Current setting:** take the latest 32 records in each channel from the previous 24 hours, in canonical chronological order. That is at most **192 records per target**, not 32 total. A historical time t′ must satisfy:
+Audit every path through features, retrieval, messages, memory, caches, fusion and score. Removing hour-of-day while keeping elapsed times is a calendar-feature ablation, not removal of all time information. Recency sampling can expose timing, windowed counts mix structure/time, and mixed-relation paths can expose cross-history information. Keep timestamps for enforcing chronology even when explicit temporal learning inputs are disabled. Declare residual overlap instead of promising perfectly independent representations.
 
-```math
- t-86400\le t'\lt t.
-```
+If a contrast changes only inputs a variant cannot see, it is not an effective contrast for that variant. Such contrasts are excluded or adapted prospectively, with effort accounting and the same policy within each R-off/on pair; E supplies the exact sampler specification. If both inputs and the sampling policy change, do not attribute the result solely to input removal.
 
-86400 is one day in seconds; the strict upper bound excludes simultaneous events. Denote the retained set for relation ρ and channel j by $`B_{\rho,j}(e)`$. Fixed canonical ordering resolves cutoff ties; initial retrieval uses no random neighbor sampling.
+### B3. The 16 model options and their priority
 
-The model also receives summaries computed before the 32-record truncation:
+Eight S/T/C input subsets × R training off/on give these **16 model-switch options**. Excluding the two no-behavioral-input cases leaves **14 meaningful candidates** under this switch definition. Other architecture, training or access controls can create further configurations; 16 is not a universal model count.
 
-- **Counts:** all earlier events in each inclusive user/computer/pair scope over 1h and 24h, using [t−W, t).
-- **Elapsed time:** time since the latest event in each scope/relation, even if older than 24h.
-- **Availability indicators:** whether earlier history ever existed, and whether each detailed channel currently contains records.
-
-**Example:** Friday's records are outside Monday's detailed window. The model may know that the last pair login was three days ago, but it cannot examine Friday's full sequence. Older summaries do not restore discarded detail.
-
-Training across many days teaches general patterns. Retrieval supplies the specific evidence for one prediction. Warmup supplies history before the first training target without updating weights: its final day can supply detailed records, while earlier days can establish last-seen timestamps and observed identities.
-
-**Reason and limit:** 24h aligns with existing daily counts and bounds raw-state cost; 32 limits encoding cost. Neither is established as best or sufficient. Longer dependencies and the Monday/Friday gap remain limitations to discuss separately; this rewrite does not select a new policy.
-
-A new entity has zero counts, missing elapsed times and false availability indicators. An old inactive entity can have an elapsed value but no recent records. Both receive a score; absence of history adds no fixed anomaly penalty.
-
-## Step 3 — Turn the current event into a query
-
-A **vector** is a list of numbers. An **embedding** is a learned vector representing a category, such as Connect or a department. Calendar features describe cyclic time, so midnight can be close to 23:59.
-
-Collect the current action, relation, role, department and calendar features into a 33-number vector $`x_e`$. Convert it to a 32-number vector $`q`$:
-
-```math
- q=\tanh(W_xx_e+b_x).
-```
-
-- **W_x:** learned coefficients that mix the 33 inputs into 32 outputs.
-- **b_x:** a learned offset for each output.
-- **tanh:** a smooth function that maps each resulting number between −1 and 1.
-- **q:** the learned description of the current event. It will ask which historical records matter, hence the name **query**.
-
-For a tiny illustration, one output could be tanh(0.8x₁ + 0.4x₂ + 0.3x₃ + 0.1). If the three inputs are (1, 0.5, −1), the sum is 0.8 and its output is about 0.66. These coefficients are illustrative; training learns the real ones. Individual coordinates have no assigned meaning such as “suspiciousness.”
-
-Encode each historical record too, using its action/relation, calendar, age, endpoint relationships and recurrence. For each record i, produce a **key k_i**, used to calculate relevance, and a **value v_i**, the information it can contribute. Their exact features and transformations are in specification A.
-
-## Step 4 — Summarize each channel using attention
-
-**Attention is a learned weighted average.** Its purpose is to let different current events use the same available history differently. It does not retrieve excluded records or establish causal explanations.
-
-First calculate a match number for each record:
-
-```math
- m_i=\frac{(q+g_{\rho,j})^Tk_i}{\sqrt{32}}.
-```
-
-The query q describes the current event. The learned vector $`g_{\rho,j}`$ adjusts it for this relation/channel. The dot product multiplies corresponding query/key numbers and sums them; division by √32 controls scale. A larger match means stronger alignment of these learned representations.
-
-Next convert the matches into weights and combine the values:
-
-```math
- \alpha_i=\frac{\exp(m_i)}{\sum_{l\in B_{\rho,j}(e)}\exp(m_l)},
- \qquad z_{\rho,j}=\sum_{i\in B_{\rho,j}(e)}\alpha_iv_i.
-```
-
-Here exp is the exponential function. Dividing by the sum makes the weights α nonnegative and sum to one. The result z is a 32-number channel summary.
-
-**Example:** match numbers (2, 1, 0) give weights about (0.67, 0.24, 0.09). The summary is 0.67v₁ + 0.24v₂ + 0.09v₃. These are illustrative weights, not a rule assigning importance to a particular action.
-
-Repeat independently for all six channels. An empty channel returns a zero vector and an availability indicator; do not compute a softmax over an empty set.
-
-## Step 5 — Combine the summaries and score the event
-
-For each relation, join its three channel summaries with its own counts, elapsed times and indicators. This creates one **111-number relation context**. The current event query has 32 numbers:
-
-```math
- 32+111+111=254.
-```
-
-A shared scoring network combines these 254 inputs through a 64-number intermediate layer, then returns one unrestricted number $`b_e`$, called the **logit**. ReLU, used in that layer, keeps positive values and sets negative values to zero. Specification A gives the exact network equation.
-
-Convert the logit to compatibility p and anomaly score s:
-
-```math
- p=\sigma(b_e)=\frac{1}{1+\exp(-b_e)},
- \qquad s_e=1-p.
-```
-
-The sigmoid σ maps the logit between zero and one. Higher p means greater compatibility under the training task; higher s means more anomalous. For example, p = 0.9 gives s = 0.1. **Neither is a calibrated attack probability.**
-
-The two relation contexts remain separate until this final combination. There is no recurrent learned node memory: we retain raw records/summaries and encode them with current weights. This permits clean replacement of one relation and avoids gradients through an entire historical log. It is still a model with history, limited to one-hop neighborhoods rather than multi-hop paths.
-
-<a id="3-contrasts-and-matched-variants"></a>
-
-## Step 6 — Create the examples used for learning
-
-Training teaches compatibility by comparing genuine observations with **artificial contrasts**. A contrast is an altered input, not a verified anomaly. Only genuine observations ever enter persistent history.
-
-| Training task | Keep fixed | Change | Example |
+| # | Configuration | Priority | Reason |
 |---|---|---|---|
-| Event contrast | User, relation, action, time and initial attributes | Destination computer | Alice → PC-7 becomes Alice → another previously observed PC |
-| Cross-relation contrast | Current event and same-relation context | Entire other-relation context | Keep Connect/device history; replace session history |
+| 1 | **STC** | **Highest** | Full-information reference; establishes what ordinary training learns. |
+| 2 | **STC + R** | **Highest** | Full proposed model; comparison with #1 tests the added value of explicit cross-relation training. |
+| 3 | **TC** | **High** | Removes structural inputs; comparison with #1 tests their contribution when time/context remain. |
+| 4 | **TC + R** | **High** | Tests whether cross-relation training helps without explicit structural inputs. |
+| 5 | **SC** | **High** | Removes temporal inputs; tests their contribution when structure/context remain. |
+| 6 | **SC + R** | **High** | Tests whether cross-relation training helps without explicit temporal inputs. |
+| 7 | **ST** | **High** | Removes contextual inputs; tests their contribution when structure/time remain. |
+| 8 | **ST + R** | **High** | Tests whether cross-relation training helps without contextual inputs. |
+| 9 | **S** | **Secondary, worthwhile** | Tests connectivity alone; helps identify reliance on recurrence/topology. |
+| 10 | **S + R** | **Secondary, worthwhile** | Tests whether relationships between the streams' connection patterns add value. |
+| 11 | **T** | **Secondary, worthwhile** | Tests whether timing, gaps and rates alone carry useful detection information. |
+| 12 | **T + R** | **Secondary, worthwhile** | Tests cross-relation timing dependencies without structural/contextual representations. |
+| 13 | **C** | **Secondary, worthwhile** | Tests whether action/attribute compatibility alone carries useful detection information. |
+| 14 | **C + R** | **Secondary, worthwhile** | Tests dependencies between relation-specific action/context patterns. |
+| 15 | **None** | **Exclude as a substantive model** | No behavioral inputs remain. A constant/prior score is a cheap sanity baseline, not a meaningful learned competitor. |
+| 16 | **R alone** | **Exclude as specified** | R needs behavioral representations to relate. With S/T/C genuinely absent, it cannot test the intended dependency learning. |
 
-Use one event contrast per target. Choose the different computer uniformly from computers observed strictly earlier. If none exists, flip the action within its relation. Rebuild both contexts after an endpoint change. No timestamp corruption or future-activity checks are used initially.
+**Execution priority:** #1–#8 are the core comparisons. They remove one aspect at a time from the full model under both objective conditions. #9–#14 test stand-alone sufficiency, a different question; defer them from the initial matrix without claiming they are weak, invalid or redundant. Leave-one-out comparisons do not fully identify every higher-order interaction.
 
-A **donor** supplies a replacement history from another earlier-observed pair. Require matching history availability and approximately similar activity volume, so absence/volume is not an easy discriminator. Examine at most 16 anchors; skip an unavailable auxiliary contrast and record why. Specification B defines remapping, matching, common eligibility and random streams exactly.
+Add two full-input joint-S/T/C comparators, R training off/on, and retain M3's full-input same-relation auxiliary and shuffled-training controls. This gives **12 initial learned configuration identities before seeds, tuning or retries**: eight core + two joint + two auxiliary controls. It is not 12 fits or the whole execution plan. Classical baselines are separate; prediction-only interventions reuse checkpoints. E specifies comparisons and F costs execution before runs.
 
-Replace the entire affected relation context—including counts, elapsed values, indicators and caches. Otherwise the original history could remain visible through another input. Preserve the current event, non-replaced context and observed state.
+**Reject or merge cases for an actual reason:**
 
-## Step 7 — Calculate the training penalty and compare variants
+- Reject an ablation if supposedly removed information remains accessible through another path.
+- Exclude R training with no access to replaced-history information as an alignment test. It can still change training, so it is not equivalent to removing the objective.
+- Merge configurations only when information paths, computation, losses and update rules are equivalent. Correlated inputs or overlapping dimension names do not establish equivalence.
+- Do not require every feature × contrast × access × fusion × architecture combination. Additional configurations need a named question and prospective trial accounting.
 
-A **loss** is a penalty the optimizer tries to reduce. For an observed-task example, penalize low compatibility with −log(p). For an altered-task example, penalize high compatibility with −log(1−p).
+These exclusions apply to model configurations, not to anomaly patterns. In particular, the R-only anomaly pattern remains meaningful: an event can look ordinary in S/T/C while violating their cross-relation alignment; detecting that violation still requires behavioral inputs.
 
-The event task uses one observed/altered pair. The auxiliary task uses one genuine/replaced pairing. Their combination is:
+### B4. Keep the anomaly taxonomy separate
 
-```math
- L=L_{\mathrm{event}}+\lambda L_{\mathrm{cross}}.
-```
+The **16 anomaly patterns** are none; S/T/C/R; ST/SC/SR/TC/TR/CR; STC/STR/SCR/TCR; STCR. They describe abnormality criteria for an event, not which model inputs or losses are enabled. Keep every pattern visible, including none. Unknown flags stay outside complete binary assignments; an untriggered flag does not certify benign activity.
 
-Lambda controls the auxiliary term's weight: initially 0 for the reference and 0.5 for the proposed model. This is a loss coefficient, not a guarantee of a particular fraction of gradient influence. The auxiliary task intentionally repeats the observed-positive term.
+For each flag, specify its reference population, conditioning information, abnormality rule and unknown case in E. C uses a declared action/role/department reference rather than requiring observations of that exact pair: a new pair can have familiar context, so S does not automatically imply C under this operational choice. R means unexpected cross-relation alignment and can coexist with any S/T/C flags.
 
-| Trained variant | Training difference | Question |
-|---|---|---|
-| Reference | Event loss only; both genuine relation contexts | What does the same-information model learn without the extra task? |
-| Proposed | Add other-relation replacements | Does explicit cross-relation training help? |
-| Same-relation auxiliary | Replace same-relation history instead | Could generic extra training explain a gain? |
-| Shuffled training | Disrupt other-history alignment throughout training | Does genuine alignment matter? |
+Use controlled synthetic histories with explicitly specified regularities. Begin with no abnormality and single-dimension violations, then construct combined violations and check all four flags. Moving an event to midnight can change both T and R; report a coupled case unless the other criteria are preserved. Each taxonomy row records definitions, candidate construction/realizability, preservation checks, status and real-data support. Synthetic realizability and occurrence in CERT are different questions. No pattern is removed merely because CERT does not exhibit it, and incident labels alone do not assign taxonomy flags.
 
-All four have the same architecture and ordinary evaluation inputs. Inference-only disruption is an additional diagnostic of a trained proposed checkpoint, not a fifth fit. Specification B gives the exact control inputs; specification C defines the group loss and its derivative.
+### B5. Basis, evidence and handoff
 
-## Step 8 — Train in time order, then evaluate a frozen checkpoint
+[Learning-Based Link Anomaly Detection](https://arxiv.org/html/2405.18050v2), §§3–4, motivates targeted temporal/contextual training beyond destination corruption. We do not adopt its structural-implies-contextual rule or unrestricted timestamp sampling. [TGN](https://arxiv.org/html/2006.10637v3), §5.2, demonstrates module ablations; [dynamic-link evaluation research](https://arxiv.org/abs/2207.10128) motivates inspecting contrast difficulty. These sources support the approach, not this exact matrix or a promised anomaly benefit.
 
-An **epoch** is one complete pass over training. Start each epoch by resetting history and replaying warmup without optimization. For each complete timestamp group:
+[Locatello et al.](https://arxiv.org/abs/1811.12359) identify non-identifiability of unsupervised disentanglement without suitable biases in their setting. That result is not a theorem about our model; it motivates explicit assumptions instead of claiming named branches discover uniquely independent factors.
 
-1. Read the unchanged earlier state and form every observed/contrast input.
-2. Calculate group-normalized losses and gradients with unchanged model weights.
-3. Commit only the group's genuine events to observed history.
-4. Take one optimizer step, adjusting the weights, and clear gradients.
+**Checks already performed:** temporary enumeration checked eight input masks, 14 nonempty-mask/R-objective candidates and eight core configurations. Illustrative pairings (0,0)/(1,1) versus (0,1)/(1,0) preserve each marginal but change joint alignment, establishing that an S-only, T-only or C-only cross-relation dependency is logically possible in a toy setting. When replaced history has no path to the score, identical positive/negative inputs still create an auxiliary penalty favoring compatibility 0.5; the objective does not vanish. These are logical/arithmetic checks, not CERT realizability, trained-model results, independent proof review or implementation evidence. The temporary script is `/private/tmp/check_gate_b_cases.py`.
 
-Large groups may use pieces of at most 64 targets to limit memory, but no state/weight update occurs between pieces. All four variants use this cadence. There is no learned hidden state carried between groups; historical encoder computations still receive gradients.
+**Handoff:** Gate B's organization, controls, priorities and exclusions are approved. C below records retrieval/representation decisions; D chooses compatible encoders and interaction mechanisms; E formalizes predicates, effective contrasts and comparisons; F sets run priorities and resource limits. No numerical anomaly thresholds, completed taxonomy coverage, model runs or probabilistic guarantees are established by this approval.
 
-A **checkpoint** saves the learned weights and everything needed to reconstruct scoring. To evaluate one, use a separate frozen instance: reset → replay warmup and training without optimization → score validation in time order. The external evaluator joins labels and returns aggregate metrics; the detector never receives event labels.
+<a id="gate-c-agreed"></a>
 
-Use two epochs. The zero-positive pilot uses epoch 2 without AP selection. Full readiness evaluates both epochs and selects higher pooled validation Average Precision (AP), with the earlier epoch winning an exact tie. AP measures ranking quality on observed validation events. Real test remains reserved for M6.
+## 3. Gate C — Retrieval and representation (agreed)
 
-## Step 9 — Check the design and enforce the development budget
+**Decision record, 8 November 2026:** the owner agreed to the retrieval/representation direction and its clarifications, including cumulative summaries and portability. These are specified design decisions and initial settings, not implemented functionality, empirical optimality or independent review. D chooses the encoder; E supplies exact mathematical/procedural specifications; F sets execution resources.
 
-Correctness asks whether retrieval, replacement, training and replay obey their specifications. It does not prove good attack detection. Specification D records conditional arguments D1–D7 and their later implementation checks. Specification E defines taxonomy probes; they are separate from the model's single score.
+### C1. Retrieve recent and older activity separately
 
-| Initial limit | Value |
-|---|---:|
-| Architecture | One design; width 32; below 30,000 parameters |
-| Required fits | 12 pilot + 4 full-readiness fits |
-| Full-validation selection candidates | Eight: two epochs × four full fits |
-| Total compute ceiling | 64 sequential hours, including diagnostics and repairs |
-| Process-tree RAM / incremental storage | 8 GiB / 6 GiB |
+For target Alice → PC-7 at time t, keep session/device histories separate. Each relation has three disjoint scopes: the Alice–PC-7 pair, Alice with other computers, and other users with PC-7. Pair events are excluded from the two remainder scopes. All genuine incident-associated history stays eligible; labels do not select records.
 
-These are ceilings, not measured feasibility. The first mechanics/reference runs must measure cost before full runs. Hitting a cap returns to design review; it does not permit partial validation, omitted controls or hidden search. Specification F preserves all per-run limits, the isolated CPU runtime and the trial ledger.
+In each scope, retrieve the **latest 32 eligible records plus up to 32 uniformly sampled older records**, without replacement. Older means the eligible prefix excluding those latest records. There is **no 24-hour age cutoff**. Sparse scopes return fewer records; padding is masked and never duplicates real observations to fill a quota. A fixed recorded sampling seed and stable event-based priorities make sampling reproducible across matched variants/checkpoint replay. Canonical event ordering resolves equal-time cutoffs and sample-priority ties.
 
-## What 5.1 delivers and what happens next
+The policy combines fresh detail with access to longer history. Fixed windows discard all older detail; recent-only sampling can be dominated by bursts; uniform-only sampling can miss fresh activity; complete-prefix encoding grows with the stream. **32 has no special statistical significance:** it is the initial quota, not a proved sufficient sample size or optimum. The same distinction applies to second-hop fan-out four. Any later quota comparison is small, prospective, budgeted and matched across compared variants; the current decision authorizes no sweep. An older event in a 1,000-record pool has only 3.2% inclusion probability with a 32-record uniform sample, so older sampling does not guarantee retaining every useful record.
 
-5.1 delivers this design contract. No neural implementation, environment installation, fit or test scoring has occurred. Independent review remains pending. **Next is 5.2 history/contrast implementation**, followed by the reference and controls, with 5.5 checking alongside them.
+### C2. Preserve topology and use bounded two-hop reach
 
-The design is an adaptation for testing an event–other-history objective. Typed aggregation already exists; global novelty and detection benefit are unproved. The current history policy, size and training settings remain starting choices. Reconsidering them is separate design work; this readability rewrite changes none of them.
+Return typed nodes, directed timestamped event edges and shared identity relationships, not disconnected feature rows. Initial reach is **two hops from the target endpoints**, with up to **four eligible adjacent predecessor records per first-hop occurrence: two recent and up to two uniformly sampled older**. Expansion stays within the same relation; cross-relation mixing belongs to R processing. The second hop adds indirect user–computer relationships without unrestricted neighborhood growth. Encoder layer count is a separate D decision.
 
-M6 owns fair tuning of all three classical baselines and learned comparisons, final evaluation and trial accounting. M8 owns reproduction on another machine. M3's useful-gain threshold and any required instructor constraint approval remain open before their dependent decisions.
+For a representation anchored at historical time s, recursively retrieved records precede s strictly. This chooses backward-time paths. A subgraph containing all records before target time t is another causal convention, but is not our selected historical-anchor convention. Root summaries use the prefix before t; historical-anchor summaries use their own earlier prefix. Do not describe the stricter rule as the only possible causal design.
 
-## Specifications and evidence
+Users and computers have disjoint neighbor types, so their ordinary one-hop common-neighbor intersection is empty. Preserve typed paths instead. The illustrative path Alice → PC-2 ← Bob → PC-7 has three edges between target endpoints; expansion from both endpoints can expose it within two-hop neighborhoods when its timestamps satisfy the selected cutoffs. Retrieval can traverse adjacency in either direction while preserving each event's original direction as data. Two hops are a justified starting reach, not proof that more distant activity is irrelevant.
 
-Open these when implementing or reviewing the corresponding step. They are part of this same canonical issue record.
+| Bound | Calculation | Maximum record occurrences |
+|---|---|---:|
+| First hop | 2 relations × 3 scopes × (32 recent + 32 older) | 384 |
+| Second-hop additions | 384 first-hop occurrences × 4 | 1,536 |
+| Total before deduplication | 384 + 1,536 | **1,920** |
 
-<details>
-<summary>A. Exact inputs and scoring network</summary>
+These bounds count record occurrences, not unique events, RAM or runtime. Deduplicate repeated retrieval of the same event identity while retaining its graph/path associations; repeated genuine actions with different event identities remain distinct. One further expansion at fan-out four would raise the occurrence bound to 8,064. Actual encoding/retrieval costs remain unmeasured and belong to F's feasibility budget.
 
-### Input sizes and transformations
+### C3. Retain cumulative and rolling summaries
 
-| Input | Exact size/settings |
+Maintain the following per relation and user/computer/pair scope, independently of record sampling:
+
+| Summary | Defined retained information |
 |---|---|
-| Current event x_e | Action embedding 8 + relation 4 + role 8 + department 8 + calendar 5 = 33 |
-| Historical record y_i | Action 8 + relation 4 + calendar 5 + age 1 + endpoint bits 2 + recurrence 1 = 21 |
-| Relation context z_ρ | Three 32-number summaries + six counts + three elapsed + three ever-observed indicators + three retained-channel indicators = 111 |
-| Head | Current query 32 + two relation contexts = 254; affine 254 → 64, ReLU, affine 64 → 1 |
+| Cumulative counts | All-prefix event count and counts by valid action |
+| First/last seen | First and most recent eligible occurrence timestamps, with availability indicators |
+| Distinct counterparts | Exact previously observed counterpart counts for user/computer scopes; pair recurrence is counted separately |
+| Rolling counts | All eligible activity in the preceding 1 hour, 24 hours and 7 days; include the left boundary, exclude the scoring timestamp |
 
-Calendar uses hour sine/cosine, weekday sine/cosine and weekend indicator. Historical age is log(1 + age in seconds)/log(86401). Endpoint bits indicate whether the historical user/computer equals the target's. Counterpart recurrence is log(1+n)/log(1+N): n counts that token's counterpart in the full 24h channel and N is channel size; pair recurrence is one. Compute these before truncation. Historical tokens have no role/department input.
+“All-prefix” starts at the available observed history, including warmup, and stops before the applicable scoring/anchor time. It never includes future records or unobserved lifetime activity. Every summary is read before a complete timestamp group's genuine events are committed. A thousand events over months and a thousand today remain distinguishable through cumulative and rolling information.
 
-The 18 continuous summaries use log1p → zero imputation for absent elapsed → population standardization fitted on training only. Keep indicators unscaled. Use separate full/pilot preparation; category vocabularies have separate missing/unknown entries. Age/recurrence use their fixed formulas without fitted scales. No double transformation.
+Basic counters update a fixed number of entries per event; their storage grows with observed entities/pairs. Exact distinct counts additionally require counterpart-membership tracking. They are useful retained information, not free storage or proved predictors. Cumulative counts reflect exposure/age as well as behavior, so large counts do not automatically mean normality. Summaries do not reconstruct discarded sequences.
 
-For historical token i, shared learned affine maps give:
+The seven-day and cumulative/action/distinct summaries are M5 additions where M4 does not already provide them. Existing M4 preparation/artifacts stay unchanged; new derived features have separate versioned provenance. Full/pilot transforms remain separate and training-fitted.
 
-```math
- h_i=\tanh(W_yy_i+b_y),\qquad
- k_i=W_kh_i+b_k,\qquad v_i=W_vh_i+b_v.
-```
+### C4. Expose representations through the agreed paths
 
-Each vector has 32 entries. Query offsets g are channel-specific; all other encoding maps are shared across relations/channels. The exact head is:
+| Path | Inputs |
+|---|---|
+| S | Typed connectivity, identity equality, unwindowed recurrence/distinct-neighbor information and neighborhood structure |
+| T | Calendar cycles, record ages, gaps/order, first/last-seen timing and windowed activity counts |
+| C | Valid actions and permitted initial role/department attributes; action-specific summaries |
+| R | Learned interaction across separately maintained relation representations |
 
-```math
- b_e=w_2^T\mathrm{ReLU}
- (W_1[q,z_{\mathrm{session}},z_{\mathrm{device}}]+b_1)+b_2.
-```
+IDs support equality/connectivity only: no predictive numeric/spelling inputs or learned global-ID vectors. Training-only vocabularies/transforms preserve missing and unknown categories. Histories and derived summaries remain reconstructable; shared mixed-relation state without faithful replacement/replay is excluded. Endpoint/time contrasts reconstruct all affected histories/features; relation replacement includes its derived inputs and consistent entity mappings. Detailed donor/sampler equations belong to E.
 
-Brackets mean concatenation; W₁ has shape 64 × 254 and w₂ has 64 entries. Each relation's three summaries and its own engineered features form its context; no branch reads the other's history. Only current attributes enter q.
+Calendar/age/count paths, sequence order, sampling and masks are included in ablation accounting. Earlier-history eligibility still uses timestamps when explicit T learning inputs are disabled. Residual statistical overlap is disclosed; no switch claims to remove every correlate of an aspect.
 
-Parameter count is $`20521+8(R_c+D_c)`$, where R_c/D_c include missing/unknown role/department entries. No ID embeddings, dropout, normalization layers, pretrained weights or extra head are included. Use float32 scores exported as float64; permit rounded [0,1] outputs. Use stable softmax and logit-based loss.
+### C5. Boundary handling and portability
 
-**Feature matching:** all learned variants have identical genuine evaluation inputs. Isolation Forest already has the same current raw fields, all-prefix elapsed/masks and inclusive 1h/24h counts, but categorical encoding differs and it has no ordered-token encoder, recurrence input or retained-channel indicators. Disclose that representation difference. Changing destination rebuilds both slots and all affected features; replacing history rebuilds only the affected slot. Preserve M4 outputs; no baseline rerun is required here.
-
-For a finite relation set ℛ, head size becomes 32 + 111 times the number of relations. Adding relations requires specifying which other slots to replace and reviewing eligibility/cost; it is outside the initial experiment.
-
-</details>
-
-<details>
-<summary>B. Exact donor and comparison rules</summary>
-
-### Donor construction
-
-1. From the strictly earlier warmup/training prefix, uniformly propose up to 16 distinct observed anchor pairs without replacement. Both donor endpoints must differ from the target's.
-2. Build the donor slot at the target's actual time; do not shift timestamps. Require identical three inclusive ever-observed indicators and three retained-channel indicators, equal inclusive 24h count bins floor(log₂(1+c)) for each scope, nonempty retained history, valid earlier records and a different remapped fingerprint.
-3. Map the donor's central endpoints to the target's. Injectively map all other endpoints to distinct anonymous typed local identities, preserving recurrence and excluding central identities. Recompute membership bits/recurrence. Keep calendar/age; use donor counts and last-seen summaries. No donor ID values enter the head.
-4. Replace tokens, counts, elapsed, indicators and derived caches together. Take accepted donors in proposal order. Record pool/proposal/acceptance counts and rejection reasons; insufficient donors means skip the auxiliary term. This bounded sampler need not find every available donor.
-
-Fingerprint the remapped ordered records (integer nanosecond times, relation/action, canonical local IDs) plus raw inclusive counts, last-seen times and indicators using SHA256 over compact canonical JSON; exclude weights/transformed floats. Matching controls availability and coarse volume, not equal difficulty or all marginal statistics.
-
-### Common targets and controls
-
-Auxiliary targets must have both retained relation slots, two distinct other-history donors (also distinct remapped fingerprints) and one same-history donor. Use this same target population for proposed, same-relation and shuffled auxiliaries; retain event training/scoring for all targets. Report exclusions by relation. One negative contributes per auxiliary target:
-
-| Variant | Event-loss contexts | Auxiliary positive / negative |
+| Case | Selected handling | Portability |
 |---|---|---|
-| Reference | Genuine | None; λ = 0 |
-| Proposed | Genuine | Genuine / first other donor; λ = 0.5 |
-| Same-relation auxiliary | Genuine | Genuine / same donor; λ = 0.5 |
-| Shuffled training | Disrupted other slot | First other donor / second other donor; λ = 0.5 |
+| Weekend or inactivity gap | No age cutoff; Friday records remain eligible on Monday. Latest means latest occurrences, regardless of age. | General retention rule; example changes by dataset. |
+| Busy burst | Separate recent/older quotas; summaries use the eligible prefix, not sampled counts. | General. |
+| Equal-time or future records | Strict earlier-time filter; score a complete timestamp group before updates. | General; source timestamp precision and tie semantics are recorded. |
+| Scope overlap | Target-pair events belong only to the pair scope; remainder scopes exclude them. | Selected scopes follow our graph mapping; other mappings need corresponding disjoint scopes. |
+| New entity or empty history | Empty records, zero counts, missing elapsed values and availability masks; score without a fixed anomaly penalty. | General missing-history policy; feature schema varies. |
+| Bipartite neighbor structure | Preserve types/direction and indirect paths instead of the empty user–computer common-neighbor intersection. | Specific to bipartite graphs; other schemas retain their own topology. |
+| Recursive time boundary | Child records precede their historical parent anchor; no later record enters that anchored representation. | General selected convention, not the only valid temporal convention. |
+| Identifier relabeling | Identity equality defines connectivity; stable event identity defines sample priority. Renaming endpoints preserves retrieval membership. | General; datasets supply their own stable event keys. |
+| Retrieval limits/repetition | Enforce quotas/fan-out, return fewer available records, mask padding and deduplicate retrieval identities without collapsing genuine repeated events. | General mechanism; quotas are starting settings. |
 
-Shuffle every other-history training path, including corrupted-event endpoints with their own rebuilt donor plan; preserve same-relation history. Outside common eligibility, still disrupt event-loss inputs if one donor exists; otherwise use genuine history and count the exception. Ordinary evaluation is genuine. Inference disruption uses only earlier replayed observations, changes no state and saves separate diagnostics. Broader-eligibility proposed fits are optional and excluded from the initial budget.
+The method ports through general rules/interfaces, not identical features on every dataset. S/T/C/R meanings and controls remain reusable, while graph mapping, context fields and illustrative fixtures adapt to the new schema. New relation types or domains need their own evidence; these checks establish no extension guarantee.
 
-### Random streams
+### C6. Evidence and resulting pipeline
 
-Pair initialization/event-corruption streams across variants. Separate same-donor, other-donor and diagnostic streams. Key each by seed, namespace, epoch, event identity, hypothetical endpoint/action fields and purpose; compact UTF-8 JSON → SHA256 → first 16 bytes as unsigned big-endian integer → NumPy Generator(PCG64). Never use Python's randomized hash. This prevents extra donor draws from changing event/init randomness or shared eligibility.
+[TGN](https://arxiv.org/html/2006.10637v3), Appendix A.4.1, motivates retaining recent activity; its module ablations show depth/memory tradeoffs depend on architecture. [DyGFormer](https://arxiv.org/html/2303.13047v3), §4.1, uses first-hop histories and longer-sequence representations; [TGAT](https://arxiv.org/html/2002.07962v1), §3, supports temporal neighborhood aggregation. Our hybrid quotas/two-hop default are scoped engineering decisions, not optima established by those papers.
 
-</details>
+Temporary toy checks covered the nine listed cases and the 384/1,920 bounds; an additional timestamp-group oracle checked cumulative counts and the 8,064 comparison bound. These were small illustrative logical/arithmetic checks, not a complete retriever implementation, exhaustive proof, real-data performance or measured feasibility. `/private/tmp/check_gate_c_cases.py` preserves the original toy checks; production checks belong to later implementation.
+
+**Prediction:** prepared typed event + permitted earlier graph → bounded retrieval and prefix summaries → separated S/T/C representations and relation interaction → one score → commit genuine events after the complete timestamp group. Parameters stay fixed during evaluation.
+
+**Training:** construct genuine and agreed contrast inputs from their permitted histories → score and calculate losses against unchanged group state/weights → commit genuine observations and update parameters at the declared group boundary. Gate E specifies the block update and gradient-accumulation procedure.
+
+Under the operative M3 contract, reference/proposed share inputs/architecture and one compatibility head, with anomaly score one minus compatibility. Both use the agreed S/T/C event contrasts; proposed training adds R. Compatibility is not calibrated attack probability. Different objectives or score definitions require an explicit amendment.
+
+<a id="gate-d-proposal"></a>
+<a id="gate-d-approved"></a>
+
+## 4. Gate D — Architecture and objectives (approved)
+
+**Approval, 9 November 2026.** The project owner approved the TGAT-inspired architecture, its starting settings, the sharing policy, the common scoring mechanism and the binary objectives. Codex prepared the proposal on 8 November and recorded the approval here. Evidence consists of the source review and design reasoning. Independent mathematical review, model implementation and empirical validation remain later work.
+
+**Scope:** choose a starting encoder family, its adaptation to the agreed controls, fusion/scoring mechanism, objectives and bounded alternatives. E defines exact tensors, equations, sampling/gradient procedures and tests; F costs execution. Numerical architecture defaults below are starting settings, not optima.
+
+### D1. Choose a TGAT-inspired, two-layer multi-view message-passing model
+
+| Candidate | Suitability for A–C | Recommendation |
+|---|---|---|
+| [TGAT](https://arxiv.org/html/2002.07962v1), §§3.2–3.4 | Neighborhood attention, edge/time features and stacked temporal hops map directly to C's bounded backward-time retrieval. No persistent recurrent node memory is required. | **Starting family**, adapted for relation-separated S/T/C processing. |
+| [TGN](https://arxiv.org/html/2006.10637v3), §§3 and 5.2 | Recurrent node memory offers historical compression, but a mixed memory complicates faithful dimension/relation replacement. Separate memories and replay are possible, not impossible. | Not the first design; keep as a possible later memory-focused comparison, not another initial architecture sweep. |
+| [DyGFormer](https://arxiv.org/html/2303.13047v3), §4.1 | Long first-hop sequences and co-occurrence encoding are credible alternatives. Its first-hop representation and ordinary co-occurrence scheme need adaptation to our two-hop, bipartite, explicit-view contract. | Optional later external learned comparator in M6; not the initial encoder. |
+| [GraphMixer](https://arxiv.org/abs/2302.11636), abstract | MLP mixing/neighbor pooling provides an efficient sequence-oriented alternative, but does not directly implement our two-hop message-passing organization. | Simplicity reference; no separate initial port. |
+
+These are suitability judgments from desk research, not benchmark rankings. A generic static GCN/GAT without time handling is insufficient unchanged; an adapted temporal message-passing design is appropriate. We borrow the TGAT neighborhood-aggregation principle and time/edge handling, not its reported accuracy, exact implementation or a new-model novelty claim.
+
+### D2. Concrete encoder organization
+
+Use **two neighborhood message-passing layers**, one per retrieved hop, with **64-dimensional hidden representations and four attention heads** as initial defaults. Include residual connections, per-view layer normalization and a ReLU feed-forward block. Start without dropout to simplify deterministic mechanics checks. Attention performs learned neighbor weighting; two layers propagate second-hop information to the target endpoints.
+
+Width is the number of coordinates in each hidden representation. The proposed encoder divides its width of 64 equally across four attention heads, giving each head 16 dimensions. Each head learns its own weighting of neighboring records. S/T/C separation comes from the distinct inputs and encoders described below. The heads can learn overlapping weighting patterns. Width 64 gives a concrete starting capacity and four heads allow several weighting patterns within that width. Both values remain configurable and their cost and usefulness require measurements on this task. [Multi-head attention formulation](https://arxiv.org/html/1706.03762v7#S3.SS2.SSS2)
+
+Maintain S/T/C processing separately within each relation.
+
+- **S encoder:** only its typed topology, root/endpoint indicators and structural summaries; no calendar, elapsed or action/context fields.
+- **T encoder:** temporal fields and temporal summaries on the same eligible graph; no action/role/department inputs or learned entity-ID vectors.
+- **C encoder:** valid actions, permitted initial attributes and action-specific summaries; no explicit timestamp/age or positional-order encoding.
+
+Each view has its own learned parameters. Session-S and device-S use the same structural encoder weights. The temporal encoder and contextual encoder each share weights across the two relations in the same way. A relation tag identifies which stream the encoder is processing. Its history and output belong to that stream.
+
+Sharing reduces parameter count and lets both relations contribute to a common transformation. The tag lets that transformation respond differently to the streams. A shared encoder can still compromise between patterns that need different transformations. Use shared weights and tags as the starting design. Fully separate relation encoders are a bounded comparison for testing the sharing assumption. Keep the comparison on matched inputs and report differences in capacity and compute. F sets its scope and cost if included. Graph selection and masks can carry overlapping information, so interpret the view controls in terms of their documented input paths.
+
+At each relation, preserve separate pair/user-remainder/computer-remainder summaries for each active view, then attach that view's prefix summaries. Current-event features follow the same S/T/C gates. No full-feature current-event vector bypasses a disabled branch. Before fusion, attention queries, normalization and feature transforms use only their own allowed view. A disabled view has no hidden alternate path through caches or an ungated head.
+
+Represent historical nodes by entity, anchor time, relation and view. Recompute under the current checkpoint; caches are valid only for that exact checkpoint/input prefix. Do not merge embeddings for the same node at different historical times merely because its identity matches. Use observed records/summaries as persistent state; **no learned recurrent node memory** in the initial model. This makes checkpoint-specific reconstruction and complete replacement inspectable.
+
+### D3. Use common cross-relation attention and one scoring head
+
+For the target's relation, the gated current-event/own-history representation queries the other relation's active view/scope summaries through one cross-attention block. Keep multiple view/scope tokens rather than first collapsing the entire other history to one key: attention over a single key always has weight one and cannot learn query-dependent selection among records.
+
+The shared feed-forward scoring head receives the gated current-event representation, both relation summaries and the cross-attention output. One hidden ReLU layer of width 64 produces one logit, converted by sigmoid to compatibility; anomaly score remains one minus compatibility. Direct access to both relation summaries also avoids relying solely on single-key attention in sparse cases. Empty history gives a masked zero contribution and explicit availability; never softmax over an all-masked set or add a fixed missing-history anomaly penalty.
+
+**Both reference and proposed models contain this exact mechanism.** R training off removes only the auxiliary loss; it does not delete cross-attention or other-history access. Cross-attention is a chosen modeling mechanism, not itself our demonstrated contribution. Attention weights are not validated causal explanations.
+
+The joint-processing comparator combines S/T/C inputs before message passing within each relation, retains the same histories, two-hop rule, summaries, fusion/scoring interface and objective options, and uses a declared comparable parameter allowance. Gate E specifies the matching tolerance and dimensions. Actual parameter counts and compute are reported with the comparison. Do not label it unchanged published TGAT: relation separation and our training/retrieval adaptations remain.
+
+### D4. Keep binary contrast training; add no new task heads
+
+Choose **binary cross-entropy on logits** for observed-versus-altered compatibility. Use stable logit-based evaluation of this loss. All active views receive event-task gradients through the common score; no independent S/T/C incident labels or extra prediction heads are introduced.
+
+For each target, generate one valid event contrast per enabled S/T/C family and average the generated penalties, preserving M3's observed-positive term. A contrast invisible under the retained inputs is excluded/adapted with recorded eligibility, never counted as informative supervision. Changes in contrast count/difficulty are disclosed across feature ablations; the paired R-off/on variants use identical event contrasts and effort accounting. E fixes bounded failure/fallback behavior and exact normalization.
+
+Proposed training adds M3's cross-relation binary contrast loss, with one eligible matched other-history replacement per target as the initial setting. Its observed-positive term is intentionally repeated, and is matched in auxiliary controls. Reference sets its auxiliary coefficient to zero; proposed uses a positive coefficient whose starting value and rationale are in Gate E. Empty auxiliary eligibility contributes zero auxiliary loss with counts; genuine event training/scoring continues.
+
+Keep the approved same-relation auxiliary and shuffled-training controls and separately recorded inference disruption. No contrast, reconstructed feature or donor enters observed state. Retain one shared scalar score and the existing supervised-evaluator boundary.
+
+**Do not add** reconstruction, relation-classification, InfoNCE/multi-negative softmax or adversarial-generator objectives to the starting model. They ask different training questions or introduce additional machinery and would confound the incremental R test. They are not inherently invalid alternatives. Likewise, no orthogonality penalty forces the views to be independent: A/B explicitly permit genuine overlap. The [link-anomaly paper](https://arxiv.org/html/2405.18050v2), §4, supports context-aware binary training and broader perturbations; it does not certify our cross-relation loss or probability calibration.
+
+### D5. Bound the alternatives and record source limits
+
+The initial architecture family is the above separated encoder, its already-agreed feature/objective variants and the matched joint comparator. Retain **mean neighbor aggregation in the same two-hop/view structure** as one named resource-triggered alternative if attention cannot meet F's measured limits. Invoking it requires a prospective recorded amendment and repeating matched comparisons, not quietly changing only a slow variant. No automatic TGN/DyGFormer/GraphMixer sweep is authorized.
+
+The original [TGAT repository](https://github.com/StatsDLMathsRecomSys/Inductive-representation-learning-on-temporal-graphs) provides a reference implementation; whole-repository code reuse rights were not established in this review. [DyGLib](https://github.com/yule-BUAA/DyGLib) advertises an MIT license and common implementations. No repository is vendored or executed here. F's reproducible implementation recipe pins the actual dependency/source revisions and notices; a public repository/license does not establish compatibility with our environment or protocol.
+
+**Handoff to E.** The approved architecture uses two-hop inputs and separately inspectable view encoders. Both R-off/on variants share that architecture and scoring head. E specifies the feature routes, tensor shapes, masking and empty-history behavior, retrieval and contrast procedures, stable loss and normalization, and matched comparisons. It records the causal and replacement arguments, checks and unresolved claims. E also resolves the remaining starting values for the loss weight and optimizer and validates configuration dependencies. F sets execution limits from the resulting work and trial plan.
+
+<a id="gate-e-proposal"></a>
+<a id="gate-e-approved"></a>
+
+## Gate E — Formal and experimental contract (approved)
+
+**Approval, 9 November 2026.** The project owner approved the formal design, starting settings and comparison rules in this conversation. Independent technical review is pending. This gate explains how the model scores an event, how it learns, and how we’ll test the design. Read E1–E6 in order for the overview. Open each detail box for the exact specification.
+
+**Prediction** → find earlier activity → summarize each relation → compare the histories → score the event.
+
+**Training** → score the real event and altered versions → measure the errors → adjust the model’s weights.
+
+### E1. How the model scores one event
+
+A **graph** connects users and computers through timestamped events. A **vector** is a list of numbers that describes an event or its history. **Learned weights** are the numbers the model adjusts during training to improve its predictions.
+
+Say Alice connects a USB device to PC-7 at 10:00. The model reads earlier device and session activity separately. If it retrieves a device record from 09:40, that record brings a summary of its own neighbors from before 09:40. This is the second hop.
+
+Within each relation, the model summarizes **structure (S)**, **timing (T)** and **context (C)** separately. **Attention** learns how much each earlier record contributes to that summary. The current event and its device history then use **cross-attention** to pick out relevant session information. A scoring layer combines the current event, both histories and the cross-attention result. Compatibility measures how well the event fits the learned patterns. If compatibility is 0.8, the anomaly score is 1 − 0.8 = 0.2. Higher scores mean more unusual events.
+
+The **Temporal Graph Attention Network (TGAT)** gives us the idea of learning from earlier graph neighbors. The graph determines what evidence is available, Transformer attention learns what to emphasize, and our training loss tells the model what distinctions to learn. The separate S/T/C paths, separate device and session histories, and matched history-swap task are choices for this study.
 
 <details>
-<summary>C. Exact loss, optimizer and checkpoint procedures</summary>
+<summary>Encoder formulas, input fields, dimensions and joint model</summary>
 
-### Exact penalty and interpretation
+For Alice → PC-7 at time t, an earlier device event involving PC-7 has its own timestamp s. The first layer summarizes its eligible neighbors from before s. The second layer reads that event and its summary from before t. The same procedure runs separately for S, T and C and for each relation. Keep the three history scopes separate through this stage. This gives the final head access to, for example, Alice's device activity on other computers without confusing it with device activity on PC-7.
 
-Let y = 1 mean the task's positive input and y = 0 its generated negative, never a CERT incident label. For logit b:
+Use scaled dot-product attention. Its weight compares a query (what the anchor is looking for) with keys (what each neighbor offers). Its output is the weighted average of value vectors. For example, with two projected scores differing by log 3, the weights are 3/4 and 1/4. A single neighbor gets weight 1. An empty list contributes a zero message. Mask before normalization, including the output bias in the empty case. Attention is the approved starting mechanism. A masked mean uses the same messages with equal weights and gives a simpler fallback if attention is too costly. The fixture distinguishes weighting from averaging and checks that neither can recover an absent neighbor. [TGAT, §§3.2–3.4](https://arxiv.org/html/2002.07962v1) · [Scaled dot-product attention, §3.2](https://arxiv.org/html/1706.03762v7)
+
+#### Forward specification and tensor shapes
+
+Let an input have current event e = (user, computer, time, relation, action, permitted initial attributes) and two relation contexts built by C. Use one root query per relation and scope, and one historical query per retained first-hop occurrence in its traversal context. The historical query is anchored at the observed edge and can use that edge's allowed attributes. Only its predecessor records and prefix summaries exclude that edge and its timestamp group. Use C's adjacency, scope and strict cutoffs. Each historical occurrence expands through both endpoints, with one shared four-record quota and a record adjacent to both endpoints counted once. Share the record payload across deduplicated occurrences while retaining path-specific incidence and cutoffs. Use the two relations in order [own, other] relative to the target.
+
+| Feature path | Exact starting encoding |
+|---|---|
+| S | Binary typed incidence/equality for an edge's user and computer against its parent endpoints and target endpoints. Use separate indicators for the matching endpoint types and the three scopes. Include C's total and distinct-counterpart counts in prefix summaries. Preserve source user → computer direction in the ordered fields. |
+| T | Sine/cosine pairs for seconds in the source day and fractional day in the source week. Use C's rolling counts and the ages of the first/last observations in each scope at the query cutoff. Supply child-to-parent age at each hop and preceding distinct-timestamp gap within the historical record's own pair and relation. Use a missing bit when a first/last or gap is undefined. Ages retain relative order without positional indices or arbitrary equal-time ranks. |
+| C | One-hot valid action within the tagged relation and one-hot initial role and department for the represented user. Include both valid-action counts from C's prefix summary. Use a vocabulary from the training partition of the respective full or pilot namespace, with separate missing and unseen codes. |
+| Shared metadata | One-hot relation and scope, valid-edge mask and view availability. Keep a fixed order for scopes and features. Raw IDs and event keys support equality, indexing and sampling only. Include no numeric ID, rank in sampled list, raw timestamp or recent/older bucket bit. |
+
+Use log(1 + count) for counts and log(1 + seconds/3600) for nonnegative durations, with zero and a missing bit for undefined durations. Calendar time follows the prepared source convention. These fixed transformations limit scale differences and preserve the ordering of valid magnitudes. They introduce no fitted mean/variance and no assumption about timezone. Recompute derived features at each anchor. Relative time and first/last summaries belong to T, even when the count of records in a sample conveys indirect timing information. Enable exactly the features of the active views. Fit vocabularies from training only and freeze them. The causal claims below condition on these fixed transforms and parameters.
+
+For an active view and each of the two layers, concatenate allowed anchor fields and its scope's prefix summary, then apply a learned affine projection to a vector x of width d. At layer 1 the anchor is the retained historical event. Each child message is an affine projection of its allowed fields, including edge-relative fields and its corresponding strictly earlier scope summaries, to width d. At layer 2 the anchor uses relation/scope and that root's prefix summary. Each message is an affine projection of the first-layer result concatenated with the record's allowed fields relative to the root, to width d. For child summaries use the child pair's disjoint scopes from C in fixed order [pair, user remainder, computer remainder]. For every first-hop anchor use all three summaries for its historical pair, in the same order. Tag the occurrence with the target scope it came from. Build the other-history payload from its own stream and rooted pair. Current action/calendar/role enter through the current-event vectors below, so the history payload can be swapped as a unit.
+
+Write the anchor projection as $`x=Pf+b`$. Here f is the anchor’s allowed input list, P combines its features and b adds an offset. The projected message from neighbor i is $`n_i`$. For head j, use separate learned matrices to form the query, key and value:
 
 ```math
- \mathrm{BCE}(b,y)=\mathrm{softplus}(b)-yb,
- \qquad \frac{\partial\mathrm{BCE}}{\partial b}=\sigma(b)-y.
+q_j=W_{Q,j}x,\qquad k_{ji}=W_{K,j}n_i,\qquad v_{ji}=W_{V,j}n_i.
 ```
 
-Softplus(b) = log(1+exp(b)), evaluated stably. It equals −log(p) when y = 1 and −log(1−p) when y = 0. Differentiating gives σ(b)−y. Thus gradients push positive compatibility up and negative compatibility down.
-
-For timestamp group G, common auxiliary subset A_G, changed event ẽ and the variant's auxiliary inputs +/−:
+Each of these vectors has h = d/4 coordinates, giving h = 16 at the starting width. The query and each key give a match score $`r_i`$ via a scaled dot product. Turn those scores into weights $`\alpha_{ji}`$ that sum to one over I, the set of valid neighbors. Subtract the largest valid score before exponentiating for numerical stability. The head’s output $`a_j`$ is the weighted average of the values. For nonempty I:
 
 ```math
 \begin{aligned}
- L_G={}&\frac1{|G|}\sum_{e\in G}
- [\mathrm{BCE}(b_e,1)+\mathrm{BCE}(b_{\widetilde e},0)]\\
- &+\lambda\frac1{|A_G|}\sum_{e\in A_G}
- [\mathrm{BCE}(b_e^{+},1)+\mathrm{BCE}(b_e^{-},0)].
+r_i &= \frac{q_j^\top k_{ji}}{\sqrt{h}},
+\qquad M=\max_{l\in I}r_l,\\
+\alpha_{ji} &= \frac{\exp(r_i-M)}{\sum_{l\in I}\exp(r_l-M)},
+\qquad a_j=\sum_{i\in I}\alpha_{ji}v_{ji}.
 \end{aligned}
 ```
 
-Define the auxiliary term as zero for empty A_G. This preserves M3 with one event and one auxiliary contrast. The repeated positive is intentional. One step per group weights training units by group; it is not an exact full-dataset averaged gradient.
-
-**Conditional probability interpretation:** for fixed positive/negative densities f₊/f₋ with equal class weighting, minimizing expected BCE pointwise gives p* = f₊/(f₊+f₋) wherever the denominator is positive. Differentiate −f₊log(p)−f₋log(1−p); the stationary point has positive curvature. Auxiliary repeated positives/mixtures change effective weights/densities. This concerns the contrast task, not attack calibration, convergence or improved AP.
-
-### Optimizer and lifecycle
-
-AdamW: learning rate 0.001, weight decay 0.0001, betas (0.9, 0.999), epsilon 1e-8, global gradient-norm clip 1.0; two epochs; seeded PyTorch default initialization with identical initial state dictionaries across paired variants. No schedule or data shuffle. Group-normalized gradients accumulate over at most 64-target pieces at fixed weights/state. Precompute group eligibility counts; never optimize or commit observed state between pieces.
-
-```text
-RETRIEVE(event, earlier_state):
-  require valid canonically ordered records and strictly earlier timestamps
-  read the six channels and declared summaries; build separately owned slots
-  return current attributes and slots without changing state
-
-TRAIN(epoch):
-  reset; replay warmup without optimization
-  for each complete chronological training timestamp group:
-    form every genuine/contrast input using unchanged state and weights
-    compute normalized losses/gradients
-    commit only genuine observed records; take one clipped optimizer step
-    clear gradients
-  save weights, settings and provenance
-
-EVALUATE(checkpoint):
-  create separate frozen instance; reset
-  replay warmup and training without optimization/preparation fitting
-  score each validation group, then commit its genuine records
-  external evaluator joins labels; return aggregate metrics and costs
-
-REPLACE(slot, donor):
-  return a fresh remapped donor slot with all its derived features
-  preserve current event, every other slot and persistent state
-```
-
-Records are constants, but current encoder computations receive gradients. No backpropagation through recurrent history and no learned-embedding caches across updates/checkpoints. Identify raw deterministic caches by state/configuration.
-
-Save weights, preprocessing/vocabularies, configuration, epoch, seeds/RNG identities, code revision/patch hash, source/data/manifest hashes, packages/device/precision/threads and parameter count. Resume is unsupported; failures/nonfinite/incomplete predictions invalidate a run and require charged clean restarts. Dynamic state is reconstructed by replay. Same-stack reload targets atol=1e-6, rtol=1e-5 with identical event identities/counts; inspect ranking/ties and metric differences too. Seeds alone do not promise cross-platform equality.
-
-</details>
-
-<a id="5-conditional-correctness-arguments-and-review-obligations"></a>
-
-<details>
-<summary>D. Conditional correctness claims</summary>
-
-These are author-checked design arguments, not code certification. Conditional on validated ordered inputs, fixed θ/η and faithful implementation:
-
-| ID | Claim and argument | Required later check / limit |
-|---|---|---|
-| D1 | Causal access: induction over groups; each reads unchanged earlier state, then commits genuine records. Retrieval/donors filter strictly earlier times. | 5.2 oracle/future/group tests and 5.3 integration. Refitting θ/η after changing training data is outside this claim. |
-| D2 | Isolation: each slot depends only on its relation and fixed current attributes. Fresh replacement writes neither other slots nor observed state. | 5.2/5.4 whole-input/cache/state comparisons. Endpoint corruption intentionally rebuilds both slots. |
-| D3 | Termination/scoring: a different destination or valid action flip supplies an event contrast; donor proposals stop at 16; empty attention returns zero. | 5.2 first-event/shortage fixtures; 5.3 numerical failures. Finite inputs do not ensure finite optimized weights. |
-| D4 | Reference reduction: with identical initialization, streams, arithmetic and cadence, λ = 0 leaves identical event gradients/updates, by induction. | 5.4 zero-weight parity and capacity/steps/eligibility audit. Positive λ should change weights. |
-| D5 | Replay: identical prefix/configuration/frozen θ/η reproduces raw-record/summary state by induction, independent of earlier training weights. | 5.3 fresh-process checkpoint/mode/state checks; use numerical tolerances. |
-| D6 | ID invariance: typed bijections preserving order/metadata preserve equality, membership, recurrence and counts, hence genuine-input scores. | 5.5 renaming fixtures; hold hypothetical inputs fixed rather than resampling. Does not eliminate population/role shortcuts. |
-| D7 | Attention cost O(3\|ℛ\|Kd²), d=32: at most 3\|ℛ\|K tokens. Indexed raw storage O(N24h + observed scoped keys), excluding loaded tables. | 5.2 indexing and 5.6 measured resources. Full-window retrieval/recurrence still costs work; no O(K) total retrieval claim. |
-
-Core failures require repair or a justified narrowed claim before dependent runs. Detection/calibration/convergence/causation guarantees remain unclaimed. M3's dependent-data bootstrap interpretation remains approximate.
-
-</details>
-
-<details>
-<summary>E. Taxonomy diagnostic definitions</summary>
-
-A **predicate** is a stated true/false criterion relative to a reference. These initial diagnostic predicates support probes; they are neither supervised CERT classes nor four outputs of the network.
-
-| Flag | Initial criterion |
-|---|---|
-| S | No same-relation directed-pair event in the previous 24h. |
-| T | High weekday/hour surprisal given user/relation. |
-| C | High action surprisal given relation/initial role/department, excluding pair identity. |
-| R | High action surprisal given relation, latest other-relation pair action and elapsed bin: (0,1h], (1h,8h], (8h,24h], older. No earlier other-pair event means unknown. |
-
-For T/C/R, fit separate full/pilot reference counts on training targets only, using causal pair histories for R:
+Concatenate the four outputs and project to width d. Call this message A. For empty I set A to zero. Apply post-residual layer normalization (learned gain and bias, epsilon 0.00001, across this token's d coordinates) and a width-d ReLU feed-forward block:
 
 ```math
- \widehat P(k\mid g)=\frac{n_{g,k}+1}{n_g+B},
- \qquad U(e)=-\log\widehat P(k_e\mid g_e),
- \qquad F(e)=\mathbb I\{U(e)>\tau\}.
+y=\mathrm{LN}_1(x+A),
+\qquad
+z=\mathrm{LN}_2\bigl(y+W_2\,\mathrm{ReLU}(W_1y+b_1)+b_2\bigr).
 ```
 
-Here k is an outcome, g its tabled conditioning group, n its training count, B the number of outcomes (168 weekday/hour bins for T, two valid actions for C/R). Add-one smoothing avoids zero probabilities; rarer outcomes have larger surprisal U. F is one when U exceeds threshold τ. Unseen groups back off to relation frequencies with the same smoothing; absent relation support means unknown.
+Layers have separate parameters; weights within a view/layer are shared across relation tags and scopes. Use d = 64 per view and zero dropout. S/T/C have separate weights and normalizers. A history slot is valid when its view is active and its scope has at least one prefix event. Hard-zero invalid slots after all affine/normalization operations. A populated historical anchor can use its residual when it has no child. A disabled branch produces zeros and availability zero. Cache reuse requires the exact checkpoint, candidate inputs, anchor, scope, provenance and view. Reuse no gradient-bearing activations across updates.
 
-For each predicate/relation, τ is the smallest observed training surprisal whose cumulative fraction reaches 0.99. Use strict >, record ties, exclude unknown R, and leave thresholds/flags unknown if calibration is empty. These descriptive references enter no loss, primary score or checkpoint selection; they establish no 1% false-alert guarantee. Hold fitted references fixed in future-perturbation checks.
+Each relation outputs nine ordered width-64 history slots (three views × three scopes), plus nine availability bits. For the current event, concatenate one affine projection per active view (width 64, zero for inactive) of its permitted current fields and relation tag, and include the three view bits. S gets typed endpoint roles; its event-specific evidence comes through graph retrieval. T gets calendar cycles. C gets action and initial attributes.
 
-All 16 binary S/T/C/R patterns remain conceptually available; unknowns lie outside that complete-information table. Counting 2⁴ proves neither independence, realizability nor occurrence. S does not imply C: a new pair can perform a frequent role/action combination. R's one-event reference is narrower than the encoder's multi-event history. In 5.5, keep a 16-row tested/coupled/unsupported table and preservation checks; do not manufacture pure classes or equate these flags with incident labels.
+Project the concatenated current vector and flattened own slots/bits to a width-64 cross-attention query. Use the nine other slots as keys/values, with a learned width-64 slot tag added to each valid token before key/value projection. Apply the same four-head calculation and zero rule. The head concatenates current vector (195), own and other flattened slots with bits (585 each), cross result (64) and an any-valid-other bit, for 1,430 inputs. Call the concatenated head input $`h_{\mathrm{score}}`$. The first learned matrix W and offset b form a 64-coordinate hidden vector after ReLU. The learned vector w and scalar offset c turn it into one raw number g, the logit. Convert g to compatibility p and anomaly score s:
+
+```math
+g=w^\top\mathrm{ReLU}(Wh_{\mathrm{score}}+b)+c,
+\qquad p=\frac{1}{1+\exp(-g)},
+\qquad s=1-p.
+```
+
+Evaluate the score as sigmoid(−g), which is mathematically equal to 1 − sigmoid(g). For g = 0 the score is 0.5. At extreme logits the finite-precision score may tie. The evaluator keeps its approved tie handling.
+
+**Joint comparator.** Concatenate S/T/C fields before projection in each layer and use one mixed encoder per relation context, shared across relations as above. Project each mixed scope output to three width-64 tokens using one shared affine map, retaining the common nine-slot interface and head. Mask all three when the scope is empty. Those three tokens are mixed readouts. Use the same full-input current projection and feature set as the separated model. Compare total instantiated trainable parameters before any fit. Choose the width divisible by four in [32, 192] with the smallest absolute count difference from the full separated model, breaking ties toward smaller width. Require within 10% for a capacity-matched claim. If the tolerance fails, record actual capacity and compute and label the comparison capacity-unmatched. Equal parameter counts still leave different inductive biases and costs. Measure both. Zeroed ablation branches retain their declared tensor layout, and the comparison reports effective active capacity as well.
 
 </details>
 
-<a id="7-runtime-reuse-and-numerical-development-budget"></a>
+### E2. What we change in the training examples
+
+For training, make altered versions of Alice’s event. Change the computer (**S**), move the event earlier (**T**), or flip the action (**C**). Rebuild any affected history. The extra **R** task keeps the event and its own history fixed and swaps the other relation’s history. Match the replacement on availability and approximate volume so the model has fewer easy clues.
+
+Each search has a limit. With no valid event alteration, skip that event’s training loss. With no suitable history swap, skip only the extra loss. Record both cases.
 
 <details>
-<summary>F. Exact runtime, budget and trial ledger</summary>
+<summary>Sampling rules, donor matching and failure cases</summary>
 
-### Observed machine and pinned starting stack
+Use one valid contrast per enabled S/T/C family. A random computer with no eligible history could make the task trivial. A computer drawn from the eligible prefix has observed activity. It can still make an easy or plausible alternative. The related link-anomaly paper motivates perturbing endpoints, time and attributes. Our supports keep chronology and valid CERT actions. Varying the sampling support changes the task, so report shortcut and acceptance diagnostics along with counts. [Link anomaly detection, §§4.2–4.3](https://arxiv.org/html/2405.18050v2) · [Dynamic link prediction sampling study](https://proceedings.neurips.cc/paper_files/paper/2022/hash/d49042a5d49818711c401d34172f9900-Abstract-Datasets_and_Benchmarks.html)
 
-Read on 7 November 2026, without loading held-out records: **Apple M3 Pro, 11 logical CPUs, 18 GiB unified RAM; macOS 26.6.2; CPython 3.14.5**. Free data-volume space was approximately **61.8 GiB**. These are machine readings, not model resource measurements.
-
-Use a **separate `.venv-m5`**, CPU, float32, one active experiment worker, four intra-op threads and one inter-op thread. No MPS/CUDA, mixed precision or compilation initially. Seed Python, NumPy and PyTorch; enable deterministic algorithms and fail unsupported operations. PyTorch documents [the limits of reproducibility](https://docs.pytorch.org/docs/2.9/notes/randomness.html); seeds do not guarantee equality across releases/platforms.
-
-Select **torch 2.9.1** as an explicit known release, not a claim of latest version. Official [PyPI release metadata](https://pypi.org/pypi/torch/2.9.1/json) was checked: CPython 3.14 / macOS ARM64 wheel `torch-2.9.1-cp314-cp314-macosx_11_0_arm64.whl`, SHA256 `1edee27a7c9897f4e0b7c14cfc2f3008c571921134522d5b9b5ec4ebbc69041a`. Use the ordinary CPython wheel, not the free-threaded `cp314t` build. Its [v2.9.1 license](https://raw.githubusercontent.com/pytorch/pytorch/v2.9.1/LICENSE) permits redistribution with stated notices and includes third-party terms; preserve notices. This review copies no external model repository code.
-
-Start the data/evaluation layer with the versions already recorded in M4's clean verification environment: NumPy 2.5.4, pandas 3.1.1, PyArrow 26.0.1, SciPy 1.18.1, scikit-learn 1.9.1, psutil 7.2.2 and pytest 9.2.0. Freeze all transitive dependencies and wheel hashes when 5.3 builds the isolated environment. **Wheel availability is verified; installation/import/autograd compatibility of this combined stack is not.** Before model trials, 5.3 must perform that smoke check and record the actual lock. If it fails, revise the runtime here before running; do not modify M4's working environment. No package was installed for 5.1.
-
-Reuse local source at base revision `dc7e5d98fd62726d31a958f1375186a4f7d45c36`: data loaders/features/schema, base detector guards, evaluator/metrics, artifacts and provenance. M5 adds a neural adapter/controller rather than silently using the classical wrapper's one-epoch/float64 metadata. No external TGN/THGNN/ExpGraph implementation is vendored, so their unverified licenses/dependencies do not block this design.
-
-### Caps declared before the first trial
-
-| Item | Initial cap / rule |
+| Family | Candidate support and rebuild rule |
 |---|---|
-| Architecture candidates | **One** design, hidden width 32, <30,000 parameters |
-| History candidates | Default K = 32; at most **one K = 16 mechanics-only fallback**, used consistently across variants after a resource-triggered amendment; no window/architecture search |
-| Optimization / contrasts | Two epochs; one step per timestamp group; one event contrast and one auxiliary contrast; λ = 0 or 0.5; no M5 hyperparameter sweep |
-| Required pilot fits | Four variants × seeds 42, 43, 44 = **12 fits**, ≤1 elapsed hour each including replay/evaluation; epoch 2 fixed, no AP selection |
-| Required full fits | Four variants × seed 42 = **4 fits**, ≤8 elapsed hours each including both checkpoint evaluations and replay |
-| Full-validation selection exposure | **8 candidate evaluations total**, epochs 1/2 for each of four full fits; failures after evaluation still count. Diagnostic/reload rescoring of the same checkpoint is logged separately and cannot select new settings |
-| Extra mechanics fits | At most **2 pilot seed-42 fits**, one reference and one proposed, only if the K = 16 resource fallback is invoked; ≤1h each, charged to diagnostic reserve |
-| Replay/diagnostic reserve | **8 elapsed compute-hours**, including the two possible fallback fits, fresh-process full-validation repeat and inference/probe diagnostics |
-| Failure/repair reserve | **12 elapsed compute-hours**, at most **2 clean fit restarts**; no additional validation candidate identities beyond the eight above without a prospective budget amendment |
-| Total M5 compute | **64 sequential elapsed compute-hours**: 12 pilot + 32 full + 8 diagnostic + 12 repair; all failed/abandoned runs count. Human reading/coding/review time is separate, with no invented calendar deadline |
-| Memory | **8 GiB peak process-tree RSS**, including controller/evaluator; no GPU allocation. Microbatch target cap 64 must preserve complete-group semantics |
-| Storage | **6 GiB incremental** M5 environments/artifacts/caches; preserve existing data/M4 runs. Stop before free disk falls below **12 GiB** |
+| S, endpoint | Hold the user, action, relation and time fixed. Propose a different computer observed in either permitted stream before t. Rebuild both contexts and all endpoint-dependent features. |
+| T, time | Propose an earlier **observed training timestamp**. Require both endpoints to have appeared strictly before that proposed timestamp. Keep endpoints, relation and action; rebuild calendar, both contexts and elapsed/rolling features at the changed time. |
+| C, action | Flip to the other valid action of the same CERT relation. Preserve the observed event's endpoints, time and initial user attributes. Recompute any action-dependent current input. |
+| R, auxiliary | Keep the target and own context. Use a complete availability/volume-matched other-context from a different earlier pair. For the same-relation control the replacement is in the own slot instead. |
 
-Every failure/abandoned run consumes budget. Measure optimization, retrieval, replay, evaluation, I/O and memory on fixtures/reference pilot before full fits. If the matrix exceeds caps, stop and revise prospectively; do not omit populations/controls. Unspent reserves are not search permission. Keep data/predictions local and preserve M4 artifacts.
+For S and T, visit a uniform random order of distinct candidates from the support (T checks endpoint availability at the attempted time). Try up to 16 per family; C has one attempt. For donors, try up to 32 distinct alternative pairs from the earlier prefix for each context requested. Derive random streams from the recorded seed, fit repeat, epoch, original event key, family/path and slot. Use a stable indexed candidate order plus seeded sampling without replacement, with separate randomness from model initialization and history-retention priority. Same input policy and seed give paired R-off/on fits identical event contrasts. R/same/shuffle donor draws share the candidate policy. Record empty support, exhaustion, rejected types, coverage and distinct valid contrasts separately. A cap hit leaves eligibility unestablished beyond the examined candidates.
 
-**Append-only JSONL ledger:** trial/parent/purpose; code+patch, source/data/manifest/preprocessing/configuration hashes; namespace, variant, seed, epoch and random streams; parameter/input/contrast/eligibility counts; status/times/failure/retry; per-stage/total cost and peak memory; device/precision/threads; checkpoint/prediction/artifact hashes; every evaluator call, metrics/undefined reason, selection/exclusion decision and remaining budget. Keep failed attempts when retrying.
+Reject an alternative with the same canonical model-visible input as its positive after preprocessing and masking, before learned projections. Compare the fixed-order current vector and masks plus each view/scope input tree. At each anchor sort the child descriptions by their canonical feature tuples and compare as multisets, retaining multiplicities. Use the model’s encoded equality bits rather than the underlying IDs. This check detects identical visible inputs; distinct inputs can still lead to the same output. A raw ID difference alone cannot make a contrast visible. Even distinct input can be an observed or legitimate activity pattern. Treat synthetic labels as source labels for this task. Keep a label-free audit of observed collisions separate from sampling and count coverage by relation, family, split and history availability. With zero valid event contrasts, record the target as ineligible for the paired event loss, retain it in forward/replay and evaluation, and report the count. This defines the zero-denominator case of M3's eligible-target mean. In particular, a low-coverage ablation cannot support a claim of equal event supervision.
 
-M6 receives this cumulative history, including M4 settings and M5 checkpoint exposure. Candidate later dimensions remain learning rate, λ, K and possibly width after affordability review; no sweep is started here. Record the useful-gain threshold and required constraint approval before dependent commitments.
+#### Donor support, replacement and shuffled-control failure rule
+
+At cutoff t, draw a distinct donor pair already observed in either relation strictly before t. During training its evidence is warmup/training only. Build the requested donor relation at the **recipient's cutoff**, with the same C quotas and anchor rules and no time shift. Require a nonempty genuine context and nonempty replacement, identical three-scope availability, and identical volume bins per scope. For a scope with n prefix records, use bin floor(log2(1+n)). Thus 3 and 5 records both land in bin 2, while 0 and 1 cannot match. Use the same scope signature for both auxiliary controls. Matching exact counts or full timing/action profiles risks eliminating alternatives or removing the signal of interest. Unrestricted reassignment can let the model discriminate by empty history or volume alone. Audit residual differences in exact counts, recency, retained counts, missing attributes and contrast difficulty. Matching these bins does not establish equal difficulty or remove all shortcuts.
+
+Map donor roots to recipient roots and other donor nodes to distinct typed local identities, preserving within-context equalities. Context attributes remain attached to their source records; the recipient's current attributes and untouched stream stay fixed. Rebuild scope features, anchor summaries and derived representations from the donor source. The role/department of a donor history user can differ from the target's own attributes. Audit this as a possible shortcut. The current model uses no cross-stream global-ID equality feature outside the declared pair roots. A future feature that compares non-root identities across streams needs a revised replacement rule. Compare remapped **visible** content to the recipient, and require distinct alternatives after remapping. Replacement is a read-only candidate view over the genuine prefix.
+
+For the STC auxiliary comparison, require an eligible event loss, two distinct valid other donors (A and B, drawn in that order) and one valid same donor. For other R-on configurations use the same rule within the enabled views.
+
+Requiring event-loss eligibility keeps R-off/on optimizer-step opportunities matched even if an entire block has no valid event contrast. Proposed scores genuine versus A in the other slot. Same-relation auxiliary scores genuine versus the same donor in the own slot. Shuffled training scores A versus B in the other slot. Apply the A policy to every shuffled event-loss input, including endpoint/time/action contrasts, using each input's own rebuilt cutoff and context. The genuine positive uses the same replacement in both losses. Reuse that replacement for the action flip, whose pair and cutoff are unchanged. Rebuild the donor plan for endpoint and time changes. Check visibility of the altered event against this shuffled positive too. Require matched event-contrast identities and counts for the shuffled comparison: on an altered path choose the first valid A that preserves the contrast; fail the matched-control check if that search exhausts.
+
+Empty other context stays empty, a degenerate reassignment. Any nonempty path without a valid replacement, or any mismatch in the matched event contrasts, makes the **full** shuffled control unavailable under these settings. Log failures in preflight; a run with genuine fallbacks would be a separately approved partial-disruption experiment. This keeps genuine alignment from leaking silently into the named full shuffle. F must budget a pilot coverage check before allocating a full fit. A fit with no eligible auxiliary targets provides no evidence about the auxiliary objective. Qualify a full shuffled result only if the full fit ledger verifies every used path. If coverage prevents that comparison, review the control design before making a claim that depends on it. The same-relation and proposed fits keep all event training paths regardless of auxiliary eligibility.
+
+For inference sensitivity, use a separate score-only pass on the frozen proposed checkpoint. Apply the seeded replacement policy to validation inputs using their replayed earlier observed prefix, and commit original observations. Keep unavailable cases genuine, report coverage and score differences over the matched subset and the whole split separately. Use no inference-disruption result for candidate selection.
 
 </details>
+
+### E3. How the model learns
+
+The loss penalizes low compatibility for real inputs and high compatibility for altered inputs. Average the altered examples within each event so an event with three alterations carries the same total negative weight as one with a single alteration. Add the separately averaged history-swap loss with a starting weight of **0.5**. The reference uses **0** and still receives both histories.
+
+**History advances after each complete timestamp group. Model weights update after a block of groups.** Only genuine events enter history. The pilot uses a fixed schedule. Full development uses validation data to choose from a list of saved model versions agreed in advance.
+
+<details>
+<summary>Loss formulas, optimizer, training pseudocode and checkpoint selection</summary>
+
+For logit g, let softplus(g) = max(g, 0) + log(1 + exp(−abs(g))), computed with a stable log1p operation. The loss on an observed input is softplus(−g); for an altered input it is softplus(g). Each event's altered examples share one unit of weight:
+
+```math
+\ell_{\mathrm{event}}(e)=
+\mathrm{softplus}(-g_e)+
+\frac{1}{m_e}\sum_{j=1}^{m_e}\mathrm{softplus}(g_{ej}),
+\qquad m_e>0.
+```
+
+Average over targets with at least one valid event contrast. Average auxiliary loss independently over common eligible targets, using the same two-term form with one replacement and the repeated positive. A term with no eligible targets is zero. Auxiliary eligibility requires event-loss eligibility, so a block with zero eligible event targets advances state without an optimizer update in both variants. The objective is normalized within each update block; differently sized blocks need not have the same effect on an epoch’s optimization trajectory.
+
+Write the two within-block target means as `L_event` and `L_aux`:
+
+```math
+L_{\mathrm{block}}=L_{\mathrm{event}}+\lambda L_{\mathrm{aux}}.
+```
+
+The reference uses auxiliary weight 0. Start the proposed and matching auxiliary controls at **0.5** so an eligible-target mean for the new task contributes half its numerical value to the total. This sets the loss scale. Gradient norms, contrast difficulty and usefulness can differ. Track those separately before changing the weight. For observed compatibility 0.8 and altered compatibility 0.2, the event loss is about 0.446. With an identical mean auxiliary loss the total is about 0.669.
+
+This formulation preserves M3's paired binary objective. A flat average over altered rows gives a target with three valid alterations three times the negative weight of one with a single alteration. Ranking or multi-way softmax losses answer different training questions. The binary objective admits a limited interpretation: at a fixed visible input with positive and negative objective masses a and b, minimizing −a log p − b log(1−p) over p gives p = a/(a+b) when a and b are positive, by setting the derivative to zero and using strict convexity. At a pure source the infimum is approached at the boundary. These masses depend on sampling, weights and auxiliary eligibility. A fitted restricted network only approximates this objective. The derivation concerns observed versus generated source membership. Attack probability would require a different target population and evidence. [Logistic discrimination with artificial noise](https://proceedings.mlr.press/v9/gutmann10a.html)
+
+Use AdamW with constant learning rate 0.001, decoupled decay 0.0001 on weight matrices only, betas (0.9, 0.999), epsilon 0.00000001 and a global gradient-norm clip of 1 before stepping. Initialize affine matrices with seeded Xavier uniform, biases at zero and layer-normalization gains at one. Paired runs with the same architecture start from the same saved initial weights. This is a starting setting for reproducibility and bounded updates, with stability and cost to measure. [AdamW](https://arxiv.org/abs/1711.05101) · [Xavier initialization](https://proceedings.mlr.press/v9/glorot10a.html)
+
+#### Training and checkpoint procedure
+
+Pack consecutive complete timestamp groups into logical blocks of up to 256 targets, allowing an oversized group its own block. Use chunks of at most 32 targets for gradient memory; F can lower the chunk ceiling without changing logical block membership. Keep weights fixed within a block. Sum unnormalized gradients separately for the event and auxiliary target sums, then divide by their actual block eligibility counts and combine with the auxiliary weight. This permits one chronological pass and two gradient buffers. Match optimizer step boundaries across compared variants and disclose any blocks with neither term. Use frozen vocabularies; each epoch resets the history and replays warmup without scoring loss.
+
+```text
+for each epoch within the declared limit:
+    reset observed history and replay genuine warmup
+    for each chronological block of whole timestamp groups:
+        hold weights fixed and clear the two gradient sums and counts
+        for each complete timestamp group:
+            for each chunk in canonical order:
+                read the same pre-group history
+                build genuine and altered inputs at their permitted cutoffs
+                score and add each eligible target's loss gradient to its task sum
+            commit the group's genuine observations
+        if a task is eligible:
+            form the two task means (zero for an empty task)
+            add event gradient and weighted auxiliary gradient
+            check finite gradients, clip once and apply one AdamW step
+    save the completed checkpoint at a predeclared candidate epoch
+```
+
+The state must support historical reads for time contrasts; a counter from the current prefix cannot answer a query at an earlier timestamp. Group boundaries depend on timestamps/counts alone. A later group in the same block sees earlier genuine groups. TGN shows the distinct hazard of using batch-start memory for later interactions; this design batches weight updates while retaining a fresh causal prefix for each group. Gradient accumulation preserves this block's objective in exact arithmetic. A step after every timestamp would implement a different optimization schedule. [TGN, §3.2](https://arxiv.org/html/2006.10637v3)
+
+The pilot uses the last scheduled complete checkpoint for mechanics and cost. Full development evaluates only the completed checkpoints declared in F.
+
+An external runner resets and replays the full warmup/training prefix with frozen weights, then computes pooled AP on complete validation. Select highest defined pooled AP among admissible checkpoints for each configuration, breaking exact ties toward the earlier epoch, then predeclared candidate order. Under M3, selection requires both incident-positive and background observations in complete validation, and defined pooled AP.
+
+Stop at the declared cap or abort on nonfinite results, invalid replay/coverage or resource breach; log all attempts. No metric-driven patience is added in M5. M6 owns fair tuning and final freeze. M3 governs final frozen test replay.
+
+</details>
+
+### E4. How we compare the models
+
+Compare training with and without the R task. Remove S, T or C in turn, along with its matching training alteration. Compare separate S/T/C processing with joint processing. Two controls test whether a gain depends on how the histories line up. The same-relation control swaps the event’s own history in the extra task. The shuffled control replaces the other history throughout training and needs a valid replacement for every nonempty history it uses.
+
+<details>
+<summary>Comparison matrix and what stays matched</summary>
+
+| Question | Comparison | What stays matched and what the result means |
+|---|---|---|
+| Does cross-relation training help? | R-off vs R-on within each of STC, TC, SC and ST | Same feature paths, graph, initialization, event contrasts, target stream and fit opportunity. Only the auxiliary objective differs. STC is primary. |
+| Which explicit inputs matter with the others available? | STC vs each leave-one-out variant, within each R setting | Same retrieval, head layout, training opportunity and eligible-family policy. Removing a view also removes its targeted contrast family and may change auxiliary eligibility. This measures the combined design change. Frozen input masking can separately check reliance at inference, with a distribution-shift caveat. |
+| Does separate S/T/C encoding help? | Full STC separated vs joint, at each R setting | Same raw inputs, retrieval, event and donor draws, fusion interface and objective. Test the organization of the encoder under the capacity rule in E1. Use one shared contrast ledger. Accept a contrast for this pair of encoders only if it changes the canonical visible input of both. Check each encoder before learned projections. The joint encoder preserves which S/T/C fields occur together on a record, while the separated encoder can see identical per-view multisets after those associations change. |
+| Is the gain specific to alignment? | Full STC proposed vs same-relation auxiliary and shuffled training | Same auxiliary targets, coefficient, number of positive/negative examples, fit opportunity and head. Inspect contrast difficulty and require the shuffle coverage rule in E2. Inference disruption is a separate paired score sensitivity check. |
+
+Use the 12 configuration identities approved in B as the comparison inventory for F to cost. A configuration, seed and checkpoint are different units. Record counts, coverage, nonfinite/failure checks and compute before comparing pooled AP under M3. Report pooled/per-relation support and performance, including missing-history strata. Keep separate the pilot's mechanics, full-development selection and M6's frozen comparisons. A change in AP alone does not identify the learned mechanism.
+
+</details>
+
+### E5. How we check what a test case changes
+
+Use four separate flags to check what a synthetic test case changes. For example, a common action for Alice’s role can still be unusual just after a Logoff. That can trigger R while C stays clear. Keep all 16 flag combinations and record missing evidence as unknown. The model still gives one anomaly score.
+
+<details>
+<summary>Exact taxonomy rules, reference counts and unknown cases</summary>
+
+Use explicit reference rules so we can tell which aspect a test case actually changed. For example, an unfamiliar pair can perform a familiar action for that user's role. An action can also be common overall but rare after a particular other-relation action. The probe rules keep those cases distinguishable. They describe one starting set of diagnostics for 5.5.
+
+| Flag | Reference and flag-on criterion | Unknown when |
+|---|---|---|
+| S | In the target relation's strict prefix, both endpoints have each been observed but this directed pair has zero observations. | Either endpoint lacks that relation's prefix support. |
+| T | For this user and relation, the source hour-of-week bin has smoothed mass below half the uniform bin mass (1/336). The reference covers 168 bins. | The user/relation reference has fewer than 32 observations or the clock bin is unavailable. |
+| C | The action's smoothed mass given relation, initial role and department is below 0.10. This reference includes all pairs with those attributes. | Missing/unseen role or department, or fewer than 32 observations in the group. |
+| R | Use the latest strictly earlier **pair** observation in the other relation. Group by the C variables and this earlier action plus its lag bin (up to 1h, over 1h through 24h, over 24h). Flag when the current action's conditional mass is less than half its mass in the matched C group over records with defined other-pair context. | The other context is missing, latest actions disagree at the same timestamp, required attributes are missing/unseen, or either reference group has fewer than 32 observations. |
+
+The reference for T/C/R is a declared, fixed table for each synthetic fixture. For future descriptive CERT probes, construct tables on training observations only, with the R context extracted by strict prefix replay, and use those tables on later probes. Smooth an outcome of count k among N in a group with B possible outcomes as (k+1)/(N+B). Use B = 168 for T and B = 2 for C/R. A defined criterion that fails is flag 0. Unknown stays distinct from 0. These support floors and thresholds are descriptive starting rules. They make no false-alert, independence or calibration guarantee. Keep the probe flags out of model inputs, loss, score and checkpoint selection.
+
+Under these definitions, suppose Connect has smoothed mass about 0.40 in a role's eligible device group and mass 0.002 after recent Logoff. It passes the C check but triggers R. Repeat the fixture with a different earlier action and equal base event attributes to isolate the alignment change. A time edit that also changes the R lag bin needs all flags recalculated. Record coupled cases explicitly. Maintain all 16 complete binary patterns plus unknown flags; toy constructions test consistency of the definitions. CERT occurrence and model response require separate evidence.
+
+</details>
+
+### E6. What we checked and what comes next
+
+Nine groups of synthetic checks exercised the design, including same-time exclusion, loss averaging and all 16 flag combinations. Implementation still needs its own checks.
+
+History size, model width, head count and the auxiliary loss weight are tunable starting settings. Validation and the matched comparisons test whether the model detects anomalies well and whether the extra training helps. [Tuning register](#tuning-register)
+
+Gate F budgets a preflight, including a pilot check of whether enough suitable replacements exist for the shuffled control.
+
+<details>
+<summary>Correctness arguments, synthetic results and implementation checks</summary>
+
+| Claim | Conditional argument and handoff |
+|---|---|
+| E-C1, strict causal inputs and replay | Assume fixed weights, vocabulary and seeds and correct prefix queries. Initially the state contains the permitted replay prefix. Every group reads it before any write. All record and donor cutoffs are strict; a historical child precedes its parent, which precedes the target. Committing only the genuine group establishes the next prefix by induction. 5.2/5.3 must compare indexed reads and chunked replay with an independent sequential oracle. This is input causality under fixed parameters and transforms. |
+| E-C2, explicit view isolation | Fix the graph, anchor and allowed inputs. A branch is a composition of functions of those inputs, and a disabled branch is a constant zero at fusion. Perturbations solely on the disabled path cannot affect that forward pass. Retrieval, graph structure, masks and correlated fields can still transmit related evidence. 5.5 checks both direct isolation and coupled changes. |
+| E-C3, finite contrast selection | Under a uniform permutation of finite support and a fixed validity predicate for a single draw, each acceptable candidate is equally likely to be first conditional on success within the cap, by symmetry. With N candidates, M valid and k examined, failure means all k were drawn from the N − M invalid candidates. Its probability is the number of such k-subsets divided by the number of all k-subsets, under the uniform-order assumption. Subsequent donor draws condition on earlier accepted donors. Stable bounded sampling needs an indexed support; resource bounds include history reconstruction and signature checks, which the candidate cap alone does not price. 5.2/5.4 verify support, repeatability, isolation and cost. |
+| E-C4, masked weighting and loss | With finite scores and a nonempty valid set the max-shifted denominator is positive and the weights sum to one in exact arithmetic. The empty branch avoids the denominator. For a fixed block and data-only eligibility, linearity of differentiation makes each unnormalized gradient sum divided by its task count the gradient of that task mean. Clip and step after combining means. 5.3 checks numerical finiteness and chunk equivalence within documented dtype tolerances. |
+| E-C5, taxonomy and interpretation | A complete assignment of four binary flags has 16 possibilities by the product rule. The explicit count fixtures below witness combinations for these probe rules only. The loss optimum in E3 concerns the weighted observed/generated source mixture. 5.5 checks preservation, unknowns and claim limits; empirical AP and future probability guarantees require their own evidence. |
+
+**Design checks.** A temporary synthetic oracle compared masked attention with mean pooling, stable with naïve logistic loss, proper target means with flat/chunk means, strict cutoff with batch-start replay, and matched with unrestricted donors. It also checked finite candidate caps, donor remapping, paired control eligibility, and all 16 flag patterns plus unknowns. These small checks exercise the specification and failure cases. Independent review, measured donor coverage, comparator parameter counts and implementation checks remain pending. The toy log below records the cases.
+
+#### Synthetic check log, 9 November 2026
+
+The nine groups passed using Python's standard library on fabricated inputs. The temporary oracle is `/private/tmp/adtg-gate-e-2026-11-09/check_design.py`. These checks become versioned implementation fixtures with their relevant issues.
+
+| Check | Observed toy result |
+|---|---|
+| Attention | Weighted messages returned 6 versus 4 for the mean; empty, singleton, padding and permutation cases passed. |
+| Logit loss | Naïve exponential overflowed at logit 1,000; the stable loss stayed finite at both signs. The 0.8/0.2 example returned 0.446287. |
+| Block means | Separate task sums matched a finite-difference gradient within 0.00000001. Flat contrast and unweighted chunk means differed. |
+| Replay | Two same-time events both saw two earlier rows. The next group saw four; stale batch-start state exposed only two. A shifted-time query saw its own single earlier row. |
+| Sampling | Across all 24 orders of a four-item support with two valid candidates and a cap of two, each valid candidate was returned 10 times, with four explicit failures. |
+| Donors | Coarse matching accepted 3 versus 5 records in a populated scope and rejected a missingness mismatch. Typed root remapping left source records unchanged. |
+| Controls | Common eligibility required two distinct other donors and a same donor. An unavailable altered-time donor blocked the full shuffle in the fixture. |
+| View routing | A C-only perturbation left the fixed-graph ST input unchanged; an active T perturbation changed the visible input. |
+| Taxonomy | All 16 synthetic flag combinations and unknown cases passed. The C reference used 50 or 400 outcomes in 1,000 records; its two 500-record R strata allocated that action count entirely to one stratum. These are consistent marginal and conditional counts. |
+
+</details>
+
+<a id="gate-f-proposal"></a>
+<a id="gate-f-approved"></a>
+
+## Gate F — Preflight and measured run budget
+
+**Approval, 9 November 2026.** The project owner approved the 8-hour local preflight in this conversation. Gate E supplies the model and comparisons. Later run limits and any cloud spending require a separate decision based on measurements.
+
+1. **Compare the CPU and the Mac GPU on the same short workload.** Measure elapsed time and memory. Time history lookup and replacement searches separately from the model calculations so we can see where a GPU helps.
+2. **Check replacement-history coverage.** Replay part of the pilot’s training stream and check whether the shuffled control can find the histories it needs. Record gaps and how much of the stream was checked.
+3. **Use the measurements to propose the rest.** Start the next budget with the full-input reference and proposed model, then the two auxiliary controls. Cost the remaining eight configurations separately. Keep cloud GPUs as an option if the local choices prove too slow and GPU computation is the bottleneck.
+
+**Preflight ceiling: 8 active run-hours total.** Pilot fits, full-development fits, validation evaluations, diagnostics, retries for later runs and cloud spend will get their own limits after the measurements.
+
+<details>
+<summary>Preflight schedule, fair comparison and resource limits</summary>
+
+| Phase | Work | Ceiling |
+|---|---|---:|
+| Runtime and fixtures | Check the isolated runtime on both devices. Exercise representative model paths on synthetic inputs and check forward, backward and reload behavior. | 2h |
+| Matched profiles | Profile the full-input reference and proposed model on identical training-only blocks across CPU and Mac GPU. | 2h per device, 4h total |
+| Replacement coverage | Run the fixed-pilot training sampler with seed 42 and its declared warmup. Record covered and failed paths. | 2h |
+| **Total** | One active worker, including setup checks, data loading, replay, failed attempts and saving the profile. | **8h** |
+
+The local machine has an Apple M3 Pro, 11 CPU cores, 18 GB of unified memory and macOS 26.6.2. The starting environment is isolated CPython 3.14.5 and PyTorch 2.9.1, with the verified M4 data and evaluation package versions where compatible. Verify imports and record the resolved package versions. Compare CPU and Apple's Metal GPU backend, called MPS in PyTorch, in float32. Start with four CPU intra-op threads and one inter-op thread on both. Keep automatic fallback from MPS to CPU disabled so an unsupported operation is visible. Record backend limitations and numerical differences on fixtures before timing the full path. Synchronize MPS around timed sections so elapsed time includes completed GPU work. [PyPI release files](https://pypi.org/project/torch/2.9.1/#files) · [PyTorch MPS](https://docs.pytorch.org/docs/2.9/notes/mps.html) · [MPS synchronization](https://docs.pytorch.org/docs/2.9/generated/torch.mps.synchronize.html)
+
+Use whole Gate E blocks starting near 5%, 50% and 95% of the full training stream, with up to 4,096 targets per window except when a single complete block is larger. Match the prefix, inputs, contrast plan, initial weights, chunk size and number of updates between devices. Alternate which device runs first across windows. Use the same warmup procedure and restore the genuine earlier prefix before each timed sample. Use disposable weights and training-only data for forward, backward and frozen scoring. Check the same-path scores, losses and gradients against CPU on fixtures under a tolerance written before profiling. When a device fails or hits its cap, report the failure and compare only windows completed on both devices. Record the missing windows.
+
+Measure end-to-end seconds per target and record replay, retrieval and donor search, model computation and transfers, and I/O separately. Report sampled process-tree resident memory and, for MPS, driver-allocated memory separately because the Mac uses shared physical memory. Stop a phase when its time ceiling is reached, measured process-tree RAM or MPS driver allocation reaches 8 GiB, new storage reaches 8 GiB, or free disk falls below 15 GiB. Log failures and partial results. Keep all CERT data and data-bearing outputs local. The preflight uses no validation candidates or held-out data.
+
+</details>
+
+<details>
+<summary>Coverage, cloud option and the next budget decision</summary>
+
+**Coverage.** Audit the fixed pilot training stream in chronological order within the 2h allowance. Count eligible event contrasts, common auxiliary targets and shuffle failures by relation and input path, including changed endpoints, timestamps and actions. Report how many paths were examined and whether the scan reached the end. A failed required path disqualifies a full shuffle under Gate E. A partial scan can reveal failures and help estimate cost. Full coverage still requires every required path to be checked on each eventual run.
+
+**Cloud.** Keep a CUDA cloud GPU as an optional later benchmark if the local profiles show substantial time in GPU-suitable model operations. Compare a representative synthetic workload first and record end-to-end speed and cost. Any rental needs a separate budget. Running real CERT data remotely requires revisiting the recorded local-only data-use decision first. [CERT data-use decision](../data/02-2-Access-and-Selection.md#source-access-and-credibility)
+
+**Next decision.** Report the paired timings, memory, unsupported operations, donor coverage and the dominant cost. Estimate later runs from measured per-target times for training, replay and scoring, multiplied by their respective split counts. Add I/O, checkpoint and retry allowances explicitly, and report a range across profiled windows. Then propose the backend, run matrix, seeds, epochs, validation exposure and separate ceilings for pilots, full development, diagnostics and repairs. Keep compared runs on the same chosen backend and preserve M3 split, replay and selection rules. Keep the preflight ledger and record all later evaluation exposure, including failures. The preflight numbers establish estimates with stated limits. They do not certify full-run throughput or donor coverage.
+
+</details>
+
+## 5. Work through decision gates
+
+Each gate produces a small reviewable record in this file. Work can loop backward when evidence reveals a problem. Mathematical reasoning and independent review run throughout; issue 5.5 is not where they begin.
+
+| Gate | Work and required output | Pass condition |
+|---|---|---|
+| **A — Requirements and earlier decisions** | Review section 1, scientific question, input/output meaning and M1–M4 reuse. List disputed rules with consequences. | Owner/reviewer agree what is required, open and operative; no hidden prerequisite. |
+| **B — Controllability and taxonomy** | Define S/T/C/R operationally, information paths, allowed interactions, learning signals and representative combination probes. | Each intended comparison has a meaning and an isolation/preservation check; overlap and unknowns are explicit. |
+| **C — Retrieval and representation options** | Compare recency/long-history summaries, sampling, graph reach, memory and relation separation. Use hand-worked event histories. | Explain retained/lost information, causal validity and expected cost; no arbitrary limit treated as optimal. |
+| **D — Architecture and objective decision** | Desk-review a small shortlist: simple reference, plausible published temporal/message-passing alternatives and required adaptations. Compare separate versus joint processing. | Select a justified starting design and bounded alternatives; identify what can only be resolved by later experiments. No model fit is authorized by this desk review. |
+| **E — Formal and experimental contract** | Specify objects/dimensions, equations with reasons/examples, pseudocode, sampling support/fallback, losses, state transitions and claim obligations. Define controls, ablations, probe coverage and selection/stopping policy. | The design can be implemented and falsified; every comparison states what changes and what remains matched. |
+| **F — Run priorities and resource budget** | Compare local CPU and GPU costs and check donor coverage within the preflight ceiling. Set later run limits from the results. | Preflight scope is bounded. The remaining run budget follows measured costs and coverage. |
+
+**Gate status:** The owner approved A–F. F approves preflight only. The remaining run limits await its results. Independent technical review tracks the assumptions, fairness and arguments separately from the owner's design approvals.
+
+Use a compact decision entry: **question; alternatives; rationale/source; adopted or open; assumptions/limits; checks; downstream impact; date and reviewer**. Attach conditional proofs to the relevant method and maintain claim identifiers when methods are specified. Correctness of retrieval/loss code, statistical interpretation and observed detection performance need different evidence. Neither a familiar equation nor a successful probe establishes optimality or a probabilistic detection guarantee.
+
+## 6. Configure and tune the model
+
+The **tuning register** collects settings chosen before a fit. It separates agreed starting values, proposed defaults and open decisions. A valid value satisfies the setting's constraints. A **search candidate** is a valid value explicitly selected for a budgeted comparison. The table records the current design, with the earlier numerical handoffs retained as historical evidence.
+
+<a id="tuning-register"></a>
+
+### Current settings
+
+| Setting | Current value and status | Meaning and constraint |
+|---|---|---|
+| Recent and older quotas | 32 each, agreed in C | Independent nonnegative integer counts per scope and relation. Older samples are drawn without replacement after excluding the recent records. |
+| Retrieval reach and expansion | Two hops, up to two recent and two older predecessors per first-hop occurrence, agreed in C | The two expansion quotas are independent nonnegative integers. Every child precedes its parent anchor. Derived record bounds follow from the quotas and scope count. |
+| Rolling windows | 1 hour, 24 hours and 7 days, agreed in C | Positive, distinct durations. Changing a window rebuilds its affected prefix summaries and any fitted transform that uses them. |
+| Encoder depth | Two layers, approved starting setting in D | One message-passing layer per retrieved hop in the proposed design. A change must specify what graph reach the resulting encoder uses. |
+| Hidden width and heads | 64 dimensions and four heads, approved starting settings in D | Positive integers. For an attention block with equal head sizes, its width is divisible by its head count. This gives 16 dimensions per head in the starting encoder. |
+| Scoring width and dropout | Scoring width 64 and dropout zero, approved starting settings in D | Keep scoring width separate from encoder width. Dropout is a probability in [0, 1). |
+| Training contrast counts | One per enabled event family and one eligible auxiliary replacement per target, approved starting settings in D | Count valid contrasts separately from attempts. E specifies eligibility, attempt limits and fallback. Matched variants share the relevant policies. |
+| Auxiliary weight (`aux.weight`) | 0 for reference under M3; 0.5 approved as the starting value for R-on and its controls in E | Nonnegative. Match the positive value across auxiliaries. A weight change requires a fresh fit. |
+| Encoder/fusion numerics (`encoder.norm_eps`, `encoder.ffn_width`, `joint.width`) | E sets epsilon 0.00001, FFN width equal to encoder width, joint width chosen by the 10% parameter rule | Positive epsilon; positive integral widths; encoder and joint widths divisible by attention head count. Shape changes require a fresh fit. |
+| Sampler (`sampler.event_attempts`, `sampler.donor_attempts`, `sampler.volume_bins`) | E sets 16 endpoint/time attempts, one deterministic action attempt, 32 donor attempts and log2 count bins | Positive attempt ceilings. A policy change changes coverage, invalidates sampler plans and requires a fresh fit for that policy. |
+| Optimizer (`optim.lr`, `optim.decay`, `optim.betas`, `optim.eps`, `optim.clip_norm`) | AdamW with the E3 starting values; constant schedule | Positive learning rate, epsilon and clip; nonnegative decay; both betas in [0, 1). Fit variants under matched settings. |
+| Update schedule (`train.block_targets`, `train.chunk_targets`, `train.candidate_epochs`) | E sets 256 logical targets and 32 per memory chunk. F sets candidate epochs and ceilings. | Positive integral sizes; preserve whole-group semantics. Chunk size changes memory only within verified numerical tolerance; changing logical blocks changes the fit. |
+| Taxonomy probes (`probe.min_support`, `probe.thresholds`, `probe.lag_bins`) | E sets a 32-row support floor and the E5 thresholds/lag bins | Positive integer support, thresholds in (0, 1), increasing positive lag boundaries. Version probe tables separately; these values do not enter training or selection. |
+
+The relation-sharing policy, aggregation method, view switches and objective switches define named architectural or experimental variants. Evaluate them through their declared comparisons. Sampling seeds and fit seeds identify reproducible draws and repeats. F records the seed schedule and resource ceilings alongside the trial plan. The M3 chronology, label boundary, splits and evaluation rules govern every candidate.
+
+### Add a setting when its gate or issue defines it
+
+1. Give it a stable configuration name and a source decision. Record its meaning, units/type, default, decision status, valid values, dependencies and the variants it applies to. Keep independent controls separate, such as recent and older quotas or encoder and scoring widths.
+2. Record the affected data/features, cache invalidation, checkpoint compatibility and required reruns. Resolve and validate the complete configuration before a run, including defaults and dependent constraints. Save it with the checkpoint, preprocessing and data identities, seed and trial record.
+3. State the comparison question and what stays matched. E defines the precise controls and selection rule. F costs and bounds the candidate set, fit attempts and checkpoint evaluations. The implementing issue links to its setting and records the validation and actual resolved value. Update this register when a later gate or issue adds, revises or retires a setting.
+4. Carry the register and cumulative trial record into M6. Record any search change prospectively, with its reason and affected comparisons. Matched R-off/on trials use the same settings for the components under control. M6 gives all required methods their agreed tuning opportunity and selects on full validation pooled AP under M3.
+
+A changed retrieval policy requires rebuilding affected retrieval artifacts. A saved model can be rescored for a separately labelled sensitivity check. A comparison of trained policies fits under each policy. A changed width or head count receives a fresh fit for the architecture comparison, even when some tensor shapes happen to match.
+
+Measure retrieval, encoding and memory separately if resources are the problem. A missing dependency in a toy case first calls for checking the retrieved evidence and learning signal. A contrast shortcut calls for inspecting the contrast distributions before spending trials on capacity. The zero-positive pilot supports mechanics and cost checks. Validation guides performance selection, and the held-out test evaluates the reviewed frozen configuration.
+
+### Development limits and evidence
+
+Do not promise every architecture × feature subset × training variant × seed. First list the scientific questions and minimal comparisons; then cost them before any fit. Separate component capability on controlled fixtures, stability on the existing pilot, complete full-development readiness and M6's final tuned comparisons.
+
+M4 measured zero incident positives in the fixed pilot, so its AP/AUROC cannot choose an architecture. Use it for mechanics/resources with a predeclared schedule. Any future architecture choice using full-validation metrics consumes logged development opportunity, including evaluated checkpoints and failed/abandoned attempts. Do not inspect the real test to settle design questions. Reuse complete split membership and training-only preprocessing unless an adopted amendment requires otherwise.
+
+[Gate F](#gate-f-approved) budgets preflight only. Set epochs, checkpoints and other run limits from the results before further runs. M6 receives the full cumulative record, including earlier M4 exposure.
+
+## 7. Reconcile issues and define completion
+
+Keep the existing six GitHub issue identities for now; do not let their numbering dictate reasoning order:
+
+- **5.1:** requirements, decision gates and eventual implementation-ready contract.
+- **5.2–5.4:** provisional implementation packages for histories/sampling, reference/training and objective/controls.
+- **5.5:** formal review, taxonomy and correctness planning starts now with A/B and continues through implementation.
+- **5.6:** complete readiness evidence and handoff, after the revised run matrix is agreed.
+
+The old numerical handoffs in those issue records are historical. The local issue documents link to the approved design and preflight. The existing GitHub issue bodies describe the earlier plan.
+
+**5.1 finishes when:** Gates A–F have recorded decisions/review, the design and core arguments are implementable, unresolved alternatives are bounded, applicable protocol amendments are synchronized, and resources/responsibilities/issue dependencies are explicit. This temporary plan alone does not finish 5.1.
+
+**M5 finishes when:** the agreed variants and diagnostics are implemented; causal/isolation/loss/replay and failure checks pass; the revised pilot/full-readiness matrix has actual evidence; checkpoints repeat in a fresh process; costs and cumulative trials are recorded; no required correctness or feasibility gap is deferred to M6; and human review/acceptance is recorded. Detection gains are not an acceptance requirement.
+
+M6 retains fair tuning of all three classical baselines and learned comparisons, reviewed freezing and held-out evaluation. M7 consolidates claims/extensions. M8 owns reproduction on another machine. Any changed M5 interface or protocol must be reconciled before dependent M6 integration; independent preparation need not wait for an encoder.
 
 <a id="prior-work-review"></a>
 
-<details>
-<summary>G. Prior-work review and scope</summary>
+## Existing foundation and verification record
 
-| Foundation | Consequence for this design |
-|---|---|
-| [M1 report](../milestones/01-Research-Foundations.md), [paper/source review](../research/01-1-Paper-Review.md), [hypothesis](../research/01-2-Main-Hypothesis.md) | Typed aggregation already exists. Reha/THGNN combine typed activity; KAIROS predicts relation; ReadGraph/ExpGraph model relation fusion/evolution. Our strictly earlier event–other-history replacement task is an evaluated adaptation; uniqueness is unverified. FusionITD/LAN remain follow-up leads. |
-| [M2 report](../milestones/02-Data-Feasibility.md), [contents](../data/02-1-Contents-and-Graph-Mapping.md), [selection](../data/02-2-Access-and-Selection.md) | CERT r5.2 user→computer session/device, local use and weak/synthetic labels. Every device event already has earlier pair session activity; only 447 users have device events. Missing-login rules are insufficient. |
-| [M3 report](../milestones/03-Study-Design.md), [task](../protocol/03-1-Task-and-Splits.md), [comparisons](../protocol/03-2-Evaluation-and-Comparisons.md), [interface](../protocol/03-3-Interface-Spec.md) | Preserve approved chronology, inputs, losses, controls, score, splits, metrics and taxonomy. |
-| [M4 report](../milestones/04-Pipeline-and-Baselines.md), [4.1](../data/04-1-Canonical-Data-Pipeline.md), [4.2](../baselines/04-2-Baselines-and-Detector-Contract.md), [4.3](../baselines/04-3-Evaluation-and-Provenance.md), [4.4](../baselines/04-4-Integration-and-Runs.md), [verification](../../verification/issue44_verification.json), [setup](../../START_HERE.md) | Reuse data/features, guards/lifecycle, evaluator and provenance. Historical evidence: 116 tests/11 workers. Neural controller, checkpoint hook wiring, actual epoch/precision timing and sampler eligibility remain M5 work. |
+Reuse [M1's research/hypothesis](../milestones/01-Research-Foundations.md), [M2's data findings](../milestones/02-Data-Feasibility.md), [M3's current protocol](../milestones/03-Study-Design.md) and [M4's completed implementation/evidence](../milestones/04-Pipeline-and-Baselines.md). M4 supplied prepared data, baseline adapters, evaluator, provenance and replay guards; neural control and targeted dimension-learning checks still need specification and implementation. No new defect or missing implementation prerequisite was established by this reset. M1/M2 final review records, required instructor approval and the practical-usefulness criterion remain separately tracked.
 
-The design review read these records, M5–M8 plans and relevant loader/feature/adapter/runner/test interfaces; it did not train, rerun historical tests or read held-out records. No evidenced prerequisite requires reopening M1–M4. Earlier planning repaired stale M4-active/UTC wording. M1/M2 final reviews and M3's usefulness/constraint-approval items remain visible, without invented approval.
+**Gate update, 8 November:** recorded the owner's Gate A and Gate B approvals, including the complete 16-option priority table. Gate C's agreed retrieval/representation, cumulative summaries, nine handling rules and portability limits were recorded as decisions. D was awaiting approval at that point. Independent technical verification remains separate. Source review and documentation only. No packages installed, source code changed, fits run, held-out records read, GitHub issues edited, commits made or independent acceptance claimed. Checks passed: all 52 Markdown files through `python3 tools/check_docs.py --self-test`, local links to/from affected files, exact backup equality against the prior Git version, and `git diff --check`. There are no new model equations requiring visual publication verification. Later equations must follow the repository's source and actual GitHub rendering checks.
 
-Initial exclusions remain mixed recurrent memory (prevents clean replacement), multi-hop/pretrained/recurrent encoders (cost/confounding), learned entity vectors (identity shortcuts), timestamp corruption (reconstruction complexity), adversarial negatives and broad tuning (scope). Existing temporal/link-contrast ideas are reused without claiming reproduction of a named encoder; no external model repository is vendored.
-
-</details>
-
-<details>
-<summary>H. Verification record</summary>
-
-**Earlier evidence, 7 November 2026:** original design checks covered 105 local links, dimension/parameter/budget arithmetic and eight locally rendered equations. Local MathJax missed GitHub's rejection of `operatorname`; the published repair used `mathrm` and escaped table pipes. Revision `2181eb9` was checked in a fresh GitHub session after typesetting: zero raw display equations/error messages, visual attention/head/loss checks and a four-cell D7 row. Earlier unsaved previews remained unrendered and were not counted as success.
-
-**This rewrite:** definitions/examples now precede equations; the main path follows scoring then training. Exact settings and obligations remain in expandable specifications. No design, implementation, experiment or approval changed. Rewrite checks passed: 94 local links (including existing anchors), all 52 Markdown files through `python3 tools/check_docs.py --self-test`, unchanged exact budget/runtime identities, and local rendering of both reports (14 display equations, zero parser errors). Inspected the walkthrough, expanded specifications and equation sheets; `git diff --check` passed. Actual GitHub visual verification is required before claiming this rewritten version is publication-verified. Historical rendering evidence above applies to its named revision, not automatically to this rewrite.
-
-</details>
+**Gate D update, 9 November.** Recorded the owner's architecture approval, the capacity and sharing rationale, and the Gate E handoff. The tuning register marks D's values as approved starting settings and keeps open values visible. Documentation and local links were checked.

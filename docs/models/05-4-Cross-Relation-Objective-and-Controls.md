@@ -4,7 +4,7 @@
 
 **Status:** Planned — implementation and experiments not started.
 
-**Updated:** 7 November 2026
+**Updated:** 9 November 2026
 
 **Contributors:** Codex (planning); assignments outside this request.
 
@@ -14,6 +14,8 @@
 
 **Depends on:** [5.2](05-2-Histories-and-Contrast-Sampling.md) + [5.3](05-3-Reference-Training-and-Checkpoints.md).
 
+**Current planning, 9 November:** the owner approved the [design in Gate E](05-1-Design-and-Development-Contract.md#gate-e-approved). The owner approved the [Gate F preflight](05-1-Design-and-Development-Contract.md#gate-f-approved). Later run limits await measurements.
+
 ## Goal and variants
 
 Isolate explicit cross-relation learning from extra auxiliary training or easier contrasts. Follow [M3's exact objectives/controls](../protocol/03-2-Evaluation-and-Comparisons.md).
@@ -21,7 +23,7 @@ Isolate explicit cross-relation learning from extra auxiliary training or easier
 | Variant | Training | Ordinary evaluation |
 |---|---|---|
 | Reference | Event loss only, lambda = 0, both histories. | Original histories; common scalar head. |
-| Proposed | Event plus cross-relation loss. | Same original inputs and score. |
+| Proposed | Event plus cross-relation loss with E’s starting auxiliary weight of 0.5. | Same original inputs and score. |
 | Same-relation auxiliary | Substitute same-relation history in the auxiliary task. | Same original inputs and score. |
 | Shuffled-training | Consistently disrupt other-history alignment causally during training. | Original observed histories. |
 | Inference disruption | Reuse a trained proposed checkpoint; no extra fit. | Seeded replacement of only other-history inputs, reported separately. |
@@ -34,7 +36,7 @@ Isolate explicit cross-relation learning from extra auxiliary training or easier
 - [ ] Implement cross loss with its observed positive term and mean over valid replacements, averaged over auxiliary-eligible targets. No eligible targets gives zero auxiliary loss and explicit counts; event training continues.
 - [ ] Share architecture/capacity, features, eligible histories, initialization policy, scalar head, event targets and event-corruption policy.
 - [ ] Use common auxiliary targets supported by both history samplers for direct proposed/control comparisons. Match auxiliary weight, repeated positive term, contrast counts, optimizer steps and tuning opportunity.
-- [ ] Match shuffled-training auxiliary eligibility/loss structure to the proposed run. Reassign other history wherever it enters training, including event-loss paths; do not leave an undisrupted alternate input.
+- [ ] Match shuffled-training auxiliary eligibility/loss structure to the proposed run. Reassign other history wherever it enters training, including event-loss paths. Use the F donor preflight and record coverage by seed and path. Any unavailable required nonempty path invalidates the full shuffled comparison under E.
 - [ ] Preserve actual observed updates; donors never edit persistent state. Restore original history at ordinary evaluation of the shuffled model.
 - [ ] Separate and record random streams for initialization, event contrasts, donors and diagnostics. Sampling failures cannot silently alter variant training populations or steps.
 - [ ] Record donor availability/volume, acceptance and contrast difficulty. Equal contrast counts do not establish equal difficulty.
@@ -51,6 +53,14 @@ Use a fixture with multiple other-context input paths to test shuffled consisten
 
 **Handoff:** model configurations, matching audit and variants for 5.5/5.6. No experiment, detection gain, novelty or causal explanation is claimed yet.
 
-## Initial 5.1 handoff — 7 November 2026
+## Superseded handoff and current dependency
 
-Use [5.1's initial contrast/control contract](05-1-Design-and-Development-Contract.md#3-contrasts-and-matched-variants): λ = 0.5, one auxiliary negative, common targets with two other-history donors plus one same-history donor. Shuffled training uses distinct donors for its auxiliary positive/negative and disrupts other-history throughout event-loss paths, including corrupted endpoints. Missing donor exceptions are counted. Verify D2/D4; keep ordinary evaluation histories genuine.
+The numerical handoff below is historical. See the current [5.1 design and preflight](05-1-Design-and-Development-Contract.md).
+
+<details>
+<summary>Historical 7 November candidate — not the current contract</summary>
+
+
+Use [5.1's initial contrast/control contract](https://github.com/Hsenabbass/ADTG/blob/69d62aa3cfac5331a0df6cf1b45b812aabef4695/docs/models/05-1-Design-and-Development-Contract.md): λ = 0.5, one auxiliary negative, common targets with two other-history donors plus one same-history donor. Shuffled training uses distinct donors for its auxiliary positive/negative and disrupts other-history throughout event-loss paths, including corrupted endpoints. Missing donor exceptions are counted. Verify D2/D4; keep ordinary evaluation histories genuine.
+
+</details>
