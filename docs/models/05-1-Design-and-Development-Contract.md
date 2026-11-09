@@ -305,7 +305,7 @@ The original [TGAT repository](https://github.com/StatsDLMathsRecomSys/Inductive
 
 ## Gate E — Formal and experimental contract (approved)
 
-**Approval, 9 November 2026.** The project owner approved the formal design, starting settings and comparison rules in this conversation. Independent technical review is pending. This gate explains how the model scores an event, how it learns, and how we’ll test the design. Read E1–E6 in order for the overview. Open each detail box for the exact specification.
+**Approval, 9 November 2026.** The project owner approved the formal design, starting settings and comparison rules in this conversation. Independent technical review is pending. This gate explains how the model scores an event, how it learns, and how we’ll test the design. Read E1–E6 in order for the overview. Follow the equation links or open the detail boxes for the exact specification.
 
 **Prediction** → find earlier activity → summarize each relation → compare the histories → score the event.
 
@@ -321,70 +321,7 @@ Within each relation, the model summarizes **structure (S)**, **timing (T)** and
 
 The **Temporal Graph Attention Network (TGAT)** gives us the idea of learning from earlier graph neighbors. The graph determines what evidence is available, Transformer attention learns what to emphasize, and our training loss tells the model what distinctions to learn. The separate S/T/C paths, separate device and session histories, and matched history-swap task are choices for this study.
 
-<details>
-<summary>Encoder formulas, input fields, dimensions and joint model</summary>
-
-For Alice → PC-7 at time t, an earlier device event involving PC-7 has its own timestamp s. The first layer summarizes its eligible neighbors from before s. The second layer reads that event and its summary from before t. The same procedure runs separately for S, T and C and for each relation. Keep the three history scopes separate through this stage. This gives the final head access to, for example, Alice's device activity on other computers without confusing it with device activity on PC-7.
-
-Use scaled dot-product attention. Its weight compares a query (what the anchor is looking for) with keys (what each neighbor offers). Its output is the weighted average of value vectors. For example, with two projected scores differing by log 3, the weights are 3/4 and 1/4. A single neighbor gets weight 1. An empty list contributes a zero message. Mask before normalization, including the output bias in the empty case. Attention is the approved starting mechanism. A masked mean uses the same messages with equal weights and gives a simpler fallback if attention is too costly. The fixture distinguishes weighting from averaging and checks that neither can recover an absent neighbor. [TGAT, §§3.2–3.4](https://arxiv.org/html/2002.07962v1) · [Scaled dot-product attention, §3.2](https://arxiv.org/html/1706.03762v7)
-
-#### Forward specification and tensor shapes
-
-Let an input have current event e = (user, computer, time, relation, action, permitted initial attributes) and two relation contexts built by C. Use one root query per relation and scope, and one historical query per retained first-hop occurrence in its traversal context. The historical query is anchored at the observed edge and can use that edge's allowed attributes. Only its predecessor records and prefix summaries exclude that edge and its timestamp group. Use C's adjacency, scope and strict cutoffs. Each historical occurrence expands through both endpoints, with one shared four-record quota and a record adjacent to both endpoints counted once. Share the record payload across deduplicated occurrences while retaining path-specific incidence and cutoffs. Use the two relations in order [own, other] relative to the target.
-
-| Feature path | Exact starting encoding |
-|---|---|
-| S | Binary typed incidence/equality for an edge's user and computer against its parent endpoints and target endpoints. Use separate indicators for the matching endpoint types and the three scopes. Include C's total and distinct-counterpart counts in prefix summaries. Preserve source user → computer direction in the ordered fields. |
-| T | Sine/cosine pairs for seconds in the source day and fractional day in the source week. Use C's rolling counts and the ages of the first/last observations in each scope at the query cutoff. Supply child-to-parent age at each hop and preceding distinct-timestamp gap within the historical record's own pair and relation. Use a missing bit when a first/last or gap is undefined. Ages retain relative order without positional indices or arbitrary equal-time ranks. |
-| C | One-hot valid action within the tagged relation and one-hot initial role and department for the represented user. Include both valid-action counts from C's prefix summary. Use a vocabulary from the training partition of the respective full or pilot namespace, with separate missing and unseen codes. |
-| Shared metadata | One-hot relation and scope, valid-edge mask and view availability. Keep a fixed order for scopes and features. Raw IDs and event keys support equality, indexing and sampling only. Include no numeric ID, rank in sampled list, raw timestamp or recent/older bucket bit. |
-
-Use log(1 + count) for counts and log(1 + seconds/3600) for nonnegative durations, with zero and a missing bit for undefined durations. Calendar time follows the prepared source convention. These fixed transformations limit scale differences and preserve the ordering of valid magnitudes. They introduce no fitted mean/variance and no assumption about timezone. Recompute derived features at each anchor. Relative time and first/last summaries belong to T, even when the count of records in a sample conveys indirect timing information. Enable exactly the features of the active views. Fit vocabularies from training only and freeze them. The causal claims below condition on these fixed transforms and parameters.
-
-For an active view and each of the two layers, concatenate allowed anchor fields and its scope's prefix summary, then apply a learned affine projection to a vector x of width d. At layer 1 the anchor is the retained historical event. Each child message is an affine projection of its allowed fields, including edge-relative fields and its corresponding strictly earlier scope summaries, to width d. At layer 2 the anchor uses relation/scope and that root's prefix summary. Each message is an affine projection of the first-layer result concatenated with the record's allowed fields relative to the root, to width d. For child summaries use the child pair's disjoint scopes from C in fixed order [pair, user remainder, computer remainder]. For every first-hop anchor use all three summaries for its historical pair, in the same order. Tag the occurrence with the target scope it came from. Build the other-history payload from its own stream and rooted pair. Current action/calendar/role enter through the current-event vectors below, so the history payload can be swapped as a unit.
-
-Write the anchor projection as $`x=Pf+b`$. Here f is the anchor’s allowed input list, P combines its features and b adds an offset. The projected message from neighbor i is $`n_i`$. For head j, use separate learned matrices to form the query, key and value:
-
-```math
-q_j=W_{Q,j}x,\qquad k_{ji}=W_{K,j}n_i,\qquad v_{ji}=W_{V,j}n_i.
-```
-
-Each of these vectors has h = d/4 coordinates, giving h = 16 at the starting width. The query and each key give a match score $`r_i`$ via a scaled dot product. Turn those scores into weights $`\alpha_{ji}`$ that sum to one over I, the set of valid neighbors. Subtract the largest valid score before exponentiating for numerical stability. The head’s output $`a_j`$ is the weighted average of the values. For nonempty I:
-
-```math
-\begin{aligned}
-r_i &= \frac{q_j^\top k_{ji}}{\sqrt{h}},
-\qquad M=\max_{l\in I}r_l,\\
-\alpha_{ji} &= \frac{\exp(r_i-M)}{\sum_{l\in I}\exp(r_l-M)},
-\qquad a_j=\sum_{i\in I}\alpha_{ji}v_{ji}.
-\end{aligned}
-```
-
-Concatenate the four outputs and project to width d. Call this message A. For empty I set A to zero. Apply post-residual layer normalization (learned gain and bias, epsilon 0.00001, across this token's d coordinates) and a width-d ReLU feed-forward block:
-
-```math
-y=\mathrm{LN}_1(x+A),
-\qquad
-z=\mathrm{LN}_2\bigl(y+W_2\,\mathrm{ReLU}(W_1y+b_1)+b_2\bigr).
-```
-
-Layers have separate parameters; weights within a view/layer are shared across relation tags and scopes. Use d = 64 per view and zero dropout. S/T/C have separate weights and normalizers. A history slot is valid when its view is active and its scope has at least one prefix event. Hard-zero invalid slots after all affine/normalization operations. A populated historical anchor can use its residual when it has no child. A disabled branch produces zeros and availability zero. Cache reuse requires the exact checkpoint, candidate inputs, anchor, scope, provenance and view. Reuse no gradient-bearing activations across updates.
-
-Each relation outputs nine ordered width-64 history slots (three views × three scopes), plus nine availability bits. For the current event, concatenate one affine projection per active view (width 64, zero for inactive) of its permitted current fields and relation tag, and include the three view bits. S gets typed endpoint roles; its event-specific evidence comes through graph retrieval. T gets calendar cycles. C gets action and initial attributes.
-
-Project the concatenated current vector and flattened own slots/bits to a width-64 cross-attention query. Use the nine other slots as keys/values, with a learned width-64 slot tag added to each valid token before key/value projection. Apply the same four-head calculation and zero rule. The head concatenates current vector (195), own and other flattened slots with bits (585 each), cross result (64) and an any-valid-other bit, for 1,430 inputs. Call the concatenated head input $`h_{\mathrm{score}}`$. The first learned matrix W and offset b form a 64-coordinate hidden vector after ReLU. The learned vector w and scalar offset c turn it into one raw number g, the logit. Convert g to compatibility p and anomaly score s:
-
-```math
-g=w^\top\mathrm{ReLU}(Wh_{\mathrm{score}}+b)+c,
-\qquad p=\frac{1}{1+\exp(-g)},
-\qquad s=1-p.
-```
-
-Evaluate the score as sigmoid(−g), which is mathematically equal to 1 − sigmoid(g). For g = 0 the score is 0.5. At extreme logits the finite-precision score may tie. The evaluator keeps its approved tie handling.
-
-**Joint comparator.** Concatenate S/T/C fields before projection in each layer and use one mixed encoder per relation context, shared across relations as above. Project each mixed scope output to three width-64 tokens using one shared affine map, retaining the common nine-slot interface and head. Mask all three when the scope is empty. Those three tokens are mixed readouts. Use the same full-input current projection and feature set as the separated model. Compare total instantiated trainable parameters before any fit. Choose the width divisible by four in [32, 192] with the smallest absolute count difference from the full separated model, breaking ties toward smaller width. Require within 10% for a capacity-matched claim. If the tolerance fails, record actual capacity and compute and label the comparison capacity-unmatched. Equal parameter counts still leave different inductive biases and costs. Measure both. Zeroed ablation branches retain their declared tensor layout, and the comparison reports effective active capacity as well.
-
-</details>
+[Encoder and scoring equations, input fields and dimensions](#gate-e-encoder-equations)
 
 ### E2. What we change in the training examples
 
@@ -430,63 +367,7 @@ The loss penalizes low compatibility for real inputs and high compatibility for 
 
 **History advances after each complete timestamp group. Model weights update after a block of groups.** Only genuine events enter history. The pilot uses a fixed schedule. Full development uses validation data to choose from a list of saved model versions agreed in advance.
 
-<details>
-<summary>Loss formulas, optimizer, training pseudocode and checkpoint selection</summary>
-
-For logit g, let softplus(g) = max(g, 0) + log(1 + exp(−abs(g))), computed with a stable log1p operation. The loss on an observed input is softplus(−g); for an altered input it is softplus(g). Each event's altered examples share one unit of weight:
-
-```math
-\ell_{\mathrm{event}}(e)=
-\mathrm{softplus}(-g_e)+
-\frac{1}{m_e}\sum_{j=1}^{m_e}\mathrm{softplus}(g_{ej}),
-\qquad m_e>0.
-```
-
-Average over targets with at least one valid event contrast. Average auxiliary loss independently over common eligible targets, using the same two-term form with one replacement and the repeated positive. A term with no eligible targets is zero. Auxiliary eligibility requires event-loss eligibility, so a block with zero eligible event targets advances state without an optimizer update in both variants. The objective is normalized within each update block; differently sized blocks need not have the same effect on an epoch’s optimization trajectory.
-
-Write the two within-block target means as `L_event` and `L_aux`:
-
-```math
-L_{\mathrm{block}}=L_{\mathrm{event}}+\lambda L_{\mathrm{aux}}.
-```
-
-The reference uses auxiliary weight 0. Start the proposed and matching auxiliary controls at **0.5** so an eligible-target mean for the new task contributes half its numerical value to the total. This sets the loss scale. Gradient norms, contrast difficulty and usefulness can differ. Track those separately before changing the weight. For observed compatibility 0.8 and altered compatibility 0.2, the event loss is about 0.446. With an identical mean auxiliary loss the total is about 0.669.
-
-This formulation preserves M3's paired binary objective. A flat average over altered rows gives a target with three valid alterations three times the negative weight of one with a single alteration. Ranking or multi-way softmax losses answer different training questions. The binary objective admits a limited interpretation: at a fixed visible input with positive and negative objective masses a and b, minimizing −a log p − b log(1−p) over p gives p = a/(a+b) when a and b are positive, by setting the derivative to zero and using strict convexity. At a pure source the infimum is approached at the boundary. These masses depend on sampling, weights and auxiliary eligibility. A fitted restricted network only approximates this objective. The derivation concerns observed versus generated source membership. Attack probability would require a different target population and evidence. [Logistic discrimination with artificial noise](https://proceedings.mlr.press/v9/gutmann10a.html)
-
-Use AdamW with constant learning rate 0.001, decoupled decay 0.0001 on weight matrices only, betas (0.9, 0.999), epsilon 0.00000001 and a global gradient-norm clip of 1 before stepping. Initialize affine matrices with seeded Xavier uniform, biases at zero and layer-normalization gains at one. Paired runs with the same architecture start from the same saved initial weights. This is a starting setting for reproducibility and bounded updates, with stability and cost to measure. [AdamW](https://arxiv.org/abs/1711.05101) · [Xavier initialization](https://proceedings.mlr.press/v9/glorot10a.html)
-
-#### Training and checkpoint procedure
-
-Pack consecutive complete timestamp groups into logical blocks of up to 256 targets, allowing an oversized group its own block. Use chunks of at most 32 targets for gradient memory; F can lower the chunk ceiling without changing logical block membership. Keep weights fixed within a block. Sum unnormalized gradients separately for the event and auxiliary target sums, then divide by their actual block eligibility counts and combine with the auxiliary weight. This permits one chronological pass and two gradient buffers. Match optimizer step boundaries across compared variants and disclose any blocks with neither term. Use frozen vocabularies; each epoch resets the history and replays warmup without scoring loss.
-
-```text
-for each epoch within the declared limit:
-    reset observed history and replay genuine warmup
-    for each chronological block of whole timestamp groups:
-        hold weights fixed and clear the two gradient sums and counts
-        for each complete timestamp group:
-            for each chunk in canonical order:
-                read the same pre-group history
-                build genuine and altered inputs at their permitted cutoffs
-                score and add each eligible target's loss gradient to its task sum
-            commit the group's genuine observations
-        if a task is eligible:
-            form the two task means (zero for an empty task)
-            add event gradient and weighted auxiliary gradient
-            check finite gradients, clip once and apply one AdamW step
-    save the completed checkpoint at a predeclared candidate epoch
-```
-
-The state must support historical reads for time contrasts; a counter from the current prefix cannot answer a query at an earlier timestamp. Group boundaries depend on timestamps/counts alone. A later group in the same block sees earlier genuine groups. TGN shows the distinct hazard of using batch-start memory for later interactions; this design batches weight updates while retaining a fresh causal prefix for each group. Gradient accumulation preserves this block's objective in exact arithmetic. A step after every timestamp would implement a different optimization schedule. [TGN, §3.2](https://arxiv.org/html/2006.10637v3)
-
-The pilot uses the last scheduled complete checkpoint for mechanics and cost. Full development evaluates only the completed checkpoints declared in F.
-
-An external runner resets and replays the full warmup/training prefix with frozen weights, then computes pooled AP on complete validation. Select highest defined pooled AP among admissible checkpoints for each configuration, breaking exact ties toward the earlier epoch, then predeclared candidate order. Under M3, selection requires both incident-positive and background observations in complete validation, and defined pooled AP.
-
-Stop at the declared cap or abort on nonfinite results, invalid replay/coverage or resource breach; log all attempts. No metric-driven patience is added in M5. M6 owns fair tuning and final freeze. M3 governs final frozen test replay.
-
-</details>
+[Loss equations, optimizer, pseudocode and checkpoint selection](#gate-e-training-equations)
 
 ### E4. How we compare the models
 
@@ -566,6 +447,127 @@ The nine groups passed using Python's standard library on fabricated inputs. The
 | Taxonomy | All 16 synthetic flag combinations and unknown cases passed. The C reference used 50 or 400 outcomes in 1,000 records; its two 500-record R strata allocated that action count entirely to one stratum. These are consistent marginal and conditional counts. |
 
 </details>
+
+<a id="gate-e-encoder-equations"></a>
+
+### E1 technical detail — Encoder and scoring equations
+
+For Alice → PC-7 at time t, an earlier device event involving PC-7 has its own timestamp s. The first layer summarizes its eligible neighbors from before s. The second layer reads that event and its summary from before t. The same procedure runs separately for S, T and C and for each relation. Keep the three history scopes separate through this stage. This gives the final head access to, for example, Alice's device activity on other computers without confusing it with device activity on PC-7.
+
+Use scaled dot-product attention. Its weight compares a query (what the anchor is looking for) with keys (what each neighbor offers). Its output is the weighted average of value vectors. For example, with two projected scores differing by log 3, the weights are 3/4 and 1/4. A single neighbor gets weight 1. An empty list contributes a zero message. Mask before normalization, including the output bias in the empty case. Attention is the approved starting mechanism. A masked mean uses the same messages with equal weights and gives a simpler fallback if attention is too costly. The fixture distinguishes weighting from averaging and checks that neither can recover an absent neighbor. [TGAT, §§3.2–3.4](https://arxiv.org/html/2002.07962v1) · [Scaled dot-product attention, §3.2](https://arxiv.org/html/1706.03762v7)
+
+#### Forward specification and tensor shapes
+
+Let an input have current event e = (user, computer, time, relation, action, permitted initial attributes) and two relation contexts built by C. Use one root query per relation and scope, and one historical query per retained first-hop occurrence in its traversal context. The historical query is anchored at the observed edge and can use that edge's allowed attributes. Only its predecessor records and prefix summaries exclude that edge and its timestamp group. Use C's adjacency, scope and strict cutoffs. Each historical occurrence expands through both endpoints, with one shared four-record quota and a record adjacent to both endpoints counted once. Share the record payload across deduplicated occurrences while retaining path-specific incidence and cutoffs. Use the two relations in order [own, other] relative to the target.
+
+| Feature path | Exact starting encoding |
+|---|---|
+| S | Binary typed incidence/equality for an edge's user and computer against its parent endpoints and target endpoints. Use separate indicators for the matching endpoint types and the three scopes. Include C's total and distinct-counterpart counts in prefix summaries. Preserve source user → computer direction in the ordered fields. |
+| T | Sine/cosine pairs for seconds in the source day and fractional day in the source week. Use C's rolling counts and the ages of the first/last observations in each scope at the query cutoff. Supply child-to-parent age at each hop and preceding distinct-timestamp gap within the historical record's own pair and relation. Use a missing bit when a first/last or gap is undefined. Ages retain relative order without positional indices or arbitrary equal-time ranks. |
+| C | One-hot valid action within the tagged relation and one-hot initial role and department for the represented user. Include both valid-action counts from C's prefix summary. Use a vocabulary from the training partition of the respective full or pilot namespace, with separate missing and unseen codes. |
+| Shared metadata | One-hot relation and scope, valid-edge mask and view availability. Keep a fixed order for scopes and features. Raw IDs and event keys support equality, indexing and sampling only. Include no numeric ID, rank in sampled list, raw timestamp or recent/older bucket bit. |
+
+Use log(1 + count) for counts and log(1 + seconds/3600) for nonnegative durations, with zero and a missing bit for undefined durations. Calendar time follows the prepared source convention. These fixed transformations limit scale differences and preserve the ordering of valid magnitudes. They introduce no fitted mean/variance and no assumption about timezone. Recompute derived features at each anchor. Relative time and first/last summaries belong to T, even when the count of records in a sample conveys indirect timing information. Enable exactly the features of the active views. Fit vocabularies from training only and freeze them. The causal claims below condition on these fixed transforms and parameters.
+
+For an active view and each of the two layers, concatenate allowed anchor fields and its scope's prefix summary, then apply a learned affine projection to a vector x of width d. At layer 1 the anchor is the retained historical event. Each child message is an affine projection of its allowed fields, including edge-relative fields and its corresponding strictly earlier scope summaries, to width d. At layer 2 the anchor uses relation/scope and that root's prefix summary. Each message is an affine projection of the first-layer result concatenated with the record's allowed fields relative to the root, to width d. For child summaries use the child pair's disjoint scopes from C in fixed order [pair, user remainder, computer remainder]. For every first-hop anchor use all three summaries for its historical pair, in the same order. Tag the occurrence with the target scope it came from. Build the other-history payload from its own stream and rooted pair. Current action/calendar/role enter through the current-event vectors below, so the history payload can be swapped as a unit.
+
+Write the anchor projection as $`x=Pf+b`$. Here f is the anchor’s allowed input list, P combines its features and b adds an offset. The projected message from neighbor i is $`n_i`$. For head j, use separate learned matrices to form the query, key and value:
+
+```math
+q_j=W_{Q,j}x,\qquad k_{ji}=W_{K,j}n_i,\qquad v_{ji}=W_{V,j}n_i.
+```
+
+Each of these vectors has h = d/4 coordinates, giving h = 16 at the starting width. The query and each key give a match score $`r_i`$ via a scaled dot product. Turn those scores into weights $`\alpha_{ji}`$ that sum to one over I, the set of valid neighbors. Subtract the largest valid score before exponentiating for numerical stability. The head’s output $`a_j`$ is the weighted average of the values. For nonempty I:
+
+```math
+\begin{aligned}
+r_i &= \frac{q_j^\top k_{ji}}{\sqrt{h}},
+\qquad M=\max_{l\in I}r_l,\\
+\alpha_{ji} &= \frac{\exp(r_i-M)}{\sum_{l\in I}\exp(r_l-M)},
+\qquad a_j=\sum_{i\in I}\alpha_{ji}v_{ji}.
+\end{aligned}
+```
+
+Concatenate the four outputs and project to width d. Call this message A. For empty I set A to zero. Apply post-residual layer normalization (learned gain and bias, epsilon 0.00001, across this token's d coordinates) and a width-d ReLU feed-forward block:
+
+```math
+y=\mathrm{LN}_1(x+A),
+\qquad
+z=\mathrm{LN}_2\bigl(y+W_2\,\mathrm{ReLU}(W_1y+b_1)+b_2\bigr).
+```
+
+Layers have separate parameters; weights within a view/layer are shared across relation tags and scopes. Use d = 64 per view and zero dropout. S/T/C have separate weights and normalizers. A history slot is valid when its view is active and its scope has at least one prefix event. Hard-zero invalid slots after all affine/normalization operations. A populated historical anchor can use its residual when it has no child. A disabled branch produces zeros and availability zero. Cache reuse requires the exact checkpoint, candidate inputs, anchor, scope, provenance and view. Reuse no gradient-bearing activations across updates.
+
+Each relation outputs nine ordered width-64 history slots (three views × three scopes), plus nine availability bits. For the current event, concatenate one affine projection per active view (width 64, zero for inactive) of its permitted current fields and relation tag, and include the three view bits. S gets typed endpoint roles; its event-specific evidence comes through graph retrieval. T gets calendar cycles. C gets action and initial attributes.
+
+Project the concatenated current vector and flattened own slots/bits to a width-64 cross-attention query. Use the nine other slots as keys/values, with a learned width-64 slot tag added to each valid token before key/value projection. Apply the same four-head calculation and zero rule. The head concatenates current vector (195), own and other flattened slots with bits (585 each), cross result (64) and an any-valid-other bit, for 1,430 inputs. Call the concatenated head input $`h_{\mathrm{score}}`$. The first learned matrix W and offset b form a 64-coordinate hidden vector after ReLU. The learned vector w and scalar offset c turn it into one raw number g, the logit. Convert g to compatibility p and anomaly score s:
+
+```math
+g=w^\top\mathrm{ReLU}(Wh_{\mathrm{score}}+b)+c,
+\qquad p=\frac{1}{1+\exp(-g)},
+\qquad s=1-p.
+```
+
+Evaluate the score as sigmoid(−g), which is mathematically equal to 1 − sigmoid(g). For g = 0 the score is 0.5. At extreme logits the finite-precision score may tie. The evaluator keeps its approved tie handling.
+
+**Joint comparator.** Concatenate S/T/C fields before projection in each layer and use one mixed encoder per relation context, shared across relations as above. Project each mixed scope output to three width-64 tokens using one shared affine map, retaining the common nine-slot interface and head. Mask all three when the scope is empty. Those three tokens are mixed readouts. Use the same full-input current projection and feature set as the separated model. Compare total instantiated trainable parameters before any fit. Choose the width divisible by four in [32, 192] with the smallest absolute count difference from the full separated model, breaking ties toward smaller width. Require within 10% for a capacity-matched claim. If the tolerance fails, record actual capacity and compute and label the comparison capacity-unmatched. Equal parameter counts still leave different inductive biases and costs. Measure both. Zeroed ablation branches retain their declared tensor layout, and the comparison reports effective active capacity as well.
+
+<a id="gate-e-training-equations"></a>
+
+### E3 technical detail — Loss and training procedure
+
+For logit g, let softplus(g) = max(g, 0) + log(1 + exp(−abs(g))), computed with a stable log1p operation. The loss on an observed input is softplus(−g); for an altered input it is softplus(g). Each event's altered examples share one unit of weight:
+
+```math
+\ell_{\mathrm{event}}(e)=
+\mathrm{softplus}(-g_e)+
+\frac{1}{m_e}\sum_{j=1}^{m_e}\mathrm{softplus}(g_{ej}),
+\qquad m_e>0.
+```
+
+Average over targets with at least one valid event contrast. Average auxiliary loss independently over common eligible targets, using the same two-term form with one replacement and the repeated positive. A term with no eligible targets is zero. Auxiliary eligibility requires event-loss eligibility, so a block with zero eligible event targets advances state without an optimizer update in both variants. The objective is normalized within each update block; differently sized blocks need not have the same effect on an epoch’s optimization trajectory.
+
+Write the two within-block target means as `L_event` and `L_aux`:
+
+```math
+L_{\mathrm{block}}=L_{\mathrm{event}}+\lambda L_{\mathrm{aux}}.
+```
+
+The reference uses auxiliary weight 0. Start the proposed and matching auxiliary controls at **0.5** so an eligible-target mean for the new task contributes half its numerical value to the total. This sets the loss scale. Gradient norms, contrast difficulty and usefulness can differ. Track those separately before changing the weight. For observed compatibility 0.8 and altered compatibility 0.2, the event loss is about 0.446. With an identical mean auxiliary loss the total is about 0.669.
+
+This formulation preserves M3's paired binary objective. A flat average over altered rows gives a target with three valid alterations three times the negative weight of one with a single alteration. Ranking or multi-way softmax losses answer different training questions. The binary objective admits a limited interpretation: at a fixed visible input with positive and negative objective masses a and b, minimizing −a log p − b log(1−p) over p gives p = a/(a+b) when a and b are positive, by setting the derivative to zero and using strict convexity. At a pure source the infimum is approached at the boundary. These masses depend on sampling, weights and auxiliary eligibility. A fitted restricted network only approximates this objective. The derivation concerns observed versus generated source membership. Attack probability would require a different target population and evidence. [Logistic discrimination with artificial noise](https://proceedings.mlr.press/v9/gutmann10a.html)
+
+Use AdamW with constant learning rate 0.001, decoupled decay 0.0001 on weight matrices only, betas (0.9, 0.999), epsilon 0.00000001 and a global gradient-norm clip of 1 before stepping. Initialize affine matrices with seeded Xavier uniform, biases at zero and layer-normalization gains at one. Paired runs with the same architecture start from the same saved initial weights. This is a starting setting for reproducibility and bounded updates, with stability and cost to measure. [AdamW](https://arxiv.org/abs/1711.05101) · [Xavier initialization](https://proceedings.mlr.press/v9/glorot10a.html)
+
+#### Training and checkpoint procedure
+
+Pack consecutive complete timestamp groups into logical blocks of up to 256 targets, allowing an oversized group its own block. Use chunks of at most 32 targets for gradient memory; F can lower the chunk ceiling without changing logical block membership. Keep weights fixed within a block. Sum unnormalized gradients separately for the event and auxiliary target sums, then divide by their actual block eligibility counts and combine with the auxiliary weight. This permits one chronological pass and two gradient buffers. Match optimizer step boundaries across compared variants and disclose any blocks with neither term. Use frozen vocabularies; each epoch resets the history and replays warmup without scoring loss.
+
+```text
+for each epoch within the declared limit:
+    reset observed history and replay genuine warmup
+    for each chronological block of whole timestamp groups:
+        hold weights fixed and clear the two gradient sums and counts
+        for each complete timestamp group:
+            for each chunk in canonical order:
+                read the same pre-group history
+                build genuine and altered inputs at their permitted cutoffs
+                score and add each eligible target's loss gradient to its task sum
+            commit the group's genuine observations
+        if a task is eligible:
+            form the two task means (zero for an empty task)
+            add event gradient and weighted auxiliary gradient
+            check finite gradients, clip once and apply one AdamW step
+    save the completed checkpoint at a predeclared candidate epoch
+```
+
+The state must support historical reads for time contrasts; a counter from the current prefix cannot answer a query at an earlier timestamp. Group boundaries depend on timestamps/counts alone. A later group in the same block sees earlier genuine groups. TGN shows the distinct hazard of using batch-start memory for later interactions; this design batches weight updates while retaining a fresh causal prefix for each group. Gradient accumulation preserves this block's objective in exact arithmetic. A step after every timestamp would implement a different optimization schedule. [TGN, §3.2](https://arxiv.org/html/2006.10637v3)
+
+The pilot uses the last scheduled complete checkpoint for mechanics and cost. Full development evaluates only the completed checkpoints declared in F.
+
+An external runner resets and replays the full warmup/training prefix with frozen weights, then computes pooled AP on complete validation. Select highest defined pooled AP among admissible checkpoints for each configuration, breaking exact ties toward the earlier epoch, then predeclared candidate order. Under M3, selection requires both incident-positive and background observations in complete validation, and defined pooled AP.
+
+Stop at the declared cap or abort on nonfinite results, invalid replay/coverage or resource breach; log all attempts. No metric-driven patience is added in M5. M6 owns fair tuning and final freeze. M3 governs final frozen test replay.
 
 <a id="gate-f-proposal"></a>
 <a id="gate-f-approved"></a>
