@@ -471,14 +471,21 @@ Use log(1 + count) for counts and log(1 + seconds/3600) for nonnegative duration
 
 For an active view and each of the two layers, concatenate allowed anchor fields and its scope's prefix summary, then apply a learned affine projection to a vector x of width d. At layer 1 the anchor is the retained historical event. Each child message is an affine projection of its allowed fields, including edge-relative fields and its corresponding strictly earlier scope summaries, to width d. At layer 2 the anchor uses relation/scope and that root's prefix summary. Each message is an affine projection of the first-layer result concatenated with the record's allowed fields relative to the root, to width d. For child summaries use the child pair's disjoint scopes from C in fixed order [pair, user remainder, computer remainder]. For every first-hop anchor use all three summaries for its historical pair, in the same order. Tag the occurrence with the target scope it came from. Build the other-history payload from its own stream and rooted pair. Current action/calendar/role enter through the current-event vectors below, so the history payload can be swapped as a unit.
 
-Write the anchor projection as $`x=Pf+b`$. Here f is the anchor’s allowed input list, P combines its features and b adds an offset. The projected message from neighbor i is $`n_i`$. For head j, use separate learned matrices to form the query, key and value:
+Write the anchor projection as `x=Pf+b`. Here f is the anchor’s allowed input list, P combines its features and b adds an offset. The projected message from neighbor i is `n_i`. For head j, use separate learned matrices to form the query, key and value:
 
+![Query qⱼ = WQ,j x, key kⱼᵢ = WK,j nᵢ, and value vⱼᵢ = WV,j nᵢ.](figures/05-1-projections.svg)
+
+<!-- Exact TeX for the equation above.
 ```math
 q_j=W_{Q,j}x,\qquad k_{ji}=W_{K,j}n_i,\qquad v_{ji}=W_{V,j}n_i.
 ```
+-->
 
-Each of these vectors has h = d/4 coordinates, giving h = 16 at the starting width. The query and each key give a match score $`r_i`$ via a scaled dot product. Turn those scores into weights $`\alpha_{ji}`$ that sum to one over I, the set of valid neighbors. Subtract the largest valid score before exponentiating for numerical stability. The head’s output $`a_j`$ is the weighted average of the values. For nonempty I:
+Each of these vectors has h = d/4 coordinates, giving h = 16 at the starting width. The query and each key give a match score `r_i` via a scaled dot product. Turn those scores into weights `alpha_ji` that sum to one over I, the set of valid neighbors. Subtract the largest valid score before exponentiating for numerical stability. The head’s output `a_j` is the weighted average of the values. For nonempty I:
 
+![Scaled dot-product score rᵢ. Subtract the maximum M, normalize exponentials to get attention weights, then sum the weighted values.](figures/05-1-attention.svg)
+
+<!-- Exact TeX for the equation above.
 ```math
 \begin{aligned}
 r_i &= \frac{q_j^\top k_{ji}}{\sqrt{h}},
@@ -487,26 +494,35 @@ r_i &= \frac{q_j^\top k_{ji}}{\sqrt{h}},
 \qquad a_j=\sum_{i\in I}\alpha_{ji}v_{ji}.
 \end{aligned}
 ```
+-->
 
 Concatenate the four outputs and project to width d. Call this message A. For empty I set A to zero. Apply post-residual layer normalization (learned gain and bias, epsilon 0.00001, across this token's d coordinates) and a width-d ReLU feed-forward block:
 
+![Normalize x plus A to get y. Apply the feed-forward network to y, add y back and normalize to get z.](figures/05-1-residual.svg)
+
+<!-- Exact TeX for the equation above.
 ```math
 y=\mathrm{LN}_1(x+A),
 \qquad
 z=\mathrm{LN}_2\bigl(y+W_2\,\mathrm{ReLU}(W_1y+b_1)+b_2\bigr).
 ```
+-->
 
 Layers have separate parameters; weights within a view/layer are shared across relation tags and scopes. Use d = 64 per view and zero dropout. S/T/C have separate weights and normalizers. A history slot is valid when its view is active and its scope has at least one prefix event. Hard-zero invalid slots after all affine/normalization operations. A populated historical anchor can use its residual when it has no child. A disabled branch produces zeros and availability zero. Cache reuse requires the exact checkpoint, candidate inputs, anchor, scope, provenance and view. Reuse no gradient-bearing activations across updates.
 
 Each relation outputs nine ordered width-64 history slots (three views × three scopes), plus nine availability bits. For the current event, concatenate one affine projection per active view (width 64, zero for inactive) of its permitted current fields and relation tag, and include the three view bits. S gets typed endpoint roles; its event-specific evidence comes through graph retrieval. T gets calendar cycles. C gets action and initial attributes.
 
-Project the concatenated current vector and flattened own slots/bits to a width-64 cross-attention query. Use the nine other slots as keys/values, with a learned width-64 slot tag added to each valid token before key/value projection. Apply the same four-head calculation and zero rule. The head concatenates current vector (195), own and other flattened slots with bits (585 each), cross result (64) and an any-valid-other bit, for 1,430 inputs. Call the concatenated head input $`h_{\mathrm{score}}`$. The first learned matrix W and offset b form a 64-coordinate hidden vector after ReLU. The learned vector w and scalar offset c turn it into one raw number g, the logit. Convert g to compatibility p and anomaly score s:
+Project the concatenated current vector and flattened own slots/bits to a width-64 cross-attention query. Use the nine other slots as keys/values, with a learned width-64 slot tag added to each valid token before key/value projection. Apply the same four-head calculation and zero rule. The head concatenates current vector (195), own and other flattened slots with bits (585 each), cross result (64) and an any-valid-other bit, for 1,430 inputs. Call the concatenated head input `h_score`. The first learned matrix W and offset b form a 64-coordinate hidden vector after ReLU. The learned vector w and scalar offset c turn it into one raw number g, the logit. Convert g to compatibility p and anomaly score s:
 
+![A two-layer head produces logit g. Compatibility p is sigmoid of g, and anomaly score s equals 1 minus p.](figures/05-1-score.svg)
+
+<!-- Exact TeX for the equation above.
 ```math
 g=w^\top\mathrm{ReLU}(Wh_{\mathrm{score}}+b)+c,
 \qquad p=\frac{1}{1+\exp(-g)},
 \qquad s=1-p.
 ```
+-->
 
 Evaluate the score as sigmoid(−g), which is mathematically equal to 1 − sigmoid(g). For g = 0 the score is 0.5. At extreme logits the finite-precision score may tie. The evaluator keeps its approved tie handling.
 
@@ -518,20 +534,28 @@ Evaluate the score as sigmoid(−g), which is mathematically equal to 1 − sigm
 
 For logit g, let softplus(g) = max(g, 0) + log(1 + exp(−abs(g))), computed with a stable log1p operation. The loss on an observed input is softplus(−g); for an altered input it is softplus(g). Each event's altered examples share one unit of weight:
 
+![Event loss is softplus of the negative genuine logit plus the average softplus of the m valid altered logits, for m greater than zero.](figures/05-1-event-loss.svg)
+
+<!-- Exact TeX for the equation above.
 ```math
 \ell_{\mathrm{event}}(e)=
 \mathrm{softplus}(-g_e)+
 \frac{1}{m_e}\sum_{j=1}^{m_e}\mathrm{softplus}(g_{ej}),
 \qquad m_e>0.
 ```
+-->
 
 Average over targets with at least one valid event contrast. Average auxiliary loss independently over common eligible targets, using the same two-term form with one replacement and the repeated positive. A term with no eligible targets is zero. Auxiliary eligibility requires event-loss eligibility, so a block with zero eligible event targets advances state without an optimizer update in both variants. The objective is normalized within each update block; differently sized blocks need not have the same effect on an epoch’s optimization trajectory.
 
 Write the two within-block target means as `L_event` and `L_aux`:
 
+![Block loss is event loss plus lambda times auxiliary loss.](figures/05-1-block-loss.svg)
+
+<!-- Exact TeX for the equation above.
 ```math
 L_{\mathrm{block}}=L_{\mathrm{event}}+\lambda L_{\mathrm{aux}}.
 ```
+-->
 
 The reference uses auxiliary weight 0. Start the proposed and matching auxiliary controls at **0.5** so an eligible-target mean for the new task contributes half its numerical value to the total. This sets the loss scale. Gradient norms, contrast difficulty and usefulness can differ. Track those separately before changing the weight. For observed compatibility 0.8 and altered compatibility 0.2, the event loss is about 0.446. With an identical mean auxiliary loss the total is about 0.669.
 
