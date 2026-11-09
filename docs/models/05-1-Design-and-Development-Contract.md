@@ -8,7 +8,7 @@
 
 ## Goal and reading route
 
-Build the basis for a credible, controllable temporal-graph anomaly model before choosing its architecture. We want to test what structure (S), time (T), context (C) and cross-relation interaction (R) contribute, separately and together. Gate A approves investigating explicit versus joint S/T/C/R learning, useful dimensions/interactions and the added value of cross-relation learning. Novelty and empirical benefit remain questions, not findings.
+Test what structure (S), time (T), context (C) and cross-relation interaction (R) contribute, separately and together. Gate A defines the research questions and approved scope.
 
 **Our route:** agree requirements → define controllable information and learning → justify retrieval and representations → compare architecture options → specify mathematics and experiments → agree preflight and measure costs → implement and verify later.
 
@@ -16,9 +16,9 @@ Sections 1–4 record the approved design decisions in order. [Gate E](#gate-e-a
 
 ### What happened to the previous design?
 
-The earlier attention model is a candidate, not the default. Its 24h/32-record policy, dimensions, tanh/attention formulas, donor rules, optimizer, runtime pins, two epochs and 64-hour budget are withdrawn as current commitments. They are neither disproved nor automatically carried forward. No experiments depended on them.
+The earlier model, 24h/32-record retrieval, dimensions, formulas, donor rules, optimizer, runtime, two epochs and 64-hour budget are historical candidates. No experiments depended on them.
 
-The exact previous 5.1 is saved temporarily at `/private/tmp/adtg-m5-reset-2026-11-08/05-1-previous-design.md`. It is also recoverable from Git revision `69d62aa3cfac5331a0df6cf1b45b812aabef4695` at this document's path. The temporary file is not a second maintained report. Its arguments and rendering checks concern that design, not the design we will develop next.
+Recover the exact earlier version from Git revision `69d62aa3cfac5331a0df6cf1b45b812aabef4695` at this path or the temporary copy at `/private/tmp/adtg-m5-reset-2026-11-08/05-1-previous-design.md`. Its arguments and rendering checks apply to the historical design.
 
 ## 1. Agree requirements before implementation choices
 
@@ -140,13 +140,13 @@ Use controlled synthetic histories with explicitly specified regularities. Begin
 
 **Checks already performed:** temporary enumeration checked eight input masks, 14 nonempty-mask/R-objective candidates and eight core configurations. Illustrative pairings (0,0)/(1,1) versus (0,1)/(1,0) preserve each marginal but change joint alignment, establishing that an S-only, T-only or C-only cross-relation dependency is logically possible in a toy setting. When replaced history has no path to the score, identical positive/negative inputs still create an auxiliary penalty favoring compatibility 0.5; the objective does not vanish. These are logical/arithmetic checks, not CERT realizability, trained-model results, independent proof review or implementation evidence. The temporary script is `/private/tmp/check_gate_b_cases.py`.
 
-**Handoff:** Gate B's organization, controls, priorities and exclusions are approved. C below records retrieval/representation decisions; D chooses compatible encoders and interaction mechanisms; E formalizes predicates, effective contrasts and comparisons; F sets run priorities and resource limits. No numerical anomaly thresholds, completed taxonomy coverage, model runs or probabilistic guarantees are established by this approval.
+**Handoff.** C–F specify retrieval, architecture, thresholds, contrasts, checks and run limits.
 
 <a id="gate-c-agreed"></a>
 
 ## 3. Gate C — Retrieval and representation (agreed)
 
-**Decision record, 8 November 2026:** the owner agreed to the retrieval/representation direction and its clarifications, including cumulative summaries and portability. These are specified design decisions and initial settings, not implemented functionality, empirical optimality or independent review. D chooses the encoder; E supplies exact mathematical/procedural specifications; F sets execution resources.
+**Decision record, 8 November 2026.** The owner agreed to retrieval, representation, cumulative summaries and portability. Implementation, independent review and empirical checks remain open.
 
 ### C1. Retrieve recent and older activity separately
 
@@ -216,26 +216,22 @@ Calendar/age/count paths, sequence order, sampling and masks are included in abl
 | Identifier relabeling | Identity equality defines connectivity; stable event identity defines sample priority. Renaming endpoints preserves retrieval membership. | General; datasets supply their own stable event keys. |
 | Retrieval limits/repetition | Enforce quotas/fan-out, return fewer available records, mask padding and deduplicate retrieval identities without collapsing genuine repeated events. | General mechanism; quotas are starting settings. |
 
-The method ports through general rules/interfaces, not identical features on every dataset. S/T/C/R meanings and controls remain reusable, while graph mapping, context fields and illustrative fixtures adapt to the new schema. New relation types or domains need their own evidence; these checks establish no extension guarantee.
+Reuse the S/T/C/R controls across schemas. Adapt graph mapping, context fields and fixtures, and validate each new relation or domain.
 
 ### C6. Evidence and resulting pipeline
 
 [TGN](https://arxiv.org/html/2006.10637v3), Appendix A.4.1, motivates retaining recent activity; its module ablations show depth/memory tradeoffs depend on architecture. [DyGFormer](https://arxiv.org/html/2303.13047v3), §4.1, uses first-hop histories and longer-sequence representations; [TGAT](https://arxiv.org/html/2002.07962v1), §3, supports temporal neighborhood aggregation. Our hybrid quotas/two-hop default are scoped engineering decisions, not optima established by those papers.
 
-Temporary toy checks covered the nine listed cases and the 384/1,920 bounds; an additional timestamp-group oracle checked cumulative counts and the 8,064 comparison bound. These were small illustrative logical/arithmetic checks, not a complete retriever implementation, exhaustive proof, real-data performance or measured feasibility. `/private/tmp/check_gate_c_cases.py` preserves the original toy checks; production checks belong to later implementation.
+Toy checks covered the nine cases, 384/1,920 bounds, cumulative counts and the 8,064 comparison bound. Production checks and feasibility remain open. See `/private/tmp/check_gate_c_cases.py`.
 
-**Prediction:** prepared typed event + permitted earlier graph → bounded retrieval and prefix summaries → separated S/T/C representations and relation interaction → one score → commit genuine events after the complete timestamp group. Parameters stay fixed during evaluation.
-
-**Training:** construct genuine and agreed contrast inputs from their permitted histories → score and calculate losses against unchanged group state/weights → commit genuine observations and update parameters at the declared group boundary. Gate E specifies the block update and gradient-accumulation procedure.
-
-Under the operative M3 contract, reference/proposed share inputs/architecture and one compatibility head, with anomaly score one minus compatibility. Both use the agreed S/T/C event contrasts; proposed training adds R. Compatibility is not calibrated attack probability. Different objectives or score definitions require an explicit amendment.
+[Gate E](#gate-e-approved) follows the retrieval output through scoring, contrast training and genuine state updates under M3. Changes to the objective or score require an explicit amendment.
 
 <a id="gate-d-proposal"></a>
 <a id="gate-d-approved"></a>
 
 ## 4. Gate D — Architecture and objectives (approved)
 
-**Approval, 9 November 2026.** The project owner approved the TGAT-inspired architecture, its starting settings, the sharing policy, the common scoring mechanism and the binary objectives. Codex prepared the proposal on 8 November and recorded the approval here. Evidence consists of the source review and design reasoning. Independent mathematical review, model implementation and empirical validation remain later work.
+**Approval, 9 November 2026.** The owner approved the TGAT-inspired architecture, starting settings, sharing policy, common score and binary objectives proposed on 8 November. Evidence consists of source review and design reasoning. Independent review, implementation and validation remain open.
 
 **Scope:** choose a starting encoder family, its adaptation to the agreed controls, fusion/scoring mechanism, objectives and bounded alternatives. E defines exact tensors, equations, sampling/gradient procedures and tests; F costs execution. Numerical architecture defaults below are starting settings, not optima.
 
@@ -298,7 +294,7 @@ The initial architecture family is the above separated encoder, its already-agre
 
 The original [TGAT repository](https://github.com/StatsDLMathsRecomSys/Inductive-representation-learning-on-temporal-graphs) provides a reference implementation; whole-repository code reuse rights were not established in this review. [DyGLib](https://github.com/yule-BUAA/DyGLib) advertises an MIT license and common implementations. No repository is vendored or executed here. F's reproducible implementation recipe pins the actual dependency/source revisions and notices; a public repository/license does not establish compatibility with our environment or protocol.
 
-**Handoff to E.** The approved architecture uses two-hop inputs and separately inspectable view encoders. Both R-off/on variants share that architecture and scoring head. E specifies the feature routes, tensor shapes, masking and empty-history behavior, retrieval and contrast procedures, stable loss and normalization, and matched comparisons. It records the causal and replacement arguments, checks and unresolved claims. E also resolves the remaining starting values for the loss weight and optimizer and validates configuration dependencies. F sets execution limits from the resulting work and trial plan.
+**Handoff to E.** [Gate E](#gate-e-approved) specifies the shared architecture, exact equations, training, controls and checks.
 
 <a id="gate-e-proposal"></a>
 <a id="gate-e-approved"></a>
@@ -428,7 +424,7 @@ Gate F budgets a preflight, including a pilot check of whether enough suitable r
 | E-C4, masked weighting and loss | With finite scores and a nonempty valid set the max-shifted denominator is positive and the weights sum to one in exact arithmetic. The empty branch avoids the denominator. For a fixed block and data-only eligibility, linearity of differentiation makes each unnormalized gradient sum divided by its task count the gradient of that task mean. Clip and step after combining means. 5.3 checks numerical finiteness and chunk equivalence within documented dtype tolerances. |
 | E-C5, taxonomy and interpretation | A complete assignment of four binary flags has 16 possibilities by the product rule. The explicit count fixtures below witness combinations for these probe rules only. The loss optimum in E3 concerns the weighted observed/generated source mixture. 5.5 checks preservation, unknowns and claim limits; empirical AP and future probability guarantees require their own evidence. |
 
-**Design checks.** A temporary synthetic oracle compared masked attention with mean pooling, stable with naïve logistic loss, proper target means with flat/chunk means, strict cutoff with batch-start replay, and matched with unrestricted donors. It also checked finite candidate caps, donor remapping, paired control eligibility, and all 16 flag patterns plus unknowns. These small checks exercise the specification and failure cases. Independent review, measured donor coverage, comparator parameter counts and implementation checks remain pending. The toy log below records the cases.
+**Design checks.** The synthetic cases below exercise the specification and its failure paths. Independent review, measured donor coverage, comparator parameter counts and implementation checks remain pending.
 
 #### Synthetic check log, 9 November 2026
 
@@ -452,8 +448,6 @@ The nine groups passed using Python's standard library on fabricated inputs. The
 
 ### E1 technical detail — Encoder and scoring equations
 
-For Alice → PC-7 at time t, an earlier device event involving PC-7 has its own timestamp s. The first layer summarizes its eligible neighbors from before s. The second layer reads that event and its summary from before t. The same procedure runs separately for S, T and C and for each relation. Keep the three history scopes separate through this stage. This gives the final head access to, for example, Alice's device activity on other computers without confusing it with device activity on PC-7.
-
 Use scaled dot-product attention. Its weight compares a query (what the anchor is looking for) with keys (what each neighbor offers). Its output is the weighted average of value vectors. For example, with two projected scores differing by log 3, the weights are 3/4 and 1/4. A single neighbor gets weight 1. An empty list contributes a zero message. Mask before normalization, including the output bias in the empty case. Attention is the approved starting mechanism. A masked mean uses the same messages with equal weights and gives a simpler fallback if attention is too costly. The fixture distinguishes weighting from averaging and checks that neither can recover an absent neighbor. [TGAT, §§3.2–3.4](https://arxiv.org/html/2002.07962v1) · [Scaled dot-product attention, §3.2](https://arxiv.org/html/1706.03762v7)
 
 #### Forward specification and tensor shapes
@@ -471,30 +465,14 @@ Use log(1 + count) for counts and log(1 + seconds/3600) for nonnegative duration
 
 For an active view and each of the two layers, concatenate allowed anchor fields and its scope's prefix summary, then apply a learned affine projection to a vector x of width d. At layer 1 the anchor is the retained historical event. Each child message is an affine projection of its allowed fields, including edge-relative fields and its corresponding strictly earlier scope summaries, to width d. At layer 2 the anchor uses relation/scope and that root's prefix summary. Each message is an affine projection of the first-layer result concatenated with the record's allowed fields relative to the root, to width d. For child summaries use the child pair's disjoint scopes from C in fixed order [pair, user remainder, computer remainder]. For every first-hop anchor use all three summaries for its historical pair, in the same order. Tag the occurrence with the target scope it came from. Build the other-history payload from its own stream and rooted pair. Current action/calendar/role enter through the current-event vectors below, so the history payload can be swapped as a unit.
 
-Write the anchor projection as `x = Pf + b`. Here f is the anchor’s allowed input list, P combines its features and b adds an offset. The projected message from neighbor i is `n_i`. For head j, use separate learned matrices to form the query, key and value. In the equations below, dot denotes a dot product and sum adds the terms over the listed indices.
+Write the anchor projection as $`x=Pf+b`$. Here f is the anchor’s allowed input list, P combines its features and b adds an offset. The projected message from neighbor i is $`n_i`$. For head j, use separate learned matrices to form the query, key and value:
 
-```text
-q_j = W_Q,j x
-k_ji = W_K,j n_i
-v_ji = W_V,j n_i
-```
-
-<!-- Exact LaTeX source for the written equation above.
 ```math
 q_j=W_{Q,j}x,\qquad k_{ji}=W_{K,j}n_i,\qquad v_{ji}=W_{V,j}n_i.
 ```
--->
 
-Each of these vectors has h = d/4 coordinates, giving h = 16 at the starting width. The query and each key give a match score `r_i` via a scaled dot product. Turn those scores into weights `alpha_ji` that sum to one over I, the set of valid neighbors. Subtract the largest valid score before exponentiating for numerical stability. The head’s output `a_j` is the weighted average of the values. For nonempty I:
+Each of these vectors has h = d/4 coordinates, giving h = 16 at the starting width. The query and each key give a match score $`r_i`$ via a scaled dot product. Turn those scores into weights $`\alpha_{ji}`$ that sum to one over I, the set of valid neighbors. Subtract the largest valid score before exponentiating for numerical stability. The head’s output $`a_j`$ is the weighted average of the values. For nonempty I:
 
-```text
-r_i = dot(q_j, k_ji) / sqrt(h)
-M = max(r_l for l in I)
-alpha_ji = exp(r_i − M) / sum(exp(r_l − M) for l in I)
-a_j = sum(alpha_ji × v_ji for i in I)
-```
-
-<!-- Exact LaTeX source for the written equation above.
 ```math
 \begin{aligned}
 r_i &= \frac{q_j^\top k_{ji}}{\sqrt{h}},
@@ -503,42 +481,26 @@ r_i &= \frac{q_j^\top k_{ji}}{\sqrt{h}},
 \qquad a_j=\sum_{i\in I}\alpha_{ji}v_{ji}.
 \end{aligned}
 ```
--->
 
 Concatenate the four outputs and project to width d. Call this message A. For empty I set A to zero. Apply post-residual layer normalization (learned gain and bias, epsilon 0.00001, across this token's d coordinates) and a width-d ReLU feed-forward block:
 
-```text
-y = LN_1(x + A)
-z = LN_2(y + W_2 ReLU(W_1 y + b_1) + b_2)
-```
-
-<!-- Exact LaTeX source for the written equation above.
 ```math
 y=\mathrm{LN}_1(x+A),
 \qquad
 z=\mathrm{LN}_2\bigl(y+W_2\,\mathrm{ReLU}(W_1y+b_1)+b_2\bigr).
 ```
--->
 
 Layers have separate parameters; weights within a view/layer are shared across relation tags and scopes. Use d = 64 per view and zero dropout. S/T/C have separate weights and normalizers. A history slot is valid when its view is active and its scope has at least one prefix event. Hard-zero invalid slots after all affine/normalization operations. A populated historical anchor can use its residual when it has no child. A disabled branch produces zeros and availability zero. Cache reuse requires the exact checkpoint, candidate inputs, anchor, scope, provenance and view. Reuse no gradient-bearing activations across updates.
 
 Each relation outputs nine ordered width-64 history slots (three views × three scopes), plus nine availability bits. For the current event, concatenate one affine projection per active view (width 64, zero for inactive) of its permitted current fields and relation tag, and include the three view bits. S gets typed endpoint roles; its event-specific evidence comes through graph retrieval. T gets calendar cycles. C gets action and initial attributes.
 
-Project the concatenated current vector and flattened own slots/bits to a width-64 cross-attention query. Use the nine other slots as keys/values, with a learned width-64 slot tag added to each valid token before key/value projection. Apply the same four-head calculation and zero rule. The head concatenates current vector (195), own and other flattened slots with bits (585 each), cross result (64) and an any-valid-other bit, for 1,430 inputs. Call the concatenated head input `h_score`. The first learned matrix W and offset b form a 64-coordinate hidden vector after ReLU. The learned vector w and scalar offset c turn it into one raw number g, the logit. Convert g to compatibility p and anomaly score s:
+Project the concatenated current vector and flattened own slots/bits to a width-64 cross-attention query. Use the nine other slots as keys/values, with a learned width-64 slot tag added to each valid token before key/value projection. Apply the same four-head calculation and zero rule. The head concatenates current vector (195), own and other flattened slots with bits (585 each), cross result (64) and an any-valid-other bit, for 1,430 inputs. Call the concatenated head input $`h_{\mathrm{score}}`$. The first learned matrix W and offset b form a 64-coordinate hidden vector after ReLU. The learned vector w and scalar offset c turn it into one raw number g, the logit. Convert g to compatibility p and anomaly score s:
 
-```text
-g = dot(w, ReLU(W h_score + b)) + c
-p = 1 / (1 + exp(−g))
-s = 1 − p
-```
-
-<!-- Exact LaTeX source for the written equation above.
 ```math
 g=w^\top\mathrm{ReLU}(Wh_{\mathrm{score}}+b)+c,
 \qquad p=\frac{1}{1+\exp(-g)},
 \qquad s=1-p.
 ```
--->
 
 Evaluate the score as sigmoid(−g), which is mathematically equal to 1 − sigmoid(g). For g = 0 the score is 0.5. At extreme logits the finite-precision score may tie. The evaluator keeps its approved tie handling.
 
@@ -550,33 +512,20 @@ Evaluate the score as sigmoid(−g), which is mathematically equal to 1 − sigm
 
 For logit g, let softplus(g) = max(g, 0) + log(1 + exp(−abs(g))), computed with a stable log1p operation. The loss on an observed input is softplus(−g); for an altered input it is softplus(g). Each event's altered examples share one unit of weight:
 
-```text
-ell_event(e) = softplus(−g_e) + sum(softplus(g_ej) for j = 1,…,m_e) / m_e
-m_e > 0
-```
-
-<!-- Exact LaTeX source for the written equation above.
 ```math
 \ell_{\mathrm{event}}(e)=
 \mathrm{softplus}(-g_e)+
 \frac{1}{m_e}\sum_{j=1}^{m_e}\mathrm{softplus}(g_{ej}),
 \qquad m_e>0.
 ```
--->
 
 Average over targets with at least one valid event contrast. Average auxiliary loss independently over common eligible targets, using the same two-term form with one replacement and the repeated positive. A term with no eligible targets is zero. Auxiliary eligibility requires event-loss eligibility, so a block with zero eligible event targets advances state without an optimizer update in both variants. The objective is normalized within each update block; differently sized blocks need not have the same effect on an epoch’s optimization trajectory.
 
 Write the two within-block target means as `L_event` and `L_aux`:
 
-```text
-L_block = L_event + λ L_aux
-```
-
-<!-- Exact LaTeX source for the written equation above.
 ```math
 L_{\mathrm{block}}=L_{\mathrm{event}}+\lambda L_{\mathrm{aux}}.
 ```
--->
 
 The reference uses auxiliary weight 0. Start the proposed and matching auxiliary controls at **0.5** so an eligible-target mean for the new task contributes half its numerical value to the total. This sets the loss scale. Gradient norms, contrast difficulty and usefulness can differ. Track those separately before changing the weight. For observed compatibility 0.8 and altered compatibility 0.2, the event loss is about 0.446. With an identical mean auxiliary loss the total is about 0.669.
 
@@ -658,7 +607,7 @@ Measure end-to-end seconds per target and record replay, retrieval and donor sea
 
 ## 5. Work through decision gates
 
-Each gate produces a small reviewable record in this file. Work can loop backward when evidence reveals a problem. Mathematical reasoning and independent review run throughout; issue 5.5 is not where they begin.
+Each gate records decisions and can be revisited as evidence changes. Mathematical reasoning and 5.5 review run throughout.
 
 | Gate | Work and required output | Pass condition |
 |---|---|---|
@@ -671,11 +620,11 @@ Each gate produces a small reviewable record in this file. Work can loop backwar
 
 **Gate status:** The owner approved A–F. F approves preflight only. The remaining run limits await its results. Independent technical review tracks the assumptions, fairness and arguments separately from the owner's design approvals.
 
-Use a compact decision entry: **question; alternatives; rationale/source; adopted or open; assumptions/limits; checks; downstream impact; date and reviewer**. Attach conditional proofs to the relevant method and maintain claim identifiers when methods are specified. Correctness of retrieval/loss code, statistical interpretation and observed detection performance need different evidence. Neither a familiar equation nor a successful probe establishes optimality or a probabilistic detection guarantee.
+Record the question, alternatives, rationale, decision status, assumptions, checks, downstream impact, date and reviewer. Keep conditional proofs and claim identifiers with the relevant method. Follow the [evidence standard](../DOCUMENTATION.md#mathematical-specification-and-evidence).
 
 ## 6. Configure and tune the model
 
-The **tuning register** collects settings chosen before a fit. It separates agreed starting values, proposed defaults and open decisions. A valid value satisfies the setting's constraints. A **search candidate** is a valid value explicitly selected for a budgeted comparison. The table records the current design, with the earlier numerical handoffs retained as historical evidence.
+The **tuning register** separates agreed starting values, proposed defaults and open decisions. A **search candidate** is a valid setting explicitly chosen for a budgeted comparison.
 
 <a id="tuning-register"></a>
 
@@ -697,7 +646,7 @@ The **tuning register** collects settings chosen before a fit. It separates agre
 | Update schedule (`train.block_targets`, `train.chunk_targets`, `train.candidate_epochs`) | E sets 256 logical targets and 32 per memory chunk. F sets candidate epochs and ceilings. | Positive integral sizes; preserve whole-group semantics. Chunk size changes memory only within verified numerical tolerance; changing logical blocks changes the fit. |
 | Taxonomy probes (`probe.min_support`, `probe.thresholds`, `probe.lag_bins`) | E sets a 32-row support floor and the E5 thresholds/lag bins | Positive integer support, thresholds in (0, 1), increasing positive lag boundaries. Version probe tables separately; these values do not enter training or selection. |
 
-The relation-sharing policy, aggregation method, view switches and objective switches define named architectural or experimental variants. Evaluate them through their declared comparisons. Sampling seeds and fit seeds identify reproducible draws and repeats. F records the seed schedule and resource ceilings alongside the trial plan. The M3 chronology, label boundary, splits and evaluation rules govern every candidate.
+Declare variants by their relation sharing, aggregation, view and objective settings. Record sampling seeds and fit seeds separately. F budgets trials under M3’s chronology, label, split and evaluation rules.
 
 ### Add a setting when its gate or issue defines it
 
@@ -712,9 +661,9 @@ Measure retrieval, encoding and memory separately if resources are the problem. 
 
 ### Development limits and evidence
 
-Do not promise every architecture × feature subset × training variant × seed. First list the scientific questions and minimal comparisons; then cost them before any fit. Separate component capability on controlled fixtures, stability on the existing pilot, complete full-development readiness and M6's final tuned comparisons.
+Cost the smallest set of comparisons that answers the scientific questions. Keep fixture checks, pilot stability, full-development readiness and M6’s final tuned comparisons separate.
 
-M4 measured zero incident positives in the fixed pilot, so its AP/AUROC cannot choose an architecture. Use it for mechanics/resources with a predeclared schedule. Any future architecture choice using full-validation metrics consumes logged development opportunity, including evaluated checkpoints and failed/abandoned attempts. Do not inspect the real test to settle design questions. Reuse complete split membership and training-only preprocessing unless an adopted amendment requires otherwise.
+The fixed pilot has zero positives. Use it for mechanics and cost on a predeclared schedule. Log full-validation exposure, including failed attempts and evaluated checkpoints. Preserve M3’s split membership, training-only preprocessing and held-out test boundary.
 
 [Gate F](#gate-f-approved) budgets preflight only. Set epochs, checkpoints and other run limits from the results before further runs. M6 receives the full cumulative record, including earlier M4 exposure.
 
@@ -733,7 +682,7 @@ The old numerical handoffs in those issue records are historical. The local issu
 
 **M5 finishes when:** the agreed variants and diagnostics are implemented; causal/isolation/loss/replay and failure checks pass; the revised pilot/full-readiness matrix has actual evidence; checkpoints repeat in a fresh process; costs and cumulative trials are recorded; no required correctness or feasibility gap is deferred to M6; and human review/acceptance is recorded. Detection gains are not an acceptance requirement.
 
-M6 retains fair tuning of all three classical baselines and learned comparisons, reviewed freezing and held-out evaluation. M7 consolidates claims/extensions. M8 owns reproduction on another machine. Any changed M5 interface or protocol must be reconciled before dependent M6 integration; independent preparation need not wait for an encoder.
+M6 owns fair tuning of the classical and learned models, review of the freeze and held-out testing. Reconcile interface or protocol changes before M6 integration. Independent M6 preparation can proceed. M7 consolidates claims and M8 owns cross-machine reproduction.
 
 <a id="prior-work-review"></a>
 
@@ -741,6 +690,6 @@ M6 retains fair tuning of all three classical baselines and learned comparisons,
 
 Reuse [M1's research/hypothesis](../milestones/01-Research-Foundations.md), [M2's data findings](../milestones/02-Data-Feasibility.md), [M3's current protocol](../milestones/03-Study-Design.md) and [M4's completed implementation/evidence](../milestones/04-Pipeline-and-Baselines.md). M4 supplied prepared data, baseline adapters, evaluator, provenance and replay guards; neural control and targeted dimension-learning checks still need specification and implementation. No new defect or missing implementation prerequisite was established by this reset. M1/M2 final review records, required instructor approval and the practical-usefulness criterion remain separately tracked.
 
-**Gate update, 8 November:** recorded the owner's Gate A and Gate B approvals, including the complete 16-option priority table. Gate C's agreed retrieval/representation, cumulative summaries, nine handling rules and portability limits were recorded as decisions. D was awaiting approval at that point. Independent technical verification remains separate. Source review and documentation only. No packages installed, source code changed, fits run, held-out records read, GitHub issues edited, commits made or independent acceptance claimed. Checks passed: all 52 Markdown files through `python3 tools/check_docs.py --self-test`, local links to/from affected files, exact backup equality against the prior Git version, and `git diff --check`. There are no new model equations requiring visual publication verification. Later equations must follow the repository's source and actual GitHub rendering checks.
+**Gate update, 8 November:** recorded the owner's Gate A and Gate B approvals, including the complete 16-option priority table. Gate C's agreed retrieval/representation, cumulative summaries, nine handling rules and portability limits were recorded as decisions. D was awaiting approval at that point. Independent technical verification remains separate. Source review and documentation only. No packages installed, source code changed, fits run, held-out records read, GitHub issues edited, commits made or independent acceptance claimed. Checks passed: all 52 Markdown files through `python3 tools/check_docs.py --self-test`, local links to/from affected files, exact backup equality against the prior Git version, and `git diff --check`. At that stage, no new equations required visual publication checks.
 
-**Gate D update, 9 November.** Recorded the owner's architecture approval, the capacity and sharing rationale, and the Gate E handoff. The tuning register marks D's values as approved starting settings and keeps open values visible. Documentation and local links were checked.
+**Gate D update, 9 November.** Recorded architecture approval and starting settings. Documentation and link checks passed.
