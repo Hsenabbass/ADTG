@@ -603,6 +603,8 @@ Measure end-to-end seconds per target and record replay, retrieval and donor sea
 
 **Next decision.** Report the paired timings, memory, unsupported operations, donor coverage and the dominant cost. Estimate later runs from measured per-target times for training, replay and scoring, multiplied by their respective split counts. Add I/O, checkpoint and retry allowances explicitly, and report a range across profiled windows. Then propose the backend, run matrix, seeds, epochs, validation exposure and separate ceilings for pilots, full development, diagnostics and repairs. Keep compared runs on the same chosen backend and preserve M3 split, replay and selection rules. Keep the preflight ledger and record all later evaluation exposure, including failures. The preflight numbers establish estimates with stated limits. They do not certify full-run throughput or donor coverage.
 
+The [5.6 preflight record](05-6-Pilots-and-M6-Handoff.md#cpu-and-mac-gpu-results) contains the matched timings, pilot donor audit and cost estimates. Later budgets and any shuffle design change require a separate decision.
+
 </details>
 
 ## 5. Work through decision gates
@@ -676,7 +678,7 @@ Keep the existing six GitHub issue identities for now; do not let their numberin
 - **5.5:** formal review, taxonomy and correctness planning starts now with A/B and continues through implementation.
 - **5.6:** complete readiness evidence and handoff, after the revised run matrix is agreed.
 
-The old numerical handoffs in those issue records are historical. The local issue documents link to the approved design and preflight. The existing GitHub issue bodies describe the earlier plan.
+The old numerical handoffs in those issue records are historical. The local issue documents link to the approved design and preflight. GitHub issues summarize the current status and retain the earlier plan for reference.
 
 **5.1 finishes when:** Gates A–F have recorded decisions/review, the design and core arguments are implementable, unresolved alternatives are bounded, applicable protocol amendments are synchronized, and resources/responsibilities/issue dependencies are explicit. This temporary plan alone does not finish 5.1.
 

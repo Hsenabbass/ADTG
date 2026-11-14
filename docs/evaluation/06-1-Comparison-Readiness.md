@@ -4,7 +4,7 @@
 
 **Status:** Planned; 6.1A can start independently after activation. No implementation or runs started.
 
-**Updated:** 7 November 2026
+**Updated:** 14 November 2026
 
 **Contributors:** Codex (planning). Owner/reviewer not assigned; no acceptance claimed.
 
@@ -41,6 +41,8 @@ No evidenced missing M4 prerequisite requires reopening it. M6 preparation exten
 **6.1A exit:** baseline/search and statistics specifications, shared records/interfaces and artificial-check plan are concrete. This is not full comparison readiness.
 
 ## 6.1B — Integrated readiness after M5
+
+Use the [5.7 timing evidence](../models/05-7-Runtime-Optimization.md) to price each fit and checkpoint evaluation. Propose the training-size ladder, sample membership rules, checkpoint cadence and a total budget before search. If validation or test scoring is reduced, use shared populations, define how incident support and daily metrics will be handled, and record any needed M3 amendment before quality comparisons. Apply the accepted M5 exit criteria when reviewing the handoff. [Proposed M6 scope](../../Plan/Milestones/06-Controlled-Evaluation.md#resource-focused-scope)
 
 - [ ] Verify the accepted M5 exit package: four trained variants, inference diagnostic, causal/context/loss/eligibility checks, required formal arguments, three-seed pilots, complete full readiness runs, checkpoints, measured costs and all development evaluations.
 - [ ] Finalize the comparison/input/history matrix, including tabular window alignment, common auxiliary eligibility, training-step/capacity matching, source adaptations and exclusions.

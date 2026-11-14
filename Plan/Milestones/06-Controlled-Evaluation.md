@@ -4,13 +4,13 @@
 
 **Status:** Waiting — four issues planned; implementation, tuning and experiments not started.
 
-**Updated:** 7 November 2026
+**Updated:** 14 November 2026
 
 **Dependencies:** M3 approved rules and M4 completed tools support independent preparation; accepted M5 delivery gates integrated readiness and final evaluation.
 
 **Assignments:** not made by this planning task. Assign an accountable owner and a different reviewer when activating work.
 
-**GitHub:** [06-Controlled-Evaluation](https://github.com/Hsenabbass/ADTG/milestone/6) — open with four planned issues: [6.1 / #37](https://github.com/Hsenabbass/ADTG/issues/37), [6.2 / #38](https://github.com/Hsenabbass/ADTG/issues/38), [6.3 / #39](https://github.com/Hsenabbass/ADTG/issues/39), [6.4 / #40](https://github.com/Hsenabbass/ADTG/issues/40). Verified 7 November 2026.
+**GitHub:** [06-Controlled-Evaluation](https://github.com/Hsenabbass/ADTG/milestone/6) — open with four planned issues: [6.1 / #37](https://github.com/Hsenabbass/ADTG/issues/37), [6.2 / #38](https://github.com/Hsenabbass/ADTG/issues/38), [6.3 / #39](https://github.com/Hsenabbass/ADTG/issues/39), [6.4 / #40](https://github.com/Hsenabbass/ADTG/issues/40). All four issues are open and planned as of 14 November 2026.
 
 ## High-level goals
 
@@ -48,6 +48,16 @@ Independent work can be grouped into baseline/search preparation, statistical re
 The default is to prepare now and run tuning after 6.1B. An early classical-only validation tranche is optional, not required: before its first validation evaluation, record small actual search spaces, equal comparison trial allowances/per-trial compute caps, seed/selection/stopping rules, prior M4/M5 exposure known so far, and capacity reserved for unfinished learned comparisons. Do not make history/window choices that prejudge M5. Review this plan before runs; count every trial/checkpoint/failure cumulatively. If a defensible comparable allowance cannot yet be set, wait for 6.1B.
 
 Reconcile any early work in 6.1B. Preserve results as development history; reuse for final selection only when code/data/history/settings/evaluation match. Otherwise rerun the affected configuration and count both attempts. Never retroactively call an unbudgeted search fair.
+
+## Resource-focused scope
+
+[5.7](../../docs/models/05-7-Runtime-Optimization.md) supplies measured speedups for the same model. M6 uses those costs to design the study and spend its learned-model budget on a few changes that could affect both cost and detection.
+
+- In 6.1A, prepare sample and trial specifications. In 6.1B, use the M5 handoff to set training-target counts, validation and test populations, epoch caps, checkpoint cadence and the total fit budget. Start cost planning at 10K targets and make each larger size conditional on measured cost and validation evidence. Record any reduced evaluation scope through the M3 amendment process.
+- In 6.2, establish the optimized reference/proposed pair first. Test a small number of model choices in matched pairs, such as fewer retained neighbors and one-hop retrieval. Change one factor at a time and measure pooled validation AP, paired gain, runtime and memory. Use a declared quality tolerance and cost ceiling to decide which candidates advance. Keep the core question about cross-relation learning and preserve limited, fair search opportunities for the three classical baselines.
+- Use 6.3 to freeze the chosen design, population, checkpoints and analysis. Run the held-out comparison in 6.4 against that freeze.
+
+The plan leaves the actual epoch count, sample sizes for quality comparisons, trial count and model candidates to M6 after measurement. The current evaluation requirements below govern until any amendments are recorded.
 
 ## Required comparison and tuning contract
 

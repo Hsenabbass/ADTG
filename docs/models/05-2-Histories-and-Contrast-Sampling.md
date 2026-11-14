@@ -1,59 +1,56 @@
 # 5.2 — Causal histories and contrast sampling
 
-**Milestone:** [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [Main report](../milestones/05-Model-Development.md)
+**Updated:** 9 November 2026. **Status:** Implemented and locally verified. Accepted by the project owner. **Contributor:** Codex.
 
-**Status:** Planned — implementation and experiments not started.
+[Issue #32](https://github.com/Hsenabbass/ADTG/issues/32) · [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [Main M5 report](../milestones/05-Model-Development.md)
 
-**Updated:** 9 November 2026
+## Goal and implementation
 
-**Contributors:** Codex (planning); assignments outside this request.
+Give the model two independently replaceable histories, and generate training examples from earlier observations. The code follows [M3](../milestones/03-Study-Design.md) and [Gates C and E](05-1-Design-and-Development-Contract.md#gate-c-agreed).
 
-**Review:** Implementation review and acceptance have not occurred.
+| Component | How to use it |
+|---|---|
+| [Replay and retrieval](../../src/models/history.py) | Create `HistoryReplay(warmup, train)` from complete M4 loader frames. Add the matching validation frame for frozen validation replay. Read `next_group()`, process the group in any number of chunks, then call `commit()` once. `reset()` returns to the start. One index serves arbitrary earlier cutoffs. |
+| [Model inputs](../../src/models/history_inputs.py) | `ModelInput.build(replay, event)` gives the current event and its own and other relation slots. `features(views)` exposes gated numeric fields and history trees before learned projections. Root, edge and summary fields have explicit scope, relation and availability metadata. |
+| [Training and diagnostic plans](../../src/models/contrasts.py) | `ContrastSampler.event_plan(event, epoch=...)` returns the genuine input and one result per enabled S/T/C family. `controls(plan)` supplies the common auxiliary inputs and every shuffled training path, with explicit eligibility. `inference_disruption(event)` returns the genuine validation input and a candidate, so the caller can retain genuine input when replacement is unavailable. |
 
-**GitHub:** [#32](https://github.com/Hsenabbass/ADTG/issues/32) — open, planned work.
+Replay uses the canonical event order and the existing train-only category codes. It rejects labels, mixed preparation identities, membership gaps and overlapping split boundaries. The pair, user remainder and computer remainder are disjoint within each relation. Each scope has prefix summaries independent of which records are retained. The inclusive M3 pair/user/computer summaries are available for parity checks. The graph features use Gate E’s disjoint scopes. Source time remains timezone unspecified.
 
-**Depends on:** [5.1](05-1-Design-and-Development-Contract.md).
+The first hop keeps recent and older records under Gate C's quotas. Each historical record uses its own earlier cutoff for child retrieval and summaries. Record identity is shared across paths, while occurrence features preserve each path's scope and typed endpoint relationships. A donor replaces a complete relation slot, including its summaries, remapped identities and feature tree. The current event and untouched slot are reused. The only cache holds pure calendar transforms.
 
-**Current planning, 9 November:** the owner approved the [design in Gate E](05-1-Design-and-Development-Contract.md#gate-e-approved). The owner approved the [Gate F preflight](05-1-Design-and-Development-Contract.md#gate-f-approved). Later run limits await measurements.
+## Replay and sampling contract
 
-## Goal and inputs
+```text
+for each next genuine timestamp group:
+    for each target in the group:
+        read strict prefixes for the target and its historical anchors
+        form the current input and requested event or donor plans
+        keep acceptances, eligibility and failed search paths
+    commit the original group
+    optionally audit collisions in the now-committed observations
+```
 
-Build faithful strictly earlier history and valid training contrasts using canonical development tables/manifests. Follow [M3](../protocol/03-2-Evaluation-and-Comparisons.md). Histories of the same and other relation must remain separately replaceable through the complete input path, not merely the donor list.
+- **Prefix and isolation.** The input partitions must come from the same verified preparation. The index may contain later rows, but queries beyond the next uncommitted timestamp fail, and every posting and candidate support is sliced strictly before its own cutoff. By induction, the cursor exposes exactly the groups already committed. Committing advances over one group from the original input, and the sampler has no synthetic commit operation. Replacing one immutable slot leaves all other fields and the cursor intact.
+- **Finite search.** Endpoint, time and donor supports are indexed by first observed availability. Each search uses a seeded random order without replacement, examines up to its cap, and returns the first candidate that satisfies that path’s rules. Under uniform ordering, exchanging any two valid candidates preserves the ordering law and swaps their first-acceptance outcomes. Their chances are therefore equal conditional on success for a fixed predicate. Donor B uses its own stream and rejects A’s pair and A-equivalent content within B’s cap. A cap hit leaves unexamined candidates unresolved. Older-record retention ranks stable hashes of event keys, separately from contrast randomness. Uniform-subset reasoning assumes independent uniform priorities before deterministic tie-breaking.
+- **Eligibility and evidence.** Availability and volume bins use prefix counts. Visibility compares gated feature trees as multisets with multiplicity, using the same float32 values emitted for tensorization. Full STC checks both separated and joint views. `Coverage.record` aggregates eligible targets, support, attempts, rejection reasons, observed and retained history, and original/replacement volumes by relation and path. The optional post-commit collision audit includes genuine equal-time matches without using them to accept or reject contrasts. Any unavailable required nonempty path makes the full shuffled plan unavailable.
 
-## Planned work
+`HistoryConfig` and `SamplerConfig` carry the approved starting settings. The implementation uses seed 0 for retention and 42 for contrasts unless configured otherwise. Keep the resolved settings and preparation identity with run records. Posting searches bound prefix and window queries. Ranking older records still scans the eligible older range, and the retained-record caps alone give no throughput or memory guarantee.
 
-- [ ] Define history/donor eligibility as sets conditioned on scoring time and permitted information, with pseudocode and invariants. Give conditional arguments for chronology, replacement isolation and exclusion of synthetic examples from observed state; distinguish these arguments from code checks.
-- [ ] Specify each sampling distribution's support, conditioning, normalization and randomness, including rejection, bounded retries, remapping and fallback. Justify claimed validity/termination under stated assumptions; approximate volume matching does not imply equal donor distributions or difficulty.
+## Verification and handoff
 
-- [ ] Build bounded chronological retrieval by the chosen user/computer/pair scopes; preserve node types, relations/actions, order and new-node behavior.
-- [ ] All equal-time targets read one unchanged earlier state. Commit observed events after the group; match single-group and multi-group execution.
-- [ ] Define empty representations/masks and distinguish no observed history from excluded history. No fixed anomaly penalty or dropped score for missing context.
-- [ ] Use Gate E’s enabled S/T/C contrast families, one valid alteration per family where available. Record zero-contrast targets as ineligible for the paired loss and retain them in replay and scoring.
-- [ ] Rebuild endpoint-dependent contexts/features after endpoint changes and action-derived fields after action changes. An enabled time contrast uses an earlier observed training timestamp and reconstructs the features and histories from its own strict prefix.
-- [ ] Construct same/other-history donors from eligible warmup/training observations strictly before each training target, using entities already available then. Preserve temporal order, consistent entity remapping and written availability/approximate-volume matching tolerances.
-- [ ] Replace all attributable context paths: embeddings, elapsed/count summaries, retention/availability masks and caches. Preserve the target's source attributes and non-replaced context; disclose any unavoidable coupling.
-- [ ] Define a reproducible common auxiliary-eligible target population and matching/random-stream policy for proposed, same-relation and shuffled controls. No valid cross donor means zero cross loss with counts, while event training/scoring continues.
-- [ ] Expose seeded causal reassignment for shuffled training and inference diagnostics. Evaluation diagnostics can use earlier replayed observed history, never future history or labels.
-- [ ] Log model-specific observed/retained availability, donor eligibility, original/replacement volume, acceptance/retry/failure reasons and common eligibility by relation. Canonical masks alone do not measure donor eligibility. Expose these counts for Gate F’s label-free donor preflight and cost profile.
+The [5.2 tests](../../tests/test_history_and_contrasts.py) compare indexed queries and two-hop selections with a direct scan, and check parity with M4's elapsed values, masks and rolling counts. Fixtures cover same-time groups, earlier cutoff reconstruction, older records beyond rolling windows, empty and retained-empty scopes, typed remapping, joint visibility, reproducible capped searches, post-commit collisions and a failed altered-endpoint shuffle path.
 
-## Verification and acceptance
+An independent scan checks the full computer, timestamp and donor-pair proposal lists against the original fixture rows. A fixed proposal order verifies that a time shift rejects endpoints first seen at its cutoff. A hand-enumerated donor fixture checks same-bin matching at different counts, rejection of identical remapped inputs, and ineligibility when a valid donor falls beyond the attempt cap.
 
-Implement direct-history fixture oracles with simultaneous/new events, empty contexts, expired windows and donor shortages. Compare every corruption's reconstructed fields/history to the oracle. Perturb future records and verify earlier retrieval/sampling does not change. Snapshot state to check synthetic examples never update it; universal claims require their stated invariant/correctness argument as well.
+The full local suite passed all 130 tests, including 14 for 5.2. The documentation checker passed. Run the same checks from the repository root with the existing requirements environment.
 
-Check the unchanged branch through the whole model, including features/caches. Cached representations must match checkpoint, preprocessing and eligible history.
+```sh
+python -B -m pytest -q -p no:cacheprovider
+python3 tools/check_docs.py --self-test
+```
 
-**Done when:** retrieval and replacement match independent calculations; eligibility and finite sampling are reproducible; all targets remain scoreable; no labels, later entities/events or validation/test records construct training contrasts.
+A local smoke check loaded the manifest-backed pilot observations, indexed 225,251 training rows, replayed 39,008 warmup events and constructed event and control plans for the first complete training group (one target). This establishes loader compatibility. Real donor coverage and resource limits remain for Gate F.
 
-**Handoff:** retrieval/sampler API, configuration, fixtures and eligibility diagnostics for 5.3–5.5. Record actual paths, commands, counts and tests here when implemented. No implementation results exist yet.
+5.3 receives replay, pre-projection inputs and event plans. 5.4 receives donor replacements, common eligibility and shuffled-path outcomes. 5.5 can reuse the scan oracle and coverage counters. Neural training, checkpoint replay, model-level intervention checks and preflight measurements remain downstream.
 
-## Superseded handoff and current dependency
-
-The numerical handoff below is historical. See the current [5.1 design and preflight](05-1-Design-and-Development-Contract.md).
-
-<details>
-<summary>Historical 7 November candidate — not the current contract</summary>
-
-
-Implement [5.1 history and contrast specifications](https://github.com/Hsenabbass/ADTG/blob/69d62aa3cfac5331a0df6cf1b45b812aabef4695/docs/models/05-1-Design-and-Development-Contract.md): disjoint 24h channels with K = 32, inclusive 1h/24h counts, all-prefix elapsed/masks, whole-slot replacement, one event contrast with action fallback, and bounded 16-anchor donor proposals. Common auxiliary eligibility requires two distinct other donors and one same donor. Develop D1–D3/D7 against independent fixture oracles; any departure needs a prospective design/budget amendment.
-
-</details>
+The earlier November 7 settings remain available in the [historical issue record](https://github.com/Hsenabbass/ADTG/blob/69d62aa3cfac5331a0df6cf1b45b812aabef4695/docs/models/05-2-Histories-and-Contrast-Sampling.md).

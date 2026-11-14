@@ -1,70 +1,60 @@
 # 5.5 — Correctness, shortcuts and taxonomy probes
 
-**Milestone:** [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [Main report](../milestones/05-Model-Development.md)
+**Updated:** 9 November 2026. **Status:** Integrated synthetic checks and probes verified locally. Accepted by the project owner on 9 November 2026. **Contributor:** Codex.
 
-**Status:** Requirements/formal-review planning active; earlier candidate arguments archived, implementation/probes/independent review not started.
+[Issue #35](https://github.com/Hsenabbass/ADTG/issues/35) · [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [Main M5 report](../milestones/05-Model-Development.md)
 
-**Updated:** 9 November 2026
+## Goal and evidence
 
-**Contributors:** Codex (planning); assignments outside this request.
+Check that the 5.2–5.4 code follows the approved history, loss and replay rules, then test which changes the detector can see and learn on controlled inputs. Keep implementation checks, synthetic capability and later CERT evidence separate. [Gate E](05-1-Design-and-Development-Contract.md#gate-e-approved) · [M3 protocol](../milestones/03-Study-Design.md)
 
-**Review:** the previous candidate had author-checked arguments; these do not certify the replacement design. Independent review, implementation verification and acceptance have not occurred.
+| Gate E claim | Conditions and local evidence |
+|---|---|
+| E-C1. Strict prefix and replay | Starting from an empty cursor, one commit advances by exactly one genuine timestamp group. Strict cutoffs then expose only earlier groups, so the property holds by induction when callers commit the observed groups. The independent prefix oracle, a 257-target timestamp group, and frozen scoring with perturbed same-time and future rows passed. |
+| E-C2. Explicit view and context isolation | At fixed retrieval and availability, changing fields excluded by a mask leaves the visible input equal. The checks changed the clock and action with the corresponding view disabled. A complete other-slot swap preserved the event and own slot, and the logit had gradients through both populated relation roots. |
+| E-C3. Sampling and common eligibility | A bounded search inspects distinct candidates in the seeded order. For a uniform order, swapping any two eligible candidates leaves the law unchanged, so their probabilities of being the first eligible candidate are equal conditional on success. The scan oracle checks support and finite caps. The integrated controls check common auxiliary plans, preserved event contrasts and failure of an unavailable shuffle path. |
+| E-C4. Numerical loss and updates | Within a block, weights and eligibility are fixed during gradient accumulation. Dividing each task sum by its own eligible count gives the gradient of its mean by linearity. The direct loss and gradient calculations, empty attention masks, chunk agreement, and optimizer boundary tests passed. |
+| E-C5. Taxonomy and interpretation | The four flag predicates use fixed reference counts and strict history. All 16 defined patterns have synthetic witnesses. Conditional contrasts identify the intended pairing on the fixture, and the tests distinguish undefined evidence and coupled changes. CERT occurrence and detection performance remain empirical questions. |
 
-**GitHub:** [#35](https://github.com/Hsenabbass/ADTG/issues/35) — open, planned work.
+The table traces the integrated checks to the existing implementation records and test oracles. [5.2 history and sampler](05-2-Histories-and-Contrast-Sampling.md) · [5.3 training and checkpoint checks](05-3-Reference-Training-and-Checkpoints.md) · [5.4 control and gradient checks](05-4-Cross-Relation-Objective-and-Controls.md) · [5.5 fixtures](../../tests/test_dependency_probes.py)
 
-**Depends on:** Begin definitions/proof review during [5.1](05-1-Design-and-Development-Contract.md), continue alongside [5.2](05-2-Histories-and-Contrast-Sampling.md)–[5.4](05-4-Cross-Relation-Objective-and-Controls.md); final checks need their integrated code. This is a continuous workstream, not a late testing/proof phase.
+The frozen adapter now accepts an explicitly supplied final-test frame with its genuine validation prefix. The test first attempts scoring before replaying validation, then checks the resulting scores against direct model evaluation after the prefix is present. Parameters remain frozen, labels enter through the evaluator, and the evaluator reports the model's float32 precision. The development runner still evaluates validation. All final-test frames used here were fabricated. [Frozen adapter](../../src/models/reference_training.py) · [Evaluator](../../src/eval/runner.py)
 
-**Current planning, 9 November:** the owner approved the [design in Gate E](05-1-Design-and-Development-Contract.md#gate-e-approved). The owner approved the [Gate F preflight](05-1-Design-and-Development-Contract.md#gate-f-approved). Later run limits await measurements.
+## Taxonomy probes
 
-## Goal
+The probe function evaluates the E5 rules with a direct scan. It first selects observations strictly before the target. S checks whether the pair is unseen given that both endpoints have appeared in the relation. T checks the hour-of-week frequency. C checks the action given relation, role and department. R checks the action given those same fields and the latest earlier other-relation action and lag bin. It compares R against the C marginal restricted to events with defined other context. Unknown flags remain explicit for insufficient support, unknown attributes, missing history and conflicting latest actions. [E5 definitions](05-1-Design-and-Development-Contract.md#e5-how-we-check-what-a-test-case-changes) · [Probe code](../../src/eval/dependency_probes.py)
 
-Separate broken implementation from a correctly implemented model that does not help. Probes investigate dependency sensitivity and shortcuts; they are not incident labels or validated explanations.
+Each cell below is a tested synthetic witness. The fixture varies pair support, clock bin, action and the earlier action order against fixed reference tables. Its conditional action counts sum to the stated marginal counts. These witnesses establish realizability under the declared fixture rules. Natural CERT support remains unmeasured for all cells.
 
-## Continuous mathematical review
+| S/T flags | Neither C nor R | C | R | C and R |
+|---|---|---|---|---|
+| Neither S nor T | ∅ | C | R | CR |
+| S | S | SC | SR | SCR |
+| T | T | TC | TR | TCR |
+| S and T | ST | STC | STR | STCR |
 
-Follow the [project-wide standard](../DOCUMENTATION.md#mathematical-specification-and-evidence). Start with 5.1's definitions, taxonomy and proof obligations; develop arguments in each component's issue as the method takes shape. Coordinate review here without duplicating those technical records. No theorem or proof completion is claimed by this planning change.
+The S-only cell witnesses that an unseen pair can carry a familiar action under these definitions. In a separate edit with C already active, reversing the two other-relation actions preserved the target, times and action counts and changed only R. Moving that target one hour later with the history fixed changed both T and R because it also changed the lag bin. This is a coupled edit. [Taxonomy and preservation fixtures](../../tests/test_dependency_probes.py)
 
-- [ ] Check domains, assumptions, pseudocode, invariants and claim status before dependent implementation/experiments. Distinguish a definition, conditional proposition/proof, applicable cited theorem, tested implementation property, empirical result and conjecture.
-- [ ] Review chronology, context isolation, eligible sampling/termination, loss derivations and checkpoint replay arguments against the real implementation and numerical assumptions. Do not postpone essential reasoning until the integrated audit.
-- [ ] Formalize taxonomy criteria and inspect implications/overlaps with arguments or counterexamples. Counting 16 flag patterns establishes neither independence nor realization of every combination. Separate mathematical validity from observability, unknown flags and CERT incident labels.
-- [ ] Check that probability/expectation language identifies its distribution and conditioning, and that statistical interpretation states dependence/selection limits. Desired future guarantees remain explicit unproved questions until their assumptions and bounds are justified.
-- [ ] At integration, reconcile definitions, arguments, code and tests. Close core proof obligations or explicitly narrow the claim without weakening M3's required behavior; carry optional unclaimed questions forward with clear status.
+## Dependency and shortcut results
 
-## Planned correctness checks
+The learning fixture crosses Connect and Disconnect with the two possible orders of Logon and Logoff. The two labels have the same multisets of current-plus-own inputs and of other-relation inputs. Each pair preserves scope counts, record times, retained lengths and attributes. A scorer using either marginal alone assigns the same two scores, as a multiset, to both labels on this fixture. The shared scorer can use their combination.
 
-- [ ] Cover all actions/node types, repeated pairs, missing/new nodes, oversized timestamp groups and full/pilot mismatches using existing fixture conventions.
-- [ ] Future-event/entity perturbations must not change earlier scores/retrieval. Compare sequential and batched groups within written numerical tolerances.
-- [ ] Hand-check losses/gradients, optimization timing and observed updates. Generated contrasts never enter observed history.
-- [ ] Test whole-path context isolation, reconstructed features and common auxiliary eligibility. No changed endpoint/time keeps stale summaries, and no replacement leaves original context visible through another path.
-- [ ] Verify epoch resets, checkpoint-specific frozen replay, evaluation-mode isolation and restoration. Test final-test prefix semantics using artificial fixtures only.
-- [ ] Check complete predictions, finite scores, failures/timeouts, frozen training preprocessing and evaluator-only annotations. Reuse M4 metric checks rather than writing a competing evaluator.
+With fixed seed 42 and 96 updates on the two matched pairs, mean binary pair loss went from **1.398999 to 0.000013**. The two genuine-minus-replacement logit margins moved from **−0.0347 and 0.0228** to **27.65 and 23.37**. Rebuilding the same patterns with renamed endpoints preserved all model-visible inputs. This is a controlled learning and identity check on the same four patterns. [Balanced learning fixture](../../tests/test_dependency_probes.py)
 
-## Planned dependency and shortcut probes
+A separate donor fixture showed why matching bins alone leaves shortcuts. The accepted replacement shared availability and volume bins with the original, while it had **2 retained records instead of 1**, a **7-second** latest-record age instead of **10 seconds**, and **2 missing department values instead of 0**. The same target had a populated other slot and lacked common auxiliary eligibility. The post-commit audit also found a generated action contrast that matched another genuine row at the same timestamp. These are measured fixture differences. The full training and frozen inference interventions retain their coverage and score-difference outputs for the later runs. [Shortcut fixture](../../tests/test_dependency_probes.py) · [5.4 diagnostics](05-4-Cross-Relation-Objective-and-Controls.md#frozen-inference-diagnostic)
 
-- [ ] Construct small histories with different cross-relation alignment but approximately matched marginal activity/current attributes. Include multiple historical events; missing-login detection is insufficient.
-- [ ] Show both context branches can influence compatibility and receive gradients; test learning on a controlled dependency. Do not require every CERT model to show a favorable disruption response.
-- [ ] Inspect identity/type, volume, length, missingness, timestamp and duplicate-contrast shortcuts; report observed/generated distribution differences and easy discrimination routes.
-- [ ] Use shuffled-training and inference interventions to measure alignment sensitivity, documenting precisely what changes and remains fixed. Inference disruption remains separate from selection. Its budget follows preflight, which tracks available and failed shuffle paths.
-- [ ] Define structural (S), temporal (T), contextual (C) and cross-relation (R) probes. Keep a table of all 16 combinations, including the empty combination, with tested/coupled/not-yet-supported status and reasons.
-- [ ] Implement representative dimension/overlap probes with explicit preservation checks and residual coupling. Do not manufacture 16 supposedly pure categories or exclude combinations for convenience.
-- [ ] Report diagnostics by relation and observed/retained context availability; distinguish availability from donor eligibility. Diagnostic detection metrics still use evaluator-only labels.
+On the four-fit fixture, a common validation replacement changed the anomaly score for one target by **+0.02134** for the reference, **+0.02890** for the proposed model, **+0.02060** for the same-relation control and **−0.00675** for shuffled training. The original input and observed cursor were held fixed. These are score sensitivities on one synthetic target. [Four-fit replacement check](../../tests/test_reference_controls.py)
 
-## Interpretation, acceptance and handoff
+## Reproduction and handoff
 
-Fix correctness failures before readiness runs. Weak detection, weak learned dependence or seed instability may be valid findings after diagnosis. If a shortcut prevents the intended controlled comparison, repair sampling/design and repeat affected checks.
+Use the pinned reference environment. The focused command prints the learning result. The full command includes the four training variants, frozen replay, failure artifacts and the Apple MPS checks on a host with MPS access.
 
-**Done when:** required core arguments and causal/loss/interface/replay/matching checks have recorded evidence; unresolved optional conjectures remain unclaimed; shortcuts and limitations are distinct from defects; all 16 combinations remain visible; probes document preservation and do not replace primary observed-event detection. No four-component score explanation or calibrated probability is required.
+```sh
+python -B -m pytest -q -s -p no:cacheprovider tests/test_dependency_probes.py tests/test_reference_controls.py::test_all_variants_match_event_plans_steps_capacity_and_initial_weights
+PYTORCH_ENABLE_MPS_FALLBACK=0 python -B -m pytest -q -p no:cacheprovider
+python3 tools/check_docs.py --self-test
+```
 
-**Handoff:** reproducible checks/probes, commands, aggregate evidence and limitations for 5.6 and M6/M7. Actual tolerances, tests and findings will be recorded during implementation; none has been produced now.
+The focused run passed **25 cases** and the full regression suite passed **173**, including the Apple MPS checks. Documentation and local link checks passed. Representative resource and donor-coverage measurements belong to the [5.6 preflight](05-6-Pilots-and-M6-Handoff.md). Gate E's joint-encoder comparators remain an open inventory item for the corresponding comparisons. The integrated findings cover the four implemented fits and support the handoff to 5.6.
 
-## Superseded handoff and current dependency
-
-The numerical handoff below is historical. See the current [5.1 design and preflight](05-1-Design-and-Development-Contract.md).
-
-<details>
-<summary>Historical 7 November candidate — not the current contract</summary>
-
-
-The design-stage part has begun in [5.1 correctness and taxonomy specifications](https://github.com/Hsenabbass/ADTG/blob/69d62aa3cfac5331a0df6cf1b45b812aabef4695/docs/models/05-1-Design-and-Development-Contract.md): D1–D7 conditional arguments, BCE interpretation and explicit initial S/T/C/R probe references are recorded. They are author-checked design reasoning, not independent review or implementation evidence. Continue code-linked checks and the full 16-pattern status table alongside 5.2–5.4; no probe implementation has started.
-
-</details>
+The prior design review remains in the [historical issue record](https://github.com/Hsenabbass/ADTG/blob/69d62aa3cfac5331a0df6cf1b45b812aabef4695/docs/models/05-5-Correctness-and-Dependency-Probes.md).

@@ -4,7 +4,7 @@
 
 **Status:** Planned; ordinary execution waits for accepted 6.1B. No tuning or experiments started.
 
-**Updated:** 7 November 2026
+**Updated:** 14 November 2026
 
 **Contributors:** Codex (planning); assignments and acceptance not recorded.
 
@@ -15,6 +15,10 @@
 ## Goal
 
 Select each required method fairly on complete full-validation pooled AP. All three classical baselines receive a real tuning opportunity alongside learned comparisons; M4 settings remain previous development evidence.
+
+## Proposed model comparison sequence
+
+First measure quality for the optimized reference and proposed model at the same training size and schedule. Compare a few predeclared model changes in matched pairs and change one factor at a time. For example, a smaller retained history gives the models less evidence and may save time. Refit both variants, measure pooled AP and the proposed-minus-reference gain alongside runtime and memory, and apply a declared tolerance for acceptable quality loss. Reserve budget for repeating the selected comparison and tuning the classical baselines. [Proposed M6 scope](../../Plan/Milestones/06-Controlled-Evaluation.md#resource-focused-scope)
 
 ## Conditional early classical tranche
 

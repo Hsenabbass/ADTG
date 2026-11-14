@@ -1,6 +1,6 @@
 # Milestone 6 — Controlled evaluation
 
-**Updated:** 7 November 2026
+**Updated:** 14 November 2026
 
 **Status:** Planning only — four issues defined; no M6 implementation, tuning, final-test access or experimental acceptance has occurred.
 
@@ -26,6 +26,8 @@ The [6.1 foundation review](../evaluation/06-1-Comparison-Readiness.md#existing-
 | [6.4 — Evaluation and handoff](../evaluation/06-4-Held-Out-Evaluation-and-Handoff.md) | Frozen test runs followed by saved-prediction statistics, resource findings and M7/M8 packages. | Blocked on accepted 6.3. No held-out result exists yet. |
 
 ## Method and fixed rules
+
+The first priority is the matched reference/proposed comparison using the faster implementation from [5.7](../models/05-7-Runtime-Optimization.md). Set training sizes, epochs, trial budgets and checkpoint frequency from measured costs. Evaluate a few changes to the model or its input histories to see how much speed they buy and how they affect detection. Use shared populations and bounded tuning for the classical baselines. Changes to the evaluation population go through the M3 amendment process before use. [Proposed M6 scope](../../Plan/Milestones/06-Controlled-Evaluation.md#resource-focused-scope)
 
 Independent preparation can proceed alongside M5: inspect supported baseline settings, design trial/freeze records, specify statistical quantities/assumptions and plan artificial checks. The default search gate remains accepted M5 plus integrated 6.1B readiness. Preparation readiness does not imply model readiness.
 

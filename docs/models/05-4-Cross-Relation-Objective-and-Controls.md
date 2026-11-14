@@ -1,66 +1,62 @@
 # 5.4 — Cross-relation objective and matched controls
 
-**Milestone:** [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [Main report](../milestones/05-Model-Development.md)
+**Updated:** 9 November 2026. **Status:** Implemented and locally verified on synthetic fixtures. Accepted by the project owner. **Contributor:** Codex.
 
-**Status:** Planned — implementation and experiments not started.
+[Issue #34](https://github.com/Hsenabbass/ADTG/issues/34) · [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [Main M5 report](../milestones/05-Model-Development.md)
 
-**Updated:** 9 November 2026
+## Goal and implementation
 
-**Contributors:** Codex (planning); assignments outside this request.
+Test whether explicitly learning the alignment between two event streams helps. All four fits use the same [5.3 encoder and training schedule](05-3-Reference-Training-and-Checkpoints.md), [5.2 sampling](05-2-Histories-and-Contrast-Sampling.md) and scalar scoring head. The extra task rewards higher compatibility for one input than for a matched history replacement. [M3 comparison rules](../protocol/03-2-Evaluation-and-Comparisons.md) · [Gate E](05-1-Design-and-Development-Contract.md#gate-e-approved)
 
-**Review:** Implementation review and acceptance have not occurred.
-
-**GitHub:** [#34](https://github.com/Hsenabbass/ADTG/issues/34) — open, planned work.
-
-**Depends on:** [5.2](05-2-Histories-and-Contrast-Sampling.md) + [5.3](05-3-Reference-Training-and-Checkpoints.md).
-
-**Current planning, 9 November:** the owner approved the [design in Gate E](05-1-Design-and-Development-Contract.md#gate-e-approved). The owner approved the [Gate F preflight](05-1-Design-and-Development-Contract.md#gate-f-approved). Later run limits await measurements.
-
-## Goal and variants
-
-Isolate explicit cross-relation learning from extra auxiliary training or easier contrasts. Follow [M3's exact objectives/controls](../protocol/03-2-Evaluation-and-Comparisons.md).
-
-| Variant | Training | Ordinary evaluation |
+| Fit | Event training inputs | Extra task |
 |---|---|---|
-| Reference | Event loss only, lambda = 0, both histories. | Original histories; common scalar head. |
-| Proposed | Event plus cross-relation loss with E’s starting auxiliary weight of 0.5. | Same original inputs and score. |
-| Same-relation auxiliary | Substitute same-relation history in the auxiliary task. | Same original inputs and score. |
-| Shuffled-training | Consistently disrupt other-history alignment causally during training. | Original observed histories. |
-| Inference disruption | Reuse a trained proposed checkpoint; no extra fit. | Seeded replacement of only other-history inputs, reported separately. |
+| Reference | Genuine event and its accepted event contrasts | Weight 0 |
+| Proposed | Same as reference | Genuine versus replacement A in the other-relation slot |
+| Same-relation control | Same as reference | Genuine versus a replacement in the own-relation slot |
+| Shuffled training | Replace other history on the positive and on every accepted event contrast | Other-relation donor A versus donor B |
 
-## Planned work
+The three extra tasks start at weight 0.5 and share one eligibility rule. A target needs an accepted event contrast, two distinct valid other donors and one valid own donor. For example, if A exists but B does not, the proposed and same-relation fits still train on the event contrasts. All ordinary validation uses genuine observed histories.
 
-- [ ] Derive the cross/same-relation auxiliary objectives from M3, with eligibility-conditioned averaging and repeated observed terms. Specify every stochastic component and the lambda = 0 reduction to the reference, distinguishing mathematical equivalence from floating-point/random-stream checks.
-- [ ] Write substitution/shuffling pseudocode and conditional arguments for preserved target/non-replaced inputs and observed state. State precisely what matching controls and what it leaves uncontrolled; successful matching alone does not prove learned dependence or causation.
+## Matched training
 
-- [ ] Implement cross loss with its observed positive term and mean over valid replacements, averaged over auxiliary-eligible targets. No eligible targets gives zero auxiliary loss and explicit counts; event training continues.
-- [ ] Share architecture/capacity, features, eligible histories, initialization policy, scalar head, event targets and event-corruption policy.
-- [ ] Use common auxiliary targets supported by both history samplers for direct proposed/control comparisons. Match auxiliary weight, repeated positive term, contrast counts, optimizer steps and tuning opportunity.
-- [ ] Match shuffled-training auxiliary eligibility/loss structure to the proposed run. Reassign other history wherever it enters training, including event-loss paths. Use the F donor preflight and record coverage by seed and path. Any unavailable required nonempty path invalidates the full shuffled comparison under E.
-- [ ] Preserve actual observed updates; donors never edit persistent state. Restore original history at ordinary evaluation of the shuffled model.
-- [ ] Separate and record random streams for initialization, event contrasts, donors and diagnostics. Sampling failures cannot silently alter variant training populations or steps.
-- [ ] Record donor availability/volume, acceptance and contrast difficulty. Equal contrast counts do not establish equal difficulty.
-- [ ] Implement fixed seeded causal inference disruption; preserve original primary predictions and save diagnostic score/detection changes separately.
-- [ ] Keep broader-eligibility proposed runs optional, separately budgeted/labelled, and additional to the common-eligibility comparison.
+[Input routing](../../src/models/reference_controls.py) selects complete history slots. An endpoint or time alteration gets a donor at its rebuilt pair and cutoff. The action alteration reuses the positive donor because its pair and cutoff are unchanged. An empty other slot stays empty. The full shuffled fit stops if any required nonempty path is unavailable or if the shuffled inputs change the event contrast identities. The audit records the failed path and how many training targets were committed.
 
-## Verification and acceptance
+```text
+for each complete timestamp group in a training block:
+    build the common event contrasts from genuine earlier history
+    resolve and record required donor plans
+    score the event inputs and each eligible auxiliary negative
+    accumulate gradients for the two tasks separately
+    commit the original group
+divide each gradient sum by its own eligible target count
+add the weighted auxiliary gradient, clip once, and take one optimizer step
+```
 
-Hand-check event/cross/auxiliary terms, normalization and gradients. Under matched random streams, lambda = 0 must follow reference behavior. Audit parameter counts, fields, eligibility and actual optimization steps. Check unchanged target/context/state before and after replacements.
+The auxiliary penalty adds softplus of the negative positive logit and softplus of the replacement logit. The positive term is repeated in the objective, using the same logit as the corresponding event positive. For example, if a block has two event-eligible targets and one common auxiliary target, divide the event gradient by two and the auxiliary gradient by one before applying weight 0.5. A task with zero eligible targets contributes zero. This follows from differentiating the two block means at fixed weights. Under the genuine event paths, a zero auxiliary weight reproduces the reference update. The shuffled fit still changes event inputs if its auxiliary weight is zero.
 
-Use a fixture with multiple other-context input paths to test shuffled consistency. Verify original evaluation histories and repeatable state-preserving inference disruption.
+The [shared trainer](../../src/models/reference_training.py) uses separate gradient sums and preserves the original cursor. The epoch audit records support, rejection reasons, prefix and retained volumes, latest-record age, and role and department differences on retained first-hop records. It also records positive-minus-negative logit margins as a contrast difficulty diagnostic. Matching counts and availability still leaves differences in the content and difficulty of the examples.
 
-**Done when:** all four trained variants and the diagnostic run through shared interfaces; capacity/loss/input/eligibility/randomness matching is checked; donor failures/difficulty are visible; original and diagnostic predictions stay distinct.
+For a paired run, give each variant the same saved epoch-zero checkpoint using `--initial-checkpoint`. The runner validates preparation, model, sampler and schedule settings. The plan records the source checkpoint digest, and the training audit includes digests for the accepted event plans, common auxiliary plans, shuffled paths and optimizer boundaries. Compare these with the recorded seeds and preparation identity. A completed shuffle audit covers every training path used by that fit.
 
-**Handoff:** model configurations, matching audit and variants for 5.5/5.6. No experiment, detection gain, novelty or causal explanation is claimed yet.
+## Frozen inference diagnostic
 
-## Superseded handoff and current dependency
+The [development runner](../../src/eval/reference_runs.py) accepts `--variant reference`, `proposed`, `same_relation` or `shuffled`. The reference and proposed fits also accept the approved separated view masks through `--views`. The two joint-encoder comparisons remain separate work in the Gate E inventory.
 
-The numerical handoff below is historical. See the current [5.1 design and preflight](05-1-Design-and-Development-Contract.md).
+With `--variant proposed --inference-disruption`, the runner first selects the checkpoint using ordinary validation. It then restores that checkpoint for a second score-only pass. A distinct seeded validation donor stream supplies replacements. Targets with unavailable replacements keep their genuine inputs, and every update commits the genuine event. The original predictions and selection ledger remain available. The diagnostic writes separate predictions, paired score changes and donor outcomes. It reports coverage and score changes over all targets and the matched subset, with pooled AP and AUROC changes over the whole validation split when defined. This measures score sensitivity to the intervention.
 
-<details>
-<summary>Historical 7 November candidate — not the current contract</summary>
+## Evidence and handoff
 
+The [5.4 tests](../../tests/test_reference_controls.py) exercise all four fits with one saved initialization and check matching capacity, contrast plans, common auxiliary eligibility and optimizer steps. A direct binary loss calculation checks the combined gradient when the two tasks have different eligible counts. Other fixtures verify the zero-weight reduction, endpoint and time substitutions, failure without a fallback, genuine frozen evaluation, and repeatable diagnostic scores and artifacts.
 
-Use [5.1's initial contrast/control contract](https://github.com/Hsenabbass/ADTG/blob/69d62aa3cfac5331a0df6cf1b45b812aabef4695/docs/models/05-1-Design-and-Development-Contract.md): λ = 0.5, one auxiliary negative, common targets with two other-history donors plus one same-history donor. Shuffled training uses distinct donors for its auxiliary positive/negative and disrupts other-history throughout event-loss paths, including corrupted endpoints. Missing donor exceptions are counted. Verify D2/D4; keep ordinary evaluation histories genuine.
+The full suite passed **149 tests**, including **8 for 5.4**. The Apple MPS auxiliary step ran with CPU fallback disabled. Its event and auxiliary losses agreed with CPU within absolute tolerance 0.0001 on the fixture. Documentation and local link checks passed.
 
-</details>
+Run the suite with the [reference requirements](../../requirements-reference.txt).
+
+```sh
+PYTORCH_ENABLE_MPS_FALLBACK=0 python -B -m pytest -q -p no:cacheprovider
+python3 -B tools/check_docs.py --self-test
+```
+
+Gate F still owns representative runtime and real-data donor coverage. [5.5](05-5-Correctness-and-Dependency-Probes.md) uses the implemented controls, matching evidence and diagnostic artifacts for integrated checks. 5.6 owns the readiness runs under the later approved budget.
+
+The prior November 7 settings are preserved in the [historical issue record](https://github.com/Hsenabbass/ADTG/blob/69d62aa3cfac5331a0df6cf1b45b812aabef4695/docs/models/05-4-Cross-Relation-Objective-and-Controls.md).
