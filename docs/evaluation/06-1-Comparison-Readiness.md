@@ -4,7 +4,7 @@
 
 **Status:** Planned; 6.1A can start independently after activation. No implementation or runs started.
 
-**Updated:** 14 November 2026
+**Updated:** 17 November 2026
 
 **Contributors:** Codex (planning). Owner/reviewer not assigned; no acceptance claimed.
 
@@ -12,7 +12,23 @@
 
 ## Goal and dependencies
 
-Prepare a defensible comparison without waiting unnecessarily for M5. Accept 6.1A separately; close this issue only after 6.1B integrates the accepted M5 package and all required implementations are ready.
+Prepare a defensible comparison using the accepted M5 handoff. Accept 6.1A separately; close this issue only after 6.1B integrates the accepted M5 package and all required implementations are ready.
+
+## AUB lab benchmark
+
+**First lab task for Wednesday, 18 November 2026.** M5 optimized the main ADTG model and measured it on the Mac. This lab session measures the same model on an AUB i9 CPU so the team can budget longer runs.
+
+1. Clone ADTG onto the lab desktop. Download and prepare CERT r5.2 locally using the [setup guide](../../START_HERE.md) and [dataset access record](../data/02-2-Access-and-Selection.md#source-access-and-credibility). Open Codex in the checkout and ask it to follow this section.
+2. Run **one epoch at 10K, then 25K, then 50K training targets**, checking each result before moving up. Start with the [same 10K window and settings measured on the Mac](../models/05-7-Runtime-Optimization.md#10k-cold-and-warm-on-mac-cpu). Extend that window for larger runs, keeping whole timestamp groups and replaying the required earlier history. Use the proposed model on CPU with fixed settings. Use training observations only.
+3. Record the exact CPU, Git revision, preparation manifest, target count, setup time, training time and any failures. Use the measured time to decide what fits in **5 or 10 hours**. Leave room for validation when budgeting later tuning runs.
+
+| Training targets | Mac CPU, one epoch | AUB i9 CPU, one epoch |
+|---|---:|---:|
+| 10K | 17–18 min measured | 12–19 min estimated |
+| 25K | 43–50 min estimated | 30–48 min estimated |
+| 50K | 1.4–1.7 h estimated | 1.0–1.6 h estimated |
+
+These are training times. Setup and validation add time. The longer runs and tuning schedule remain decisions for M6 after the lab measurements.
 
 ## Existing foundation
 
@@ -23,7 +39,7 @@ Planning reviewed the project instructions, M3's approved protocol, M4's complet
 | [M1](../milestones/01-Research-Foundations.md) and [M2](../milestones/02-Data-Feasibility.md) | Contribution is explicit learning, not typed inputs alone. CERT label/history/local-use limits remain. |
 | [M3](../milestones/03-Study-Design.md) and [comparison detail](../protocol/03-2-Evaluation-and-Comparisons.md) | Settled losses, controls, fairness, chronological replay, metrics and uncertainty; do not redesign them in M6. |
 | [M4](../milestones/04-Pipeline-and-Baselines.md), [4.4](../baselines/04-4-Integration-and-Runs.md), [verification](../../verification/issue44_verification.json) | Recorded 116 tests and 11 fixed-setting development workers. Preserve their evidence; no need to repeat them merely to prepare M6. These are not tuned final comparisons. |
-| [M5 plan](../../Plan/Milestones/05-Model-Development.md) and [5.6](../models/05-6-Pilots-and-M6-Handoff.md) | Model family, formal arguments, history/eligibility, pilots/full readiness, costs and trial ledger are still pending. Integrated readiness depends on them. |
+| [M5 plan](../../Plan/Milestones/05-Model-Development.md) and [5.6](../models/05-6-Pilots-and-M6-Handoff.md) | M5 delivered the model, causal replay, checkpoint checks and measured Mac runtime. The bounded handoff and its comparison limits are accepted. |
 | Current source | src/eval/experiments.py is a fixed classical-only development plan, not a general tuning service. Reuse runner replay/failure/provenance guards, metrics, ResourceTracker and bootstrap/seed tools; load_development excludes real test and annotations. |
 | [M7](../../Plan/Milestones/07-Analysis-and-Extensions.md) and [M8](../../Plan/Milestones/08-Report-and-Release.md) | Prepare claim/evidence and reproduction inputs now; final analysis and another-machine reproduction retain their later ownership. |
 

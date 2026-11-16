@@ -1,6 +1,8 @@
 # Project plan
 
-Updated: 16 November 2026
+Updated: 17 November 2026
+
+**Next team task.** On 18 November, run the [M6.1 AUB lab benchmark](../docs/evaluation/06-1-Comparison-Readiness.md#aub-lab-benchmark) for one epoch each at 10K, 25K and 50K training targets.
 
 ## Vision and direction
 

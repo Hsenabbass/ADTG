@@ -1,6 +1,6 @@
 # Milestone 6 — Controlled evaluation
 
-**Updated:** 14 November 2026
+**Updated:** 17 November 2026
 
 **Status:** Planning only — four issues defined; no M6 implementation, tuning, final-test access or experimental acceptance has occurred.
 
@@ -12,7 +12,7 @@
 
 M6 tests whether explicit cross-relation learning adds useful observed-event detection value relative to a matched reference and controls, while comparing fairly with three classical baselines and measuring costs/uncertainty. A negative or inconclusive outcome can still be a valid completed study.
 
-M1 established that using multiple relations alone is not a contribution. M2 established CERT session/device feasibility and label/local-use limits. M3 fixed the task, loss/score, chronology, comparisons and evaluation. M4 delivered checked preparation, baselines, evaluator and fixed-setting development runs. M5 is still unfinished: it must deliver the concrete model family, formal/correctness evidence, history/eligibility contract, checkpoints, readiness findings and development ledger.
+M1 established that using multiple relations alone is not a contribution. M2 established CERT session/device feasibility and label/local-use limits. M3 fixed the task, loss/score, chronology, comparisons and evaluation. M4 delivered checked preparation, baselines, evaluator and fixed-setting development runs. M5 delivered the model and verified its readiness under the accepted bounded scope. Start with the [6.1 AUB lab benchmark](../evaluation/06-1-Comparison-Readiness.md#aub-lab-benchmark) to measure training time on the campus CPU.
 
 The [6.1 foundation review](../evaluation/06-1-Comparison-Readiness.md#existing-foundation) links prior findings and current interfaces. Existing seed/bootstrap, replay/failure and provenance tools should be reused. The fixed M4 entry point does not itself implement configurable search or neural orchestration.
 
@@ -20,7 +20,7 @@ The [6.1 foundation review](../evaluation/06-1-Comparison-Readiness.md#existing-
 
 | Issue | Planned outcome | Timing and current evidence |
 |---|---|---|
-| [6.1 — Comparison readiness](../evaluation/06-1-Comparison-Readiness.md) | Search/execution/statistical specifications, then integrated comparison matrix and actual fair budgets. | 6.1A can begin independently after activation; 6.1B waits for accepted M5. Planning only. |
+| [6.1 — Comparison readiness](../evaluation/06-1-Comparison-Readiness.md) | Search/execution/statistical specifications, then integrated comparison matrix and actual fair budgets. | 6.1A can begin independently after activation; M5 is accepted. Lab benchmark planned. |
 | [6.2 — Validation tuning](../evaluation/06-2-Validation-Tuning-and-Selection.md) | Fair selected configurations/checkpoints and complete development/seed/cost records. | Normally waits for 6.1B; any early classical tranche needs its own predeclared reviewed safeguards. No search started. |
 | [6.3 — Freeze and review](../evaluation/06-3-Freeze-and-Review.md) | Dated accepted artifact/analysis freeze before held-out access. | Schema drafting can begin independently; acceptance needs M5/6.1/6.2. No freeze exists yet. |
 | [6.4 — Evaluation and handoff](../evaluation/06-4-Held-Out-Evaluation-and-Handoff.md) | Frozen test runs followed by saved-prediction statistics, resource findings and M7/M8 packages. | Blocked on accepted 6.3. No held-out result exists yet. |

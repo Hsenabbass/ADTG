@@ -4,7 +4,7 @@
 
 **Status:** Waiting — four issues planned; implementation, tuning and experiments not started.
 
-**Updated:** 14 November 2026
+**Updated:** 17 November 2026
 
 **Dependencies:** M3 approved rules and M4 completed tools support independent preparation; accepted M5 delivery gates integrated readiness and final evaluation.
 
@@ -20,7 +20,7 @@
 4. Separate development/selection from reviewed frozen held-out evaluation, preserving unfavorable findings and failures.
 5. Give M7 evidence suitable for claims/limitations and M8 a frozen reproducible result package.
 
-M6 requires a defensible comparison, not a favorable outcome. M5 is still unfinished: this plan fixes responsibilities and gates while leaving concrete model/search/resource choices open.
+M6 requires a defensible comparison, not a favorable outcome. M5 is complete under the accepted bounded scope. The first lab task is the [6.1 AUB benchmark](../../docs/evaluation/06-1-Comparison-Readiness.md#aub-lab-benchmark), which will inform training and resource choices.
 
 ## Existing work and gaps
 
