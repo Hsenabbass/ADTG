@@ -89,7 +89,7 @@ The CPU worker processed exactly 10,000 targets at training-relative offsets 912
 | Frozen scoring | 5 minutes 50 seconds |
 | Whole worker | 27 minutes 19 seconds |
 
-Peak sampled process-tree memory was 4.46 GiB. All 10,000 targets were eligible for the event loss, with 30,000 event contrasts. The common auxiliary objective used 1,274 of those targets (12.74%). History retrieval, contrast construction and donor search used about 67% of training time. This window measures local mechanics and cost. Model quality, strict shuffle feasibility and the 5.6 readiness package remain open.
+Peak sampled process-tree memory was 4.46 GiB. All 10,000 targets were eligible for the event loss, with 30,000 event contrasts. The common auxiliary objective used 1,274 of those targets (12.74%). History retrieval, contrast construction and donor search used about 67% of training time. This window measures local mechanics and cost. Model quality belongs in M6. The later [5.6 audit](05-6-Pilots-and-M6-Handoff.md#verified-results) measures strict shuffle and records the readiness package.
 
 ## Verification
 

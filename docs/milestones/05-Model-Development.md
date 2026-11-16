@@ -1,8 +1,8 @@
 # Milestone 5 — Model foundations, implementation and readiness
 
-**Updated:** 16 November 2026. **Status:** 5.1 closed by the project owner. 5.2 accepted by the project owner. 5.3 accepted by the project owner. 5.4 accepted by the project owner. 5.5 is locally verified and accepted by the project owner. Gate F preflight is complete. Larger runs and M5 acceptance remain pending.
+**Updated:** 16 November 2026. **Status:** 5.1 closed by the project owner. 5.2 accepted by the project owner. 5.3 accepted by the project owner. 5.4 accepted by the project owner. 5.5 is locally verified and accepted by the project owner. 5.7 is accepted. 5.6 completed Gate F and bounded readiness. The project owner accepted 5.6 and the bounded scope on 16 November 2026. M5 is complete.
 
-[Execution plan](../../Plan/Milestones/05-Model-Development.md) · [Open GitHub milestone](https://github.com/Hsenabbass/ADTG/milestone/5)
+[Execution plan](../../Plan/Milestones/05-Model-Development.md) · [GitHub milestone](https://github.com/Hsenabbass/ADTG/milestone/5)
 
 ## Goal and reading route
 
@@ -29,10 +29,10 @@ The local issue records track the seven work packages. GitHub issues summarize t
 | [5.3 / #33](../models/05-3-Reference-Training-and-Checkpoints.md) | Reference, training and checkpoint reconstruction | Implemented, locally verified and accepted by the project owner |
 | [5.4 / #34](../models/05-4-Cross-Relation-Objective-and-Controls.md) | Objective and matched controls | Implemented, locally verified and accepted by the project owner |
 | [5.5 / #35](../models/05-5-Correctness-and-Dependency-Probes.md) | Continuous formal review, S/T/C/R probes and correctness | Integrated synthetic checks verified locally and accepted by the project owner |
-| [5.6 / #36](../models/05-6-Pilots-and-M6-Handoff.md) | Preflight and integrated readiness for M6 | Gate F preflight complete. Final readiness follows 5.7 |
+| [5.6 / #36](../models/05-6-Pilots-and-M6-Handoff.md) | Preflight and integrated readiness for M6 | Gate F and bounded readiness verified and accepted |
 | [5.7 / #41](../models/05-7-Runtime-Optimization.md) | Speed up the existing model and verify equivalent results | Locally verified on matched windows and a 10K-target mechanics run. Accepted by the project owner |
 
-GitHub issue numbers refer to [the repository's issues](https://github.com/Hsenabbass/ADTG/issues); issue states were verified on 14 November 2026.
+GitHub issue numbers refer to [the repository's issues](https://github.com/Hsenabbass/ADTG/issues); the project owner authorized closing #36, #41 and M5 on 16 November 2026.
 
 ## Method and mathematical responsibilities
 
@@ -58,14 +58,14 @@ The [5.1 tuning register](../models/05-1-Design-and-Development-Contract.md#tuni
 
 **5.5 verification.** The integrated checks passed strict replay and verified the loss and control paths. The taxonomy probes produced synthetic witnesses for all 16 flag patterns, and the controlled scorer learned the pairing with matched marginals. The donor probe exposed residual differences within a matched bin. [Integrated checks and probes](../models/05-5-Correctness-and-Dependency-Probes.md#dependency-and-shortcut-results)
 
-**CERT detection results remain pending.** The fixed pilot has no matched positives: it supports mechanics/resources, not AP-based architecture selection. Complete full-development readiness, stochastic stability, fresh-process checkpoint repetition and actual resource records remain required. Partial populations cannot stand in for complete runs. Poor detection can be an honest finding.
+**CERT detection results remain pending.** The fixed pilot has no matched positives. The bounded M5 run used training observations for mechanics only. Real quality comparisons and seed stability belong in M6 under the accepted evaluation scope.
 
 **Gate F preflight.** CPU training was faster in all six matched comparisons. History retrieval and contrast sampling took 57–84% of CPU training time. In a chronological 4,096-target pilot audit, 2,220 targets had a required shuffle path fail. The strict shuffled pilot is unavailable at the tested settings and seed. Review the cost and control before allocating larger runs. [Timings, donor coverage and estimates](../models/05-6-Pilots-and-M6-Handoff.md#cpu-and-mac-gpu-results)
 
 **5.7 optimization.** The proposed model trained 2.26–3.77 times faster on the Mac CPU in the three matched windows, with unchanged sampler and optimizer-boundary digests. History and training-example preparation still dominate the cost. A 10K-target run completed training and frozen scoring in about 27 minutes on the Mac CPU. The follow-up cut the 10K training phase from 21 min 10 s to 17 min 23 s cold and measured 17 min 38 s warm. The matched two-epoch check produced byte-identical weights. [5.7 results](../models/05-7-Runtime-Optimization.md#matched-window-results)
 
-M5 acceptance requires the revised contract, implemented variants/controls, code-linked mathematical arguments, causal/loss/isolation/replay/failure checks, agreed complete readiness evidence, measured feasibility, human review and cumulative trial history. Plans alone establish none of these.
+**5.6 bounded readiness.** On Mac CPU, both models fit the same 256 targets, matched on initialization, contrasts and update boundaries. A fresh process reproduced all 256 later scores per model exactly. Strict shuffle lacked a required donor path on 190 of 256 fit targets. This limits which comparisons can run as designed. [Results and handoff](../models/05-6-Pilots-and-M6-Handoff.md#bounded-readiness-after-57)
 
 M6 retains fair tuning of **EdgeBank, adapted MIDAS-R, Isolation Forest and learned comparisons**, reviewed freezing and held-out evaluation. Reconcile any adopted protocol/interface changes before M6 integration. Independent 6.1A preparation can continue with model-dependent assumptions open. M7 consolidates final claims/extensions; **M8 owns reproduction on another machine**.
 
-**Proposed handoff.** Use the accepted 5.7 timing evidence to set the readiness budget. Then use a small fixed-settings run and a fresh-process checkpoint check to show the integrated model is ready at a measured cost. Resolve the strict shuffle and joint-encoder scope in 5.6. Move model changes and training choices to M6 validation. The current M5 exit criteria apply until the revised scope is adopted. [5.7 plan](../models/05-7-Runtime-Optimization.md) · [Proposed 5.6 readiness scope](../models/05-6-Pilots-and-M6-Handoff.md#proposed-readiness-scope-after-57)
+**Closure decision.** The project owner accepted the bounded check in place of the earlier pilot/full-development readiness matrix, with the recorded limits for strict shuffle and the two joint encoders. M3 still governs M6. Resolve any change to required comparisons or evaluation populations prospectively before selection. [Comparison limits](../models/05-6-Pilots-and-M6-Handoff.md#control-dispositions-for-approval)

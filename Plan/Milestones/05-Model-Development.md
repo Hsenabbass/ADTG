@@ -2,9 +2,9 @@
 
 **Team reading:** [Main M5 report](../../docs/milestones/05-Model-Development.md) · [5.1 working workflow](../../docs/models/05-1-Design-and-Development-Contract.md)
 
-**Updated:** 16 November 2026. **Status:** 5.1 closed by the project owner. 5.2 accepted by the project owner. 5.3 accepted by the project owner. 5.4 accepted by the project owner. 5.5 accepted by the project owner. 5.6 completed Gate F preflight. 5.7 runtime optimization is locally verified and accepted by the project owner. The revised readiness scope and the strict shuffled control remain open.
+**Updated:** 16 November 2026. **Status:** 5.1 closed by the project owner. 5.2 accepted by the project owner. 5.3 accepted by the project owner. 5.4 accepted by the project owner. 5.5 accepted by the project owner. 5.7 runtime optimization is locally verified and accepted. 5.6 completed Gate F and the bounded readiness check. The project owner accepted 5.6 and the bounded M5 scope with the recorded comparison limits. M5 is complete.
 
-**GitHub:** [Milestone 5](https://github.com/Hsenabbass/ADTG/milestone/5), issues [#31](https://github.com/Hsenabbass/ADTG/issues/31)–[#36](https://github.com/Hsenabbass/ADTG/issues/36) and [5.7 / #41](https://github.com/Hsenabbass/ADTG/issues/41). Issues 5.1–5.5 are closed. Issues 5.6 and 5.7 are open.
+**GitHub:** [Milestone 5](https://github.com/Hsenabbass/ADTG/milestone/5), issues [#31](https://github.com/Hsenabbass/ADTG/issues/31)–[#36](https://github.com/Hsenabbass/ADTG/issues/36) and [5.7 / #41](https://github.com/Hsenabbass/ADTG/issues/41). The project owner authorized closing 5.6, 5.7 and M5 on 16 November 2026.
 
 ## High-level goals
 
@@ -12,7 +12,7 @@
 2. Make S/T/C/R information, learning and interaction controllable, with overlap and diagnostic limits explicit.
 3. Select a grounded, affordable model family and matched comparisons that test the current cross-relation hypothesis.
 4. Implement causal retrieval/sampling/training, repeatable checkpoints and complete failure-aware outputs.
-5. Deliver verified complete-development readiness, actual costs and cumulative development history to M6; favorable detection is not a gate.
+5. Deliver verified readiness for the agreed population, measured costs and cumulative development history to M6. Detection quality is evaluated in M6.
 
 ## Existing foundation and decision policy
 
@@ -48,10 +48,10 @@ Keep the existing issue identities. Relevant design work can occur in 5.1 even i
 | [5.3 — Reference/training](../../docs/models/05-3-Reference-Training-and-Checkpoints.md) | Reference, optimizer/controller, checkpoint replay | Implemented, locally verified and accepted by the project owner |
 | [5.4 — Objective/controls](../../docs/models/05-4-Cross-Relation-Objective-and-Controls.md) | Proposed training and matched controls | Implemented, locally verified and accepted by the project owner |
 | [5.5 — Formal review/probes](../../docs/models/05-5-Correctness-and-Dependency-Probes.md) | Continuous reasoning, S/T/C/R coverage and correctness | Integrated synthetic checks verified locally and accepted by the project owner |
-| [5.6 — Readiness/handoff](../../docs/models/05-6-Pilots-and-M6-Handoff.md) | Preflight, integrated mechanics, control feasibility and handoff | Gate F preflight complete. Final readiness follows 5.7 |
+| [5.6 — Readiness/handoff](../../docs/models/05-6-Pilots-and-M6-Handoff.md) | Preflight, integrated mechanics, control feasibility and handoff | Gate F and bounded readiness verified and accepted |
 | [5.7 — Runtime optimization](../../docs/models/05-7-Runtime-Optimization.md) | Faster retrieval and batching, equivalence checks and measured costs | Locally verified on matched windows and a 10K-target mechanics run. Accepted by the project owner |
 
-The execution order is **5.6 preflight → 5.7 runtime optimization and timing → 5.6 readiness review → 6.1B integration**. M6 owns training-size, model-variant, hyperparameter and checkpoint selection. The M5 exit checklist below reflects the current contract until a revised readiness scope is adopted.
+The execution order is **5.6 preflight → 5.7 runtime optimization and timing → 5.6 bounded readiness and acceptance → 6.1B integration**. M6 owns training-size, model-variant, hyperparameter and checkpoint selection. The M5 exit checklist reflects the accepted bounded scope.
 
 The detailed issue records track the design, preflight evidence and planned work. GitHub issues summarize the current status and scope.
 
@@ -59,7 +59,7 @@ The detailed issue records track the design, preflight evidence and planned work
 
 The [5.1 tuning register](../../docs/models/05-1-Design-and-Development-Contract.md#tuning-register) tracks starting settings, open values and constraints. E defines configuration fields and comparison rules. F caps preflight now. Candidate sets, fit attempts, checkpoint evaluations and later compute will be set after measurement. Each implementing issue links its settings, validation rules and resolved values back to the register. M6 receives the register and cumulative trial record.
 
-The [Gate F preflight](../../docs/models/05-1-Design-and-Development-Contract.md#gate-f-approved) has an 8-hour ceiling. Compare local CPU and Mac GPU on matched training blocks and check donor coverage. Use 5.7's measurements to propose a bounded M5 mechanics run and to inform later M6 training and diagnostic budgets. Cloud GPUs remain an option subject to a separate budget and the current CERT data-use rule.
+The [Gate F preflight](../../docs/models/05-1-Design-and-Development-Contract.md#gate-f-approved) has an 8-hour ceiling. Compare local CPU and Mac GPU on matched training blocks and check donor coverage. 5.7's timing informed the completed 5.6 bounded mechanics run. Use both sets of measurements to plan M6 training and diagnostic budgets. Cloud GPUs remain an option subject to a separate budget and the current CERT data-use rule.
 
 Keep the distinction between artificial correctness/capability fixtures, fixed-pilot mechanics/stability, complete full-development readiness and final M6 comparisons. The existing pilot has no positives, so AP/AUROC cannot select architectures there. Preserve complete full/pilot membership and training-only preprocessing unless an adopted amendment changes them. No real-test-guided decisions or hidden selection exposure are allowed. Record every failure, alternative and evaluated checkpoint cumulatively.
 
@@ -67,15 +67,15 @@ Keep the distinction between artificial correctness/capability fixtures, fixed-p
 
 This gates 6.1B integration; 6.1A independent preparation may proceed with uncertain settings left open.
 
-- [ ] Gates A–F have reviewed decisions and an implementable formal contract; any adopted M3 amendments and dependent records agree.
-- [ ] S/T/C/R controls have defined information/learning paths and limitations. Retrained ablations, inference interventions and all 16 taxonomy rows have distinct meanings; required comparisons/probes are costed.
-- [ ] Required reference/proposed/auxiliary variants share the declared information/capacity/effort controls; justified design changes are reflected in their acceptance criteria.
-- [ ] Causality, label separation, whole-path replacement, feature reconstruction, loss/gradient/eligibility, missing/new-node, failure and frozen-replay checks pass.
-- [ ] Required definitions, pseudocode, derivations/conditional arguments and statistical assumptions link to code/checks; optional unproved claims remain unclaimed.
-- [ ] The revised agreed pilot seed/stability matrix, complete full-development readiness runs and fresh-process learned-checkpoint repetition have actual evidence. Partial/failed populations do not substitute for complete runs.
-- [ ] Measured resources fit the agreed limits; provenance, configurations, commands, checkpoint identities and cumulative development exposure reach M6.
-- [ ] No core correctness or full-scale feasibility defect is deferred; poor detection and unsupported claims are reported honestly.
-- [ ] Main/issue records distinguish automated verification, independent review and explicit milestone acceptance.
+- [x] Gates A–F have approved decisions and an implementable formal contract. M3 remains in force.
+- [x] S/T/C/R controls have defined information and learning paths. The formal design distinguishes retrained ablations, inference interventions and all 16 taxonomy rows. Larger comparison budgets carry into M6.
+- [x] The reference and proposed readiness fits shared initialization, event contrasts and optimizer boundaries. The handoff records constraints on the auxiliary comparisons.
+- [x] Causality, label separation, whole-path replacement, feature reconstruction, loss/gradient/eligibility, missing/new-node, failure and frozen-replay checks pass. [5.5 verification](../../docs/models/05-5-Correctness-and-Dependency-Probes.md) · [5.6 results](../../docs/models/05-6-Pilots-and-M6-Handoff.md#verified-results)
+- [x] Required definitions, pseudocode, derivations/conditional arguments and statistical assumptions link to code/checks; optional unproved claims remain unclaimed.
+- [x] The project owner accepted bounded readiness in place of the earlier pilot/full-development and repeat-fit requirements. [Matched fit and fresh-process replay](../../docs/models/05-6-Pilots-and-M6-Handoff.md#bounded-readiness-after-57)
+- [x] The bounded run finished within its limits. The handoff records provenance, configurations, commands, checkpoint identities and cumulative development exposure. [M6 package](../../docs/models/05-6-Pilots-and-M6-Handoff.md#m6-entry-package)
+- [x] The handoff records the disposition of strict shuffle and the two joint encoders. Reconcile any change to M3-required comparisons before selection. [Comparison limits](../../docs/models/05-6-Pilots-and-M6-Handoff.md#control-dispositions-for-approval)
+- [x] Issue and milestone acceptance are recorded separately from automated verification.
 
 ## Later responsibilities
 
@@ -83,4 +83,4 @@ M6 fairly tunes all three classical baselines and learned comparisons, accounts 
 
 M7 consolidates claims/extensions. M8 owns reproduction of a frozen final main result and representative baseline on another machine. The practical-usefulness criterion and any required instructor approval remain tracked before dependent commitments.
 
-**Next action.** Use the accepted [5.7 results](../../docs/models/05-7-Runtime-Optimization.md) and the proposed [5.6 readiness package](../../docs/models/05-6-Pilots-and-M6-Handoff.md#proposed-readiness-scope-after-57).
+**Handoff.** The [5.6 package](../../docs/models/05-6-Pilots-and-M6-Handoff.md#m6-entry-package) is accepted. M6 remains planned.

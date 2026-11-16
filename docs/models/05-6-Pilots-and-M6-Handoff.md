@@ -2,32 +2,32 @@
 
 **Milestone:** [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [Main report](../milestones/05-Model-Development.md)
 
-**Status:** Active. Gate F preflight is complete. The strict shuffled pilot is unavailable under the current settings, and larger runs await a separate decision.
+**Status:** Gate F and the bounded readiness check are complete and locally verified. Accepted by the project owner under the bounded scope.
 
-**Updated:** 14 November 2026
+**Updated:** 16 November 2026
 
-**Contributors:** Codex (planning and preflight).
+**Contributors:** Codex (planning, preflight and readiness verification).
 
-**Review:** The project owner accepted 5.5 and authorized the 5.6 preflight on 9 November. 5.6 acceptance is pending.
+**Review:** The project owner accepted 5.6 and the bounded M5 scope on 16 November 2026 and authorized milestone closure.
 
 **GitHub:** [#36](https://github.com/Hsenabbass/ADTG/issues/36) — local evidence recorded here.
 
 **Depends on:** [5.1](05-1-Design-and-Development-Contract.md)–[5.5](05-5-Correctness-and-Dependency-Probes.md).
 
-The [Gate E design](05-1-Design-and-Development-Contract.md#gate-e-approved) and [Gate F preflight limits](05-1-Design-and-Development-Contract.md#gate-f-approved) govern this work. Read the timings and donor results first, then the cost estimates and M6 exit requirements.
+The [Gate E design](05-1-Design-and-Development-Contract.md#gate-e-approved) and [Gate F preflight limits](05-1-Design-and-Development-Contract.md#gate-f-approved) govern this work. Start with the [bounded readiness check](#bounded-readiness-after-57) and the [closure decisions](#control-dispositions-for-approval). The preflight and earlier runtime estimates are retained below.
 
 ## Goal and entry condition
 
-Demonstrate complete model-family execution on existing data within known resources. Readiness is stronger than toy tests but is not final selection or held-out evidence.
+Verify that the matched reference and proposed models can train, save, reload and score within measured limits on a complete short block of real observations. Check whether strict shuffle can run on that block. M6 evaluates detection quality.
 
 Before expensive runs, verify the design/budget record, causal/sampler checks, reference/checkpoints and required controls. Reuse prepared data and actual manifest identity; preserve M4 artifacts and independent full/pilot preprocessing.
 
 ## Preflight and later run budget
 
 - [x] Use the [8-hour Gate F preflight](05-1-Design-and-Development-Contract.md#gate-f-approved) to compare CPU and Mac GPU on the same chronological training blocks. Record time, memory, backend limitations and shuffle coverage. Keep it separate from the fixed pilot and full-validation candidate runs.
-- [ ] Use those measurements to set the later run matrix, epoch schedule, seeds, checkpoint exposure, diagnostics and retry limits. Prioritize the full-input reference and proposed model, then the auxiliary controls. Keep the remaining comparison configurations in Gate E’s inventory.
-- [ ] When budgeted, use the existing pilot and full-development splits and frozen replay. Pilot AP/AUROC remain null with reasons. Full runs score all validation targets and retain complete predictions, metrics, eligibility and cost records.
-- [ ] Budget checkpoint replay and inference disruption separately from selection. Retain cumulative validation exposure, failures and repairs. Cross-machine reproduction remains M8.
+- [x] Set limits for the bounded check using 5.7 timings. Audit strict shuffle on the same fitted block and measure fresh-process replay.
+- [ ] Set the training-size ladder, epochs, seeds, checkpoint exposure, diagnostics and retry limits in M6. Preserve the M3 evaluation populations unless a prospective amendment is adopted. Pilot AP/AUROC remain undefined because the pilot has no positives.
+- [ ] In M6, budget checkpoint replay and inference disruption separately from selection. Retain cumulative validation exposure, failures and repairs. Cross-machine reproduction of a final result remains M8.
 
 ### What the preflight measures
 
@@ -125,35 +125,81 @@ The prepared pilot has 225,251 training and 96,521 validation targets. Full deve
 
 The estimates use the full-stream samples for both splits. Add loading, indexing and file I/O separately. This preflight measured bare prefix commits and training-window scoring. It did not measure the full validation adapter's group checks, prediction writing or metric evaluation. Those costs and any retry allowance need their own budget.
 
-**Proposed next decision.** Review the retrieval cost and strict-shuffle feasibility before authorizing larger runs. If proceeding with the current reference and proposed variants, start with a matched CPU pilot pair at seed 42, one epoch and one last-checkpoint evaluation per variant. Use the pilot to measure complete costs and stability of execution. Additional seeds are needed to measure variation. Set separate ceilings for full development, inference diagnostics and repairs after deciding on the pilot budget and the shuffle design. The preflight authorizes none of those runs.
+<a id="proposed-readiness-scope-after-57"></a>
 
-## Proposed readiness scope after 5.7
+## Bounded readiness after 5.7
 
-Use [5.7](05-7-Runtime-Optimization.md) to establish optimized cost and equivalence before signing off readiness. Close out 5.6 with one matched reference/proposed mechanics pair on a declared small development population, frozen checkpoint restoration in a fresh process, and complete artifacts for that population. The 5.7 timing run can supply part of this evidence if its settings, population and artifacts match. Detection quality and seed stability for the selected configuration belong to M6.
+The matched mechanics check uses one CPU epoch at seed 42. The fit population is the 256-target midpoint block used in Gate F. The scoring population is the next 256 training rows, extended through the final timestamp group if necessary. Replay uses all genuine earlier observations. Both populations come from the prepared training stream. Training and scoring use neither labels nor the validation or held-out files. Scoring later training rows verifies checkpoint mechanics without spending a quality-selection trial.
 
-Two comparison items need explicit dispositions. The strict shuffled control failed the pilot audit. Use a bounded training-only coverage check to see whether the required donors exist under the intended policy. If the strict control remains infeasible, decide whether to adopt a narrower matched control or narrow the alignment claim. A changed donor policy is a design decision. The two joint-encoder variants remain open in the Gate E comparison inventory and need a recorded implementation or scope decision. [Pilot audit](#pilot-donor-coverage) · [5.5 handoff](05-5-Correctness-and-Dependency-Probes.md#reproduction-and-handoff)
+1. Load and verify the manifest-backed warmup and training observations. Fit the reference and proposed models using the same initial weights and event contrasts. Require one update per variant, measurable auxiliary supervision in the proposed fit, and identical optimizer-boundary digests.
+2. Check strict shuffle on all fitted targets with the approved donor policy and cap. Count failures by relation, required path and reason. Keep this audit separate from the two fits.
+3. Save checkpoints, coverage audits and scores. Start a new process, reload both saved checkpoints, and replay the full prefix for the scoring window with frozen parameters. Require the same target IDs and score values in both processes.
 
-The small mechanics pair would replace the previous full-development and repeat-fit readiness requirements only after the revised exit criteria are adopted. Reduced validation or test populations also require a recorded M3 amendment before quality comparisons. The handoff should include the runnable model pair, measured costs, checkpoint reproduction, control decisions and cumulative development ledger. [M5 exit checklist](../../Plan/Milestones/05-Model-Development.md#done-before-m6)
+Each worker checks a 15-minute wall limit, an 8 GiB sampled RAM limit, a 512 MiB new-artifact limit and a 15 GiB free-disk floor at processing boundaries. The run uses Mac CPU with four intra-op threads and one inter-op thread. The two commands run serially. The output directory must be fresh. Keep the scored rows and checkpoints local. [Readiness runner](../../tools/check_m5_readiness.py)
+
+```sh
+# Set PREPARED to the existing M4 prepared directory and OUTPUT to a fresh local path.
+python -B -m tools.check_m5_readiness fit --prepared "$PREPARED" --output "$OUTPUT"
+python -B -m tools.check_m5_readiness restore --prepared "$PREPARED" --output "$OUTPUT"
+```
+
+### Verified results
+
+On 16 November, the Apple M3 Pro CPU fit all 256 targets at zero-based training offsets `[912664, 912920)` and replayed the next 256 targets at `[912920, 913176)`. Both fits started from identical weights, used the same 768 event contrasts and made one optimizer update with identical target boundaries. The proposed fit exercised the cross-relation objective on 10 targets. Each fresh-process checkpoint reproduced exactly the 256 finite scores and their event IDs from the first process.
+
+| Model | Fit time | Scoring in fit process | Scoring in fresh process |
+|---|---:|---:|---:|
+| Reference | 25.0 s | 7.6 s | 7.7 s |
+| Proposed | 26.9 s | 7.4 s | 7.2 s |
+
+The fit worker took 106.7 s including load/index, both fits, the donor audit and scoring. The fresh worker took 35.7 s including rebuilding the index. Peak sampled process RAM was 4.20 GB and 3.58 GB, respectively. Process-tree RAM was unavailable. All artifacts totalled 3.74 MB. These are mechanics costs for one block and one seed. Use the 5.7 10K measurements as the starting point for M6 resource planning.
+
+Strict shuffle failed on **190 of 256 targets (74.2%)**. The table counts required paths separately, so one target can contribute to several columns. A C path marked unavailable depended on a failed positive path. The other failures reached the donor-search cap. Under Gate E this block cannot support a strict-shuffle fit.
+
+| Relation | Audited targets | Targets with any failure | Positive failures | S failures | T failures | C failures |
+|---|---:|---:|---:|---:|---:|---:|
+| Session | 135 | 69 | 60 | 65 | 58 | 60 |
+| Device | 121 | 121 | 101 | 121 | 88 | 101 |
+
+The two runs used the full preparation with manifest SHA-256 `373220e61f7ca69fa6e4568638686e8278826d4890e3b02f48eea1c48ee5e592` and source revision `a5352095ee5cf87bec5b11ec2a90e4e9a85f1c35` plus the readiness runner (SHA-256 `9519774f95569cbcda0e90dbad39b2ec8d06f78350633c352fa06412c3d98b76`). The runtime was CPython 3.14.5 with PyTorch 2.9.1. Local output `local_outputs/issue56_readiness_2026-11-16/` contains the fit and restore summaries, exact model settings, fit audits, scores and the two checkpoints. The summaries record checkpoint and score hashes. The first attempt fit both models and audited donors, then failed safe checkpoint loading because the runner stored the PyTorch version object. The retry stored it as a plain string and kept weights-only loading enabled. The failed attempt and its artifacts are recorded in `local_outputs/issue56_readiness_2026-11-16_first_attempt/`. Both attempts used training observations only and add zero validation trials.
+
+After the readiness run, the full regression suite passed **181 tests**, including Apple GPU parity checks with fallback disabled. The documentation self-test and repository documentation check also passed.
+
+The bounded check establishes matched mechanics and local restore. The approved scope replaces the earlier pilot/full-development readiness and repeat-fit requirements for M5. Reduced validation or test populations still require a recorded M3 amendment before quality comparisons.
+
+<a id="control-dispositions-for-approval"></a>
+
+## Accepted control dispositions
+
+- **Strict shuffled training.** Carry the failed coverage evidence to M6 and omit the strict shuffled fit from the initial runnable comparison matrix. Retain the proposed/reference pair, the same-relation control and a separately reported inference disruption where feasible. Limit the alignment-specific claim until a feasible matched shuffle is approved and run. The approved strict policy and its refusal to fall back to genuine context still apply.
+- **Joint encoders.** Defer the two joint variants as a separate capacity-matched comparison. Limit claims about the benefit of S/T/C separation until that comparison is implemented and measured. The shared separated encoder is sufficient for the narrower reference/proposed question.
+
+These dispositions govern M5 closure. M3 continues to require a shuffled-training control for M6. Any change to what M6 must compare belongs in a prospective protocol decision before selection.
+
+## M6 entry package
+
+| Item | Starting point |
+|---|---|
+| Model pair and formal contract | Use the S/T/C separated encoder with the 5.1 starting settings, identical inputs and optimizer boundaries. The reference uses auxiliary weight 0 and the proposed model starts at 0.5. Use 5.2's causal history and sampler, 5.3 checkpoint restoration and 5.4's matched controls. [Design](05-1-Design-and-Development-Contract.md#gate-e-approved) · [Tuning register](05-1-Design-and-Development-Contract.md#tuning-register) · [Integrated checks](05-5-Correctness-and-Dependency-Probes.md) |
+| Population and tuning | Start with the planned 10K–50K local training study and AUB validation in M6. Set matched sampling, epochs, budgets and checkpoint cadence before quality comparisons. Preserve the full earlier replay context for sampled targets. Adopt any reduced evaluation scope prospectively and document incident coverage, daily metrics and the narrower inferential scope. |
+| Cost and control feasibility | Use the 5.7 Mac CPU 10K estimate and measurements here. Check the actual AUB hardware and checkpoint portability during 6.1B. Apply the approved control scope and count the suitable donors for the chosen population before assigning a strict shuffled fit. [Optimization measurements](05-7-Runtime-Optimization.md#10k-cold-and-warm-on-mac-cpu) |
+| Prior exposure | Keep M4's fixed-setting full validation in the ledger. The Gate F windows and donor audit, 5.7 real training windows, and this readiness pair and repetition are training-only mechanics. Synthetic development fixtures do not add real validation trials. [M4 runs](../baselines/04-4-Integration-and-Runs.md) · [Gate F](#preflight-and-later-run-budget) |
+| Final evaluation | Agree practical usefulness and any course constraint before dependent work. Complete 6.1B and select on shared validation, then freeze settings and checkpoints in 6.3 before held-out scoring in 6.4. [M3 protocol](../milestones/03-Study-Design.md) · [M6 plan](../../Plan/Milestones/06-Controlled-Evaluation.md) |
 
 ## Acceptance evidence and M6 package
 
-- [ ] Include the formal contract, core pseudocode, required derivations/correctness arguments, assumptions and claim status from 5.1–5.5. Demonstrate traceability to code/checks; retain limits and optional unproved questions without presenting them as guarantees. Required core gaps block dependent readiness claims.
-
-- [ ] The issue deliverables and the [M5 exit checklist](../../Plan/Milestones/05-Model-Development.md#done-before-m6) have evidence. No unresolved core causality, matching, replay or full-scale feasibility defect remains.
-- [ ] Required pilot/full readiness runs are complete. Partial/failed populations are not substitutes; poor detection can be accepted as a finding.
-- [ ] Save design/runtime/configuration, source/code versions, preprocessing/data/manifest/checkpoint identities, seeds, commands and cumulative trials/checkpoints/failures. Keep data-bearing artifacts local.
-- [ ] Deliver one runnable development recipe, all four adapters/configurations, inference diagnostics, checks and resource/eligibility instrumentation.
-- [ ] Summarize actual findings/limits and record verification, human review and explicit milestone acceptance separately.
-- [ ] Give M6.1 starting configurations, input/history restrictions, candidate search dimensions, prior trial/checkpoint history and measured resource estimates.
-- [ ] Keep M3 usefulness/constraint-approval items visible before dependent decisions; do not define success after held-out outcomes or assume approval.
+- [x] Link the formal contract, implementation checks and claim limits through the [M6 entry package](#m6-entry-package).
+- [x] Run the bounded matched fit, donor audit and fresh-process restore. Record configuration, commands, data and checkpoint identities, resources and all attempts.
+- [x] Give M6.1 the starting configurations, history requirements, prior exposure and measured costs. Carry the practical-usefulness threshold and any instructor requirement forward.
+- [x] The project owner accepted bounded readiness in place of the older run matrix, with the recorded [control dispositions](#accepted-control-dispositions).
 
 ## Later work and current state
 
 M6.1A may prepare baseline/search specifications, statistics and shared records independently while M5 proceeds. This issue's accepted package gates M6.1B integrated readiness and subsequent final comparisons; early preparation is not acceptance of incomplete models. See the [M6 split](../../Plan/Milestones/06-Controlled-Evaluation.md#four-issues-and-start-conditions).
 
-M6 prepares optional learned baselines, fairly tunes all three classical baselines and learned comparisons, completes full-scale seed runs, reviews the freeze and scores real test. Final paired uncertainty belongs there. M7 consolidates analysis; M8 reproduces a frozen final main result and representative baseline on another machine.
+M6 prepares optional learned baselines, fairly tunes all three classical baselines and learned comparisons, runs the accepted seed and population schedule, reviews the freeze and scores the held-out population. Final paired uncertainty belongs there. M7 consolidates analysis; M8 reproduces a frozen final main result and representative baseline on another machine.
 
-**Current outcome:** preflight complete. Review retrieval cost and the shuffle design before deciding on a later run budget. Complete pilot and full-development readiness, fresh-process repetition on real development data and M5 acceptance remain open.
+**Outcome:** The project owner accepted the bounded M5 handoff. M6 remains planned. The M3 comparison and population decisions carry into 6.1B.
 
 ## Superseded handoff and current dependency
 
