@@ -12,7 +12,7 @@ from src.data.features import compute_causal_features
 from src.data.schema import CANONICAL_DTYPES
 from src.models.contrasts import ContrastSampler, Coverage, SamplerConfig
 from src.models.history import HistoryConfig, HistoryReplay, NS, stable_seed
-from src.models.history_inputs import FeatureNode, ModelInput
+from src.models.history_inputs import VIEWS, FeatureNode, ModelInput
 
 BASE = pd.Timestamp("2010-01-02")
 
@@ -121,6 +121,26 @@ def test_scoped_replay_matches_independent_scan_and_m4():
     assert history.committed == 0
 
 
+def test_indexed_retention_matches_scan_across_blocks_rewinds_and_exclusions():
+    rows = [row(t // 3, 0, t % 3, t % 2, split="warmup") for t in range(900)]
+    rows += [row(t, 0, 0, 0) for t in (310, 330)]
+    warm, train, _ = partitions(rows)
+    config = HistoryConfig(recent=5, older=7, child_recent=2, child_older=2)
+    replay = HistoryReplay(warm, train, config=config)
+    for _ in range(2):
+        replay.reset()
+        prefix = []
+        while group := replay.next_group():
+            if group[0].split == "train":
+                event = group[0]
+                for source in ((0, 0), (0, 1)):
+                    context = replay.context(event, 0, source_pair=source)
+                    assert_context(context, prefix, config)
+                    assert replay.context(event, 0, source_pair=source, match=context.signature) is context
+            prefix.extend(group)
+            replay.commit()
+
+
 def donor_fixture():
     return [
         row(0, 0, 0, 0, split="warmup"),
@@ -134,6 +154,31 @@ def donor_fixture():
         row(8, 0, 0, 0),  # Equal-time session row must not appear in the device context.
         row(10, 0, 0, 2, split="val"),
     ]
+
+
+def test_fixed_input_reuse_preserves_rewound_epoch_plans():
+    warmup, train, _ = partitions(donor_fixture())
+    replay = HistoryReplay(warmup, train)
+    reusable = ContrastSampler(replay, reuse_fixed=True)
+    uncached = ContrastSampler(replay)
+    for epoch in (1, 2):
+        replay.reset()
+        while group := replay.next_group():
+            if group[0].split == "train":
+                for event in group:
+                    actual = reusable.event_plan(event, epoch=epoch)
+                    expected = uncached.event_plan(event, epoch=epoch)
+                    assert actual == expected
+                    assert reusable.controls(actual) == uncached.controls(expected)
+                    for example in (actual.genuine, *(example for _, example in actual.contrasts)):
+                        assert example.comparison_keys(VIEWS, True) == (
+                            example.visible(), example.visible(joint=True),
+                        )
+            replay.commit()
+    assert reusable.fixed_hits == len(train)
+    replay.reset()
+    with pytest.raises(ValueError, match="current train group"):
+        reusable.event_plan(actual.genuine.event, epoch=3)
 
 
 def at(history, second, action):

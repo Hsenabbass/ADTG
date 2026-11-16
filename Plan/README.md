@@ -1,6 +1,6 @@
 # Project plan
 
-Updated: 14 November 2026
+Updated: 16 November 2026
 
 ## Vision and direction
 
@@ -37,7 +37,7 @@ Use notation that can describe a finite set of relation types while keeping the 
 
 Numbers show dependencies, not a rigid schedule. Reading, writing, and small diagnostic experiments continue throughout.
 
-M5 follows the approved [5.1 design](../docs/models/05-1-Design-and-Development-Contract.md). The project owner closed 5.1. [5.2](../docs/models/05-2-Histories-and-Contrast-Sampling.md) delivered accepted causal replay, histories and contrast plans. [5.3](../docs/models/05-3-Reference-Training-and-Checkpoints.md) delivered the accepted event-only reference, training and checkpoint evaluation. [5.4](../docs/models/05-4-Cross-Relation-Objective-and-Controls.md) delivered the accepted auxiliary controls. [5.5](../docs/models/05-5-Correctness-and-Dependency-Probes.md) delivered the accepted integrated checks and dependency probes. [5.6](../docs/models/05-6-Pilots-and-M6-Handoff.md) completed the approved Gate F preflight. [5.7](../docs/models/05-7-Runtime-Optimization.md) plans runtime improvements, followed by the 5.6 readiness decision. The strict shuffled control and revised readiness scope remain open. The earlier design and numerical budgets are historical. M3 stays operative. M6 still proceeds through comparison readiness → validation selection → reviewed freeze → held-out evaluation.
+M5 follows the approved [5.1 design](../docs/models/05-1-Design-and-Development-Contract.md). The project owner closed 5.1. [5.2](../docs/models/05-2-Histories-and-Contrast-Sampling.md) delivered accepted causal replay, histories and contrast plans. [5.3](../docs/models/05-3-Reference-Training-and-Checkpoints.md) delivered the accepted event-only reference, training and checkpoint evaluation. [5.4](../docs/models/05-4-Cross-Relation-Objective-and-Controls.md) delivered the accepted auxiliary controls. [5.5](../docs/models/05-5-Correctness-and-Dependency-Probes.md) delivered the accepted integrated checks and dependency probes. [5.6](../docs/models/05-6-Pilots-and-M6-Handoff.md) completed the approved Gate F preflight. [5.7](../docs/models/05-7-Runtime-Optimization.md) implements and measures runtime improvements for the later 5.6 readiness decision. The strict shuffled control and revised readiness scope remain open. The earlier design and numerical budgets are historical. M3 stays operative. M6 still proceeds through comparison readiness → validation selection → reviewed freeze → held-out evaluation.
 
 M4's single-configuration runs verify execution and provide starting measurements. M6 must fairly tune EdgeBank, adapted MIDAS-R and Isolation Forest alongside the learned models, accounting for prior trials before final freeze/testing. Teammate review of M4 is approved; independent reproduction on another machine is deferred to M8 by project-owner decision on 7 November 2026.
 
@@ -47,7 +47,7 @@ M4's single-configuration runs verify execution and provide starting measurement
 | [02](Milestones/02-Data-Feasibility.md) | Data and resource feasibility | Agreed direction | Ready — issues closed; awaiting final teammate review |
 | [03](Milestones/03-Study-Design.md) | Task and study design | Findings from 01 + 02 | Complete — protocol agreed; implementation verification belongs to M4 |
 | [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Agreed protocol from 03 | Done — verified development runs and teammate approval; cross-machine reproduction assigned to M8 |
-| [05](Milestones/05-Model-Development.md) | Version 1 model and pilots | Findings from 01 + 02; approved 03; completed pipeline from 04 | Active — 5.2–5.5 accepted, 5.6 preflight complete and 5.7 planned |
+| [05](Milestones/05-Model-Development.md) | Version 1 model and pilots | Findings from 01 + 02; approved 03; completed pipeline from 04 | Active — 5.2–5.5 accepted, 5.6 preflight complete and 5.7 accepted |
 | [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | M4 supports 6.1A preparation; accepted M5 gates 6.1B integration onward | Waiting — four issues planned; no implementation/tuning started |
 | [07](Milestones/07-Analysis-and-Extensions.md) | Analysis and extension decisions | Results from 06 | Waiting |
 | [08](Milestones/08-Report-and-Release.md) | Report, reproduction, and presentation | Final evidence from 07; draft throughout | Waiting |

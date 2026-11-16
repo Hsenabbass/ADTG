@@ -81,9 +81,28 @@ def _unsuccessful(size, attempts, rejected):
 
 
 class ContrastSampler:
-    def __init__(self, replay, *, config=SamplerConfig()):
+    def __init__(self, replay, *, config=SamplerConfig(), reuse_fixed=False):
         self.replay = replay
         self.config = config
+        self._fixed_inputs = {}
+        self._fixed_nodes_left = 180_000 if reuse_fixed else 0
+        self.fixed_hits = 0
+
+    def _genuine_input(self, event):
+        if event.event_idx in self._fixed_inputs:
+            self.fixed_hits += 1
+            return self._fixed_inputs[event.event_idx]
+        genuine = ModelInput.build(self.replay, event)
+        if self._fixed_nodes_left:
+            nodes = 6 + sum(1 + len(record.children)
+                            for context in (genuine.own, genuine.other)
+                            for scope in context.scopes for record in scope.records)
+            if nodes > self._fixed_nodes_left:
+                self._fixed_nodes_left = 0
+            else:
+                self._fixed_inputs[event.event_idx] = genuine
+                self._fixed_nodes_left -= nodes
+        return genuine
 
     def _rng(self, original, epoch, family, path, slot):
         return Random(stable_seed("contrast", self.config.seed, self.config.repeat, epoch,
@@ -106,7 +125,7 @@ class ContrastSampler:
     def event_plan(self, event, *, epoch=0):
         """One accepted contrast per enabled family. The original stream stays untouched."""
         self.replay.require_target(event, "train")
-        genuine = ModelInput.build(self.replay, event)
+        genuine = self._genuine_input(event)
         genuine_keys = self._keys(genuine)
         families, visible = [], set()
         for family in self.config.views:

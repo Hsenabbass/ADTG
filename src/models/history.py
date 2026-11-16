@@ -2,11 +2,11 @@
 
 from array import array
 from bisect import bisect_left, bisect_right
-from collections import defaultdict
-from dataclasses import dataclass
+from collections import OrderedDict, defaultdict
+from dataclasses import dataclass, field
 from hashlib import blake2b
-from heapq import nsmallest
-from itertools import chain, islice
+from heapq import heapify, heappop, heapreplace, nsmallest
+from itertools import chain
 import json
 
 from src.data.schema import CANONICAL_DTYPES, validate_events
@@ -14,6 +14,8 @@ from src.data.schema import CANONICAL_DTYPES, validate_events
 NS = 1_000_000_000
 SCOPES = ("pair", "user_remainder", "computer_remainder")
 ACTIONS = ((0, 1), (2, 3))
+_PRIORITY_BLOCK = 64
+_RECORD_CACHE_SIZE = 32768
 
 
 def stable_seed(*fields):
@@ -86,6 +88,7 @@ class Record:
     summaries: tuple[Summary, ...]
     previous: int | None
     children: tuple["Record", ...] = ()
+    _summary_fields: dict = field(default_factory=dict, init=False, repr=False, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,6 +104,8 @@ class RelationHistory:
     source_pair: tuple[int, int]
     target_pair: tuple[int, int]
     scopes: tuple[Scope, ...]
+    _features: dict = field(default_factory=dict, init=False, repr=False, compare=False)
+    _visible: dict = field(default_factory=dict, init=False, repr=False, compare=False)
 
     def endpoints(self, event):
         """Expose typed endpoint positions. Negative IDs are local to this donor slot."""
@@ -142,6 +147,7 @@ class _Posting:
         self.indices = array("q")
         self.first_actions = array("q", [0])
         self.arrivals = array("q")
+        self.priority_blocks = {}
 
     def append(self, event, new_pair):
         self.events.append(event)
@@ -176,18 +182,59 @@ class _PrefixScope:
         position = bisect_left(range(self.end), rank, key=kept_through)
         return self.posting.events[position]
 
-    def older_pool(self, boundary):
+    def oldest_priority(self, boundary, limit, priorities):
+        """Return the lowest-priority eligible records, searching sorted blocks."""
+        if not self.count:
+            return []
         posting = self.posting
         end = self.end if boundary is None else bisect_left(posting.indices, boundary, hi=self.end)
-        if not self.excluded_end:
-            yield from islice(posting.events, end)
-            return
-        excluded = self.excluded.indices
-        for i in range(end):
-            key = posting.indices[i]
-            pos = bisect_left(excluded, key, hi=self.excluded_end)
-            if pos == self.excluded_end or excluded[pos] != key:
-                yield posting.events[i]
+        excluded_end = (self.excluded_end if boundary is None else
+                        bisect_left(self.excluded.indices, boundary, hi=self.excluded_end))
+        count = end - excluded_end
+        if count <= limit:
+            # All eligible older records fit. The caller orders the final union.
+            return [self.at(rank) for rank in range(count)]
+        excluded = self.excluded.events[0] if excluded_end else None
+
+        def eligible(start, offsets):
+            for offset in offsets:
+                event = posting.events[start + offset]
+                if (excluded is None or event.user != excluded.user
+                        or event.computer != excluded.computer):
+                    yield priorities[event.event_idx], event.event_idx, event
+
+        def order(start, size):
+            return bytes(sorted(range(size), key=lambda offset: (
+                priorities[posting.indices[start + offset]], offset,
+            )))
+
+        if end <= _PRIORITY_BLOCK:
+            return [entry[2] for entry in nsmallest(limit, eligible(0, range(end)))]
+
+        heap = []
+        for start in range(0, end, _PRIORITY_BLOCK):
+            size = min(_PRIORITY_BLOCK, end - start)
+            if size == _PRIORITY_BLOCK:
+                offsets = posting.priority_blocks.get(start)
+                if offsets is None:
+                    offsets = posting.priority_blocks[start] = order(start, size)
+            else:
+                offsets = order(start, size)
+            stream = eligible(start, offsets)
+            head = next(stream, None)
+            if head is not None:
+                heap.append((*head, stream))
+        heapify(heap)
+        selected = []
+        while heap and len(selected) < limit:
+            _, _, event, stream = heap[0]
+            selected.append(event)
+            head = next(stream, None)
+            if head is None:
+                heappop(heap)
+            else:
+                heapreplace(heap, (*head, stream))
+        return selected
 
     def summary(self, cutoff, windows):
         posting, excluded = self.posting, self.excluded
@@ -253,6 +300,8 @@ class HistoryReplay:
         self._computer_arrivals = _Arrivals()
         self._train_times = _Arrivals()
         self._observed = {}
+        self._records = OrderedDict()
+        self._contexts = OrderedDict()
         self._cursor = 0
         self._group_end = 0
         self.preparation = dict(warmup.attrs.get("preparation") or {})
@@ -302,8 +351,13 @@ class HistoryReplay:
             self._train_times.add(event.time, event.time)
 
     def reset(self):
-        self._cursor = 0
-        self._group_end = bisect_right(self._times, self._times[0])
+        self._seek(0)
+
+    def _seek(self, cursor):
+        """Position at a verified group boundary."""
+        self._cursor = cursor
+        self._group_end = (bisect_right(self._times, self._times[cursor], lo=cursor)
+                           if cursor < len(self._events) else cursor)
 
     @property
     def committed(self):
@@ -314,11 +368,28 @@ class HistoryReplay:
 
     def commit(self):
         """Advance by exactly the next original group, even if processed in chunks."""
-        self._cursor = self._group_end
-        if self._cursor < len(self._events):
-            self._group_end = bisect_right(
-                self._times, self._times[self._cursor], lo=self._cursor,
-            )
+        self._seek(self._group_end)
+
+    def checked_batch_end(self, frame, guard):
+        """Verify supplied rows against the indexed observations before moving the cursor."""
+        if not len(frame):
+            return self._cursor
+        end = self._cursor + len(frame)
+        if (end > len(self._events)
+                or (end < len(self._events) and self._times[end - 1] == self._times[end])):
+            raise ValueError("Expected complete observed timestamp groups")
+        rows = frame[list(CANONICAL_DTYPES)].itertuples(index=False, name=None)
+        for i, ((idx, raw, time, *rest), index) in enumerate(
+            zip(rows, range(self._cursor, end), strict=True)
+        ):
+            if i % 4096 == 0:
+                guard()
+            event = self._events[index]
+            if ((idx, raw, time.value, *rest)
+                    != (event.event_idx, event.raw_id, event.time, event.user, event.computer,
+                        event.relation, event.action, event.split, event.role, event.department)):
+                raise ValueError("Expected the next complete observed timestamp groups")
+        return end
 
     def require_target(self, event, split):
         index = event.event_idx
@@ -352,15 +423,22 @@ class HistoryReplay:
         if older:
             # The smallest recent key divides the disjoint union into recent and older.
             boundary = latest[-1].event_idx if latest else None
-            older_pool = chain.from_iterable(scope.older_pool(boundary) for scope in scopes)
             selected = nsmallest(
-                older, older_pool, key=lambda e: (self._priorities[e.event_idx], e.event_idx),
+                older,
+                (event for scope in scopes
+                 for event in scope.oldest_priority(boundary, older, self._priorities)),
+                key=lambda e: (self._priorities[e.event_idx], e.event_idx),
             )
         else:
             selected = []
         return sorted(chain(latest, selected), key=lambda e: e.event_idx)
 
     def _record(self, event, *, expand):
+        key = event.event_idx, expand
+        cached = self._records.get(key)
+        if cached is not None:
+            self._records.move_to_end(key)
+            return cached
         scopes = self._scope_prefixes(event.pair, event.relation, event.time)
         summaries = tuple(s.summary(event.time, self.config.windows) for s in scopes)
         children = ()
@@ -370,7 +448,11 @@ class HistoryReplay:
                     scopes, self.config.child_recent, self.config.child_older,
                 )
             )
-        return Record(event, summaries, summaries[0].last, children)
+        record = Record(event, summaries, summaries[0].last, children)
+        self._records[key] = record
+        if len(self._records) > _RECORD_CACHE_SIZE:
+            self._records.popitem(last=False)
+        return record
 
     def context(self, event, relation, *, source_pair=None, match=None):
         """Build one relation slot. A mismatched donor is rejected before expansion."""
@@ -378,6 +460,11 @@ class HistoryReplay:
         if relation not in (0, 1):
             raise ValueError("Expected a CERT relation")
         pair = event.pair if source_pair is None else source_pair
+        key = relation, event.time, pair, event.pair
+        cached = self._contexts.get(key)
+        if cached is not None:
+            self._contexts.move_to_end(key)
+            return cached if match is None or match == cached.signature else None
         prefixes = self._scope_prefixes(pair, relation, event.time)
         signature = tuple((s.count > 0, (1 + s.count).bit_length() - 1) for s in prefixes)
         if match is not None and signature != match:
@@ -391,7 +478,11 @@ class HistoryReplay:
             )
             for scope in prefixes
         )
-        return RelationHistory(relation, event.time, pair, event.pair, scopes)
+        context = RelationHistory(relation, event.time, pair, event.pair, scopes)
+        self._contexts[key] = context
+        if len(self._contexts) > 128:
+            self._contexts.popitem(last=False)
+        return context
 
     def observed_collision(self, event):
         """Check for the altered tuple in a committed group only."""

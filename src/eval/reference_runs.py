@@ -24,6 +24,7 @@ from src.eval.runner import (
 from src.eval.validation import require_exact_ids
 from src.models.base import (
     build_predictions_filename, format_predictions_table, iter_consecutive_timestamp_groups,
+    iter_timestamp_group_batches,
     save_predictions_parquet, validate_predictions_table,
 )
 from src.models.contrasts import SamplerConfig
@@ -167,7 +168,10 @@ def _evaluate_checkpoint(checkpoint, parts, annotations, *, manifest, checkpoint
         synchronize(detector.device)
         times[phase] = perf_counter() - started
         started, phase = perf_counter(), "target_inference_seconds"
-        for group in iter_consecutive_timestamp_groups(val, validate=False):
+        batches = (iter_consecutive_timestamp_groups(val, validate=False) if disrupt else
+                   iter_timestamp_group_batches(val, batch_size=detector.schedule.chunk_targets,
+                                                validate=False))
+        for group in batches:
             if disrupt:
                 chunk, searches = detector.score_disrupted_and_update(group)
                 decisions.extend(searches)

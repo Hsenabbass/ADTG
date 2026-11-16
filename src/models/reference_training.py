@@ -8,7 +8,7 @@ import torch
 from torch.nn import functional as F
 
 from src.data.schema import CANONICAL_DTYPES
-from src.models.base import StreamAnomalyDetector
+from src.models.base import StreamAnomalyDetector, validate_observed_event_dataframe
 from src.models.contrasts import ContrastSampler, SamplerConfig
 from src.models.history import HistoryConfig, HistoryReplay
 from src.models.history_inputs import ModelInput
@@ -126,7 +126,7 @@ class ReferenceDetector(StreamAnomalyDetector):
         if initial_checkpoint is not None:
             self._load_initial(initial_checkpoint)
         optimizer = _optimizer(self.model)
-        sampler = ContrastSampler(replay, config=self.sampler_config)
+        sampler = self._training_sampler(replay)
         if selection_hook is not None:
             selection_hook(0, self.checkpoint())
         self.model.train()
@@ -136,6 +136,9 @@ class ReferenceDetector(StreamAnomalyDetector):
             if selection_hook is not None and epoch in self.schedule.checkpoint_epochs:
                 selection_hook(epoch, self.checkpoint())
         self.model.eval()
+
+    def _training_sampler(self, replay):
+        return ContrastSampler(replay, config=self.sampler_config, reuse_fixed=self.schedule.epochs > 1)
 
     def _load_initial(self, checkpoint):
         current, saved = self.get_config(), checkpoint["config"]
@@ -189,58 +192,68 @@ class ReferenceDetector(StreamAnomalyDetector):
             audit.record_step(end_event, block_eligible)
             return 1
 
+        examples, counts, aux_positions, aux_negatives, relations = [], [], [], [], []
+
+        def backpropagate():
+            nonlocal block_eligible, block_aux, eligible, aux_targets, contrasts, loss_sum, aux_sum
+            if not counts:
+                return
+            logits = _finite_logits(self.model(examples + aux_negatives))
+            n_eligible = sum(count > 0 for count in counts)
+            if n_eligible:
+                loss = event_loss_sum(logits[:len(examples)], counts)
+                if not torch.isfinite(loss).item():
+                    raise FloatingPointError("Reference family produced a nonfinite event loss")
+                loss.backward(retain_graph=bool(aux_negatives))
+                loss_sum += loss.detach().item()
+            if aux_negatives:
+                positions = torch.tensor(aux_positions, device=self.device, dtype=torch.long)
+                positive = logits.index_select(0, positions)
+                negative = logits[len(examples):]
+                aux = (F.softplus(-positive) + F.softplus(negative)).sum()
+                if not torch.isfinite(aux).item():
+                    raise FloatingPointError("Reference family produced a nonfinite auxiliary loss")
+                gradients = torch.autograd.grad(aux, parameters, allow_unused=True)
+                for i, gradient in enumerate(gradients):
+                    if gradient is not None:
+                        if aux_grads[i] is None:
+                            aux_grads[i] = gradient
+                        else:
+                            aux_grads[i].add_(gradient)
+                margins = positive.detach().cpu().double() - negative.detach().cpu().double()
+                for relation, margin in zip(relations, margins.tolist()):
+                    audit.record_difficulty(relation, margin)
+                aux_sum += aux.detach().item()
+            block_eligible += n_eligible
+            block_aux += len(aux_negatives)
+            eligible += n_eligible
+            aux_targets += len(aux_negatives)
+            contrasts += sum(counts)
+            for pending in (examples, counts, aux_positions, aux_negatives, relations):
+                pending.clear()
+
+        shuffled = self.variant == "shuffled"
         while group:
             if block_targets and block_targets + len(group) > self.schedule.block_targets:
+                backpropagate()
                 updated = finish_block(group[0].event_idx - 1)
                 steps += updated
                 empty_blocks += 1 - updated
                 block_targets = block_eligible = block_aux = 0
-            for start in range(0, len(group), self.schedule.chunk_targets):
+            for event in group:
                 self.guard()
-                examples, counts, aux_positions, aux_negatives, relations = [], [], [], [], []
-                for event in group[start:start + self.schedule.chunk_targets]:
-                    plan = sampler.event_plan(event, epoch=epoch)
-                    shuffled = self.variant == "shuffled"
-                    controls = sampler.controls(plan, shuffle=shuffled) if self.aux_weight or shuffled else None
-                    audit.record(plan, controls)
-                    event_examples, pair = training_inputs(plan, controls, self.variant)
-                    if pair is not None and self.aux_weight:
-                        aux_positions.append(len(examples))
-                        aux_negatives.append(pair[1])
-                        relations.append(event.relation)
-                    examples.extend(event_examples)
-                    counts.append(len(event_examples) - 1)
-                logits = _finite_logits(self.model(examples + aux_negatives))
-                n_eligible = sum(count > 0 for count in counts)
-                if n_eligible:
-                    loss = event_loss_sum(logits[:len(examples)], counts)
-                    if not torch.isfinite(loss).item():
-                        raise FloatingPointError("Reference family produced a nonfinite event loss")
-                    loss.backward(retain_graph=bool(aux_negatives))
-                    loss_sum += loss.detach().item()
-                if aux_negatives:
-                    positions = torch.tensor(aux_positions, device=self.device, dtype=torch.long)
-                    positive = logits.index_select(0, positions)
-                    negative = logits[len(examples):]
-                    aux = (F.softplus(-positive) + F.softplus(negative)).sum()
-                    if not torch.isfinite(aux).item():
-                        raise FloatingPointError("Reference family produced a nonfinite auxiliary loss")
-                    gradients = torch.autograd.grad(aux, parameters, allow_unused=True)
-                    for i, gradient in enumerate(gradients):
-                        if gradient is not None:
-                            if aux_grads[i] is None:
-                                aux_grads[i] = gradient
-                            else:
-                                aux_grads[i].add_(gradient)
-                    margins = positive.detach().cpu().double() - negative.detach().cpu().double()
-                    for relation, margin in zip(relations, margins.tolist()):
-                        audit.record_difficulty(relation, margin)
-                    aux_sum += aux.detach().item()
-                block_eligible += n_eligible
-                block_aux += len(aux_negatives)
-                eligible += n_eligible
-                aux_targets += len(aux_negatives)
-                contrasts += sum(counts)
+                plan = sampler.event_plan(event, epoch=epoch)
+                controls = sampler.controls(plan, shuffle=shuffled) if self.aux_weight or shuffled else None
+                audit.record(plan, controls)
+                event_examples, pair = training_inputs(plan, controls, self.variant)
+                if pair is not None and self.aux_weight:
+                    aux_positions.append(len(examples))
+                    aux_negatives.append(pair[1])
+                    relations.append(event.relation)
+                examples.extend(event_examples)
+                counts.append(len(event_examples) - 1)
+                if len(counts) == self.schedule.chunk_targets:
+                    backpropagate()
             end_event = group[-1].event_idx
             replay.commit()
             block_targets += len(group)
@@ -248,6 +261,7 @@ class ReferenceDetector(StreamAnomalyDetector):
             audit.committed = targets
             group = replay.next_group()
         if block_targets:
+            backpropagate()
             updated = finish_block(end_event)
             steps += updated
             empty_blocks += 1 - updated
@@ -325,6 +339,66 @@ class ReferenceDetector(StreamAnomalyDetector):
         self.guard()
         self._checked_group(timestamp_group)
         self.replay.commit()
+
+    def _checked_batch_end(self, batch):
+        validate_observed_event_dataframe(batch, context="ReferenceDetector replay")
+        self._check_replay_boundary(batch)
+        if not len(batch):
+            return None
+        if self.replay is None:
+            raise ValueError("Bind the checkpoint to its development replay first")
+        return self.replay.checked_batch_end(batch, self.guard)
+
+    def update_state(self, batch):
+        end = self._checked_batch_end(batch)
+        if end is not None:
+            self.replay._seek(end)
+            self._last_committed_timestamp = batch.timestamp.iloc[-1]
+
+    @torch.inference_mode()
+    def _score_inputs(self, inputs):
+        """Score already constructed causal inputs within the memory chunk limit."""
+        pending, scores = [], []
+        for example in inputs:
+            pending.append(example)
+            if len(pending) == self.schedule.chunk_targets:
+                self.guard()
+                scores.extend(self._input_scores(pending))
+                pending.clear()
+        if pending:
+            self.guard()
+            scores.extend(self._input_scores(pending))
+        return np.asarray(scores, dtype=np.float64)
+
+    def _input_scores(self, inputs):
+        return torch.sigmoid(-_finite_logits(self.model(inputs))).cpu().tolist()
+
+    def score_and_update(self, batch):
+        """Build strictly causal inputs, then score across timestamp groups."""
+        end = self._checked_batch_end(batch)
+        if end is None:
+            return np.empty(0, dtype=np.float64)
+        if not batch.split.eq(self.scoring_split).all():
+            raise ValueError(f"Frozen scoring requires {self.scoring_split} targets after prefix replay")
+        replay = self.replay
+        start = replay.committed
+
+        def inputs():
+            while replay.committed < end:
+                self.guard()
+                for event in replay.next_group():
+                    yield ModelInput.build(replay, event)
+                replay.commit()
+
+        try:
+            scores = self._score_inputs(inputs())
+        finally:
+            replay._seek(start)
+        if scores.shape != (len(batch),):
+            raise ValueError(f"Expected one score per target, got shape {scores.shape}")
+        replay._seek(end)
+        self._last_committed_timestamp = batch.timestamp.iloc[-1]
+        return scores
 
     @torch.inference_mode()
     def _score_timestamp_group(self, timestamp_group):

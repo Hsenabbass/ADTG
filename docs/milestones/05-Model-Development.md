@@ -1,6 +1,6 @@
 # Milestone 5 — Model foundations, implementation and readiness
 
-**Updated:** 14 November 2026. **Status:** 5.1 closed by the project owner. 5.2 accepted by the project owner. 5.3 accepted by the project owner. 5.4 accepted by the project owner. 5.5 is locally verified and accepted by the project owner. Gate F preflight is complete. Larger runs and M5 acceptance remain pending.
+**Updated:** 16 November 2026. **Status:** 5.1 closed by the project owner. 5.2 accepted by the project owner. 5.3 accepted by the project owner. 5.4 accepted by the project owner. 5.5 is locally verified and accepted by the project owner. Gate F preflight is complete. Larger runs and M5 acceptance remain pending.
 
 [Execution plan](../../Plan/Milestones/05-Model-Development.md) · [Open GitHub milestone](https://github.com/Hsenabbass/ADTG/milestone/5)
 
@@ -30,7 +30,7 @@ The local issue records track the seven work packages. GitHub issues summarize t
 | [5.4 / #34](../models/05-4-Cross-Relation-Objective-and-Controls.md) | Objective and matched controls | Implemented, locally verified and accepted by the project owner |
 | [5.5 / #35](../models/05-5-Correctness-and-Dependency-Probes.md) | Continuous formal review, S/T/C/R probes and correctness | Integrated synthetic checks verified locally and accepted by the project owner |
 | [5.6 / #36](../models/05-6-Pilots-and-M6-Handoff.md) | Preflight and integrated readiness for M6 | Gate F preflight complete. Final readiness follows 5.7 |
-| [5.7 / #41](../models/05-7-Runtime-Optimization.md) | Speed up the existing model and verify equivalent results | Planned |
+| [5.7 / #41](../models/05-7-Runtime-Optimization.md) | Speed up the existing model and verify equivalent results | Locally verified on matched windows and a 10K-target mechanics run. Accepted by the project owner |
 
 GitHub issue numbers refer to [the repository's issues](https://github.com/Hsenabbass/ADTG/issues); issue states were verified on 14 November 2026.
 
@@ -62,8 +62,10 @@ The [5.1 tuning register](../models/05-1-Design-and-Development-Contract.md#tuni
 
 **Gate F preflight.** CPU training was faster in all six matched comparisons. History retrieval and contrast sampling took 57–84% of CPU training time. In a chronological 4,096-target pilot audit, 2,220 targets had a required shuffle path fail. The strict shuffled pilot is unavailable at the tested settings and seed. Review the cost and control before allocating larger runs. [Timings, donor coverage and estimates](../models/05-6-Pilots-and-M6-Handoff.md#cpu-and-mac-gpu-results)
 
+**5.7 optimization.** The proposed model trained 2.26–3.77 times faster on the Mac CPU in the three matched windows, with unchanged sampler and optimizer-boundary digests. History and training-example preparation still dominate the cost. A 10K-target run completed training and frozen scoring in about 27 minutes on the Mac CPU. The follow-up cut the 10K training phase from 21 min 10 s to 17 min 23 s cold and measured 17 min 38 s warm. The matched two-epoch check produced byte-identical weights. [5.7 results](../models/05-7-Runtime-Optimization.md#matched-window-results)
+
 M5 acceptance requires the revised contract, implemented variants/controls, code-linked mathematical arguments, causal/loss/isolation/replay/failure checks, agreed complete readiness evidence, measured feasibility, human review and cumulative trial history. Plans alone establish none of these.
 
 M6 retains fair tuning of **EdgeBank, adapted MIDAS-R, Isolation Forest and learned comparisons**, reviewed freezing and held-out evaluation. Reconcile any adopted protocol/interface changes before M6 integration. Independent 6.1A preparation can continue with model-dependent assumptions open. M7 consolidates final claims/extensions; **M8 owns reproduction on another machine**.
 
-**Proposed handoff.** Use 5.7 to speed up retrieval and batch training and scoring. Then use a small fixed-settings run and a fresh-process checkpoint check to show the integrated model is ready at a measured cost. Resolve the strict shuffle and joint-encoder scope in 5.6. Move model changes and training choices to M6 validation. The current M5 exit criteria apply until the revised scope is adopted. [5.7 plan](../models/05-7-Runtime-Optimization.md) · [Proposed 5.6 readiness scope](../models/05-6-Pilots-and-M6-Handoff.md#proposed-readiness-scope-after-57)
+**Proposed handoff.** Use the accepted 5.7 timing evidence to set the readiness budget. Then use a small fixed-settings run and a fresh-process checkpoint check to show the integrated model is ready at a measured cost. Resolve the strict shuffle and joint-encoder scope in 5.6. Move model changes and training choices to M6 validation. The current M5 exit criteria apply until the revised scope is adopted. [5.7 plan](../models/05-7-Runtime-Optimization.md) · [Proposed 5.6 readiness scope](../models/05-6-Pilots-and-M6-Handoff.md#proposed-readiness-scope-after-57)

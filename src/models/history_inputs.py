@@ -42,17 +42,23 @@ def _one_hot(value, vocab):
 
 
 def _attributes(event, vocabularies):
+    return _attribute_fields(event.relation, event.action, event.role, event.department, vocabularies)
+
+
+@lru_cache(maxsize=4096)
+def _attribute_fields(relation, action, role, department, vocabularies):
     categories = tuple(
         code if code in vocab or code == -1 else -2
-        for code, vocab in zip((event.role, event.department), vocabularies)
+        for code, vocab in zip((role, department), vocabularies)
     )
     return (
-        _one_hot(event.action, ACTIONS[event.relation])
+        _one_hot(action, ACTIONS[relation])
         + _one_hot(categories[0], vocabularies[0] + (-1, -2))
         + _one_hot(categories[1], vocabularies[1] + (-1, -2))
     )
 
 
+@lru_cache(maxsize=32768)
 def _summary_features(summary, cutoff, mask):
     structure = (_log_count(summary.count), _log_count(summary.distinct)) if mask[0] else ()
     temporal = (
@@ -79,11 +85,23 @@ class FeatureNode:
     children: tuple["FeatureNode", ...] = ()
 
     def visible(self, indices):
+        children = tuple(sorted(child.visible(indices) for child in self.children)) if self.children else ()
         return (
             self.relation, self.scope, self.available,
             tuple((self.fields[i], self.summary_fields[i]) for i in indices),
-            tuple(sorted(child.visible(indices) for child in self.children)),
+            children,
         )
+
+
+def _record_summary_fields(record, mask):
+    cached = record._summary_fields.get(mask)
+    if cached is not None:
+        return cached
+    summaries = ((), (), ())
+    for summary in record.summaries:
+        summaries = _join(summaries, _summary_features(summary, record.event.time, mask))
+    record._summary_fields[mask] = summaries
+    return summaries
 
 
 def _node(record, context, parent_pair, parent_time, scope, vocabularies, mask):
@@ -97,9 +115,7 @@ def _node(record, context, parent_pair, parent_time, scope, vocabularies, mask):
          if mask[1] else ()),
         _attributes(event, vocabularies) if mask[2] else (),
     )
-    summaries = ((), (), ())
-    for summary in record.summaries:
-        summaries = _join(summaries, _summary_features(summary, event.time, mask))
+    summaries = _record_summary_fields(record, mask)
     children = tuple(
         _node(child, context, pair, event.time,
               _relative_scope(child.event.pair, event.pair), vocabularies, mask)
@@ -115,7 +131,11 @@ def _relative_scope(pair, parent):
 
 
 def _encode_context(context, vocabularies, mask):
-    return tuple(
+    key = vocabularies, mask
+    cached = context._features.get(key)
+    if cached is not None:
+        return cached
+    scopes = tuple(
         FeatureNode(
             ((), (), ()), _summary_features(scope.summary, context.cutoff, mask),
             context.relation, i, scope.summary.available,
@@ -124,6 +144,9 @@ def _encode_context(context, vocabularies, mask):
         )
         for i, scope in enumerate(context.scopes)
     )
+    if len(context._features) < 8:
+        context._features[key] = scopes
+    return scopes
 
 
 @dataclass(frozen=True, slots=True)
@@ -166,14 +189,21 @@ class ModelInput:
         return _visible(self.features(views), joint)
 
     def comparison_keys(self, views, match_joint):
-        features = self.features(views)
-        return _keys(lambda joint: _visible(features, joint), match_joint)
+        current, mask, relation, histories = self.features(views)
+        contexts = (self.own, self.other)
+        return _keys(lambda joint: (
+            current, mask, relation,
+            tuple(_context_visible(context, scopes, self.vocabularies, mask, joint)
+                  for context, scopes in zip(contexts, histories)),
+        ), match_joint)
 
     def context_keys(self, slot, views, match_joint):
         """Compare only the replaced branch when the other inputs are fixed."""
         mask = _view_mask(views)
-        scopes = _encode_context(getattr(self, slot), self.vocabularies, mask)
-        return _keys(lambda joint: _visible_scopes(scopes, mask, joint), match_joint)
+        context = getattr(self, slot)
+        scopes = _encode_context(context, self.vocabularies, mask)
+        return _keys(lambda joint: _context_visible(context, scopes, self.vocabularies, mask, joint),
+                     match_joint)
 
 
 def _view_mask(views):
@@ -189,6 +219,17 @@ def _keys(signature, match_joint):
 def _visible(features, joint):
     current, mask, relation, histories = features
     return current, mask, relation, tuple(_visible_scopes(s, mask, joint) for s in histories)
+
+
+def _context_visible(context, scopes, vocabularies, mask, joint):
+    key = vocabularies, mask, joint
+    cached = context._visible.get(key)
+    if cached is not None:
+        return cached
+    visible = _visible_scopes(scopes, mask, joint)
+    if len(context._visible) < 16:
+        context._visible[key] = visible
+    return visible
 
 
 def _visible_scopes(scopes, mask, joint):

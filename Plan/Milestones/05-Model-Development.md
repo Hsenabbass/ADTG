@@ -2,7 +2,7 @@
 
 **Team reading:** [Main M5 report](../../docs/milestones/05-Model-Development.md) · [5.1 working workflow](../../docs/models/05-1-Design-and-Development-Contract.md)
 
-**Updated:** 14 November 2026. **Status:** 5.1 closed by the project owner. 5.2 accepted by the project owner. 5.3 accepted by the project owner. 5.4 accepted by the project owner. 5.5 accepted by the project owner. 5.6 completed Gate F preflight. 5.7 is planned. The revised readiness scope and the strict shuffled control remain open.
+**Updated:** 16 November 2026. **Status:** 5.1 closed by the project owner. 5.2 accepted by the project owner. 5.3 accepted by the project owner. 5.4 accepted by the project owner. 5.5 accepted by the project owner. 5.6 completed Gate F preflight. 5.7 runtime optimization is locally verified and accepted by the project owner. The revised readiness scope and the strict shuffled control remain open.
 
 **GitHub:** [Milestone 5](https://github.com/Hsenabbass/ADTG/milestone/5), issues [#31](https://github.com/Hsenabbass/ADTG/issues/31)–[#36](https://github.com/Hsenabbass/ADTG/issues/36) and [5.7 / #41](https://github.com/Hsenabbass/ADTG/issues/41). Issues 5.1–5.5 are closed. Issues 5.6 and 5.7 are open.
 
@@ -49,7 +49,7 @@ Keep the existing issue identities. Relevant design work can occur in 5.1 even i
 | [5.4 — Objective/controls](../../docs/models/05-4-Cross-Relation-Objective-and-Controls.md) | Proposed training and matched controls | Implemented, locally verified and accepted by the project owner |
 | [5.5 — Formal review/probes](../../docs/models/05-5-Correctness-and-Dependency-Probes.md) | Continuous reasoning, S/T/C/R coverage and correctness | Integrated synthetic checks verified locally and accepted by the project owner |
 | [5.6 — Readiness/handoff](../../docs/models/05-6-Pilots-and-M6-Handoff.md) | Preflight, integrated mechanics, control feasibility and handoff | Gate F preflight complete. Final readiness follows 5.7 |
-| [5.7 — Runtime optimization](../../docs/models/05-7-Runtime-Optimization.md) | Faster retrieval and batching, equivalence checks and measured costs | Planned from the 5.6 preflight evidence |
+| [5.7 — Runtime optimization](../../docs/models/05-7-Runtime-Optimization.md) | Faster retrieval and batching, equivalence checks and measured costs | Locally verified on matched windows and a 10K-target mechanics run. Accepted by the project owner |
 
 The execution order is **5.6 preflight → 5.7 runtime optimization and timing → 5.6 readiness review → 6.1B integration**. M6 owns training-size, model-variant, hyperparameter and checkpoint selection. The M5 exit checklist below reflects the current contract until a revised readiness scope is adopted.
 
@@ -83,4 +83,4 @@ M6 fairly tunes all three classical baselines and learned comparisons, accounts 
 
 M7 consolidates claims/extensions. M8 owns reproduction of a frozen final main result and representative baseline on another machine. The practical-usefulness criterion and any required instructor approval remain tracked before dependent commitments.
 
-**Next action.** Begin with the [5.7 scope](../../docs/models/05-7-Runtime-Optimization.md) and the proposed [5.6 readiness package](../../docs/models/05-6-Pilots-and-M6-Handoff.md#proposed-readiness-scope-after-57).
+**Next action.** Use the accepted [5.7 results](../../docs/models/05-7-Runtime-Optimization.md) and the proposed [5.6 readiness package](../../docs/models/05-6-Pilots-and-M6-Handoff.md#proposed-readiness-scope-after-57).

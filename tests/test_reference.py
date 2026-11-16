@@ -198,7 +198,7 @@ def test_reference_learns_action_fixture_and_isolates_checkpoint_evaluation():
 
 def test_checkpoint_failure_preserves_prior_scores_and_remaining_event_ids(monkeypatch):
     parts = _parts(donor_fixture() + [row(11, 0, 0, 3, split="val")])
-    detector = _fit(parts)
+    detector = _fit(parts, chunk=1)
     original = ReferenceEncoder.forward
     calls = 0
 
@@ -215,6 +215,36 @@ def test_checkpoint_failure_preserves_prior_scores_and_remaining_event_ids(monke
     assert "nonfinite" in pred.error_reason.iloc[-1]
     assert not result["run_status"]["valid_for_primary_comparison"]
     assert result["metrics"]["ap_overall"] is None
+
+
+def test_frozen_scoring_batches_groups_and_restores_cursor_on_failure(monkeypatch):
+    parts = _parts(donor_fixture() + [row(11, 0, 0, 3, split="val")])
+    frozen = ReferenceDetector.restore(_fit(parts, chunk=2).checkpoint())
+    frozen.bind_replay(parts["warmup"], parts["train"], parts["val"])
+    frozen.update_state(parts["warmup"])
+    frozen.update_state(parts["train"])
+    start = frozen.replay.committed
+    original = frozen.model.forward
+    calls = []
+
+    def fail(examples):
+        calls.append(len(examples))
+        raise FloatingPointError("fixture failure")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(frozen.model, "forward", fail)
+        with pytest.raises(FloatingPointError, match="fixture failure"):
+            frozen.score_and_update(parts["val"])
+    assert calls == [2]
+    assert frozen.replay.committed == start
+    scores = frozen.score_and_update(parts["val"])
+    frozen.reset_state()
+    frozen.update_state(parts["warmup"])
+    frozen.update_state(parts["train"])
+    single = [frozen.score_and_update(parts["val"].iloc[i:i + 1])[0]
+              for i in range(len(parts["val"]))]
+    np.testing.assert_allclose(scores, single, rtol=1e-5, atol=1e-6)
+    assert frozen.model.forward == original
 
 
 def test_selection_uses_complete_both_class_candidates_and_earliest_tie():

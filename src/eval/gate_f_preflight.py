@@ -21,9 +21,7 @@ from src.models import reference
 from src.models.contrasts import ContrastSampler, Coverage
 from src.models.history import HistoryReplay
 from src.models.history_inputs import ModelInput
-from src.models.reference_training import (
-    ReferenceDetector, ReferenceSchedule, _finite_logits, _optimizer, synchronize,
-)
+from src.models.reference_training import ReferenceDetector, ReferenceSchedule, _optimizer, synchronize
 
 SEED = 42
 EPOCH = 1
@@ -95,7 +93,7 @@ def _weights_digest(weights):
     return digest.hexdigest()
 
 
-def _profile_variant(replay, window, device, variant, output, resources):
+def _profile_variant(replay, window, device, variant, output, resources, *, single_block=True):
     schedule = ReferenceSchedule(1, (1,))
     detector = ReferenceDetector(schedule, device=device, variant=variant, guard=resources.check)
     detector.preparation = replay.preparation
@@ -121,8 +119,9 @@ def _profile_variant(replay, window, device, variant, output, resources):
           patch.object(reference, "_flatten", times.wrap("tensor_packing_and_upload", reference._flatten))):
         stats = detector._fit_epoch(window, sampler, optimizer, EPOCH)
         replay_seconds = window.prefix_seconds
-        if stats["targets"] != window.stop - window.start or stats["optimizer_steps"] != 1:
-            raise RuntimeError(f"Expected one complete update: {stats}")
+        if (stats["targets"] != window.stop - window.start
+                or (single_block and stats["optimizer_steps"] != 1)):
+            raise RuntimeError(f"Incomplete training window: {stats}")
         audit = detector.training_audits[0].summary()
         detector.epoch = EPOCH
         checkpoint = output / f"{variant}.pt"
@@ -143,21 +142,22 @@ def _profile_variant(replay, window, device, variant, output, resources):
         window.reset()
         score_times = Timings()
         build = score_times.wrap("retrieval", ModelInput.build)
-        read_scores = score_times.wrap("score_download", lambda logits: torch.sigmoid(-logits).cpu())
-        started = perf_counter()
-        scored = 0
+        frozen._input_scores = score_times.wrap("model_and_score_download", frozen._input_scores)
         before = times["tensor_packing_and_upload"]
-        with torch.inference_mode():
+        def inputs():
             while group := window.next_group():
-                for start in range(0, len(group), schedule.chunk_targets):
-                    resources.check()
-                    inputs = [build(replay, event) for event in group[start:start + schedule.chunk_targets]]
-                    scores = read_scores(_finite_logits(frozen.model(inputs)))
-                    scored += scores.numel()
+                resources.check()
+                for event in group:
+                    yield build(replay, event)
                 replay.commit()
+
+        started = perf_counter()
+        scores = frozen._score_inputs(inputs())
         synchronize(frozen.device)
         score_seconds = perf_counter() - started
-        score_times["tensor_packing_and_upload"] = times["tensor_packing_and_upload"] - before
+        packing = times["tensor_packing_and_upload"] - before
+        score_times["tensor_packing_and_upload"] = packing
+        score_times["model_and_score_download"] -= packing
         times["tensor_packing_and_upload"] = before
     return {
         "variant": variant, "initial_weights_sha256": initial_digest,
@@ -171,7 +171,7 @@ def _profile_variant(replay, window, device, variant, output, resources):
         "matching": {key: value for key, value in audit.items() if key.endswith("_sha256")},
         "checkpoint_seconds": {"snapshot": checkpoint_transfer, "io": checkpoint_io,
                                "restore": restore_seconds},
-        "checkpoint_bytes": checkpoint_size, "score_targets": scored,
+        "checkpoint_bytes": checkpoint_size, "score_targets": len(scores),
         "score_seconds": score_seconds, "score_prefix_seconds": window.prefix_seconds,
         "score_breakdown_seconds": {
             **score_times, "model_replay_and_other": score_seconds - sum(score_times.values()),
@@ -220,7 +220,8 @@ def _coverage(replay, limit, resources, result, save):
         snapshot()
 
 
-def run(prepared, output, *, device, seconds, position=None, coverage_targets=4096):
+def run(prepared, output, *, device, seconds, position=None, coverage_targets=4096,
+        mechanics_targets=None):
     if os.environ.get("PYTORCH_ENABLE_MPS_FALLBACK", "0") != "0":
         raise ValueError("Disable Apple GPU fallback before preflight")
     if position is None and device != "cpu":
@@ -259,6 +260,10 @@ def run(prepared, output, *, device, seconds, position=None, coverage_targets=40
             resources.check()
             if position is not None:
                 start, stop = _block_at(train, ReferenceSchedule(1, (1,)).block_targets, position)
+                if mechanics_targets is not None:
+                    ordinal = min(len(train), start + mechanics_targets)
+                    stop = int(train.timestamp.searchsorted(train.timestamp.iloc[ordinal - 1], side="right"))
+                    result["requested_mechanics_targets"] = mechanics_targets
                 result["train_window"] = [start, stop]
             started = perf_counter()
             replay = HistoryReplay(warmup, train)
@@ -272,9 +277,11 @@ def run(prepared, output, *, device, seconds, position=None, coverage_targets=40
             else:
                 window = ReplayWindow(replay, warmup_targets + start, warmup_targets + stop,
                                       resources.check)
-                for variant in ("reference", "proposed"):
+                variants = ("reference", "proposed") if mechanics_targets is None else ("proposed",)
+                for variant in variants:
                     result["profiles"].append(
-                        _profile_variant(replay, window, device, variant, output, resources)
+                        _profile_variant(replay, window, device, variant, output, resources,
+                                         single_block=mechanics_targets is None)
                     )
                     save()
             result["status"] = "completed"
@@ -297,11 +304,16 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--position", choices=POSITIONS, type=int)
     mode.add_argument("--coverage-targets", type=int)
+    parser.add_argument("--mechanics-targets", type=int,
+                        help="Profile the proposed model on a training window of at least this size")
     args = parser.parse_args()
     if args.coverage_targets is not None and args.coverage_targets < 1:
         parser.error("Coverage target count must be positive")
+    if args.mechanics_targets is not None and (args.position is None or args.mechanics_targets < 1):
+        parser.error("Mechanics profiling needs a position and a positive target count")
     result = run(args.prepared, args.output, device=args.device, seconds=args.seconds,
-                 position=args.position, coverage_targets=args.coverage_targets)
+                 position=args.position, coverage_targets=args.coverage_targets,
+                 mechanics_targets=args.mechanics_targets)
     print(json.dumps({key: result[key] for key in ("status", "device", "position", "resources")}),
           flush=True)
     return result["status"] != "completed"

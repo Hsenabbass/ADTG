@@ -41,8 +41,8 @@ def parts():
     return dict(zip(("warmup", "train", "val"), partitions(warm + rest)))
 
 
-def _fit(parts, variant, *, initial=None, weight=None, device="cpu", capture=None):
-    detector = ReferenceDetector(ReferenceSchedule(1, (1,), chunk_targets=1), variant=variant,
+def _fit(parts, variant, *, initial=None, weight=None, device="cpu", capture=None, chunk_targets=1):
+    detector = ReferenceDetector(ReferenceSchedule(1, (1,), chunk_targets=chunk_targets), variant=variant,
                                  aux_weight=weight, device=device)
     detector.fit(parts["train"], warmup=parts["warmup"], selection_hook=capture,
                  initial_checkpoint=initial)
@@ -134,11 +134,12 @@ def test_shuffled_inputs_rebuild_endpoint_and_time_paths(parts):
     assert replay.next_group() == (target,)
 
 
-def test_proposed_step_matches_direct_two_mean_oracle_with_mixed_eligibility(monkeypatch):
+@pytest.mark.parametrize("chunk_targets", [1, 2])
+def test_proposed_step_matches_direct_two_mean_oracle_with_mixed_eligibility(monkeypatch, chunk_targets):
     # The cold-start target has an event contrast and lacks auxiliary donors.
     warm = [row(2 * (3 * u + pc) + r, u, pc, 2 * r + ((u + pc) % 2), split="warmup", role=u)
             for u in range(3) for pc in range(3) for r in range(2)]
-    rows = warm + [row(30, 0, 0, 2), row(30, 4, 4, 0)]
+    rows = warm + [row(30, 0, 0, 2), row(31, 4, 4, 0)]
     mix = dict(zip(("warmup", "train", "val"), partitions(rows)))
     stepped_gradients = []
     optimizer_step = torch.optim.AdamW.step
@@ -149,7 +150,7 @@ def test_proposed_step_matches_direct_two_mean_oracle_with_mixed_eligibility(mon
         return optimizer_step(optimizer, *args, **kwargs)
 
     monkeypatch.setattr(torch.optim.AdamW, "step", capture_step)
-    trained = _fit(mix, "proposed")
+    trained = _fit(mix, "proposed", chunk_targets=chunk_targets)
     stats = trained.epoch_stats[0]
     assert (stats["eligible_targets"], stats["auxiliary_targets"], stats["optimizer_steps"]) == (2, 1, 1)
     replay = HistoryReplay(mix["warmup"], mix["train"])
@@ -163,12 +164,14 @@ def test_proposed_step_matches_direct_two_mean_oracle_with_mixed_eligibility(mon
         p, n = manual([positive]), manual(negatives)
         return bce(p, torch.ones_like(p)) + bce(n, torch.zeros_like(n))
 
-    for target in replay.next_group():
-        plan = sampler.event_plan(target, epoch=1)
-        event.append(loss(plan.genuine, [example for _, example in plan.contrasts]))
-        control = sampler.controls(plan, shuffle=False)
-        if control.auxiliary_eligible:
-            auxiliary.append(loss(plan.genuine, [control.other_a.input]))
+    while group := replay.next_group():
+        for target in group:
+            plan = sampler.event_plan(target, epoch=1)
+            event.append(loss(plan.genuine, [example for _, example in plan.contrasts]))
+            control = sampler.controls(plan, shuffle=False)
+            if control.auxiliary_eligible:
+                auxiliary.append(loss(plan.genuine, [control.other_a.input]))
+        replay.commit()
     objective = torch.stack(event).mean() + 0.5 * torch.stack(auxiliary).mean()
     objective.backward()
     torch.nn.utils.clip_grad_norm_(manual.parameters(), 1.0)
