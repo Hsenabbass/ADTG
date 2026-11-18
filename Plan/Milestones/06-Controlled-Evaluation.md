@@ -2,9 +2,9 @@
 
 **Team reading:** [Main M6 report](../../docs/milestones/06-Controlled-Evaluation.md).
 
-**Status:** Waiting — four issues planned; implementation, tuning and experiments not started.
+**Status:** Active (6.1A implemented & synthetically verified; independent review, AUB lab CPU benchmark, and 6.1B M5 integration next; tuning, freeze, and held-out runs not started).
 
-**Updated:** 17 November 2026
+**Updated:** 18 November 2026
 
 **Dependencies:** M3 approved rules and M4 completed tools support independent preparation; accepted M5 delivery gates integrated readiness and final evaluation.
 
@@ -32,7 +32,7 @@ M5 supplies the encoder/reference/proposed variants, same-relation and shuffled-
 
 | Issue | Start now, once work is activated | Depends on M5 or earlier M6 gates | Completion |
 |---|---|---|---|
-| **6.1 — Comparison readiness** ([record](../../docs/evaluation/06-1-Comparison-Readiness.md)) | **6.1A:** baseline/search planning, reusable execution/record design, statistical specification and artificial-fixture checks. | **6.1B:** integrate accepted M5 delivery; finalize histories, comparisons, actual budgets and readiness. | Independent preparation accepted separately; full issue closes only after integrated readiness. |
+| **6.1 — Comparison readiness** ([record](../../docs/evaluation/06-1-Comparison-Readiness.md)) | **6.1A:** baseline/search planning, reusable execution/record design, statistical specification and artificial-fixture checks (implemented & verified on synthetic fixtures; independent review pending). | **6.1B:** integrate accepted M5 delivery; finalize histories, comparisons, actual budgets and readiness. | Independent preparation accepted separately; full issue closes only after integrated readiness. |
 | **6.2 — Fair validation tuning and selection** ([record](../../docs/evaluation/06-2-Validation-Tuning-and-Selection.md)) | Draft trial/selection specifications under 6.1A; no automatic permission for search. | Ordinary execution requires 6.1B. A bounded early classical-only tranche is conditional on the explicit safeguards below. | Every required method has selected settings/checkpoints, with complete trials/seeds/costs. |
 | **6.3 — Freeze and review** ([record](../../docs/evaluation/06-3-Freeze-and-Review.md)) | Draft freeze schema/checklist and artificial audit cases under 6.1A. | Actual freeze requires accepted M5, 6.1 and 6.2. | Dated reviewed freeze accepted before real held-out access. |
 | **6.4 — Held-out evaluation and evidence handoff** ([record](../../docs/evaluation/06-4-Held-Out-Evaluation-and-Handoff.md)) | Draft run/analysis artifact requirements under 6.1A; artificial data only. | After 6.3, run frozen held-out evaluation, then aggregate saved predictions and hand off evidence. | Traceable results/failures, paired uncertainty, costs and M7/M8 package. |
@@ -97,4 +97,8 @@ Before test access, implementation/history changes return to 6.1B (core defects 
 
 M8 retains independent reproduction of a final main result and representative baseline on another machine. M6 prepares its frozen recipes/artifacts; it does not claim that reproduction occurred.
 
-**Next action after activation:** begin 6.1A's design/specification work while M5 proceeds. No implementation, search or experiment is started by this plan.
+## Working record
+
+- **6.1A status:** Independent comparison preparation is implemented and verified on synthetic fixtures in [`docs/evaluation/06-1-Comparison-Readiness.md`](../../docs/evaluation/06-1-Comparison-Readiness.md), [`src/eval/comparison_readiness.py`](../../src/eval/comparison_readiness.py), and [`tests/test_comparison_readiness.py`](../../tests/test_comparison_readiness.py) (independent review pending).
+- **M4 handoff:** Baseline development runs and verified bootstrap/seed-summary tools do not constitute final research comparisons. M6 owns real held-out scoring and final model/control comparisons using M3's settled metrics, deterministic primary daily ties, three seeds, and 2,000 paired day-block replicates. Freeze settings/checkpoints before test access; do not refit on validation.
+- **Next actions:** Independently review 6.1A, run the [6.1 AUB lab benchmark](../../docs/evaluation/06-1-Comparison-Readiness.md#aub-lab-benchmark) on 10K/25K/50K training targets, and execute 6.1B integrated readiness using the accepted M5 delivery to reconcile provisional M5 choices (Isolation Forest windows beyond `(3600s, 86400s)`, neural CTDG checkpoints/grids, and neural compute caps) before Stage 6.2 selection.
