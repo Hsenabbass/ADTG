@@ -1,42 +1,86 @@
-# 05 — Version 1 model and pilots
+# 05 — Model foundations, implementation and readiness
 
-**Status:** Waiting | **Owner:** Unassigned | **Reviewer:** Unassigned  
-**Needs:** 01 + 03; shared small-sample pipeline from 04 | **Next review:** Set when assigned
+**Team reading:** [Main M5 report](../../docs/milestones/05-Model-Development.md) · [5.1 working workflow](../../docs/models/05-1-Design-and-Development-Contract.md)
 
-**Goal:** implement and validate a concrete cross-relation learning mechanism for event scoring.
+**Updated:** 16 November 2026. **Status:** 5.1 closed by the project owner. 5.2 accepted by the project owner. 5.3 accepted by the project owner. 5.4 accepted by the project owner. 5.5 accepted by the project owner. 5.7 runtime optimization is locally verified and accepted. 5.6 completed Gate F and the bounded readiness check. The project owner accepted 5.6 and the bounded M5 scope with the recorded comparison limits. M5 is complete.
 
-## From simple baselines to learned graph models
+**GitHub:** [Milestone 5](https://github.com/Hsenabbass/ADTG/milestone/5), issues [#31](https://github.com/Hsenabbass/ADTG/issues/31)–[#36](https://github.com/Hsenabbass/ADTG/issues/36) and [5.7 / #41](https://github.com/Hsenabbass/ADTG/issues/41). The project owner authorized closing 5.6, 5.7 and M5 on 16 November 2026.
 
-M4 supplies the shared event tables and evaluation tools, plus EdgeBank, adapted MIDAS-R and Isolation Forest. None uses a learned graph encoder: EdgeBank/MIDAS-R process timestamped endpoint interactions; Isolation Forest uses flat features. These establish simple comparisons, not the complete evidence for our contribution.
+## High-level goals
 
-M5 selects and prepares a learned temporal-graph encoder and history representation. Consider the reusable models/adaptations in the [CTDG link-anomaly paper review](../../docs/research/01-1-Paper-Review.md#learning-based-link-anomaly-detection), such as TGN, CAWN, TCL, GraphMixer and DyGFormer. These are candidates, not a commitment to implement all five or a claim that one is best. Start with the smallest suitable design and record its source/code version, adaptations, history access and resource needs.
+1. Establish requirements, a precise mathematical basis and justified design decisions before choosing an encoder.
+2. Make S/T/C/R information, learning and interaction controllable, with overlap and diagnostic limits explicit.
+3. Select a grounded, affordable model family and matched comparisons that test the current cross-relation hypothesis.
+4. Implement causal retrieval/sampling/training, repeatable checkpoints and complete failure-aware outputs.
+5. Deliver verified readiness for the agreed population, measured costs and cumulative development history to M6. Detection quality is evaluated in M6.
 
-The required central pair uses **the same encoder, features, eligible histories, fusion and scalar head**: the reference trains with `L_event` (`lambda=0`); the proposed version adds `L_cross`. Match capacity, selection effort and the other controls required by M3. A gain over the three simple baselines alone does not isolate the added objective's value.
+## Existing foundation and decision policy
 
-Keep M5 focused on **one encoder** for the required reference/proposed pair and M3 controls. Share code across variants; start with simple eligible sampling and bounded history pilots. A broad architecture search is not required. Four trained variants across three seeds already imply at least 12 fits before tuning; inference disruption reuses a trained model. Additional matched-eligibility runs may be needed under M3 and must be budgeted.
+Reuse M1's research/hypothesis, M2's data findings and M4's prepared data, adapters, evaluator, provenance and guards. [M3](../../docs/milestones/03-Study-Design.md) remains the operative protocol. No new prerequisite defect is established by the reset. M4's historical completion and recorded findings are preserved.
 
-Additional established learned baselines are optional. Record candidates during M5 if useful, but their selection, adaptation and checks may be completed in **M6.1**, before validation selection and the final freeze. They do not block M5 acceptance. They must have a reason, owner and bounded budget; document exclusions and information restrictions.
+The owner authorized reasoned reconsideration of earlier decisions on 8 November. Propose and document changes with rationale, alternatives and downstream consequences; adopt/version them explicitly and synchronize affected records/checks. Do not silently amend M3, erase M4 evidence or claim new independent approval.
 
-## Work
+The previous 5.1 architecture/settings/runtime/budget and numerical handoffs are superseded candidates. The temporary backup and Git recovery identity are in 5.1. This is a substantive planning reset, not a readability-only revision.
 
-- [ ] Select the smallest initial encoder/history design and implement M3's agreed event/cross-relation losses, shared compatibility head and scalar score (`s = 1 - p`). Preserve separately replaceable relation contexts.
-- [ ] Establish a reference model, then introduce the proposed mechanism so its effect can be isolated.
-- [ ] Record any optional additional learned-baseline candidates for M6.1; keep them outside M5's required completion condition.
-- [ ] Run small development experiments: verify learning, historical ordering, score behavior, and use of other-relation history.
-- [ ] Compare manageable history policies. Check shortcuts involving types, identity, activity volume, or generated examples; investigate instability and cost.
-- [ ] Record the chosen version, alternatives tried, and remaining hypotheses before larger comparisons.
+## Immediate workflow and gates
 
-**Open until investigated:** encoder architecture, context scope/history horizon, eligible contrast sampling, loss weight and training/search settings within [M3](../../docs/milestones/03-Study-Design.md). Self-supervised fitting, the loss forms and shared scalar score are settled. Start with simple valid sampling; adversarial sampling is not a prerequisite. Generated examples never enter observed history. The fixed pilot has no positives and supports mechanics/resources only; use full validation for label-informed selection.
+Follow [5.1's detailed gates](../../docs/models/05-1-Design-and-Development-Contract.md#5-work-through-decision-gates):
 
-**Parallel work:** model design can begin after 03 while 04 proceeds. Divide targeted pilots once the reference model works; use the same evaluator and change one interpretable factor at a time where appropriate.
+| Gate | Deliverable before proceeding |
+|---|---|
+| A — Requirements | Scientific question, operative rules, reuse and disputed decisions |
+| B — S/T/C/R control | Definitions, information-flow audit, learning controls and combination/probe meanings |
+| C — Retrieval/representation | Options, retained/lost information, causal arguments and expected resource costs |
+| D — Architecture/objectives | Small desk-reviewed shortlist and justified starting design; bounded alternatives |
+| E — Formal/experimental contract | Equations, pseudocode, claim obligations, controls, ablations and selection rules |
+| F — Preflight and run limits | Local CPU/GPU timing and donor coverage, then a budget based on measurements |
 
-**Done when:** the reference/proposed variants and required M3 controls run reproducibly, pass causal/interface checks, and have recorded development findings and configuration choices sufficient to begin M6.1. Favorable performance and optional additional learned baselines are not completion requirements.
+Gates A–C establish the task, the 16-option comparison priorities and the retrieval policy. On 9 November the owner approved the starting architecture and objectives in D and the matched specification in E for the eight core configurations, two joint comparators and two auxiliary controls. The owner approved F’s CPU/GPU comparison and donor-coverage preflight on 9 November. The remaining runs will be costed from those results. Formal reasoning and 5.5 review continue across the gates. [Decision records](../../docs/models/05-1-Design-and-Development-Contract.md#gate-a-approved)
 
-**Handoff:** runnable proposed/reference variants, M3 controls, recorded configurations/versions and development findings for M6.1, plus any optional baseline candidates. Final benchmark readiness and selection are explicit M6 stages.
+## Issue map
 
-## Working record
+Keep the existing issue identities. Relevant design work can occur in 5.1 even if implementation belongs to another issue.
 
-- Next action: choose the smallest mechanism worth testing.
-- Output/evidence links: —
-- M4 handoff: reuse its checked pipeline, interfaces and evaluator; neural models, matched controls and taxonomy probes belong here. Retired optional score-component summary code is referenced in [M4's scope record](04-Pipeline-and-Baselines.md#scope-kept-for-later-milestones) for later review, not adopted as a requirement or validated explanation.
-- Decisions / open issues: mechanism and implementation remain provisional.
+| Issue | Intended package | Start dependency or current status |
+|---|---|---|
+| [5.1 — Requirements and design](../../docs/models/05-1-Design-and-Development-Contract.md) | Gates A–F; eventual implementable design and budget | Closed by the project owner |
+| [5.2 — Histories and contrasts](../../docs/models/05-2-Histories-and-Contrast-Sampling.md) | Retrieval, representations, replacements and eligibility | Implemented, locally verified and accepted by the project owner |
+| [5.3 — Reference/training](../../docs/models/05-3-Reference-Training-and-Checkpoints.md) | Reference, optimizer/controller, checkpoint replay | Implemented, locally verified and accepted by the project owner |
+| [5.4 — Objective/controls](../../docs/models/05-4-Cross-Relation-Objective-and-Controls.md) | Proposed training and matched controls | Implemented, locally verified and accepted by the project owner |
+| [5.5 — Formal review/probes](../../docs/models/05-5-Correctness-and-Dependency-Probes.md) | Continuous reasoning, S/T/C/R coverage and correctness | Integrated synthetic checks verified locally and accepted by the project owner |
+| [5.6 — Readiness/handoff](../../docs/models/05-6-Pilots-and-M6-Handoff.md) | Preflight, integrated mechanics, control feasibility and handoff | Gate F and bounded readiness verified and accepted |
+| [5.7 — Runtime optimization](../../docs/models/05-7-Runtime-Optimization.md) | Faster retrieval and batching, equivalence checks and measured costs | Locally verified on matched windows and a 10K-target mechanics run. Accepted by the project owner |
+
+The execution order is **5.6 preflight → 5.7 runtime optimization and timing → 5.6 bounded readiness and acceptance → 6.1B integration**. M6 owns training-size, model-variant, hyperparameter and checkpoint selection. The M5 exit checklist reflects the accepted bounded scope.
+
+The detailed issue records track the design, preflight evidence and planned work. GitHub issues summarize the current status and scope.
+
+## Experiment and resource boundaries
+
+The [5.1 tuning register](../../docs/models/05-1-Design-and-Development-Contract.md#tuning-register) tracks starting settings, open values and constraints. E defines configuration fields and comparison rules. F caps preflight now. Candidate sets, fit attempts, checkpoint evaluations and later compute will be set after measurement. Each implementing issue links its settings, validation rules and resolved values back to the register. M6 receives the register and cumulative trial record.
+
+The [Gate F preflight](../../docs/models/05-1-Design-and-Development-Contract.md#gate-f-approved) has an 8-hour ceiling. Compare local CPU and Mac GPU on matched training blocks and check donor coverage. 5.7's timing informed the completed 5.6 bounded mechanics run. Use both sets of measurements to plan M6 training and diagnostic budgets. Cloud GPUs remain an option subject to a separate budget and the current CERT data-use rule.
+
+Keep the distinction between artificial correctness/capability fixtures, fixed-pilot mechanics/stability, complete full-development readiness and final M6 comparisons. The existing pilot has no positives, so AP/AUROC cannot select architectures there. Preserve complete full/pilot membership and training-only preprocessing unless an adopted amendment changes them. No real-test-guided decisions or hidden selection exposure are allowed. Record every failure, alternative and evaluated checkpoint cumulatively.
+
+## Done before M6
+
+This gates 6.1B integration; 6.1A independent preparation may proceed with uncertain settings left open.
+
+- [x] Gates A–F have approved decisions and an implementable formal contract. M3 remains in force.
+- [x] S/T/C/R controls have defined information and learning paths. The formal design distinguishes retrained ablations, inference interventions and all 16 taxonomy rows. Larger comparison budgets carry into M6.
+- [x] The reference and proposed readiness fits shared initialization, event contrasts and optimizer boundaries. The handoff records constraints on the auxiliary comparisons.
+- [x] Causality, label separation, whole-path replacement, feature reconstruction, loss/gradient/eligibility, missing/new-node, failure and frozen-replay checks pass. [5.5 verification](../../docs/models/05-5-Correctness-and-Dependency-Probes.md) · [5.6 results](../../docs/models/05-6-Pilots-and-M6-Handoff.md#verified-results)
+- [x] Required definitions, pseudocode, derivations/conditional arguments and statistical assumptions link to code/checks; optional unproved claims remain unclaimed.
+- [x] The project owner accepted bounded readiness in place of the earlier pilot/full-development and repeat-fit requirements. [Matched fit and fresh-process replay](../../docs/models/05-6-Pilots-and-M6-Handoff.md#bounded-readiness-after-57)
+- [x] The bounded run finished within its limits. The handoff records provenance, configurations, commands, checkpoint identities and cumulative development exposure. [M6 package](../../docs/models/05-6-Pilots-and-M6-Handoff.md#m6-entry-package)
+- [x] The handoff records the disposition of strict shuffle and the two joint encoders. Reconcile any change to M3-required comparisons before selection. [Comparison limits](../../docs/models/05-6-Pilots-and-M6-Handoff.md#control-dispositions-for-approval)
+- [x] Issue and milestone acceptance are recorded separately from automated verification.
+
+## Later responsibilities
+
+M6 fairly tunes all three classical baselines and learned comparisons, accounts for M4/M5 exposure, reviews/freezes and evaluates held-out data. Final statistical comparisons belong there; model-changing findings return to M5 as needed. Reconcile adopted protocol/interface changes before integrated readiness.
+
+M7 consolidates claims/extensions. M8 owns reproduction of a frozen final main result and representative baseline on another machine. The practical-usefulness criterion and any required instructor approval remain tracked before dependent commitments.
+
+**Handoff.** The [5.6 package](../../docs/models/05-6-Pilots-and-M6-Handoff.md#m6-entry-package) is accepted. M6 remains planned.

@@ -1,68 +1,18 @@
-# Issue 3.1 — Task definition, stream semantics, and chronological splits
+# 3.1 — Targets, earlier history and chronological splits
 
-**Status:** Protocol decisions agreed by project owner | **Owner:** @akrabih | **Reviewer:** Project owner
-**Updated:** 4 November 2026 | **Issue:** [#22](https://github.com/Hsenabbass/ADTG/issues/22)
+[Main M3 protocol](../milestones/03-Study-Design.md) · [Issue #22](https://github.com/Hsenabbass/ADTG/issues/22)
 
-**Goal:** define which events receive anomaly scores, what information each score may use, and how we separate training, validation and testing.
+**Status:** Protocol decisions agreed by project owner; design complete. **Owner:** @akrabih. **Reviewer:** Project owner. **Decision date:** 4 November 2026. **Documentation updated:** 7 November 2026.
 
-**Based on:** [Main Hypothesis](../research/01-2-Main-Hypothesis.md), [Paper Review](../research/01-1-Paper-Review.md), and [Data Feasibility](../milestones/02-Data-Feasibility.md). Dataset findings below come from Milestone 02. The warmup, split and exact pilot rules are agreed protocol decisions. The [M4 report](../data/04-1-Canonical-Data-Pipeline.md) records preparation results; this document defines the rules rather than certifying implementation.
+## Goal and route
 
-The scoring, supervision and evaluation choices are defined in [Section 3.2](03-2-Evaluation-and-Comparisons.md). Section 3.3 must implement the information boundary and replay rules defined here.
+Define **which events receive a score, what each score may see, and which time periods serve learning, selection and final evaluation**. Read: targets/labels → allowed features → earlier-history processing → partitions → frozen replay. [3.2](03-2-Evaluation-and-Comparisons.md) supplies losses/metrics; [3.3](03-3-Interface-Spec.md) supplies wire formats.
 
-Read [M3 main report](../milestones/03-Study-Design.md) first for the complete milestone protocol; this file supplies task and split detail.
+M1's [hypothesis](../research/01-2-Main-Hypothesis.md) and [review](../research/01-1-Paper-Review.md) motivate the comparison; [M2](../milestones/02-Data-Feasibility.md) supplies dataset findings. This is a contract, not implementation verification.
 
-## 1. Task and normality assumptions
+## Step 1 — Choose targets and interpret labels
 
-Use **CERT r5.2**, starting with `logon.csv` and `device.csv`. Both ordinary activity and incidents are synthetic. Score each observed action using its current fields and strictly earlier graph history. A higher score means more unusual; it is not a calibrated probability of an attack.
-
-The [approved hypothesis](../research/01-2-Main-Hypothesis.md) asks whether explicitly learning compatibility across relation types improves detection beyond a model that already receives the same history. This protocol gives those models the same event population and information boundary. It does not establish novelty. Section 3.2 specifies the training objectives and shared scalar anomaly score.
-
-Our assumptions are:
-
-- Common behavior provides a useful learning signal, but training and historical context may contain incidents. Unmatched events are **unlabeled background**, not verified benign examples.
-- Answer-key matches identify incident observations, including preparation. Do not label every event from an insider or an entire incident interval as anomalous.
-- Labels are evaluation metadata. They do not enter event features, graph memory, the self-supervised loss or training-example selection. A separate evaluator may use validation labels for model selection, as specified in Section 3.2.
-- Missing Logon/Logoff or Connect/Disconnect partners do not prove an anomaly. Unlocks can appear as logons, some logons are missing, and shutdown can omit a disconnect.
-
-Milestone 02 found that every device event has a strictly earlier session event for the same user/computer. All 2,452 labeled device events follow a latest session action of Logon. Therefore, a missing-login rule does not test our intended contribution. Any gain must go beyond this near-universal pattern.
-
-### 1.1 Full 16-combination taxonomy
-
-**Decision:** Describe anomalies using four dimensions. Keep every combination available until we have a defensible reason to exclude one.
-
-| Dimension | Meaning | Example to investigate |
-| --- | --- | --- |
-| Structural (`S`) | An unusual endpoint pairing or neighborhood pattern relative to earlier activity. | A user accesses an unexpected computer. |
-| Temporal (`T`) | Unusual timing, frequency or elapsed time. | An otherwise familiar action occurs at an unexpected time. |
-| Contextual (`C`) | Unusual action or attribute compatibility, given the entities and relevant context. | An action is unusual for the available role/context. |
-| Cross-relation (`R`) | Unusual alignment between an event and earlier activity of another relation. | A device action does not fit preceding session behavior. |
-
-Four flagged/unflagged dimensions give:
-
-$$
-2^4=16\text{ combinations: one empty combination and 15 nonempty combinations.}
-$$
-
-| Number of dimensions flagged | Combinations |
-| --- | --- |
-| None | `∅` |
-| One | `S`, `T`, `C`, `R` |
-| Two | `ST`, `SC`, `SR`, `TC`, `TR`, `CR` |
-| Three | `STC`, `STR`, `SCR`, `TCR` |
-| Four | `STCR` |
-
-**Why all 16?** The previous 11-group selection inherited exclusions based on structural abnormality implying contextual abnormality. We have not established that implication for CERT. An unusual user–computer pairing can still have familiar timing, action and attributes. We therefore keep `S`, `ST`, `SR` and `STR`, as well as the empty combination, instead of excluding them without justification.
-
-This is a framework for investigation, not proof that the dimensions are independent, all combinations occur, or all can be reliably distinguished. Cross-relation abnormality may overlap with contextual abnormality. `∅` means none of these dimensions is flagged under the chosen definitions; it does not mean proven benign. CERT's incident labels do not identify these combinations.
-
-**Later we will examine whether a defensible argument or evidence supports excluding combinations.** Any exclusion must state the definitions, assumptions, reasoning or controlled evidence, and its scope. Convenience or absence from a small sample is insufficient. M5 should operationalize probes and check that intended changes preserve the other properties as far as possible; M6 should evaluate observed-event detection separately. Response to artificial probes alone does not validate a category or prove detection quality.
-
-The detector still returns one anomaly score. This taxonomy requires neither 16 output classes nor four independently interpretable score components.
-
-
-## 2. Graph and scored population
-
-In the generic event `e=(u,v,t,r,x)`, `u` and `v` mean source and destination. For this CERT mapping, use a directed temporal multigraph: **user → computer**, stored as `src_id` and `dst_id`. Keep these endpoints separate to preserve shared-computer and neighborhood structure; this is graph direction, not a physical network-flow claim. Repeated actions between the same endpoints remain separate events. User and computer identifiers belong to separate node types.
+Use CERT r5.2 session/device actions as directed user→computer events, with separate node namespaces. An event is one action, not a finished session. Preserve repeated pairs and score all four actions after warmup, including new entities. Training scores serve the loss; validation/test scores serve reported detection results. Keep background in evaluation.
 
 | Relation family | Source | Action attribute | Full-stream events | Answer-key matches |
 |---|---|---|---:|---:|
@@ -70,201 +20,76 @@ In the generic event `e=(u,v,t,r,x)`, `u` and `v` mean source and destination. F
 | `DEVICE_EVENT` | `device.csv` | Connect / Disconnect | 836,984 | 2,452 |
 | **Total** | Both streams | Four actions | **2,647,054** | **3,300** |
 
-These are whole-collection counts from [Milestone 02](../data/02-1-Contents-and-Graph-Mapping.md#contents-and-event-counts), not split counts. The selected streams cover 2,000 users and 2,004 computers; only 447 users have device events.
+Full-collection counts, not split counts: 2,000 users, 2,004 computers, only 447 device users. Both ordinary activity and incidents are synthetic.
 
-**Score both relation families.** Every event after warmup is a scoring target, including Logoff, Disconnect and events involving newly encountered nodes. Training scores support the loss; reported detection results use validation or test events. Warmup events only initialize history. Do not balance the evaluation set by dropping background events.
+Join answer records by source log/relation and raw ID, then verify timestamp, user and computer. Store annotations separately, preserving incident/scenario IDs and multiple memberships without duplicate events. Matches can be preparation; unmatched background is not independently benign. Do not label whole insider histories/incident intervals, select clean training with labels, or remove suspicious history using scores/labels.
 
-Report metrics over the combined event population and separately for each relation, with event counts and label prevalence. Section 3.2 defines the shared scalar score, AP as the primary metric, supporting metrics, daily alert budget and uncertainty methods.
+Common behavior is assumed useful for self-supervised learning even though incidents may occur during training. Missing action partners do not establish anomalies: logons may be missing or represent unlocks, and shutdown can omit disconnects. M2 found every device event had earlier pair session activity; all 2,452 labeled device observations followed a latest Logon. An absent-login rule is insufficient.
 
-Undefined metrics must be handled individually. AP and recall require positive labels; AUROC requires both classes. Daily Precision@K remains defined when alerts are selected on a day with no labeled attacks and equals zero. Such days remain in precision evaluation. If no alerts are selected because the day has no eligible events, daily precision is undefined.
+### Taxonomy defines questions, not classes
 
-### Event fields and context
+S = unusual structure, T = unusual time/frequency, C = unusual action/attribute compatibility, R = unusual alignment with earlier other-relation activity. All 16 binary combinations remain available: ∅; S/T/C/R; ST/SC/SR/TC/TR/CR; STC/STR/SCR/TCR; STCR.
 
-Preserve `raw_id`, timestamp, user, computer, relation and action. Identify an event by **`(relation, raw_id)`**; IDs need not be unique across streams.
+The earlier 11-group exclusions assumed S implies C without establishing it. A new pair can have familiar timing/action/attributes. Keep S/ST/SR/STR and ∅ too. The framework proves neither independence, occurrence nor identifiability; ∅ is not proven benign. R and C can overlap; CERT labels do not identify these patterns. One scalar remains required, not 16 classes/four explanation scores. M5 defines probes/preservation checks; M6 evaluates observed events. Any exclusion requires scoped assumptions/reasoning/evidence, not sample absence or probe success alone.
 
-Maintain two separate records:
+## Step 2 — Define available current fields and history summaries
 
-- **Observed-event record:** event identity, timestamp, endpoints, relation, action and permitted source attributes.
-- **Evaluator-only annotation record:** event identity, answer-key match indicator and incident/scenario memberships.
+Write $`e=(u,v,t,r,x)`$: user u, computer v, timestamp t, relation r, permitted attributes x. Endpoints preserve pair/neighborhood structure; direction is a graph convention, not physical traffic flow. Raw IDs identify/order events only; node-ID spelling or magnitude is not predictive.
 
-Match labels using log type and raw ID, verify timestamp/user/computer, and keep incident/scenario membership in the separate evaluation table. Preserve multiple memberships if an event belongs to more than one incident. The model-facing interface must not include label or scenario fields, even as unused columns.
+Permit action, source-calendar time, fixed December 2009 role/department and strictly earlier graph activity. Exclude later directory snapshots, psychometrics, decoy metadata and `file_tree`; the latter embeds identity and is not a physical USB identifier. Preserve missing attributes and define cold-start state without later activity. Timezone is unknown. Fields are assumed available on observation; collection delays have not been verified.
 
-For the first protocol:
+Use six named elapsed values: user/computer/pair × session/device. Each measures seconds since that scope's latest strictly earlier matching event. **Example:** a 09:07 device event after a 09:00 pair Logon has pair-session elapsed 420 seconds; the user's latest session on another PC may give a different user-session value. No previous event means missing plus a false indicator; a numeric zero placeholder requires that indicator. Record scopes/windows for counts and fit scales, imputations/vocabularies on training only, with missing/unknown categories.
 
-- Use action, source-calendar time features and strictly earlier activity as model inputs. Examples include prior counts, explicitly scoped elapsed times and previously used computers.
-- Use role and department from the **December 2009 directory** as fixed initial context. Preserve missing values. Later directory snapshots, psychometric data and decoy metadata are excluded from this initial setup.
-- Preserve `file_tree` in the local source record but exclude it from initial model inputs. Milestone 02 found that it embeds user identity and stays unchanged for each device user. It is neither changing file content nor a stable physical-drive identifier; do not create USB nodes from it.
-- Raw event IDs serve joining and ordering only. Node IDs identify entities; do not extract predictive meaning from their spelling or numeric order. New entities receive the model's defined cold-start state, without looking ahead to their later activity.
+## Step 3 — Process complete timestamp groups
 
-Preserve the source calendar timestamps; the timezone is unknown. Assume the recorded fields are available when the log event is observed. This is an event-time replay assumption, not a verified claim about collection delays in a deployed system.
+Sort parsed timestamps by `(timestamp, relation_id, action_id, raw_id)` using fixed locale-independent raw-ID lexical order. Codes: session=0, device=1; Logon=0, Logoff=1, Connect=2, Disconnect=3. Invalid times/actions or duplicate `(relation, raw_id)` keys fail rather than silently dropping rows.
 
-### Elapsed-time features
-
-Do not use an ambiguous field named only `time_delta`. For each relation family, define elapsed time separately for:
-
-- The current user.
-- The current computer.
-- The current user–computer pair.
-
-Each value is the number of seconds since the most recent observed event in that scope and relation with a timestamp **strictly earlier** than the current event.
-
-For example, `elapsed_user_session_seconds` uses the user's latest earlier session event on any computer, whereas `elapsed_pair_device_seconds` uses the latest earlier device event for the current user–computer pair.
-
-If no such event exists, record a missing value and an explicit availability mask. A numerical zero may be used as a storage placeholder only when accompanied by that mask; it must not imply a previous event occurred at the current timestamp. Simultaneous events do not supply elapsed-time history for one another.
-
-Fit any transformations or normalization statistics on training only. Record the scopes and window lengths of count features separately; do not infer them from an unspecified “previous event.”
-
-## 3. Event order and simultaneous timestamps
-
-Parse timestamps before sorting. Use this ascending key:
+The tie-breaker makes execution repeatable, not a claim about real ordering. A 09:00 Logon and 09:00 Connect cannot use each other; a 09:00:01 event may see both.
 
 ```text
-(timestamp, relation_id, action_id, raw_id)
+for each complete timestamp group:
+  read unchanged state containing strictly earlier observed events
+  form every score and applicable training loss
+  commit genuine observed events in canonical order
+  optimize only during training, after scores are formed
 ```
 
-| Relation | relation_id | action_id |
-|---|---:|---|
-| `SESSION_EVENT` | 0 | Logon = 0; Logoff = 1 |
-| `DEVICE_EVENT` | 1 | Connect = 2; Disconnect = 3 |
+Batches contain groups, not a new information boundary. Advance group by group; stale batch-start state omits permitted history. A large group may be scored in chunks against unchanged state with commits delayed to its end. Never split a group across partitions/calls contrary to the complete-group contract.
 
-Compare original raw IDs lexicographically with a fixed, locale-independent string order. Duplicate `(relation, raw_id)` keys, invalid timestamps or unexpected actions fail validation; do not silently discard rows.
+Let H_same and H_other denote the two relation histories before t. A general detector scores Sθ(e given H_same,H_other); the graph models use s=1−pθ. The compatibility p describes observed/generated discrimination, not benign probability. The architecture must expose separately replaceable contexts; replacements preserve current event, same history and persistent state. Record/match history scope, lookback and sampling across graph variants.
 
-**The tie-breaker makes replay reproducible; it does not reveal the real order of simultaneous actions.** All events sharing a timestamp are scored against the same history from earlier timestamps. Commit their memory updates only after all scores at that timestamp have been computed, using the fixed order above.
+**Observed state:** update causally in warmup, training and evaluation; retain incident-associated observations. **Parameters:** optimize only on training. **Annotations:** never enter features/state/loss/contrast selection; validation evaluator may return aggregate selection metrics. Future records, completed-day totals, final durations and synthetic examples are not observed history.
 
-For example, a Logon and Connect both stamped `09:00:00` cannot use one another as historical evidence. An event stamped `09:00:01` may use both. Never split a timestamp group across warmup/train/validation/test boundaries.
+Missing other history is expected. Use an explicit empty representation/indicator, still score, add no fixed missing-history penalty, skip unavailable cross contrasts but retain event training/evaluation. Report availability and cross-training eligibility; distinguish never observed from excluded by retention. Warmup supplies context, not targets, annotations or a benign guarantee.
 
-A computational batch may contain several timestamp groups, but it does not change the information boundary. Process groups chronologically: score one group, commit its observed-event updates, then score the next group.
+## Step 4 — Construct full chronological partitions
 
-Scoring a whole multi-timestamp batch from its initial memory omits eligible within-batch history and does not implement the reference protocol. Updating memory with a group before scoring it leaks current-event information. A faster batched implementation is acceptable only if it preserves the defined history access and sequential reference behavior.
+Warmup is **[2010-01-02 00:00:00, 2010-01-09 00:00:00)**. After warmup, let N count remaining combined-stream events. Boundaries are:
 
-If a timestamp group exceeds a configured batch size, its scores may be computed in chunks against the same unchanged earlier state. No updates from that group may become visible until all its scores have been computed.
+```math
+ b_1=\lceil0.70N\rceil,\qquad b_2=\lceil0.85N\rceil.
+```
 
-## 4. Information boundary and memory updates
+Ceil rounds up. Advance each position to its timestamp group's end; assign training through b₁, validation through b₂, test thereafter. Fractions are approximate by event count, not days/users/relations. Reject empty partitions and record exact dates/counts. For example, a target boundary inside three simultaneous events moves past all three.
 
-Define the notation before using it:
+Fit preprocessing on training targets only; warmup/history updates are not fitting. Never assume the first 150 days are benign: M2 found 12 labeled session observations in January–May.
 
-| Symbol | Meaning |
-|---|---|
-| $e=(u,v,t,r,x)$ | An observed event: user $u$, computer $v$, relation $r$, timestamp $t$, and allowed current attributes $x$. |
-| $\mathcal{H}^{\lt t}$ | Observed events with timestamps strictly earlier than $t$. |
-| $\mathcal{H}^{\lt t}_r$ | Earlier history of the current event's relation family. |
-| $\mathcal{H}^{\lt t}_{\ne r}$ | Earlier history of the other relation family. |
-| $\theta$ | Model parameters learned during training. |
-| $s_e$ | The event's anomaly score; larger means more unusual. |
+Version a manifest before model exploration: source checksums, protocol/order, boundaries, counts and complete membership. Keep data/memberships/labels local under [M2's use scope](../data/02-2-Access-and-Selection.md#source-access-and-credibility). Development loads warmup/train/validation only. Test integrity checks may verify schema/membership/hashes, not guide models/features. M2 previously inspected aggregate labels for dataset selection; reserve test against subsequent selection rather than claiming no exposure. Users/incidents may cross partitions; report coverage/overlap and do not imply unseen-user/attack-family generalization.
 
-The permitted scoring form is:
+<a id="7-small-development-pilot"></a>
 
-$$
-s_e = S_{\theta}\left(e \mid \mathcal{H}_{r}^{\lt t},\, \mathcal{H}_{\neq r}^{\lt t}\right)
-$$
+## Step 5 — Use the fixed pilot for mechanics
 
-For the CTDG models in Section 3.2, this is implemented through the shared compatibility output:
+Targets are [2010-01-09, 2010-03-09), wholly inside global training, with all observed entities/relations/actions. Reuse warmup; split pilot targets 70/30 by count at whole groups. Preserve original event identities; fit pilot preprocessing only on pilot training and keep full/pilot namespaces separate.
 
-$$
-s_e = 1 - p_{\theta}\left(e \mid \mathcal{H}_{r}^{\lt t},\, \mathcal{H}_{\neq r}^{\lt t}\right)
-$$
+[M4 preparation](../data/04-1-Canonical-Data-Pipeline.md) later measured 225,251 train and 96,521 validation targets, both with zero incident matches. Hence AP/AUROC are undefined: use predeclared schedules for learning mechanics/correctness/resources, not detection selection. Use full validation later; do not inspect labels for a better pilot. If a preparation cannot fit the interval or creates an empty partition, stop and record a timestamp/count-based revision before comparison.
 
-Here, $p_{\theta}$ is trained to distinguish observed events and contexts from generated mismatches. It is not a calibrated probability that an event is benign.
+## Step 6 — Reconstruct state for validation and testing
 
-The model may summarize or sample history; it need not store every event. History length and sampling limits must be recorded and matched between the proposed model and its same-history reference.
+Parameters store learned behavior; dynamic state stores replayed observations. At every training epoch reset/replay warmup before training; do not carry later state backward. Training scores are not an unbiased deployment evaluation.
 
-To support the controlled history substitutions in Section 3.2, the architecture must retain separately accessible relation-specific contexts before their fusion. Replacing the other-relation context must not silently alter the current event, its same-relation context or persistent observed history. The proposed model and its same-history reference use the same architecture and available histories.
+For **each candidate checkpoint**: separate frozen evaluation-mode instance → reset history/counts/caches → replay warmup + training without optimization → score validation causally → external evaluator joins labels and returns aggregate metrics. Turning gradients off does not reconstruct history previously built under changing weights. Cache only exactly equivalent checkpoint/preprocessing/history-prefix state.
 
-**Score before updating persistent history.** Current-event fields may enter the scoring function, but the event must not already appear in its own neighbor history, counts or persistent memory. Future events, later session durations, completed-day totals and labels are unavailable. For each timestamp group:
+Validation AP informs architecture/preprocessing/history/weight/checkpoint/threshold choices via the evaluator. Missing classes invoke 3.2's pilot/undefined rules, never label-guided split movement. Before test, freeze choices, evaluator, seeds, score direction and selected checkpoint. Reset/replay warmup + training + validation without optimization, then test; no refitting on validation or substituting the last epoch. Report insufficient test labels without retuning or choosing a favorable holdout.
 
-1. Read the state built from strictly earlier events.
-2. Compute all current scores and, during training only, the applicable training losses.
-3. Add the observed events to history in the fixed order. Apply parameter optimization only during training, after the group's scores have been formed.
-
-Historical memory and parameter learning are different:
-
-| Operation | Warmup | Training | Validation / test |
-|---|---|---|---|
-| Add observed events to historical state | Yes | Yes | Yes, after scoring |
-| Optimize model parameters | No | Yes | No |
-| Use answer-key labels in inputs or state | No | No | No |
-| Use labels to select a model | No | No | Validation only, through the evaluator |
-
-Include all observed events in subsequent history, even if later matched to an incident. Do not use labels or scores to remove suspicious history in the initial protocol.
-
-Artificial training mismatches must obey Section 3.2's timestamp, type and context-availability constraints and **never update observed history**. Donor histories and entities must be eligible at the target time. If a corruption changes the target timestamp, its history and derived features must be reconstructed for that timestamp; do not reuse a later state.
-
-Warmup events may supply eligible historical context but are not training targets. They receive no incident labels and no contrast-training objective. Any annotations remain evaluator/audit-only; never select or assume a benign warmup using labels.
-
-### Missing cross-relation history
-
-Only 447 users have device events, so an absent other-relation history is an expected condition, especially when scoring session events.
-
-For the context scope and lookback used by the model:
-
-- Represent an empty other-relation context with a defined empty state and an explicit availability mask.
-- Still produce the event's scalar score using the available inputs and history.
-- Do not add a fixed anomaly penalty solely because the other-relation context is absent.
-- Skip the cross-relation loss for targets without the required original context or an eligible replacement context. Keep these targets in event-loss training and observed-event evaluation.
-- Record cross-relation training eligibility and report detection results by context availability, as specified in Section 3.2.
-
-Distinguish no observed earlier history from no retained history within a configured lookback. Record the context scope and retention policy so that availability has a reproducible meaning.
-
-### Memory Management & Replay Protocol (The Training Loop)
-
-At each training epoch, reset dynamic state and replay warmup before processing training chronologically. Never carry end-of-epoch state back to the beginning. Training learns offline from the training partition; training scores are not an unbiased deployment evaluation.
-
-For every checkpoint evaluated for model selection:
-
-1. Save the candidate model parameters.
-2. Create a separate evaluation state with those parameters fixed and the model in evaluation mode.
-3. Reset all dynamic memory, temporal caches and historical counts.
-4. Replay warmup and the training partition chronologically without parameter optimization to reconstruct history under that checkpoint.
-5. Score validation chronologically, updating observed history only after each timestamp group.
-6. Let the separate evaluator join validation scores to annotations and return aggregate metrics to the model-selection controller.
-
-Do not validate directly from memory accumulated while parameters were changing during training. Turning gradients off alone does not rebuild that memory under the selected checkpoint. Cached replay state is permitted only when it is equivalent for the exact checkpoint, preprocessing and history prefix.
-
-Validation labels guide checkpoint and hyperparameter selection through evaluator results, including the AP-based selection rule in Section 3.2. Labels and per-event annotation records do not enter the model, its loss or its memory. If validation lacks the classes required for a metric, follow Section 3.2's predefined limitation and pilot rules rather than selecting on an undefined metric.
-
-For final testing:
-
-1. Restore the selected checkpoint and frozen preprocessing.
-2. Reset dynamic state.
-3. Replay warmup, training and validation chronologically without parameter optimization.
-4. Score the held-out test stream using the same score-before-update rules.
-5. Evaluate test predictions only after model-selection choices have been frozen.
-
-Replaying validation builds historical state; it does not refit parameters on validation. Do not substitute the last epoch for the selected checkpoint or refit on training plus validation under this protocol.
-
-## 5. Global chronological splits
-
-**Agreed warmup:** the first seven calendar days, starting at midnight on the first observed date: **2 January 2010 00:00:00 ≤ time < 9 January 2010 00:00:00**. One week supplies initial weekday/weekend history without choosing a period from incident labels. It does not guarantee sufficient history for every user or a benign prefix.
-
-Remove warmup from the target population, then divide the remaining **combined stream** into approximately **70% training, 15% validation and 15% test by event count**, preserving chronology. These percentages refer to events, not elapsed days, and are not calculated independently per user or relation.
-
-Let $N$ be the number of events after warmup. Construct the boundaries as follows:
-
-1. Set target cumulative positions to $\lceil0.70N\rceil$ and $\lceil0.85N\rceil$, where $\lceil\cdot\rceil$ rounds upward to an integer.
-2. Move each position forward to the end of its timestamp group.
-3. Assign events through the first boundary to training, the next events through the second boundary to validation, and the remainder to test.
-
-This keeps equal timestamps together, so actual fractions can differ slightly. Fail the split check if any partition is empty. Record the actual counts and dates; do not invent them from whole-stream totals.
-
-Fit scalers, imputation statistics and learned categorical vocabularies **on training only**, then freeze them. Use explicit missing/unknown categories. Warmup, validation and test do not contribute fitted preprocessing statistics. Historical counts and node memory may still update causally during replay; they are not a refitted scaler or vocabulary. Fixed preprocessing learned from the training period is available at validation/test time.
-
-Do not select a supposedly clean training interval using the answer key. Milestone 02 already found 12 labeled session events in January–May, so a first-150-days-benign assumption is unsupported.
-
-## 6. Reserve the test set
-
-Create and version the split manifest before model-guided exploration. It must record input checksums, protocol version, ordering rules, warmup range, boundary timestamps, exact partition counts and event membership. Keep raw data, membership files and label tables local under the [agreed data-use scope](../data/02-2-Access-and-Selection.md#source-access-and-credibility).
-
-Development scripts load only warmup, training and validation events. The validation evaluator accesses their separate annotation table. Separate test events and test labels from normal development inputs. A preparation check may validate test schema, membership and checksums; it must not guide feature or model choices from test behavior or labels.
-
-Use validation for architecture, preprocessing options, early stopping, history limits, loss weights and any thresholds. Validation labels remain accessible only to the evaluator; the selection controller receives aggregate evaluation results. Before final testing, freeze these choices, evaluation code, selected checkpoints, seeds and score direction. Do not move boundaries to obtain more favorable labels or results.
-
-Prior exposure must be recorded: Milestone 02 inspected full-collection labels and aggregate coverage to choose the dataset and relations. The holdout is reserved against **subsequent model selection**; it is not a claim that nobody has seen any information about that period.
-
-Users and incident instances may span boundaries. This evaluates later events in the same environment, not automatically unseen users or unseen attack families. At final evaluation, report incident overlap and label coverage. If test labels prove insufficient, report the limitation; do not retune on test or silently choose another holdout.
-
-## 7. Small development pilot
-
-**Decision:** Fix pilot targets to **[9 January 2010 00:00:00, 9 March 2010 00:00:00)**: two calendar months beginning at warmup's end. Retain every observed user, computer, relation and action in that interval. It must fit wholly within global training. Divide targets approximately 70/30 into pilot training/validation by combined event count, moving the boundary forward to the end of its timestamp group. Reuse the original seven-day warmup and fit pilot preprocessing only on pilot training. Keep original event identities and separate full/pilot preprocessing and manifest namespaces.
-
-The [M4 preparation report](../data/04-1-Canonical-Data-Pipeline.md) records 225,251 pilot training targets and 96,521 pilot validation targets, with **zero incident matches in either**. These are reported preparation results, not detection results. Use this pilot for correctness, learning mechanics and resource checks under a predeclared fixed training schedule. Its validation AP/AUROC are undefined; do not use them for model selection or detection claims. Use the designated full validation partition for later label-informed selection. Do not search annotations for a more favorable pilot. If the interval cannot fit or creates an empty partition on a different preparation, stop and record a timestamp/count-based protocol revision before comparison.
-
+**Handoff:** 3.2 defines the losses/comparisons/metrics; 3.3 implements this information boundary as schemas and APIs. M4's later checks are implementation evidence, not new protocol decisions. This rewrite preserves the approved task and splits.

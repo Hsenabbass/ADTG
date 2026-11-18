@@ -37,23 +37,26 @@ The source coverage has limits: MuSK is preview-only by project decision; THGNN 
 
 Let an event be `e=(u,v,r,t,x)`: source, destination, relation, time and allowed attributes. Let `H_r<t` and `H_other<t` be strictly earlier activity of the same and other relation. A detector returns one score:
 
-$$
-s_e=S_\theta(e\mid H_r^{<t},H_{\mathrm{other}}^{<t}).
-$$
+```math
+s_e=S_\theta(e\mid H_r^{\lt t},H_{\mathrm{other}}^{\lt t}).
+```
+
 
 Here `θ` means learned parameters and a higher score means more unusual activity. The proposed training objective is:
 
-$$
+```math
 L=L_{\mathrm{event}}+\lambda L_{\mathrm{cross}}.
-$$
+```
+
 
 The event objective teaches ordinary event compatibility. The extra cross objective teaches compatibility with the other relation's earlier history; `λ` controls its weight. It favors observed event/history pairings over eligible artificial mismatches while holding the event and same-relation context fixed. Observed pairings can contain incidents; generated mismatches are not verified attacks and never enter observed history.
 
 The intended test is:
 
-$$
+```math
 \Delta=M(S_{\mathrm{cross}})-M(S_{\mathrm{reference}})>0.
-$$
+```
+
 
 `M` is a preselected measure oriented so higher is better. Match inputs/history, architecture, capacity, supervision and tuning effort. Also compare with a same-relation auxiliary objective to check whether gains come from general extra training rather than cross-relation learning. M3 later fixes pooled AP as primary and specifies the loss and scalar score; M1's older open-choice wording is historical, not permission to reopen M3.
 

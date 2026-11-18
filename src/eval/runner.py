@@ -1074,7 +1074,7 @@ def run_detector_evaluation(
     tracker = ResourceTracker(
         train_applicable=train_applicable,
         batch_size=batch_size,
-        precision_mode="float64",
+        precision_mode=config.get("precision", "float64"),
     )
 
     scores = np.full(len(target_df), np.nan)

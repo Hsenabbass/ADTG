@@ -53,10 +53,11 @@ Incident observations can include preparation, and unmatched events are not inde
 
 The selected positive fraction and the accuracy of always predicting background are:
 
-$$
+```math
 \pi=\frac{3{,}300}{2{,}647{,}054}\approx0.001247=0.125\%,\qquad
 \mathrm{Accuracy}_{\mathrm{background}}=1-\pi\approx99.88\%.
-$$
+```
+
 
 Here `π` is the answer-key matched fraction across the whole selected collection. This explains why accuracy alone is misleading; later split-specific prevalence must be measured separately. This milestone did not introduce a training loss or anomaly-score formula.
 

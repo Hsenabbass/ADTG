@@ -1,6 +1,7 @@
 # 08 — Report, reproduction, and presentation
 
 **Status:** Waiting | **Owner:** Unassigned | **Reviewer:** Unassigned  
+
 **Needs:** Final evidence from 07; draft and document throughout | **Next review:** Set when assigned
 
 **Goal:** deliver a coherent research study that another person can understand and reproduce.
@@ -10,6 +11,8 @@ Draft data/method notes, commands, contribution records and reproduction instruc
 **Deferred from M4 (project-owner decision, 7 November 2026):** independent reproduction on another machine is performed here, near final release. M4 already passed local automated fresh-process/checkpoint checks and teammate review; no cross-machine reproduction has yet been claimed. Keep its recipe and artifacts available while M5/M6 proceed.
 
 ## Work
+
+- [ ] Present a coherent mathematical account in the final paper: notation/definitions, assumptions, core pseudocode, objective/sampling derivations, correctness propositions and justified statistical/taxonomy reasoning. Use an appendix for longer proofs, tracing each claim back to its canonical issue evidence. Check consistency with the implemented/reproduced version and clearly separate proved conditional results, empirical findings and unproved future guarantees. Follow the [project-wide standard](../../docs/DOCUMENTATION.md#mathematical-specification-and-evidence); develop these materials throughout earlier milestones rather than inventing the theory at release.
 
 - [ ] Write a paper-style report: problem, related work, method, protocol, results, analysis, limitations, and conclusions. Match every claim to evidence.
 - [ ] Document setup, data access/provenance, preprocessing/splits, dependencies, seeds/configurations, execution commands, outputs, and appropriate checkpoints.

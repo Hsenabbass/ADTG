@@ -3,7 +3,9 @@
 **Team reading:** [Main milestone report](../../docs/milestones/02-Data-Feasibility.md). Detailed issue evidence is linked there; this file tracks execution and acceptance.
 
 **Status:** Ready — 2.1 and 2.2 closed; final milestone closure awaits teammate review
+
 **Owner:** Codex (documentation) | **Reviewer:** Project owner (2.1 and 2.2 completion approved)
+
 **Needs:** [Project direction](../README.md) and [approved hypothesis](../../docs/research/01-2-Main-Hypothesis.md)
 
 **Goal:** understand CERT's events, labels and graph mapping, then settle access terms and select the version and two relation families that fit our research, including later extensions.

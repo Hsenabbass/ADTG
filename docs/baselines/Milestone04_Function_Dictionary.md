@@ -160,7 +160,7 @@ Outputs: `predictions_<model>_<split>_seed<S>.parquet` & `evaluation_<model>_<sp
   * **Inputs:** `rolling_windows_seconds` (time window lengths, e.g. 1 hour = 3,600s and 24 hours = 86,400s).
   * **Methods:**
     * `reset()`: Clears all historical timestamps and count deques.
-    * `_count_in_window(win_idx, rel, scope, key, current_ts_ns)`: Counts how many events occurred in the past window $[t - W, t)$ strictly before current time $t$.
+    * `_count_in_window(win_idx, rel, scope, key, current_ts_ns)`: Counts how many events occurred in the past window $`[t - W, t)`$ strictly before current time $`t`$.
     * `_append_to_window(win_idx, rel, scope, key, current_ts_ns)`: Appends an observed event timestamp to rolling window deques.
     * `extract_group_history_features(group)`: Computes the 6 elapsed-time features, 6 availability masks, and rolling activity counts for a timestamp group using only strictly prior history.
     * `update_group(group)`: Commits the group's events into the historical tracking queues.
@@ -195,7 +195,7 @@ Outputs: `predictions_<model>_<split>_seed<S>.parquet` & `evaluation_<model>_<sp
 
 * **`MidasRDetector(StreamAnomalyDetector)`**
   * **What it does:** Streaming graph burst detector adapted from Bhatia et al. (AAAI 2020). Divides time into discrete ticks (e.g., 60 seconds). It tracks both cumulative total counts and decayed current-tick counts using sketches. Sudden spikes in activity relative to historical rates produce large chi-squared anomaly scores.
-  * **Inputs:** `tick_width_seconds` (time tick width, default 60s), `decay_factor` (exponential decay $\alpha$, default 0.5), `num_rows`, `num_buckets`, `use_log1p`, `seed`.
+  * **Inputs:** `tick_width_seconds` (time tick width, default 60s), `decay_factor` (exponential decay $`\alpha`$, default 0.5), `num_rows`, `num_buckets`, `use_log1p`, `seed`.
   * **Methods:**
     * `fit(train, *, warmup=None, selection_hook=None)`: Establishes stream start time and configures sketches.
     * `reset_state()`: Clears all sketches and resets time ticks.
@@ -206,7 +206,7 @@ Outputs: `predictions_<model>_<split>_seed<S>.parquet` & `evaluation_<model>_<sp
 #### Functions
 
 * **`_midas_chi_squared(a, s, t)`**
-  * **What it does:** Calculates the two-bucket chi-squared statistic comparing current-tick count $a$ against expected rate $s / t$. Only triggers when $a > s / t$ (positive burst).
+  * **What it does:** Calculates the two-bucket chi-squared statistic comparing current-tick count $`a`$ against expected rate $`s / t`$. Only triggers when $`a > s / t`$ (positive burst).
   * **Inputs:** `a` (current tick count array), `s` (total cumulative count array), `t` (integer tick index).
   * **Outputs:** 1D array of chi-squared scores.
 
@@ -253,15 +253,23 @@ Outputs: `predictions_<model>_<split>_seed<S>.parquet` & `evaluation_<model>_<sp
 #### Daily SOC Triage & Hypergeometric Tie-Breaking Functions
 
 * **`_hypergeometric_miss_probability(n_equal, m_scenario_equal, r_slots)`**
-  * **What it does:** Calculates the exact probability that an analyst selecting $r$ alerts at random from $n_{=}$ tied items completely misses a specific incident that has $m$ items in that tied pool. Uses hypergeometric sampling without replacement:
-    $$P(\text{miss}) = \frac{\binom{n_{=} - m}{r}}{\binom{n_{=}}{r}} = \prod_{j=0}^{r-1} \frac{n_{=} - m - j}{n_{=} - j}$$
+  * **What it does:** Calculates the exact probability that an analyst selecting $`r`$ alerts at random from $`n_{=}`$ tied items completely misses a specific incident that has $`m`$ items in that tied pool. Uses hypergeometric sampling without replacement:
+
+    ```math
+    P(\text{miss}) = \frac{\binom{n_{=} - m}{r}}{\binom{n_{=}}{r}} = \prod_{j=0}^{r-1} \frac{n_{=} - m - j}{n_{=} - j}
+    ```
+
   * **Inputs:** `n_equal` (total tied events), `m_scenario_equal` (incident events tied), `r_slots` (available slots).
   * **Outputs:** Float probability between 0.0 and 1.0.
 
 * **`_evaluate_single_day_at_k(scores_d, labels_d, event_idx_d, relation_d, budget_k)`**
-  * **What it does:** Evaluates a single calendar day under review budget $k_d = \min(K, N_d)$.
+  * **What it does:** Evaluates a single calendar day under review budget $`k_d = \min(K, N_d)`$.
     * **Hypergeometric Tie-Breaking:** If multiple events tie exactly at the cutoff rank, instead of arbitrarily picking morning events over afternoon events, it calculates the **exact mathematical expected true positives**:
-      $$\mathbb{E}[\text{TP}] = p_{>} + r \cdot \frac{p_{=}}{n_{=}}$$
+
+      ```math
+      \mathbb{E}[\text{TP}] = p_{>} + r \cdot \frac{p_{=}}{n_{=}}
+      ```
+
     * Also computes deterministic metrics sorted by `(-score, +event_idx)` for side-by-side comparison.
   * **Inputs:** Daily arrays of scores, labels, event indices, relation IDs, and integer budget `budget_k`.
   * **Outputs:** Dictionary of daily triage statistics (expected TP, expected FP, precision, recall, tied event counts, relation breakdown).
@@ -272,10 +280,10 @@ Outputs: `predictions_<model>_<split>_seed<S>.parquet` & `evaluation_<model>_<sp
   * **Outputs:** Dictionary containing average detection probability and per-incident probabilities.
 
 * **`compute_daily_triage_metrics_for_k(df, budget_k=50, ...)`**
-  * **What it does:** Computes full daily triage performance across the entire evaluation timeline for a specific daily budget $K$:
+  * **What it does:** Computes full daily triage performance across the entire evaluation timeline for a specific daily budget $`K`$:
     1. `macro_precision_at_k_all_days`: Mean precision across all days with events (peaceful days contribute 0.0).
     2. `macro_precision_at_k_positive_days`: Mean precision strictly on days containing attacks (avoids dilution).
-    3. `micro_precision_at_k`: Overall alert yield ($\sum \text{TP} / \sum k_d$).
+    3. `micro_precision_at_k`: Overall alert yield ($`\sum \text{TP} / \sum k_d`$).
     4. `macro_recall_at_k_positive_days` and `micro_recall_at_k`: Event-level detection rates.
     5. `mean_false_alarms_peaceful_days`: Average false alarms on days with zero attacks.
     6. `scenario_recall_at_k`: Fraction of attack scenarios detected.
@@ -283,9 +291,9 @@ Outputs: `predictions_<model>_<split>_seed<S>.parquet` & `evaluation_<model>_<sp
   * **Outputs:** Comprehensive triage summary dictionary.
 
 * **`compute_daily_triage_metrics(df, *, budgets=(20, 50, 100), primary_k=50, ...)`**
-  * **What it does:** Top-level triage evaluation evaluating multiple daily alert budgets ($K \in \{20, 50, 100\}$), setting $K=50$ as the primary headline figure.
+  * **What it does:** Top-level triage evaluation evaluating multiple daily alert budgets ($`K \in \{20, 50, 100\}`$), setting $`K=50`$ as the primary headline figure.
   * **Inputs:** `df` (DataFrame), `budgets` (list of integers), `primary_k` (headline budget).
-  * **Outputs:** Complete evaluation dictionary containing results for all budgets and top-level aliases for $K=50$.
+  * **Outputs:** Complete evaluation dictionary containing results for all budgets and top-level aliases for $`K=50`$.
 
 The optional score-component helper and result field were removed in the 4.3 repair. Historical reference: `75e8485:src/eval/metrics.py` (`summarize_decomposed_scores`). M5 may reconsider diagnostics only with justification under M3.
 
@@ -324,12 +332,12 @@ The optional score-component helper and result field were removed in the 4.3 rep
 
 * **`_precompute_seed_day_stats(...)`**
   * **What it does:** Precomputes per-day true positives, false positives, precision, recall, and score slices for a single model run. This optimization allows bootstrap resampling to run in milliseconds.
-  * **Inputs:** Predictions, canonical annotations, ordered days, row index mappings, budget $K$, seed key.
+  * **Inputs:** Predictions, canonical annotations, ordered days, row index mappings, budget $`K`$, seed key.
   * **Outputs:** `_PrecomputedSeedDayStats` object.
 
 * **`run_paired_block_bootstrap(predictions_model_a, predictions_model_b, annotations_df, ...)`**
-  * **What it does:** Computes 95% confidence intervals for the performance difference between Model A and Model B ($\Delta M = M_A - M_B$) using **2,000 paired moving-block bootstrap replicates**:
-    1. Partitions time into blocks of $L$ consecutive calendar days (default $L=7$).
+  * **What it does:** Computes 95% confidence intervals for the performance difference between Model A and Model B ($`\Delta M = M_A - M_B`$) using **2,000 paired moving-block bootstrap replicates**:
+    1. Partitions time into blocks of $`L`$ consecutive calendar days (default $`L=7`$).
     2. Resamples blocks with replacement to assemble a full synthetic timeline.
     3. Evaluates both models on the **exact same resampled day sequence**.
     4. Recomputes pooled AP over concatenated events and treats repeated days as separate triage days.
@@ -379,7 +387,7 @@ The optional score-component helper and result field were removed in the 4.3 rep
   * **Outputs:** None.
 
 * **`_current_process_rss_mb()`**
-  * **What it does:** Measures the current resident memory (RAM) used by the Python process in decimal megabytes ($10^6$ bytes) using `psutil` or `tracemalloc`.
+  * **What it does:** Measures the current resident memory (RAM) used by the Python process in decimal megabytes ($`10^6`$ bytes) using `psutil` or `tracemalloc`.
   * **Inputs:** None.
   * **Outputs:** Float memory in MB.
 
@@ -470,7 +478,7 @@ The optional score-component helper and result field were removed in the 4.3 rep
 #### Functions
 
 * **`compute_causal_elapsed_features(df)`**
-  * **What it does:** Precomputes the 6 scoped elapsed-time features (`elapsed_user_session_seconds`, etc.) and 6 availability masks (`has_prior_user_session`, etc.) strictly using past events ($t' < t$). Simultaneous events never provide elapsed-time history for one another.
+  * **What it does:** Precomputes the 6 scoped elapsed-time features (`elapsed_user_session_seconds`, etc.) and 6 availability masks (`has_prior_user_session`, etc.) strictly using past events ($`t' \lt  t`$). Simultaneous events never provide elapsed-time history for one another.
   * **Inputs:** `df` (DataFrame sorted chronologically).
   * **Outputs:** DataFrame with all 12 elapsed and mask columns added.
 
@@ -500,7 +508,7 @@ The optional score-component helper and result field were removed in the 4.3 rep
 * **`test_strict_score_before_update_no_future_leakage(synthetic_bundle)`**
   * **What it does:** Core causality test. Perturbs future events and proves that past event scores remain bit-for-bit identical across all detectors.
 * **`test_simultaneous_timestamp_independence_and_subsequent_visibility(synthetic_bundle)`**
-  * **What it does:** Proves that simultaneous events at timestamp $t$ do not see each other in memory, while an event at $t + 1\text{s}$ sees both.
+  * **What it does:** Proves that simultaneous events at timestamp $`t`$ do not see each other in memory, while an event at $`t + 1\text{s}`$ sees both.
 * **`test_batch_size_invariance_across_all_detectors(synthetic_bundle, batch_size)`**
   * **What it does:** Proves that scoring in batches of 1, 3, 25, 200, or 500 produces bit-for-bit identical anomaly scores to machine precision (`atol=1e-12`).
 * **`test_frozen_checkpoint_prefix_replay_determinism(synthetic_bundle)`**
@@ -525,11 +533,11 @@ The optional score-component helper and result field were removed in the 4.3 rep
 * **`test_hypergeometric_tie_breaking_at_rank_k_vs_row_order_bias()`**
   * **What it does:** Checks deterministic primary selections against event order and separately checks expected random-tie sensitivity against analytical values, including partial boundary ties.
 * **`test_peaceful_days_empty_days_and_small_days_triage()`**
-  * **What it does:** Verifies daily triage metrics across days with attacks, peaceful days (0 attacks), small days (fewer events than budget $K$), and empty days (0 events) against hand-calculated values.
+  * **What it does:** Verifies daily triage metrics across days with attacks, peaceful days (0 attacks), small days (fewer events than budget $`K`$), and empty days (0 events) against hand-calculated values.
 * **`test_scenario_incident_level_recall_at_k_exact_and_tied()`**
   * **What it does:** Tests Scenario Recall@K across scenarios strictly above the cutoff, strictly below the cutoff, and tied across the boundary.
 * **`test_paired_moving_block_bootstrap_determinism_and_reliability_guard()`**
-  * **What it does:** Tests 2,000-replicate paired moving-block bootstrap: proves exact reproducibility with fixed seed, self-comparison $0.0$ identity, and verifies that sparse attacks flag `interval_reliable = False` without redrawing undefined replicates.
+  * **What it does:** Tests 2,000-replicate paired moving-block bootstrap: proves exact reproducibility with fixed seed, self-comparison $`0.0`$ identity, and verifies that sparse attacks flag `interval_reliable = False` without redrawing undefined replicates.
 * **`test_runner_validation_guards_and_end_to_end_synthetic_fixture(tmp_path)`**
   * **What it does:** Tests `ResourceTracker`, prediction validation, failure guards, and runs end-to-end evaluation across `EdgeBankDetector`, `MidasRDetector`, and `IsolationForestDetector`, verifying output Parquet and JSON files.
 
@@ -548,12 +556,12 @@ The optional score-component helper and result field were removed in the 4.3 rep
 | `CausalHistoryFeatureTracker` | `src/models/iforest.py` | Causal rolling-window and elapsed-time feature extractor. |
 | `IsolationForestDetector` | `src/models/iforest.py` | Tier 3 tabular ML baseline combining history counts with isolation trees. |
 | `compute_ranking_metrics` | `src/eval/metrics.py` | Threshold-free ranking metrics (overall and per-relation AP and AUROC). |
-| `compute_daily_triage_metrics` | `src/eval/metrics.py` | Daily SOC triage metrics ($K \in \{20, 50, 100\}$) with hypergeometric expectation. |
+| `compute_daily_triage_metrics` | `src/eval/metrics.py` | Daily SOC triage metrics ($`K \in \{20, 50, 100\}`$) with hypergeometric expectation. |
 | `_hypergeometric_miss_probability` | `src/eval/metrics.py` | Exact sampling-without-replacement miss probability for tied boundary events. |
 | `summarize_multi_seed_runs` | `src/eval/bootstrap.py` | Multi-seed aggregator reporting mean and sample standard deviation (`ddof=1`). |
 | `run_paired_block_bootstrap` | `src/eval/bootstrap.py` | 2,000-replicate paired moving-block bootstrap over calendar days (7d block length). |
 | `ResourceTracker` | `src/eval/runner.py` | Timing context manager tracking training, replay, inference (`ms/1k`), and RAM/VRAM. |
 | `evaluate_predictions` | `src/eval/runner.py` | Prediction validator, ground-truth joiner, and metric computation engine. |
-| `run_detector_evaluation` | `src/eval/runner.py` | End-to-end execution pipeline (fit $\to$ replay $\to$ causal score $\to$ evaluate $\to$ save). |
+| `run_detector_evaluation` | `src/eval/runner.py` | End-to-end execution pipeline (fit $`\to`$ replay $`\to`$ causal score $`\to`$ evaluate $`\to`$ save). |
 | `generate_synthetic_stream` | `tests/fixtures/synthetic_stream.py` | Deterministic synthetic event stream generator for verification and testing. |
 
