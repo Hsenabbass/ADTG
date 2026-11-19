@@ -2,7 +2,7 @@
 
 **Updated:** 19 November 2026
 
-**Status:** The 6.1 Mac 25K diagnostics are complete. The [50K overnight diagnostic](../evaluation/06-1-Comparison-Readiness.md#overnight-50k-mac-diagnostic) is complete and compared with 25K. The [10K proposed fit](../evaluation/06-1-Comparison-Readiness.md#10k-proposed-run-and-reference-comparison) is complete. The matched 10K, 25K and 50K reference runs are complete. Tuning, held-out evaluation and milestone acceptance are pending.
+**Status:** 6.1A is implemented and verified on synthetic fixtures, with review pending. The 6.1 Mac 25K diagnostics are complete. The [50K overnight diagnostic](../evaluation/06-1-Comparison-Readiness.md#overnight-50k-mac-diagnostic) is complete and compared with 25K. The [10K proposed fit](../evaluation/06-1-Comparison-Readiness.md#10k-proposed-run-and-reference-comparison) is complete. The matched 10K, 25K and 50K reference runs are complete. Tuning, held-out evaluation and milestone acceptance are pending.
 
 **Purpose:** Main team reference linked from the [execution plan](../../Plan/Milestones/06-Controlled-Evaluation.md).
 
@@ -20,7 +20,7 @@ The [6.1 foundation review](../evaluation/06-1-Comparison-Readiness.md#existing-
 
 | Issue | Planned outcome | Timing and current evidence |
 |---|---|---|
-| [6.1 — Comparison readiness](../evaluation/06-1-Comparison-Readiness.md) | Search/execution/statistical specifications, then integrated comparison matrix and actual fair budgets. | 6.1A can begin independently after activation; M5 is accepted. [Mac diagnostic and learning curve](../evaluation/06-1-Comparison-Readiness.md#mac-25k-diagnostic) complete. AUB benchmark planned. |
+| [6.1 — Comparison readiness](../evaluation/06-1-Comparison-Readiness.md) | Search/execution/statistical specifications, then integrated comparison matrix and actual fair budgets. | 6.1A implemented and verified on synthetic fixtures, with review pending. M5 is accepted. [Mac diagnostic and learning curve](../evaluation/06-1-Comparison-Readiness.md#mac-25k-diagnostic) complete. AUB benchmark planned. |
 | [6.2 — Validation tuning](../evaluation/06-2-Validation-Tuning-and-Selection.md) | Fair selected configurations/checkpoints and complete development/seed/cost records. | Normally waits for 6.1B; any early classical tranche needs its own predeclared reviewed safeguards. No search started. |
 | [6.3 — Freeze and review](../evaluation/06-3-Freeze-and-Review.md) | Dated accepted artifact/analysis freeze before held-out access. | Schema drafting can begin independently; acceptance needs M5/6.1/6.2. No freeze exists yet. |
 | [6.4 — Evaluation and handoff](../evaluation/06-4-Held-Out-Evaluation-and-Handoff.md) | Frozen test runs followed by saved-prediction statistics, resource findings and M7/M8 packages. | Blocked on accepted 6.3. No held-out result exists yet. |
