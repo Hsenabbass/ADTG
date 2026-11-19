@@ -1,12 +1,12 @@
 # Milestone 6 — Controlled evaluation
 
-**Updated:** 17 November 2026
+**Updated:** 19 November 2026
 
-**Status:** Planning only — four issues defined; no M6 implementation, tuning, final-test access or experimental acceptance has occurred.
+**Status:** The 6.1 Mac 25K diagnostics are complete. The [50K overnight diagnostic](../evaluation/06-1-Comparison-Readiness.md#overnight-50k-mac-diagnostic) is complete and compared with 25K. The [10K proposed fit](../evaluation/06-1-Comparison-Readiness.md#10k-proposed-run-and-reference-comparison) is complete. The matched 10K, 25K and 50K reference runs are complete. Tuning, held-out evaluation and milestone acceptance are pending.
 
 **Purpose:** Main team reference linked from the [execution plan](../../Plan/Milestones/06-Controlled-Evaluation.md).
 
-**GitHub:** [M6](https://github.com/Hsenabbass/ADTG/milestone/6) is open with [6.1 / #37](https://github.com/Hsenabbass/ADTG/issues/37), [6.2 / #38](https://github.com/Hsenabbass/ADTG/issues/38), [6.3 / #39](https://github.com/Hsenabbass/ADTG/issues/39), [6.4 / #40](https://github.com/Hsenabbass/ADTG/issues/40). All four issues are open planned work; no execution or acceptance is implied.
+**GitHub:** [M6](https://github.com/Hsenabbass/ADTG/milestone/6) is open with [6.1 / #37](https://github.com/Hsenabbass/ADTG/issues/37), [6.2 / #38](https://github.com/Hsenabbass/ADTG/issues/38), [6.3 / #39](https://github.com/Hsenabbass/ADTG/issues/39), [6.4 / #40](https://github.com/Hsenabbass/ADTG/issues/40). The issue records distinguish completed diagnostics from acceptance.
 
 ## Goal and transition
 
@@ -20,7 +20,7 @@ The [6.1 foundation review](../evaluation/06-1-Comparison-Readiness.md#existing-
 
 | Issue | Planned outcome | Timing and current evidence |
 |---|---|---|
-| [6.1 — Comparison readiness](../evaluation/06-1-Comparison-Readiness.md) | Search/execution/statistical specifications, then integrated comparison matrix and actual fair budgets. | 6.1A can begin independently after activation; M5 is accepted. Lab benchmark planned. |
+| [6.1 — Comparison readiness](../evaluation/06-1-Comparison-Readiness.md) | Search/execution/statistical specifications, then integrated comparison matrix and actual fair budgets. | 6.1A can begin independently after activation; M5 is accepted. [Mac diagnostic and learning curve](../evaluation/06-1-Comparison-Readiness.md#mac-25k-diagnostic) complete. AUB benchmark planned. |
 | [6.2 — Validation tuning](../evaluation/06-2-Validation-Tuning-and-Selection.md) | Fair selected configurations/checkpoints and complete development/seed/cost records. | Normally waits for 6.1B; any early classical tranche needs its own predeclared reviewed safeguards. No search started. |
 | [6.3 — Freeze and review](../evaluation/06-3-Freeze-and-Review.md) | Dated accepted artifact/analysis freeze before held-out access. | Schema drafting can begin independently; acceptance needs M5/6.1/6.2. No freeze exists yet. |
 | [6.4 — Evaluation and handoff](../evaluation/06-4-Held-Out-Evaluation-and-Handoff.md) | Frozen test runs followed by saved-prediction statistics, resource findings and M7/M8 packages. | Blocked on accepted 6.3. No held-out result exists yet. |
@@ -45,11 +45,22 @@ The main paired gain is pooled AP_proposed minus AP_reference. Bootstrap replica
 
 Define populations, estimands, randomization, selection and undefined cases before relying on results. Keep derivations/proofs or applicable sources with each issue under the [mathematical standard](../DOCUMENTATION.md#mathematical-specification-and-evidence). Check pseudocode/arguments against actual code and numerical limits. Approximate temporal-bootstrap intervals, seed variation and diagnostic sensitivity do not establish universal detection, calibration or causal guarantees. The 16-combination taxonomy is not CERT ground truth.
 
-## Results and verification state
+## Mac training results
 
-There are no M6 results yet. M4's recorded 116 tests and 11 fixed-setting workers establish earlier development execution, not M6 tuning or held-out evidence. M5 readiness experiments also remain pending. The planning task changes documentation/GitHub organization only.
+We trained both models for **five epochs**, validating at epochs 1, 3 and 5 with seed 42. Each validation subset contained **58 labeled positives across 40 incidents**. The table shows each model’s best checkpoint by validation average precision (AP). Recall@50 and Recall@100 measure the fraction of labeled positives among the highest-scored 50 and 100 events across the subset.
 
-During execution, record actual search spaces, numerical limits, trials/checkpoints/seeds, selected validation findings, frozen test metrics/intervals, resources and limitations here. Distinguish validation, held-out results, synthetic checks, automated verification, human review and milestone acceptance.
+| Training / validation | Model | Best epoch | AP | Recall@50 | Recall@100 | Total active runtime |
+|---|---|---:|---:|---:|---:|---:|
+| 10K / 1K | Reference | 5 | 0.500 | 44.8% | 55.2% | 1 h 22 min |
+| 10K / 1K | ADTG | 5 | **0.515** | **50.0%** | **56.9%** | 1 h 29 min |
+| 25K / 2.5K | Reference | 3 | 0.437 | 39.7% | **69.0%** | 3 h 23 min |
+| 25K / 2.5K | ADTG | 3 | **0.500** | **50.0%** | 62.1% | 3 h 42 min |
+| 50K / 5K | Reference | 1 | **0.291** | **24.1%** | **25.9%** | 6 h 41 min |
+| 50K / 5K | ADTG | 1 | 0.278 | 22.4% | 24.1% | 7 h 23 min |
+
+Runtime includes all five training epochs and three validation passes. ADTG improved best-checkpoint AP at 10K and 25K. The reference led at 50K. Both models’ AP declined after their best measured checkpoints at 25K and 50K.
+
+These are single-seed development results. Different validation sizes limit direct cross-size comparisons. Held-out testing and milestone acceptance remain pending. The [aggregate evidence](../../verification/m6_mac_diagnostics.json) preserves all six runs’ settings, metrics, timings and artifact hashes. Detailed checkpoint metrics and verification are in the [10K record](../evaluation/06-1-Comparison-Readiness.md#matched-10k-reference-results), [25K record](../evaluation/06-1-Comparison-Readiness.md#matched-25k-reference-results) and [50K record](../evaluation/06-1-Comparison-Readiness.md#matched-50k-reference-results).
 
 ## Flexibility, acceptance and handoff
 
@@ -59,4 +70,4 @@ M6 completes only after the [plan's exit checks](../../Plan/Milestones/06-Contro
 
 M7 receives evidence for claims/limitations; M8 receives frozen recipes/artifacts for another-machine reproduction of a final main result and representative baseline. No independent cross-machine success is claimed. Assignments/dates are set when work is activated, not invented in this planning report.
 
-**Next action after activation:** 6.1A preparation alongside M5. This planning update starts no implementation or experiments.
+**Next action:** Review the recorded diagnostic comparisons and complete the remaining 6.1 readiness and budget decisions before further experiments.

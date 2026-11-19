@@ -1,8 +1,8 @@
 # Project plan
 
-Updated: 17 November 2026
+Updated: 19 November 2026
 
-**Next team task.** On 18 November, run the [M6.1 AUB lab benchmark](../docs/evaluation/06-1-Comparison-Readiness.md#aub-lab-benchmark) for one epoch each at 10K, 25K and 50K training targets.
+**Current evidence.** The Mac proposed/reference pairs at 10K, 25K and 50K are complete. Review the [results](../docs/milestones/06-Controlled-Evaluation.md#mac-training-results) before planning further experiments.
 
 ## Vision and direction
 
@@ -50,17 +50,17 @@ M4's single-configuration runs verify execution and provide starting measurement
 | [03](Milestones/03-Study-Design.md) | Task and study design | Findings from 01 + 02 | Complete — protocol agreed; implementation verification belongs to M4 |
 | [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Agreed protocol from 03 | Done — verified development runs and teammate approval; cross-machine reproduction assigned to M8 |
 | [05](Milestones/05-Model-Development.md) | Version 1 model and pilots | Findings from 01 + 02; approved 03; completed pipeline from 04 | Complete — bounded readiness accepted |
-| [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | M4 supports 6.1A preparation; accepted M5 gates 6.1B integration onward | Waiting — four issues planned; no implementation/tuning started |
+| [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | M4 supports 6.1A preparation; accepted M5 gates 6.1B integration onward | Active — six Mac diagnostic fits complete; further experiments pending |
 | [07](Milestones/07-Analysis-and-Extensions.md) | Analysis and extension decisions | Results from 06 | Waiting |
 | [08](Milestones/08-Report-and-Release.md) | Report, reproduction, and presentation | Final evidence from 07; draft throughout | Waiting |
 
 **Milestone 02 use condition:** CERT stays on local PCs for research under CMU's current [CC BY 4.0 listing](https://api.figshare.com/v2/articles/12841247). The older bundled agreement has not been confirmed superseded; retain notices and revisit terms before data uploads/distribution or a change of use. See the [recorded decision](../docs/data/02-2-Access-and-Selection.md#source-access-and-credibility).
 
-M6's four-issue plan separates **6.1A independent preparation**, which can proceed alongside M5 after activation, from **6.1B integrated readiness**, which requires accepted M5. Validation selection, reviewed freezing and held-out execution follow in 6.2–6.4. Actual model-dependent settings remain provisional; any early classical search requires a reviewed predeclared fair allowance and cumulative trial accounting. See the [M6 plan](Milestones/06-Controlled-Evaluation.md) and [main report](../docs/milestones/06-Controlled-Evaluation.md). Creating the plans/issues starts no implementation.
+M6's four-issue plan separates **6.1A independent preparation**, which can proceed alongside M5 after activation, from **6.1B integrated readiness**, which requires accepted M5. Validation selection, reviewed freezing and held-out execution follow in 6.2–6.4. Actual model-dependent settings remain provisional; any early classical search requires a reviewed predeclared fair allowance and cumulative trial accounting. See the [M6 plan](Milestones/06-Controlled-Evaluation.md) and [main report](../docs/milestones/06-Controlled-Evaluation.md). The completed Mac diagnostics are recorded in 6.1.
 
 ## Working as a team of three
 
-- Give each active milestone/subtask **one owner and a different reviewer**. Assign names, next action, and an effort/review date in its file before starting. Status: Ready, Active, Waiting, or Done.
+- The project owner handles ownership and review, following the owner’s decision during M5. Record next actions, dates and acceptance explicitly. Status: Ready, Active, Waiting, or Done.
 - **Start in parallel:** one member reviews closest methods (01); another audits a small dataset sample (02); the third checks reusable implementations and compute/setup feasibility across 01–02. Bring findings together before finalizing 03.
 - After agreeing a shared event format, split policy, and scoring/evaluation interface, divide pipeline/baseline/model work. Agree interfaces before separate implementations; integrate early on a small sample.
 - At each work review, record the evidence, decision, blocker, and next action. Revisit earlier choices when findings require it. A milestone can finish with a justified pivot; it does not require favorable results.
@@ -68,7 +68,7 @@ M6's four-issue plan separates **6.1A independent preparation**, which can proce
 
 ## Scope and maintenance
 
-Follow the [milestone documentation standard](../docs/DOCUMENTATION.md): maintain one detailed issue file per issue and one plain-language milestone report outside `Plan/`, linked from its plan. The [documentation index](../docs/README.md) links the main team reports for M1–M4 and active M5 and planning-stage M6 reports.
+Follow the [milestone documentation standard](../docs/DOCUMENTATION.md): maintain one detailed issue file per issue and one plain-language milestone report outside `Plan/`, linked from its plan. The [documentation index](../docs/README.md) links the main team reports for M1–M6.
 
 Aim for promising, reproducible comparisons that isolate cross-relation learning's value and costs. Report negative and inconclusive results honestly. Additional relation types, robust memory, calibration/false-alert control, and further datasets/domains are stretch goals after a stable version 1. Add an extension only with a question, resource budget, and evaluation plan.
 

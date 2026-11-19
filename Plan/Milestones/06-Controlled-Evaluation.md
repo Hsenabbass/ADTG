@@ -2,13 +2,13 @@
 
 **Team reading:** [Main M6 report](../../docs/milestones/06-Controlled-Evaluation.md).
 
-**Status:** Waiting — four issues planned; implementation, tuning and experiments not started.
+**Status:** M6.1 diagnostics underway. The 25K Mac learning curve is recorded and the [50K overnight diagnostic](../../docs/evaluation/06-1-Comparison-Readiness.md#overnight-50k-mac-diagnostic) is complete and compared with 25K. The [10K proposed fit](../../docs/evaluation/06-1-Comparison-Readiness.md#10k-proposed-run-and-reference-comparison) is complete. The matched 10K, 25K and 50K reference runs are complete. Tuning is pending.
 
-**Updated:** 17 November 2026
+**Updated:** 19 November 2026
 
 **Dependencies:** M3 approved rules and M4 completed tools support independent preparation; accepted M5 delivery gates integrated readiness and final evaluation.
 
-**Assignments:** not made by this planning task. Assign an accountable owner and a different reviewer when activating work.
+**Assignments:** The project owner handles ownership and review under the decision recorded during M5.
 
 **GitHub:** [06-Controlled-Evaluation](https://github.com/Hsenabbass/ADTG/milestone/6) — open with four planned issues: [6.1 / #37](https://github.com/Hsenabbass/ADTG/issues/37), [6.2 / #38](https://github.com/Hsenabbass/ADTG/issues/38), [6.3 / #39](https://github.com/Hsenabbass/ADTG/issues/39), [6.4 / #40](https://github.com/Hsenabbass/ADTG/issues/40). All four issues are open and planned as of 14 November 2026.
 
@@ -37,7 +37,7 @@ M5 supplies the encoder/reference/proposed variants, same-relation and shuffled-
 | **6.3 — Freeze and review** ([record](../../docs/evaluation/06-3-Freeze-and-Review.md)) | Draft freeze schema/checklist and artificial audit cases under 6.1A. | Actual freeze requires accepted M5, 6.1 and 6.2. | Dated reviewed freeze accepted before real held-out access. |
 | **6.4 — Held-out evaluation and evidence handoff** ([record](../../docs/evaluation/06-4-Held-Out-Evaluation-and-Handoff.md)) | Draft run/analysis artifact requirements under 6.1A; artificial data only. | After 6.3, run frozen held-out evaluation, then aggregate saved predictions and hand off evidence. | Traceable results/failures, paired uncertainty, costs and M7/M8 package. |
 
-Only 6.1 uses A/B work packages to separate independent preparation from M5-dependent integration; 6.2–6.4 remain single issues with ordinary ordered tasks. Start-now means technically independent, not already started. This request creates plans only.
+Only 6.1 uses A/B work packages to separate independent preparation from M5-dependent integration; 6.2–6.4 remain single issues with ordinary ordered tasks. The start conditions define dependencies. Mac diagnostic execution and its evidence are recorded in 6.1.
 
 ## Parallel work without weakening dependencies
 
@@ -97,4 +97,4 @@ Before test access, implementation/history changes return to 6.1B (core defects 
 
 M8 retains independent reproduction of a final main result and representative baseline on another machine. M6 prepares its frozen recipes/artifacts; it does not claim that reproduction occurred.
 
-**Next action after activation:** begin 6.1A's design/specification work while M5 proceeds. No implementation, search or experiment is started by this plan.
+**Next action:** Review the six Mac diagnostic fits and complete the remaining 6.1 readiness and budget decisions before further experiments.
