@@ -1,6 +1,6 @@
 # Cross-relation anomaly detection in temporal graphs
 
-This repository studies event-level anomaly detection in heterogeneous temporal graphs. We ask whether teaching a model how different types of activity fit together improves its ability to rank unusual events. Cybersecurity is the initial evaluation domain. The [M3 study protocol](docs/milestones/03-Study-Design.md) is agreed, and M4 delivered the prepared data, evaluator and baseline implementations. [M5](docs/milestones/05-Model-Development.md) delivered the accepted Version 2 model and [local CPU and Apple GPU pilots](docs/models/05-6-Pilots-and-M6-Handoff.md). M6 will test matched learned comparisons and tune all three classical baselines fairly before frozen testing. Reproduction on another machine is assigned to M8.
+This repository studies event-level anomaly detection in heterogeneous temporal graphs. We ask whether teaching a model how different types of activity fit together improves its ability to rank unusual events. Cybersecurity is the initial evaluation domain. The [M3 study protocol](docs/milestones/03-Study-Design.md) is agreed, and M4 delivered the prepared data, evaluator and baseline implementations. [M5](docs/milestones/05-Model-Development.md) delivered the accepted proposed model and [local CPU and Apple GPU pilots](docs/models/05-6-Pilots-and-M6-Handoff.md). M6 will test matched learned comparisons and tune all three classical baselines fairly before frozen testing. Reproduction on another machine is assigned to M8.
 
 ## Where work belongs now
 

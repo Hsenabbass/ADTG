@@ -4,7 +4,7 @@ This package implements the shared detector interface (`StreamAnomalyDetector`),
 
 For full mathematical equations, protocol adaptations, and test verification details, see [04-2 Baselines and Detector Contract](../../docs/baselines/04-2-Baselines-and-Detector-Contract.md).
 
-Version 2 uses [one-hop inputs and sampling](one_hop.py) and a [CPU trainer and frozen scorer](one_hop_training.py). See the [5.3 record](../../docs/models/05-3-Reference-Training-and-Checkpoints.md) for the chosen model, checkpoints and verification. The scope below describes the shared interface and classical baselines.
+The proposed model uses [one-hop inputs and sampling](one_hop.py) and a [CPU trainer and frozen scorer](one_hop_training.py). See the [5.3 record](../../docs/models/05-3-Reference-Training-and-Checkpoints.md) for the chosen model, checkpoints and verification. The scope below describes the shared interface and classical baselines.
 
 ## Contents
 

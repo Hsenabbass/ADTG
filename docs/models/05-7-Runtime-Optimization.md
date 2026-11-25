@@ -1,10 +1,10 @@
 # 5.7 — Runtime optimization
 
-**Version 2 disposition (26 November 2026):** The owner removed 5.7 from the active M5 scope. The runtime review supports handing off the current CPU implementation. [5.6 pilot measurements](05-6-Pilots-and-M6-Handoff.md#version-2-pilot-results) · [Version 2 design](05-1-Design-and-Development-Contract.md)
+**Disposition (26 November 2026):** The owner removed 5.7 from the active M5 scope. The runtime review supports handing off the current CPU implementation. [5.6 pilot measurements](05-6-Pilots-and-M6-Handoff.md#pilot-results) · [proposed model design](05-1-Design-and-Development-Contract.md)
 
-## Version 2 runtime assessment
+## Runtime assessment
 
-The matched 10K mechanics run took 2.89 seconds of training on CPU versus 11.17 seconds on Apple GPU. The exploratory 50K and 100K runs with 20 passes and four validation checks finished in about 6 minutes 9 seconds and 10 minutes 45 seconds on the Mac CPU. The largest observed peak process memory was about 4.40 GB, within the 8 GiB pilot ceiling. Those measurements support local development at these sizes. [CPU and GPU pilot](05-6-Pilots-and-M6-Handoff.md#version-2-pilot-results) · [Archived diagnostics](../../verification/m6_mac_v2_diagnostics.json)
+The matched 10K mechanics run took 2.89 seconds of training on CPU versus 11.17 seconds on Apple GPU. The exploratory 50K and 100K runs with 20 passes and four validation checks finished in about 6 minutes 9 seconds and 10 minutes 45 seconds on the Mac CPU. The largest observed peak process memory was about 4.40 GB, within the 8 GiB pilot ceiling. Those measurements support local development at these sizes. [CPU and GPU pilot](05-6-Pilots-and-M6-Handoff.md#pilot-results) · [Archived diagnostics](../../verification/m6_mac_v2_diagnostics.json)
 
 M6 measures the complete validation workload to budget the comparisons. Each validation check currently restores a checkpoint and rebuilds its history index. If replay threatens that budget, the first candidate is to reuse the weight-independent index and reset the replay cursor for each checkpoint. Any M6 speedup must preserve causal replay, the scored event IDs and scores within the declared tolerance before the evaluation freeze. M7 can consider larger changes after reviewing the measured costs. [6.1B readiness](../evaluation/06-1-Comparison-Readiness.md#61b--integrated-readiness-after-m5) · [M7 extension plan](../../Plan/Milestones/07-Analysis-and-Extensions.md)
 
@@ -18,7 +18,7 @@ The implementation, dates, results and acceptance below apply to the first versi
 
 **Contributor** Codex (planning, implementation and verification)
 
-[GitHub issue #41](https://github.com/Hsenabbass/ADTG/issues/41) · [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [M5 report](../milestones/05-Model-Development.md) · [5.6 measurements](05-6-Pilots-and-M6-Handoff.md#cpu-and-mac-gpu-results)
+[GitHub issue #41](https://github.com/Hsenabbass/ADTG/issues/41) · [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [M5 report](../milestones/05-Model-Development.md) · [5.6 measurements](https://github.com/Hsenabbass/ADTG/blob/a52aa7b81cc5974468f37fd3bf057b29014971c9/docs/models/05-6-Pilots-and-M6-Handoff.md#cpu-and-mac-gpu-results)
 
 ## Goal
 
@@ -28,7 +28,7 @@ Make the existing model faster to train and score. Use the Gate F timings as the
 
 1. **Start with history retrieval.** The current older-history selection can scan a long prefix to retain a small number of records. Try indexed selection and bounded reuse of repeated history queries or feature construction. Check results against the current scan before timing. [History retrieval](../../src/models/history.py)
 2. **Batch model calls within existing optimizer blocks.** Construct examples in chronological order and commit only complete groups of genuine observations. Batch the resulting inputs while weights are fixed. Preserve each objective's eligible-target denominator and the original update boundaries. [Training loop](../../src/models/reference_training.py)
-3. **Measure training and scoring separately.** Repeat the matched Gate F windows on the same local device and settings. Measure history preparation, model work, replay, wall time and peak memory. After those checks, use a proposed 10K-target, one-epoch mechanics run and a 10K-target frozen scoring pass to estimate end-to-end costs. Declare the population and resource limit before running. Keep all earlier observed events available to replay. [Preflight recipe](05-6-Pilots-and-M6-Handoff.md#what-the-preflight-measures)
+3. **Measure training and scoring separately.** Repeat the matched Gate F windows on the same local device and settings. Measure history preparation, model work, replay, wall time and peak memory. After those checks, use a proposed 10K-target, one-epoch mechanics run and a 10K-target frozen scoring pass to estimate end-to-end costs. Declare the population and resource limit before running. Keep all earlier observed events available to replay. [Preflight recipe](https://github.com/Hsenabbass/ADTG/blob/a52aa7b81cc5974468f37fd3bf057b29014971c9/docs/models/05-6-Pilots-and-M6-Handoff.md#what-the-preflight-measures)
 
 ## Equivalence and exit evidence
 
@@ -48,7 +48,7 @@ Frozen scoring verifies the supplied batch against the next indexed rows, includ
 
 ## Benchmark population and limits
 
-Replay the same three Gate F windows on CPU and Apple MPS using float32, four CPU intra-op threads, one inter-op thread and MPS fallback disabled. Match the prepared dataset, seed, input and model settings, window boundaries and optimizer blocks. Compare the optimized measurement with the historical [Gate F profile](05-6-Pilots-and-M6-Handoff.md#cpu-and-mac-gpu-results). The comparisons measure the combined effect of retrieval, reuse and batching.
+Replay the same three Gate F windows on CPU and Apple MPS using float32, four CPU intra-op threads, one inter-op thread and MPS fallback disabled. Match the prepared dataset, seed, input and model settings, window boundaries and optimizer blocks. Compare the optimized measurement with the historical [Gate F profile](https://github.com/Hsenabbass/ADTG/blob/a52aa7b81cc5974468f37fd3bf057b29014971c9/docs/models/05-6-Pilots-and-M6-Handoff.md#cpu-and-mac-gpu-results). The comparisons measure the combined effect of retrieval, reuse and batching.
 
 The mechanics run uses the proposed model, one CPU epoch and one frozen scoring pass on about 10,000 training targets. Start at the same whole-group block as the 50% profile and extend to the end of the timestamp group containing the 10,000th target. Read all earlier observations as history. The benchmark opens no validation or held-out files. Scores on training targets measure throughput. The timing excludes annotation joins, metrics and final prediction-file writes.
 
@@ -101,7 +101,7 @@ The CPU worker processed exactly 10,000 targets at training-relative offsets 912
 | Frozen scoring | 5 minutes 50 seconds |
 | Whole worker | 27 minutes 19 seconds |
 
-Peak sampled process-tree memory was 4.46 GiB. All 10,000 targets were eligible for the event loss, with 30,000 event contrasts. The common auxiliary objective used 1,274 of those targets (12.74%). History retrieval, contrast construction and donor search used about 67% of training time. This window measures local mechanics and cost. Model quality belongs in M6. The later [5.6 audit](05-6-Pilots-and-M6-Handoff.md#verified-results) measures strict shuffle and records the readiness package.
+Peak sampled process-tree memory was 4.46 GiB. All 10,000 targets were eligible for the event loss, with 30,000 event contrasts. The common auxiliary objective used 1,274 of those targets (12.74%). History retrieval, contrast construction and donor search used about 67% of training time. This window measures local mechanics and cost. Model quality belongs in M6. The later [5.6 audit](https://github.com/Hsenabbass/ADTG/blob/a52aa7b81cc5974468f37fd3bf057b29014971c9/docs/models/05-6-Pilots-and-M6-Handoff.md#verified-results) measures strict shuffle and records the readiness package.
 
 ## Verification
 

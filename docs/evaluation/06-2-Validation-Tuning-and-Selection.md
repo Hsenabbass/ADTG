@@ -10,17 +10,17 @@
 
 **GitHub:** [#38](https://github.com/Hsenabbass/ADTG/issues/38) — open in [M6](https://github.com/Hsenabbass/ADTG/milestone/6).
 
-**Depends on:** [6.1](06-1-Comparison-Readiness.md) integrated readiness and the accepted Version 2 M5 handoff. Independent execution/schema preparation belongs to 6.1A.
+**Depends on:** [6.1](06-1-Comparison-Readiness.md) integrated readiness and the accepted M5 model handoff. Independent execution/schema preparation belongs to 6.1A.
 
 ## Goal
 
 Select each required method fairly on complete full-validation pooled AP. All three classical baselines receive a real tuning opportunity alongside learned comparisons; M4 settings remain previous development evidence.
 
-Count the [fixed 10K, 50K and 100K Version 2 diagnostics](06-1-Comparison-Readiness.md#version-2-fixed-10k-validation-diagnostic) in the earlier development exposure record. The four fits used the same seed and 15 checkpoint scoring runs on the old 1,000-event validation sample, including the repeated 10K pass-5 checkpoint. Full-validation selection remains in this issue.
+Count the [fixed 10K, 50K and 100K diagnostics](06-1-Comparison-Readiness.md#fixed-10k-validation-diagnostic) in the earlier development exposure record. The four fits used the same seed and 15 checkpoint scoring runs on the old 1,000-event validation sample, including the repeated 10K pass-5 checkpoint. Full-validation selection remains in this issue.
 
 ## Proposed model comparison sequence
 
-Measure quality for the matched Version 2 reference and proposed model at the same training size and schedule after 6.1B. Compare a few predeclared model changes in matched pairs and change one factor at a time. For example, a smaller retained history gives the models less evidence and may save time. Refit both variants, measure pooled AP and the proposed-minus-reference gain alongside runtime and memory, and apply a declared tolerance for acceptable quality loss. Reserve budget for repeating the selected comparison and tuning the classical baselines. [Proposed M6 scope](../../Plan/Milestones/06-Controlled-Evaluation.md#resource-focused-scope)
+Measure quality for the matched R-off reference and R-on proposed model at the same training size and schedule after 6.1B. Compare a few predeclared model changes in matched pairs and change one factor at a time. For example, a smaller retained history gives the models less evidence and may save time. Refit both variants, measure pooled AP and the proposed-minus-reference gain alongside runtime and memory, and apply a declared tolerance for acceptable quality loss. Reserve budget for repeating the selected comparison and tuning the classical baselines. [Proposed M6 scope](../../Plan/Milestones/06-Controlled-Evaluation.md#resource-focused-scope)
 
 ## Conditional early classical tranche
 
@@ -30,7 +30,7 @@ If comparability cannot be specified yet, do preparation only. Reconcile early o
 
 ## Planned work after readiness
 
-- [ ] Use the [Version 2 design](../models/05-1-Design-and-Development-Contract.md) and accepted pilot record when setting learned-model candidates and constraints. Reconcile previous costs and development records before declaring the search space. Count M5 full-validation candidates as prior exposure, including failed evaluations. The preflight uses training-only inputs. Any later M5 full-validation candidates are preliminary development evidence.
+- [ ] Use the [proposed model design](../models/05-1-Design-and-Development-Contract.md) and accepted pilot record when setting learned-model candidates and constraints. Reconcile previous costs and development records before declaring the search space. Count M5 full-validation candidates as prior exposure, including failed evaluations. The preflight uses training-only inputs. Any later M5 full-validation candidates are preliminary development evidence.
 
 - [ ] Execute bounded training/full-validation searches for EdgeBank, adapted MIDAS-R, Isolation Forest, reference/proposed and required auxiliary controls; include only optional models accepted in 6.1.
 - [ ] Keep canonical splits/populations and training-only preprocessing. Every checkpoint evaluation resets/replays warmup + training under frozen parameters; the evaluator returns aggregate selection metrics only.

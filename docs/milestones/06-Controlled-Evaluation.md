@@ -12,7 +12,7 @@
 
 M6 tests whether explicit cross-relation learning adds useful observed-event detection value relative to a matched reference and controls, while comparing fairly with three classical baselines and measuring costs/uncertainty. A negative or inconclusive outcome can still be a valid completed study.
 
-M1 established that using multiple relations alone is not a contribution. M2 established CERT session/device feasibility and label/local-use limits. M3 fixed the task, score, chronology, comparisons and evaluation. M4 delivered checked preparation, baselines, evaluator and fixed-setting development runs. The accepted M5 handoff supplies the lighter Version 2 CPU model and its verified local workflow. [Version 2 handoff](../models/05-6-Pilots-and-M6-Handoff.md#version-2-handoff)
+M1 established that using multiple relations alone is not a contribution. M2 established CERT session/device feasibility and label/local-use limits. M3 fixed the task, score, chronology, comparisons and evaluation. M4 delivered checked preparation, baselines, evaluator and fixed-setting development runs. The accepted M5 handoff supplies the proposed CPU model and its verified local workflow. [M5 model handoff](../models/05-6-Pilots-and-M6-Handoff.md#handoff-to-m6)
 
 The [6.1 foundation review](../evaluation/06-1-Comparison-Readiness.md#existing-foundation) links prior findings and current interfaces. Existing seed/bootstrap, replay/failure and provenance tools should be reused. The fixed M4 entry point does not itself implement configurable search or neural orchestration.
 
@@ -20,16 +20,16 @@ The [6.1 foundation review](../evaluation/06-1-Comparison-Readiness.md#existing-
 
 | Issue | Planned outcome | Timing and current evidence |
 |---|---|---|
-| [6.1 — Comparison readiness](../evaluation/06-1-Comparison-Readiness.md) | Search/execution/statistical specifications, then integrated comparison matrix and actual fair budgets. | 6.1A verified on synthetic fixtures and awaiting independent review. Next is 6.1B review of the accepted Version 2 handoff. |
+| [6.1 — Comparison readiness](../evaluation/06-1-Comparison-Readiness.md) | Search/execution/statistical specifications, then integrated comparison matrix and actual fair budgets. | 6.1A verified on synthetic fixtures and awaiting independent review. Next is 6.1B review of the accepted M5 model handoff. |
 | [6.2 — Validation tuning](../evaluation/06-2-Validation-Tuning-and-Selection.md) | Fair selected configurations/checkpoints and complete development/seed/cost records. | Normally waits for 6.1B; any early classical tranche needs its own predeclared reviewed safeguards. No search started. |
 | [6.3 — Freeze and review](../evaluation/06-3-Freeze-and-Review.md) | Dated accepted artifact/analysis freeze before held-out access. | Schema drafting can begin independently; acceptance needs M5/6.1/6.2. No freeze exists yet. |
 | [6.4 — Evaluation and handoff](../evaluation/06-4-Held-Out-Evaluation-and-Handoff.md) | Frozen test runs followed by saved-prediction statistics, resource findings and M7/M8 packages. | Blocked on accepted 6.3. No held-out result exists yet. |
 
 ## Method and fixed rules
 
-The first learned comparison after readiness is the matched Version 2 reference/proposed pair. Set training sizes, epochs, trial budgets and checkpoint frequency from measured costs. Evaluate a few changes to the model or its input histories to see how much speed they buy and how they affect detection. Use shared populations and bounded tuning for the classical baselines. Changes to the evaluation population go through the M3 amendment process before use. [Proposed M6 scope](../../Plan/Milestones/06-Controlled-Evaluation.md#resource-focused-scope)
+The first learned comparison after readiness is the matched R-off reference and R-on proposed model. Set training sizes, epochs, trial budgets and checkpoint frequency from measured costs. Evaluate a few changes to the model or its input histories to see how much speed they buy and how they affect detection. Use shared populations and bounded tuning for the classical baselines. Changes to the evaluation population go through the M3 amendment process before use. [Proposed M6 scope](../../Plan/Milestones/06-Controlled-Evaluation.md#resource-focused-scope)
 
-Independent preparation can proceed alongside M5: inspect supported baseline settings, design trial/freeze records, specify statistical quantities/assumptions and plan artificial checks. The default search gate requires accepted Version 2 readiness plus integrated 6.1B readiness. Preparation readiness does not imply model readiness.
+Independent preparation can proceed alongside M5: inspect supported baseline settings, design trial/freeze records, specify statistical quantities/assumptions and plan artificial checks. The default search gate requires accepted M5 model readiness plus integrated 6.1B readiness. Preparation readiness does not imply model readiness.
 
 All three classical baselines receive fair bounded validation tuning: EdgeBank retention/score options, adapted MIDAS-R tick/decay/sketch settings and Isolation Forest trees/samples/features/windows. Actual grids and numerical budgets remain provisional until their dependencies are known. Match/disclose history/input restrictions and preserve training-only preprocessing; M4's low fixed-setting yields are not performance ceilings.
 
@@ -62,7 +62,7 @@ Runtime includes all five training epochs and three validation passes. ADTG impr
 
 These are single-seed development results. Different validation sizes limit direct cross-size comparisons. Held-out testing and milestone acceptance remain pending. The [aggregate evidence](../../verification/m6_mac_diagnostics.json) preserves all six runs’ settings, metrics, timings and artifact hashes. Detailed checkpoint metrics and verification are in the [10K record](../evaluation/06-1-Comparison-Readiness.md#matched-10k-reference-results), [25K record](../evaluation/06-1-Comparison-Readiness.md#matched-25k-reference-results) and [50K record](../evaluation/06-1-Comparison-Readiness.md#matched-50k-reference-results).
 
-The fixed Version 2 diagnostic reused the old 10,000 training events, the exact 1,000 validation events with 58 labeled positives, and checkpoints at passes 1, 3 and 5. Version 1 led on average precision and recall at 50 and 100 at each checkpoint. At pass 5, average precision was 0.515 for Version 1 and 0.313 for Version 2. Version 2 completed in 90 seconds on the Mac CPU. This adds three checkpoint exposures at one seed on the enriched validation subset. [Matched Version 2 results](../evaluation/06-1-Comparison-Readiness.md#version-2-fixed-10k-validation-diagnostic)
+The proposed model used the same 10,000 training events, 1,000 validation events with 58 labeled positives, and checkpoints at passes 1, 3 and 5 as the earlier TGAT-inspired benchmark. The earlier model led on average precision and recall at 50 and 100 at each checkpoint. At pass 5, average precision was 0.515 for the earlier model and 0.313 for the proposed model. The proposed-model run took 90 seconds on the Mac CPU. These three checkpoint exposures used one seed and the enriched validation subset. [Matched diagnostic results](../evaluation/06-1-Comparison-Readiness.md#fixed-10k-validation-diagnostic)
 
 A 20-pass follow-up on the same data and seed reached its best measured average precision of 0.340 at pass 15. Recall in the top 50 was highest at pass 5 among the four follow-up checkpoints. The follow-up took 150 seconds on the Mac CPU and adds four validation checkpoint exposures. [Twenty-pass results](../evaluation/06-1-Comparison-Readiness.md#twenty-pass-follow-up)
 
@@ -78,4 +78,4 @@ M6 completes only after the [plan's exit checks](../../Plan/Milestones/06-Contro
 
 M7 receives evidence for claims/limitations; M8 receives frozen recipes/artifacts for another-machine reproduction of a final main result and representative baseline. No independent cross-machine success is claimed. Assignments/dates are set when work is activated, not invented in this planning report.
 
-**Next action:** Independently review 6.1A. Complete model-dependent readiness and budget decisions after the Version 2 handoff.
+**Next action:** Independently review 6.1A. Complete model-dependent readiness and budget decisions after the M5 model handoff.

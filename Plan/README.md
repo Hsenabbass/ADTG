@@ -2,7 +2,7 @@
 
 Updated: 26 November 2026
 
-**Current work.** M5 is complete. The owner accepted the [Version 2 model handoff](../docs/models/05-6-Pilots-and-M6-Handoff.md#version-2-handoff) on 26 November 2026. [M6 integrated readiness](../docs/evaluation/06-1-Comparison-Readiness.md#61b--integrated-readiness-after-m5) comes next. The [first model’s Mac results](../docs/milestones/06-Controlled-Evaluation.md#mac-training-results) remain development evidence.
+**Current work.** M5 is complete. The owner accepted the [M5 model handoff](../docs/models/05-6-Pilots-and-M6-Handoff.md#handoff-to-m6) on 26 November 2026. [M6 integrated readiness](../docs/evaluation/06-1-Comparison-Readiness.md#61b--integrated-readiness-after-m5) comes next.
 
 ## Vision and direction
 
@@ -14,7 +14,7 @@ Start experiments with **two relation types**, while designing the method to acc
 
 The intended contribution is the **cross-relation mechanism and evidence of its value**. Its novelty needs verification. The agreed [M3 protocol](../docs/milestones/03-Study-Design.md) fixes self-supervised objectives, one shared scalar compatibility head, event scores, splits, comparisons and metrics. Pooled AP is primary; a shared daily review budget of 50 is a supporting retrospective evaluation. M5 develops and verifies the encoder, histories and contrast sampler. M6 sets the experimental training schedule, tunes settings and compares model variants. Live deployment and calibrated attack probabilities are not established.
 
-For the first model, on 8 November the project owner agreed the task and requirements, the S/T/C/R controls and priorities, and the retrieval and representation policy in A–C. On 9 November the owner approved the starting architecture and objectives in D and the formal design and comparisons in E. The owner also approved the local CPU/GPU and donor-coverage preflight in F. Later run limits await measurements. [M5 design decisions](../docs/models/05-1-Design-and-Development-Contract.md#gate-a-approved)
+The owner approved the causal history, model architecture, training objectives and local preflight in [5.1](../docs/models/05-1-Design-and-Development-Contract.md) on 25 November. The accepted pilot costs inform the comparison budget in M6.
 
 ## Mathematical foundation and credibility
 
@@ -39,7 +39,7 @@ Use notation that can describe a finite set of relation types while keeping the 
 
 Numbers show dependencies, not a rigid schedule. Reading, writing, and small diagnostic experiments continue throughout.
 
-M5’s first model completed its bounded readiness scope on 16 November. Its approvals, runtime work and comparison limitations remain in the [M5 report](../docs/milestones/05-Model-Development.md). The reopened [M5 plan](Milestones/05-Model-Development.md) covers one proposed Version 2 model through the 5.6 handoff. M6 measures costs for the planned comparison, and M7 can consider larger runtime work based on those measurements. M3 stays operative. M6 resumes model-dependent work after the handoff, then proceeds through validation selection, a reviewed freeze and held-out evaluation.
+The [M5 plan](Milestones/05-Model-Development.md) and [main report](../docs/milestones/05-Model-Development.md) record the proposed model through the 5.6 handoff. M6 measures costs for the comparison, then proceeds through validation selection, a reviewed freeze and held-out evaluation. Larger runtime work is an M7 extension decision.
 
 M4's single-configuration runs verify execution and provide starting measurements. M6 must fairly tune EdgeBank, adapted MIDAS-R and Isolation Forest alongside the learned models, accounting for prior trials before final freeze/testing. Teammate review of M4 is approved; independent reproduction on another machine is deferred to M8 by project-owner decision on 7 November 2026.
 
@@ -49,14 +49,14 @@ M4's single-configuration runs verify execution and provide starting measurement
 | [02](Milestones/02-Data-Feasibility.md) | Data and resource feasibility | Agreed direction | Ready — issues closed; awaiting final teammate review |
 | [03](Milestones/03-Study-Design.md) | Task and study design | Findings from 01 + 02 | Complete — protocol agreed; implementation verification belongs to M4 |
 | [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Agreed protocol from 03 | Done — verified development runs and teammate approval; cross-machine reproduction assigned to M8 |
-| [05](Milestones/05-Model-Development.md) | Model development and pilots | Findings from 01 + 02; approved 03; completed pipeline from 04 | Complete. Version 2 handoff accepted on 26 November |
-| [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | M4 supports 6.1A preparation; accepted Version 2 readiness gates 6.1B onward | 6.1A prepared. Review the Version 2 handoff in 6.1B |
+| [05](Milestones/05-Model-Development.md) | Model development and pilots | Findings from 01 + 02; approved 03; completed pipeline from 04 | Complete. Model handoff accepted on 26 November |
+| [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | M4 supports 6.1A preparation; the accepted M5 handoff gates 6.1B onward | 6.1A prepared. Review the model handoff in 6.1B |
 | [07](Milestones/07-Analysis-and-Extensions.md) | Analysis and extension decisions | Results from 06 | Waiting |
 | [08](Milestones/08-Report-and-Release.md) | Report, reproduction, and presentation | Final evidence from 07; draft throughout | Waiting |
 
 **Milestone 02 use condition:** CERT stays on local PCs for research under CMU's current [CC BY 4.0 listing](https://api.figshare.com/v2/articles/12841247). The older bundled agreement has not been confirmed superseded; retain notices and revisit terms before data uploads/distribution or a change of use. See the [recorded decision](../docs/data/02-2-Access-and-Selection.md#source-access-and-credibility).
 
-M6's four-issue plan separates **6.1A independent preparation**, which can proceed alongside M5 after activation, from **6.1B integrated readiness**, which requires accepted Version 2 readiness from M5. Validation selection, reviewed freezing and held-out execution follow in 6.2–6.4. Actual model-dependent settings remain provisional; any early classical search requires a reviewed predeclared fair allowance and cumulative trial accounting. See the [M6 plan](Milestones/06-Controlled-Evaluation.md) and [main report](../docs/milestones/06-Controlled-Evaluation.md). The completed Mac diagnostics are recorded in 6.1.
+M6's four-issue plan separates **6.1A independent preparation**, which can proceed alongside M5 after activation, from **6.1B integrated readiness**, which requires the accepted M5 handoff. Validation selection, reviewed freezing and held-out execution follow in 6.2–6.4. Actual model-dependent settings remain provisional; any early classical search requires a reviewed predeclared fair allowance and cumulative trial accounting. See the [M6 plan](Milestones/06-Controlled-Evaluation.md) and [main report](../docs/milestones/06-Controlled-Evaluation.md). The completed Mac diagnostics are recorded in 6.1.
 
 ## Working as a team of three
 
@@ -70,7 +70,7 @@ M6's four-issue plan separates **6.1A independent preparation**, which can proce
 
 Follow the [milestone documentation standard](../docs/DOCUMENTATION.md): maintain one detailed issue file per issue and one plain-language milestone report outside `Plan/`, linked from its plan. The [documentation index](../docs/README.md) links the main team reports for M1–M6.
 
-Aim for promising, reproducible comparisons that isolate cross-relation learning's value and costs. Report negative and inconclusive results honestly. After the two-relation Version 2 experiment, a third CERT relation is the first extension to consider. Try it as earlier context for the same scored events before changing the scored population or moving to another dataset. Robust memory and calibration remain stretch goals. Add an extension only with a question, resource budget, and evaluation plan.
+Aim for promising, reproducible comparisons that isolate cross-relation learning's value and costs. Report negative and inconclusive results honestly. After the two-relation experiment, a third CERT relation is the first extension to consider. Try it as earlier context for the same scored events before changing the scored population or moving to another dataset. Robust memory and calibration remain stretch goals. Add an extension only with a question, resource budget, and evaluation plan.
 
 This file is the current source of direction; milestone files hold execution details and decisions. Expand only near-term work. Earlier LaTeX proposals remain background; the [course requirements](../Guidelines/Project%20Regulations.pdf) govern deliverables. Update this overview if the core question or scope changes.
 
