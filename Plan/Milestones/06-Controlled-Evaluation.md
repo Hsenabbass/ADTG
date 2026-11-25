@@ -2,11 +2,11 @@
 
 **Team reading:** [Main M6 report](../../docs/milestones/06-Controlled-Evaluation.md).
 
-**Status:** 6.1A implemented and verified on synthetic fixtures, with review pending. M6.1 Mac diagnostics complete. The 25K Mac learning curve is recorded and the [50K overnight diagnostic](../../docs/evaluation/06-1-Comparison-Readiness.md#overnight-50k-mac-diagnostic) is complete and compared with 25K. The [10K proposed fit](../../docs/evaluation/06-1-Comparison-Readiness.md#10k-proposed-run-and-reference-comparison) is complete. The matched 10K, 25K and 50K reference runs are complete. Tuning is pending.
+**Status:** 6.1A is implemented and verified on synthetic fixtures, with independent review pending. The owner accepted the Version 2 handoff on 26 November 2026. The next step is 6.1B comparison readiness.
 
-**Updated:** 19 November 2026
+**Updated:** 26 November 2026
 
-**Dependencies:** M3 approved rules and M4 completed tools support independent preparation; accepted M5 delivery gates integrated readiness and final evaluation.
+**Dependencies:** M3 approved rules and M4 completed tools support independent preparation; accepted Version 2 readiness from M5 gates integrated readiness and final evaluation.
 
 **Assignments:** The project owner handles ownership and review under the decision recorded during M5.
 
@@ -20,13 +20,13 @@
 4. Separate development/selection from reviewed frozen held-out evaluation, preserving unfavorable findings and failures.
 5. Give M7 evidence suitable for claims/limitations and M8 a frozen reproducible result package.
 
-M6 requires a defensible comparison, not a favorable outcome. M5 is complete under the accepted bounded scope. The first lab task is the [6.1 AUB benchmark](../../docs/evaluation/06-1-Comparison-Readiness.md#aub-lab-benchmark), which will inform training and resource choices.
+M6 requires a defensible comparison, not a favorable outcome. M5 has reopened for the lighter model. The Version 1 Mac fits and the earlier AUB benchmark plan are historical. Use new local measurements for Version 2 budgeting.
 
 ## Existing work and gaps
 
 The [6.1 review](../../docs/evaluation/06-1-Comparison-Readiness.md#existing-foundation) links M1–M5 findings and current source interfaces. M3 is settled and M4 complete. Reuse its prepared data/manifests, baseline adapters, replay and failure guards, evaluator, seed summaries, bootstrap and resource records. Existing fixed-setting baseline results establish execution, not tuned ceilings.
 
-M5 supplies the encoder/reference/proposed variants, same-relation and shuffled-training controls, inference disruption, actual history/eligibility contract, formal arguments, readiness results and development ledger. Do not duplicate those implementations in M6 or substitute optional learned baselines for the main same-encoder comparison.
+Version 1 supplies historical implementation checks, comparison limits and prior trial evidence. For Version 2, use the accepted M5 handoff to establish the matched configurations, controls, and actual costs. The proposed-model implementation comes first in M5.
 
 ## Four issues and start conditions
 
@@ -34,14 +34,14 @@ M5 supplies the encoder/reference/proposed variants, same-relation and shuffled-
 |---|---|---|---|
 | **6.1 — Comparison readiness** ([record](../../docs/evaluation/06-1-Comparison-Readiness.md)) | **6.1A:** baseline/search planning, reusable execution/record design, statistical specification and artificial-fixture checks (implemented & verified on synthetic fixtures; independent review pending). | **6.1B:** integrate accepted M5 delivery; finalize histories, comparisons, actual budgets and readiness. | Independent preparation accepted separately; full issue closes only after integrated readiness. |
 | **6.2 — Fair validation tuning and selection** ([record](../../docs/evaluation/06-2-Validation-Tuning-and-Selection.md)) | Draft trial/selection specifications under 6.1A; no automatic permission for search. | Ordinary execution requires 6.1B. A bounded early classical-only tranche is conditional on the explicit safeguards below. | Every required method has selected settings/checkpoints, with complete trials/seeds/costs. |
-| **6.3 — Freeze and review** ([record](../../docs/evaluation/06-3-Freeze-and-Review.md)) | Draft freeze schema/checklist and artificial audit cases under 6.1A. | Actual freeze requires accepted M5, 6.1 and 6.2. | Dated reviewed freeze accepted before real held-out access. |
+| **6.3 — Freeze and review** ([record](../../docs/evaluation/06-3-Freeze-and-Review.md)) | Draft freeze schema/checklist and artificial audit cases under 6.1A. | Actual freeze requires acceptance of Version 2, 6.1 and 6.2. | Dated reviewed freeze accepted before real held-out access. |
 | **6.4 — Held-out evaluation and evidence handoff** ([record](../../docs/evaluation/06-4-Held-Out-Evaluation-and-Handoff.md)) | Draft run/analysis artifact requirements under 6.1A; artificial data only. | After 6.3, run frozen held-out evaluation, then aggregate saved predictions and hand off evidence. | Traceable results/failures, paired uncertainty, costs and M7/M8 package. |
 
 Only 6.1 uses A/B work packages to separate independent preparation from M5-dependent integration; 6.2–6.4 remain single issues with ordinary ordered tasks. The start conditions define dependencies. Mac diagnostic execution and its evidence are recorded in 6.1.
 
 ## Parallel work without weakening dependencies
 
-**M4 → 6.1A can proceed alongside M5. Accepted M5 + 6.1A → 6.1B → 6.2 → 6.3 → 6.4.**
+**M4 → 6.1A can proceed alongside M5. Accepted Version 2 readiness + 6.1A → 6.1B → 6.2 → 6.3 → 6.4.**
 
 Independent work can be grouped into baseline/search preparation, statistical reasoning, and records/orchestration. Agree shared interfaces first. Use existing M4 tools and artificial fixtures; leave model-dependent settings visibly provisional. Avoid competing implementations of M5's trainer or another evaluator.
 
@@ -51,10 +51,10 @@ Reconcile any early work in 6.1B. Preserve results as development history; reuse
 
 ## Resource-focused scope
 
-[5.7](../../docs/models/05-7-Runtime-Optimization.md) supplies measured speedups for the same model. M6 uses those costs to design the study and spend its learned-model budget on a few changes that could affect both cost and detection.
+Use the Version 2 pilot costs from [5.6](../../docs/models/05-6-Pilots-and-M6-Handoff.md) to budget the study. [6.1B](../../docs/evaluation/06-1-Comparison-Readiness.md#61b--integrated-readiness-after-m5) measures the full validation path and can consider a verified speedup if runtime threatens the comparison budget. Larger runtime changes belong to [M7](07-Analysis-and-Extensions.md).
 
 - In 6.1A, prepare sample and trial specifications. In 6.1B, use the M5 handoff to set training-target counts, validation and test populations, epoch caps, checkpoint cadence and the total fit budget. Start cost planning at 10K targets and make each larger size conditional on measured cost and validation evidence. Record any reduced evaluation scope through the M3 amendment process.
-- In 6.2, establish the optimized reference/proposed pair first. Test a small number of model choices in matched pairs, such as fewer retained neighbors and one-hop retrieval. Change one factor at a time and measure pooled validation AP, paired gain, runtime and memory. Use a declared quality tolerance and cost ceiling to decide which candidates advance. Keep the core question about cross-relation learning and preserve limited, fair search opportunities for the three classical baselines.
+- In 6.2, establish the matched Version 2 reference/proposed pair when ready. Test additional model choices only if they answer a specific question within the budget. Change one factor at a time and measure pooled validation AP, paired gain, runtime and memory. Use a declared quality tolerance and cost ceiling to decide which candidates advance. Keep the core question about cross-relation learning and preserve limited, fair search opportunities for the three classical baselines.
 - Use 6.3 to freeze the chosen design, population, checkpoints and analysis. Run the held-out comparison in 6.4 against that freeze.
 
 The plan leaves the actual epoch count, sample sizes for quality comparisons, trial count and model candidates to M6 after measurement. The current evaluation requirements below govern until any amendments are recorded.
@@ -97,10 +97,10 @@ Before test access, implementation/history changes return to 6.1B (core defects 
 
 M8 retains independent reproduction of a final main result and representative baseline on another machine. M6 prepares its frozen recipes/artifacts; it does not claim that reproduction occurred.
 
-**Next action:** Review the six Mac diagnostic fits and complete the remaining 6.1 readiness and budget decisions before further experiments.
+**Next action:** Review the accepted Version 2 handoff in 6.1B, including control feasibility and the cost of complete validation. Independent review of 6.1A may proceed.
 
 ## Working record
 
 - **6.1A status:** Independent comparison preparation is implemented and verified on synthetic fixtures in [`docs/evaluation/06-1-Comparison-Readiness.md`](../../docs/evaluation/06-1-Comparison-Readiness.md), [`src/eval/comparison_readiness.py`](../../src/eval/comparison_readiness.py), and [`tests/test_comparison_readiness.py`](../../tests/test_comparison_readiness.py) (independent review pending).
 - **M4 handoff:** Baseline development runs and verified bootstrap/seed-summary tools do not constitute final research comparisons. M6 owns real held-out scoring and final model/control comparisons using M3's settled metrics, deterministic primary daily ties, three seeds, and 2,000 paired day-block replicates. Freeze settings/checkpoints before test access; do not refit on validation.
-- **Next actions:** Independently review 6.1A, run the [6.1 AUB lab benchmark](../../docs/evaluation/06-1-Comparison-Readiness.md#aub-lab-benchmark) on 10K/25K/50K training targets, and execute 6.1B integrated readiness using the accepted M5 delivery to reconcile provisional M5 choices (Isolation Forest windows beyond `(3600s, 86400s)`, neural CTDG checkpoints/grids, and neural compute caps) before Stage 6.2 selection.
+- **6.1B handoff:** Reconcile Version 2 histories, checkpoints and compute limits, carry forward Version 1 trial history, and verify comparison readiness before Stage 6.2.

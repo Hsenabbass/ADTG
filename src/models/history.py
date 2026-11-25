@@ -171,6 +171,14 @@ class _PrefixScope:
         self.excluded_end = bisect_left(excluded.times, cutoff)
         self.count = self.end - self.excluded_end
 
+    def latest(self, limit):
+        return tuple(self.at(i) for i in range(max(0, self.count - limit), self.count))
+
+    def count_since(self, oldest):
+        """Count from the inclusive lower bound through the strict cutoff."""
+        return (self.count - bisect_left(self.posting.times, oldest, hi=self.end)
+                + bisect_left(self.excluded.times, oldest, hi=self.excluded_end))
+
     def at(self, rank):
         if not self.excluded_end:
             return self.posting.events[rank]
@@ -278,20 +286,18 @@ class _Arrivals:
         )
 
 
-class HistoryReplay:
+class _PrefixReplay:
     """Index observed rows once. Only the committed prefix is visible to queries.
 
     Inputs are canonical frames for warmup, train and optional later partitions.
     Production callers obtain complete partitions from the manifest-backed loader.
     """
 
-    def __init__(self, warmup, train, val=None, *, test=None, config=HistoryConfig()):
+    def __init__(self, warmup, train, val=None, *, test=None):
         if test is not None and val is None:
             raise ValueError("Test replay requires the genuine validation prefix")
-        self.config = config
         self._events = []
         self._times = array("q")
-        self._priorities = []
         self._pairs = defaultdict(_Posting)
         self._users = defaultdict(_Posting)
         self._computers = defaultdict(_Posting)
@@ -300,8 +306,6 @@ class HistoryReplay:
         self._computer_arrivals = _Arrivals()
         self._train_times = _Arrivals()
         self._observed = {}
-        self._records = OrderedDict()
-        self._contexts = OrderedDict()
         self._cursor = 0
         self._group_end = 0
         self.preparation = dict(warmup.attrs.get("preparation") or {})
@@ -338,7 +342,6 @@ class HistoryReplay:
         self._events.append(event)
         self._times.append(event.time)
         self._observed[event.key] = event
-        self._priorities.append(stable_seed("retention", self.config.seed, *event.key))
         pair = self._pairs[(event.relation, *event.pair)]
         new_pair = not pair.events
         pair.append(event, new_pair)
@@ -409,6 +412,47 @@ class HistoryReplay:
             _PrefixScope(self._users.get((relation, user), _EMPTY), cutoff, own),
             _PrefixScope(self._computers.get((relation, pc), _EMPTY), cutoff, own),
         )
+
+    def observed_collision(self, event):
+        """Check for the altered tuple in a committed group only."""
+        self._check_cutoff(event.time)
+        posting = self._pairs.get((event.relation, *event.pair), _EMPTY)
+        if self._cursor <= bisect_left(self._times, event.time):
+            raise ValueError("Collision audit requires the candidate timestamp to be committed")
+        left = bisect_left(posting.times, event.time)
+        right = bisect_right(posting.times, event.time)
+        return any(posting.events[i].action == event.action for i in range(left, right))
+
+    def candidates(self, family, event, rng, limit):
+        self._check_cutoff(event.time)
+        if family == "S":
+            return self._computer_arrivals.candidates(event.time, limit, rng, event.computer)
+        if family == "T":
+            return self._train_times.candidates(event.time, limit, rng)
+        if family == "donor":
+            return self._pair_arrivals.candidates(event.time, limit, rng, event.pair)
+        raise ValueError("Unknown candidate family")
+
+    def endpoints_seen(self, event):
+        self._check_cutoff(event.time)
+        user = self._user_arrivals.first.get(event.user)
+        pc = self._computer_arrivals.first.get(event.computer)
+        return user is not None and pc is not None and max(user[0], pc[0]) < event.time
+
+
+class HistoryReplay(_PrefixReplay):
+    """Version 1 replay with recent/older retention and two-hop context trees."""
+
+    def __init__(self, warmup, train, val=None, *, test=None, config=HistoryConfig()):
+        self.config = config
+        self._priorities = []
+        self._records = OrderedDict()
+        self._contexts = OrderedDict()
+        super().__init__(warmup, train, val, test=test)
+
+    def _append(self, event):
+        super()._append(event)
+        self._priorities.append(stable_seed("retention", self.config.seed, *event.key))
 
     def _retained(self, scopes, recent, older):
         if recent:
@@ -483,29 +527,3 @@ class HistoryReplay:
         if len(self._contexts) > 128:
             self._contexts.popitem(last=False)
         return context
-
-    def observed_collision(self, event):
-        """Check for the altered tuple in a committed group only."""
-        self._check_cutoff(event.time)
-        posting = self._pairs.get((event.relation, *event.pair), _EMPTY)
-        if self._cursor <= bisect_left(self._times, event.time):
-            raise ValueError("Collision audit requires the candidate timestamp to be committed")
-        left = bisect_left(posting.times, event.time)
-        right = bisect_right(posting.times, event.time)
-        return any(posting.events[i].action == event.action for i in range(left, right))
-
-    def candidates(self, family, event, rng, limit):
-        self._check_cutoff(event.time)
-        if family == "S":
-            return self._computer_arrivals.candidates(event.time, limit, rng, event.computer)
-        if family == "T":
-            return self._train_times.candidates(event.time, limit, rng)
-        if family == "donor":
-            return self._pair_arrivals.candidates(event.time, limit, rng, event.pair)
-        raise ValueError("Unknown candidate family")
-
-    def endpoints_seen(self, event):
-        self._check_cutoff(event.time)
-        user = self._user_arrivals.first.get(event.user)
-        pc = self._computer_arrivals.first.get(event.computer)
-        return user is not None and pc is not None and max(user[0], pc[0]) < event.time

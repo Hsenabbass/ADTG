@@ -2,9 +2,9 @@
 
 **Milestone:** [M6 plan](../../Plan/Milestones/06-Controlled-Evaluation.md) · [Main report](../milestones/06-Controlled-Evaluation.md)
 
-**Status:** Planned; checklist/schema drafting can occur in 6.1A, actual freeze waits for accepted M5, 6.1 and 6.2.
+**Status:** Planned. The M5 handoff is accepted. The freeze waits for integrated readiness in 6.1 and validation selection in 6.2.
 
-**Updated:** 7 November 2026
+**Updated:** 26 November 2026
 
 **Contributors:** Codex (planning); no assignments or freeze acceptance recorded.
 

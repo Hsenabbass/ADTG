@@ -1,6 +1,165 @@
-# 5.1 — Requirements and model-design workflow
+# 5.1 — Model design and development contract
 
 [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [Main M5 report](../milestones/05-Model-Development.md) · [Issue #31](https://github.com/Hsenabbass/ADTG/issues/31)
+
+**Updated:** 26 November 2026. **Status:** Version 2 design approved by the project owner on 25 November 2026. Issue #31 is closed. Implementation verification is tracked in 5.2–5.6. **Contributor:** Codex. **Reviewer:** Project owner.
+
+**Goal:** Build one local CPU model that scores a session or device event from the earlier graph and learns how the two kinds of activity fit together. Read the [worked event](#worked-event), then the [training exercises](#d--training-exercises), [formal checks](#e--formal-contract-and-verification) and [pilot limits](#f--local-preflight-and-handoff). Version 1's accepted design and evidence remain below and at [revision `02919ed`](https://github.com/Hsenabbass/ADTG/blob/02919ed36d96358cb07403c197e5d005f5732abc/docs/models/05-1-Design-and-Development-Contract.md).
+
+## A — Requirements and starting design
+
+Keep [M3](../milestones/03-Study-Design.md): score observed user-to-computer events causally, use self-supervised compatibility training through one scalar score, and retain the original populations, metrics and final comparisons. Reuse M4's prepared data, strict timestamp groups, prediction interface and evaluator. Version 2 starts with **one proposed model on CERT**, with all S/T/C inputs and the R exercise enabled. The reference and experimental variants belong to later comparison work. Until then the main model can demonstrate mechanics and a learned response to a controlled change. Detection improvement and gains specific to alignment remain open.
+
+Choose **one hop, a shared small network for past edges, group averaging, and a single scoring network**. One hop means past edges touching the current user or computer. It preserves actual connections, actions and elapsed times. It drops indirect paths and can lose some ordering when different histories have the same summaries. The [old Mac profile](05-7-Runtime-Optimization.md#10k-mechanics-result) put about 67% of training time into history retrieval and preparing altered examples, including replacement searches. Reducing those inputs matters as much as reducing the network. Savings and score quality require measurement.
+
+- [Poštuvan et al., §§3–5](https://arxiv.org/html/2405.18050v2#S3) guide the current-event attributes, a shared score, and the distinction between training changes and controlled anomaly tests. The [authors' code](https://github.com/timpostuvan/CTDG-link-anomaly-detection/blob/de599d13401da64a55357332956b479d853e83d0/train_tgb_linkanomdet.py#L366) chooses one of S, T and C per recorded edge. We use that budget with M3's earlier-only supports. Their five anomaly cases depend on their definitions. Our taxonomy keeps all 16 patterns, including S alone.
+- [GraphMixer](https://arxiv.org/abs/2302.11636) gives precedent for using small networks and averaging in a temporal graph. Its link prediction results motivate simplicity. Which local graph evidence works on CERT is an empirical question. Attention, recurrent state and second-hop expansion are outside this starting design.
+- Keep the verified replay and checkpoint interfaces. Inspect and reuse V1's posting-list lookup for earlier edges when it can run without child expansion, older sampling or feature-tree construction. Use compact input arrays and a small scorer specific to this design. Port a replay or sampler helper only if it meets the new semantics and cost needs. Preserve V1 code and evidence at the recorded revision.
+
+## B — Evidence and controls
+
+| Dimension | Direct evidence the model can use | Training change |
+|---|---|---|
+| S — structure | Which earlier edges belong to the exact pair or connect through one endpoint, and how many different counterparts appear among the retained edges. | Change the computer. |
+| T — time | Calendar features, ages, elapsed times and trailing activity counts. | Move the event to an earlier eligible time. |
+| C — context | The current action and initial role and department, plus historical actions. | Flip the action within the same relation. |
+| R — cross-relation | Separate histories for each relation so the score can learn how they fit the current event and each other. | Replace only the other history with a comparable earlier one. |
+
+Gate direct S/T/C fields before the shared network, including fields on the current event and fields inside each history block. The field tests in 5.5 must inspect the actual scorer input and the construction of training examples. A future training run with a field family disabled also disables its matching event alteration. Graph retrieval still uses endpoints, relation membership and recent order. Fixed scope positions, occupied slots and selection can retain indirect S/T evidence even when direct fields are gated. Report that effect when interpreting a switch. Treat a strict removal of such evidence as a separate retrieval design. Switching off R training leaves both genuine histories available. Removing the other history at scoring asks a different question.
+
+The 16 taxonomy rows are patterns of four yes/no flags on an event. They describe what deviates from a reference, while a feature switch changes what the model receives. S concerns a connection relative to earlier pair/endpoint use. T concerns when or how often it occurs relative to the relevant earlier activity. C concerns the action or allowed attributes relative to an appropriate prior group such as users with the same role. R concerns the fit of a fixed event and own history with the other relation. For controlled fixtures, specify the reference pattern and the allowed deviations before constructing examples. An unavailable reference yields an unknown flag. A changed training field does not assign the other flags. CERT incident labels do not assign S/T/C/R flags. The model always produces one score.
+
+## C — Read and score one event
+
+### Worked event
+
+At 09:07 Maya plugs a device into PC-12. The model can see an earlier device edge on the pair, a 09:00 sign-in on the pair, Maya's activity on other computers and other users' activity on PC-12. It groups each of those by relation and connection. A separate event at 09:07 supplies no history for this score. If the pair's last earlier sign-in was at 09:00, its pair-session elapsed time is 420 seconds. A new computer still gets a score with explicit empty-history indicators.
+
+Every edge belongs to one group per relation for this query: the exact user/computer pair, the same user with a different computer, or the same computer with a different user. Keep the latest **eight** strictly earlier edges per group, breaking equal-time retention ties by the canonical order in M3. Keep the **24-hour count** of all earlier events in each group, even when more than eight edges qualify. An edge exactly 24 hours earlier is included in that count. Also retain M3's inclusive user/computer/pair elapsed times and availability flags per relation. The group lists are disjoint. The inclusive elapsed features answer separate questions and may refer to the same latest event.
+
+For each retained edge, concatenate its scope indicators (S), log-scaled age relative to the target (T) and action one-hot vector (C). Pair/user/computer scope indicators have three positions; the action vocabulary has four positions in the CERT run. Use zeroed fields for a disabled group. Feed the row into a shared affine map to width 16, apply ReLU, then an affine map to width 16. Average these learned edge vectors within the group. An empty group gives a 16-vector of zeros and a false occupancy bit. Keep the occupancy bit even if an observed group's mean is zero. Process action and age together before averaging so a recent sign-in and an equally recent sign-out can have different effects.
+
+A relation's score input is its three groups in a fixed order, each with the averaged vector, occupancy, transformed trailing count (T) and transformed retained counterpart count (S). The counterpart count is the number of distinct computers in the user remainder, the number of distinct users in the computer remainder, and the occupancy of the exact pair. IDs are used only for equality. Three inclusive elapsed/availability pairs follow these groups. The current-event vector has source-time sine/cosine pairs for day and week (T), the action and initial role and department via training-only one-hot vocabularies (C), and a one-hot relation tag. Use explicit unknown and missing category values. Roles and departments are current-event inputs only, which avoids a recipient/donor role mismatch inside the history block. All relation-specific history fields stay inside the replaceable block.
+
+For a nonnegative age or elapsed time in seconds, use $`\log(1+\Delta t/3600)`$; a missing elapsed entry is zero plus a false bit. A 420-second delay gives about 0.110 plus a true bit. Transform a count of n by $`\log(1+n)`$. Use source-calendar day/week cycles, with the week starting Monday. The input to the scorer is the current vector followed by the separately available relation blocks, in the order persisted in the checkpoint. A width-32 ReLU hidden layer and an affine scalar output produce the logit g, a real-valued compatibility score before conversion to a number between zero and one. The score returned to the evaluator is $`s=\mathrm{sigmoid}(-g)`$, equivalent to one minus compatibility. Compatibility 0.85 gives anomaly score 0.15. It expresses fit to the training exercise. Incident probabilities would require separate evidence.
+
+The history interface takes an ordered list of active relation names. The first configuration is session/device. Each past edge has eight inputs and each relation block has 63 coordinates. The current vector adds ten coordinates plus the role and department vocabulary sizes. The scorer sees 126 history coordinates for two relations, even when one has no earlier events. Additional named blocks can reuse the interface with input widths and checkpoints defined for the configured relation set. A future third relation first adds history while keeping the original scoring population fixed. Scoring that relation is a separate experiment. Both are outside the current scope.
+
+## D — Training exercises
+
+For each observed training target and epoch, draw one active family uniformly from S/T/C. Use a fixed event key and a recorded seed. Generate at most one visible event alteration. With all three families usable, 300 observed targets yield up to 300 altered event rows instead of 900. This lowers one source of cost, while keeping fewer exercises per pass. Count the chosen and valid families by relation across epochs. Use a different keyed draw stream each epoch; even coverage is an expectation, not a guarantee.
+
+| Family | Starting support and validity rule |
+|---|---|
+| S — computer | Draw a different computer from those observed before the target in warmup/training. Keep the user, time, relation and action. Rebuild both histories and all dependent fields. |
+| T — time | Draw a distinct earlier timestamp containing an observed training event. Require both endpoints to have been seen strictly before the candidate time. Keep the pair, relation and action. Rebuild both histories, clock features and elapsed times at the changed cutoff. |
+| C — action | Use the other valid action of the same relation. The query pair and cutoff are unchanged, so reuse the two history blocks. |
+| R — alignment | Keep the current event and own history. Draw an earlier alternative pair from the observed warmup/training prefix in either relation. Use its other-relation history at the recipient's cutoff. Compare availability and approximate volume per group. Replace the entire other block, with only local scope identities exposed to the scorer. |
+
+For S and T, sample up to **eight** distinct candidates without replacement from an indexed support. Test in sampled order and take the first valid visible input. C has one candidate. Exhaustion gives no event loss for that target in that epoch. Keep the chosen family in the audit. Keep every genuine target in history and every evaluation event scoreable. For R, use up to **16** distinct alternate pairs sampled without replacement. Try R when the event exercise has a valid example and the other history is nonempty. At a fixed cutoff require the three other-history groups to match occupancy and volume bins. The bin for a group with n strictly earlier records is $`\lfloor\log_2(1+n)\rfloor`$ (e.g., counts 3–6 share bin 2 and zero is alone). Compute the bin with integer bit length minus one. Matching uses total prefix counts. The scorer uses trailing 24-hour counts. Check cheap support and signature first, then construct the visible block for a candidate that passes. Treat the donor roots as the recipient roots inside the replacement. The local scope encoding already represents this mapping because the scorer sees no global history identities. Give the event its ordinary loss when the R search fails. Later matched controls must use a common eligibility mask under M3. This first proposed fit uses the eligible population defined here.
+
+Check visibility using the scorer's post-mask fields before learned maps. Compare the current vector, group summaries and the distribution of retained edge rows within each group. Averaging is insensitive to order and to uniformly repeating a group's rows. Use exact tuple equality for fixed fields and normalized multiplicities for the pooled rows. Reject alternatives identical under this representation. For R, require an exact match on the event and all untouched blocks. Distinct visible inputs can still have the same learned score. Record misses by cause, selected family, relation, donor occupancy and volume, and changes in recency or other cues. Profile coverage before spending on large runs. Candidate choices never change the underlying graph.
+
+Derive separate deterministic random streams for initialization, family choice, event attempts and donor attempts from the saved seed, epoch, canonical original event index, stream name and relation slot as applicable. Candidate supports and ordering are derived from genuine observations. Use uniform discrete index sampling and record the seed derivation and algorithm in 5.2 before any fit. Positive and altered inputs are task examples. Recorded training events can include incidents, and altered inputs can describe plausible behavior.
+
+## E — Formal contract and verification
+
+Let R be a finite configured set of relation names and e an observed edge (user, computer, timestamp, relation, allowed attributes). For relation j in R, H_j(e) contains only strictly earlier observed edges of type j that touch e's user or computer. Let L_{j,b}(e) be the latest up to K edges of its disjoint scope b. In the first fit, K is 8 and there are three scopes for each of the two relations. Let f(e,h) be the fixed numeric row described in C for a retained edge h and let phi be the shared width-16 network described there.
+
+```math
+z_{j,b}(e)=
+\begin{cases}
+\mathbf{0} & n_{j,b}=0,\\
+\dfrac{1}{n_{j,b}}\displaystyle\sum_{h\in L_{j,b}(e)}\phi(f(e,h)) & n_{j,b}\gt 0,
+\end{cases}
+\qquad n_{j,b}=\lvert L_{j,b}(e)\rvert.
+```
+
+The vector z represents a group's retained history. The summary also includes an occupancy bit and the two counts from C. For example, if two retained edges give first coordinates 2 and 4, the first coordinate of z is 3. An empty group has first coordinate zero together with its separate empty indicator. The scorer concatenates the fixed fields and these group summaries to obtain g.
+
+For a block of genuine training targets, let E be those with a valid event alteration, and let A be those with a valid other-history replacement under D. For each e, g is its genuine logit, the event alteration has logit g_alt, and the R swap has logit g_swap. Let $`\mathrm{sp}(x)=\log(1+\exp(x))`$ be softplus. The two losses are separate averages:
+
+```math
+\begin{aligned}
+L_{\mathrm{event}} &=
+\mathrm{mean}_{e\in E}\left[\mathrm{sp}(-g)+\mathrm{sp}(g_{\mathrm{alt}})\right],\\
+L_{\mathrm{cross}} &=
+\mathrm{mean}_{e\in A}\left[\mathrm{sp}(-g)+\mathrm{sp}(g_{\mathrm{swap}})\right],\\
+L &= L_{\mathrm{event}}+0.5L_{\mathrm{cross}} .
+\end{aligned}
+```
+
+An empty mean is zero and a block with no event terms takes no optimizer step. Positive logits are rewarded for recorded inputs and negative logits for altered inputs. For a genuine compatibility of 0.8 and altered compatibility of 0.2 the exercise loss is about 0.446. The repeated genuine term in R follows M3. The 0.5 weight carries forward V1's starting value and remains a provisional default. Use stable binary cross entropy on logits and stable sigmoid scoring in float32. Check finite loss, gradients and scores. Record a failure rather than dropping a prediction.
+
+```text
+TRAIN ONE EPOCH on complete groups, using a label-free prepared prefix
+    reset replay and read warmup; replay earlier training rows as history
+    for each optimizer block ending at the first whole group at or above 256 targets:
+        keep weights fixed across its complete timestamp groups
+        for each group:
+            for each event in the group:
+                build genuine input from the strictly earlier prefix
+                draw one event family and find its valid alteration if possible
+                when eligible, find an R replacement using the same cutoff
+                stage genuine and valid altered inputs for the losses
+            commit only the genuine group in canonical order
+        if E is nonempty:
+            for each chunk of at most 64 targets:
+                add gradients using the full block's separate task denominators
+            clip the accumulated gradient and take one optimizer step
+
+SCORE using a saved checkpoint
+    load frozen parameters and training-only preprocessing
+    reset and replay the complete allowed earlier split(s)
+    for each target timestamp group:
+        stage all scores from the strictly earlier prefix
+        if group scoring fails, record failures and stop without a commit
+        commit the genuine group and retain its staged scores
+```
+
+Run the last nonempty training block even when it has fewer than 256 targets. Accumulating chunk gradients at fixed weights yields the block gradient in exact arithmetic because differentiation distributes over the weighted sum. 5.3 checks numerical agreement. For a scoring failure, invalidate the run through the shared interface and preserve explicit failed and unscored rows. A retry starts from the same genuine prefix without a partly committed group. Store ordered relation names, transform and vocabulary identities, model configuration, seeds, checkpoint hashes, timing and eligibility. Validation and held-out scoring follow M3 and use separate manifests and labels outside the detector.
+
+| Claim and evidence kind | Assumptions, reasoning and verification due |
+|---|---|
+| **5.1-V2-C1 — Strict earlier history, conditional argument** | Assume complete canonical groups and correct strict prefix lookups. Before the first scored group the state is its allowed prefix. Reading only earlier timestamps and committing the genuine group after its reads establishes the invariant at the next group by induction. A changed timestamp uses its own strict cutoff. 5.2 checks queries against direct filtering, including tied timestamps and replay resets; 5.5 checks no labels or altered edges enter state. |
+| **5.1-V2-C2 — Scope counts and bounded queries, conditional argument** | With canonical pair postings contained in both endpoint postings, counts for a remainder equal endpoint counts minus pair counts on the same interval. For a prefix ending at an endpoint posting position, the kept rank is the number of endpoint keys through that position minus the number of removed pair keys through it. It never decreases and increases by one precisely at a kept row. Binary search therefore selects the desired latest ranks without scanning repeated pair events. 5.2 checks the indexed result against a direct oracle, including dense pairs. |
+| **5.1-V2-C3 — One alteration, conditional argument** | Fix the current weights and an event for which each family yields a valid alteration. Uniformly selecting one of the three means its expected negative penalty is one third of their sum, by the definition of expectation. This per-event statement does not imply the same optimizer trajectory, especially when family acceptance and the block denominators vary. 5.2 records family attempts and successes. 5.6 measures coverage and cost. |
+| **5.1-V2-C4 — A swap changes only its slot, conditional argument** | A scorer input consists of a current vector and separately stored relation blocks. Replacing exactly one block leaves all other coordinates equal and scope counts inside that block move with the replacement. The branch from genuine graph to scorer state remains read-only during substitution. 5.5 checks equality of untouched fields, replacement availability/volume and state identity. A higher score for actual incidents remains an empirical hypothesis. |
+| **5.1-V2-C5 — The small head can distinguish a pairing, conditional argument** | Assume each relation block exposes one binary cue, x for the session pattern and y for the device pattern. Both cue values appear equally in each relation alone. In this fixture, define a match by x=y. Two hidden units can compute the positive parts of x−y and y−x. Their sum is the absolute difference. With bias 1 and weight −2 on both units the logit is 1 for a match and −1 for a mismatch. This proves representability when the cues survive pooling. 5.5 checks the cues and tests learning on controlled inputs. A CERT detection gain is an empirical question. |
+
+The cost bound is conditional on indexed postings: with N observed prefix events and constant scopes per relation, count/elapsed queries take logarithmic searches. Selecting up to K retained edges from a remainder takes at most K rank searches, each using an endpoint search and pair ranks (at most order K times log squared N per group). Check signatures before fetching full donor edge rows. Per target, the retry caps prevent unbounded materialization. Scoring then processes at most K records per group with fixed width. Index size still grows with the permitted observations. Actual preparation, materialization, fitting and scoring times need measurement. Any reusable input is keyed by cutoff, scopes, relation and configuration. Training examples and learned features are regenerated when their keys or weights change.
+
+**Small worked checks.** As illustrated in C, a 09:00 edge is visible at 09:07 and a 09:07 edge is excluded. If the exact pair has two earlier interactions and the user's posting has five, three are in the user remainder. For R, construct two earlier session events at ages 7 and 27 minutes with one sign-in and one sign-out. Exchange the actions at the two ages, keep the same device history, and check that the counts and masks agree while the visible action/age rows differ. On those fixed ages a ReLU unit can produce a positive value only for the recent sign-in, using the action indicator and an age threshold between the two values. Averaging then yields two distinct values that an affine map in the scorer can scale to 0 and 1 on this fixture. Build an analogous device cue and test all four cue pairs from C5. CERT has no labels for that fixture's taxonomy.
+
+## F — Local preflight and handoff
+
+Starting settings for the first implementation review are K=8, width 16 for past edges and 32 for the scoring hidden layer, one 24-hour count, S/T attempt cap 8, R cap 16, and R weight 0.5. Use AdamW with learning rate 0.001, betas (0.9, 0.999), epsilon 0.00000001, matrix decay 0.0001 and no bias decay. Clip gradient norm at 1.0. Start on CPU in float32 with seed 42 for a single mechanics pass. These values define a starting point, not tuned settings.
+
+5.2 will check retrieval and examples with tiny streams. 5.3 will implement the proposed model's training, saved checkpoint and scoring path. 5.4 will verify the R objective and replacement isolation. 5.5 begins with 5.1's assumptions and follows the checks through implementation. Only after these checks, 5.6 measures a complete-group 256-target mechanics check and, if it passes, a one-epoch 10K check on the same training window used by V1's local timing. Use preceding genuine history and frozen scoring on that window for a throughput check. This preflight supports mechanics and resources. Record index preparation, contrast attempts, eligible terms, training and scoring separately, with local artifacts and provenance. A zero-coverage relation or a large eligibility imbalance triggers review of the search before increasing the workload.
+
+Plan for four CPU intra-op threads and one inter-op thread, at most **45 minutes total local wall time** for these initial checks, an **8 GiB sampled process-memory ceiling**, **512 MiB** of new run artifacts and **15 GiB** free disk before launch. A guard hit is a recorded failure. The practical starting target is roughly half the V1 training time on the matched 10K window. A changed architecture and sampler mean it is a resource benchmark, with no quality equivalence claim. On 26 November the owner deferred further runtime optimization after reviewing the pilot timings. [6.1B](../evaluation/06-1-Comparison-Readiness.md#61b--integrated-readiness-after-m5) measures the planned validation workload and sets the comparison budget. The project reports about $100 available. The initial scope uses local compute, and CERT use remains local under M2.
+
+### Pilot defaults, tunable settings and fixed rules
+
+The first pilot uses one configuration. Make the following settings explicit in the implementation so later runs can change and record them. The values in this contract describe the default run.
+
+| Kind | Starting values and when to change them |
+|---|---|
+| **Model and training hyperparameters** | Latest edges per group **8**, trailing count window **24 hours**, edge widths **16 and 16**, scorer hidden width **32**, R loss weight **0.5**, learning rate **0.001**, matrix decay **0.0001**, gradient clip **1.0**, and optimizer block target **256**. All are adjustable. Widths, edge limit and block target are positive integers. The window, learning rate and clip are positive. Decay is nonnegative. A proposed fit uses a positive R weight. In the later reference, weight zero removes the extra loss. Record AdamW's betas, epsilon and bias-decay policy with the run. |
+| **Sampling and run settings** | The **8 S/T attempts** and **16 R attempts** are configurable positive integer limits. Use cost and usable-example coverage to set them, since changing a cap can change which events contribute to training. Keep the caps and sampling rules matched where the comparison calls for it. The **64-target chunk** and thread counts control memory and execution. A changed chunk must preserve the block update within the declared numerical tolerance. Seed **42** identifies the pilot. Record seeds, precision, epochs and resource limits for each run. |
+| **Design choices for the first version of the new model** | One hop, averaging, one S/T/C alteration and a separate R swap define the starting model. Compare changes to those choices separately. A change to the R volume-matching rule also needs its own coverage and shortcut check. |
+| **Study rules** | Strictly earlier history, whole timestamp groups, genuine-only history updates, separate incident labels, the approved split and evaluation rules, and the final comparisons follow M3. Change an approved rule through the protocol's amendment process. |
+
+Save the resolved values with every checkpoint. Measure the defaults in the local mechanics pilot. Use the results to choose a small, declared validation search in M6. The history limit and R weight are the first candidates because they directly affect graph cost and how strongly the model learns the relation fit. Any change to the count window, widths or optimizer settings needs a fresh fit. Held-out data stays reserved for the frozen evaluation.
+
+**Design checks, 25 November:** Local calculations confirmed the feature dimensions, the elapsed-time and loss examples, the donor-bin boundaries, the two action/age examples and all four logits in the pairing example. An exhaustive small check of endpoint postings of lengths 0–8 and all excluded subsets confirmed the remainder rank rule. These are checks of the design examples. The production implementations and numerical tests belong to 5.2–5.5.
+
+**5.1 exit:** Goals, input fields, training support, equations, failure cases, checks and bounded preflight have been specified. The feasibility of meaningful R matches, measured speed and ranking quality remain unresolved. The project owner accepted the design on 25 November 2026 and authorized work on 5.2. If a scope, objective or final comparison rule fixed in M3 needs to change, record and approve that amendment separately before relying on the change.
+
+<details>
+<summary>Version 1 — accepted historical design, settings and evidence</summary>
+
+**Historical scope:** The following record applies to the first implementation and its bounded readiness. Its settings, gate decisions and acceptance describe that version.
 
 **Updated:** 9 November 2026. **Contributor:** Codex (documentation and source review). Human design owner and independent reviewer remain unassigned.
 
@@ -695,3 +854,5 @@ Reuse [M1's research/hypothesis](../milestones/01-Research-Foundations.md), [M2'
 **Gate update, 8 November:** recorded the owner's Gate A and Gate B approvals, including the complete 16-option priority table. Gate C's agreed retrieval/representation, cumulative summaries, nine handling rules and portability limits were recorded as decisions. D was awaiting approval at that point. Independent technical verification remains separate. Source review and documentation only. No packages installed, source code changed, fits run, held-out records read, GitHub issues edited, commits made or independent acceptance claimed. Checks passed: all 52 Markdown files through `python3 tools/check_docs.py --self-test`, local links to/from affected files, exact backup equality against the prior Git version, and `git diff --check`. At that stage, no new equations required visual publication checks.
 
 **Gate D update, 9 November.** Recorded architecture approval and starting settings. Documentation and link checks passed.
+
+</details>

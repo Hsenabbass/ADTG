@@ -1,6 +1,63 @@
 # 5.2 — Causal histories and contrast sampling
 
-**Updated:** 9 November 2026. **Status:** Implemented and locally verified. Accepted by the project owner. **Contributor:** Codex.
+[Issue #32](https://github.com/Hsenabbass/ADTG/issues/32) · [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [Main M5 report](../milestones/05-Model-Development.md)
+
+**Updated:** 25 November 2026. **Status:** Version 2 implemented and locally verified. Project owner accepted 5.2 on 25 November 2026, and issue #32 is closed. **Contributor:** Codex. **Reviewer:** Project owner.
+
+**Goal:** Give the proposed model a compact view of the strictly earlier graph and prepare the two training exercises specified in [5.1](05-1-Design-and-Development-Contract.md). Read the input layout, then the sampling and verification sections. Training and score computation belong to 5.3.
+
+## How an event becomes a model input
+
+For Maya's device connection, the [one-hop builder](../../src/models/one_hop.py) reads the latest eight earlier edges in each of three groups for each relation: the exact pair, Maya on other computers, and other users on her computer. Two events at the same time always read the same earlier prefix. Each retained edge is an eight-field float32 row with its group, age and action. Three more scalars per group give occupancy, the logarithm of one plus the trailing count, and the logarithm of one plus the number of retained counterparts. The trailing count includes all events in the configured window, even if the model keeps only eight rows. Its lower endpoint is inclusive.
+
+A relation block also provides the inclusive pair, user and computer elapsed values and their availability bits. For example, the most recent event for Maya is the later of the exact pair's last event and the user remainder's last event. The elapsed value is the logarithm of one plus the delay in hours and carries a true availability bit. Missing elapsed values are zero with a false bit. The current-event vector is clock, action, initial role and department, then the relation tag. Category vocabularies are fitted on the complete training partition and include distinct missing and unknown values. IDs support graph lookup and equality. The scorer reads feature rows, group scalars and elapsed fields. Raw prefix counts, latest timestamps, the original edge and donor pair remain audit metadata.
+
+The direct S/T/C switches zero their field families before encoding and leave the field layout stable. The same switches govern which event alterations can be chosen. Retrieval still supplies scopes, occupancy and recency selection, consistent with 5.1's interpretation limits. `OneHopConfig` accepts either ordering of the two configured CERT relation names, with the current relation tag and blocks in that order. A third relation needs a separately approved data mapping and experiment.
+
+## How the training examples are built
+
+1. Build the genuine input for an observed target in the current training group.
+2. Draw one enabled family per target and epoch. **S** draws a different previously observed computer. **T** draws an earlier observed training timestamp and requires both endpoints to have been seen strictly before that time. **C** flips to the other action in the same relation and shares the original history blocks.
+3. Try distinct candidates in a sampled order. The default is eight attempts for S or T and one for C. Pick the first valid input that differs visibly. An exhausted family stays in the audit, with no fallback to another S/T/C exercise.
+4. With a valid event alteration and a nonempty other history, look for one **R** swap. At the recipient's time, try up to 16 earlier observed alternative pairs from either relation. Match the three groups of the other history on availability and the 5.1 volume bins. A bin depends on all earlier events in the scope. For example, totals of 3 and 6 share a bin. Reject an equal visible replacement, then replace just the other relation block. A failed R search leaves the event exercise usable.
+5. After preparing the complete group, the caller commits the original observed rows. Candidates have no commit operation.
+
+`OneHopSampler.plan(event, epoch=...)` returns the genuine input, selected family, alteration and swap. Each attempt record distinguishes acceptance, empty support, exhaustion, cap hit, missing other history and event ineligibility. It records support size, actual attempts and rejection counts. The returned genuine and donor blocks carry count and recency metadata for coverage checks. `OneHopSampling` exposes the seed and retry limits. The deterministic seed derives from a version tag, the configured seed, epoch and canonical event index, with separate domains for choosing a family, sampling its candidates and drawing donors. Candidate draws use uniform sampling without replacement on the indexed support. Reproduction uses the recorded Python runtime and configuration.
+
+## Correctness and cost
+
+The original [replay and posting index](../../src/models/history.py) now exposes its shared strict-prefix machinery to both versions. The V2 path reads only the most recent ranks for each group. It does not initialize V1's older-record priorities or construct child trees. For a remainder group, the kept rank through a posting position is its endpoint prefix length minus the pair prefix length through that same position. It advances only on retained-group rows. A binary search therefore finds each requested rank without scanning a dense pair. Counts on the trailing interval use the same subtraction on the two interval counts. Given verified complete canonical partitions and that rank rule, every edge used at cutoff t is strictly earlier than t. The cursor advances only over an original timestamp group.
+
+A uniformly shuffled finite candidate list gives every valid candidate the same chance of being the first accepted one, conditional on a success, because exchanging two valid candidates preserves the list's distribution. An attempt cap can still make success rare. The checks compare post-mask float32 feature rows, group scalars and elapsed fields before learned projection. For the averaging path, reduce the multiplicities of identical rows by their greatest common divisor. This leaves a canonical description of their proportions. For example, one of each of two rows gives the same mean as two of each in exact arithmetic. A floating-point reduction can have rounding differences. A distinct visible key does not guarantee a different learned score. In an R swap, the current input and original relation are shared unchanged, and the replay cursor is unchanged. These arguments apply to the specified representation and candidate supports, with predictive quality left open.
+
+## Version 2 verification and handoff
+
+The [Version 2 tests](../../tests/test_one_hop.py) compare retrieval with an independent prefix scan and M4's elapsed fields. They exercise tied timestamps, dense repeated pairs, a window boundary, reset, relation order, category masks, the three alteration families, strict endpoint discovery at shifted times, repeatability, cap exhaustion, and rejection of invisible donors. They verify that a successful swap changes only the other block. The full local test suite had 199 passes, including the existing Version 1 tests. Two tests requiring an Apple GPU were skipped because the test environment had no GPU access.
+
+Run the focused checks from the repository root with the project's Python dependencies:
+
+```sh
+python -B -m pytest -q -p no:cacheprovider tests/test_one_hop.py tests/test_history_and_contrasts.py
+python3 tools/check_docs.py --self-test
+```
+
+A small label-free smoke check opened only the manifest-backed pilot warmup and training observations. It indexed 225,251 training rows, replayed 39,008 warmup rows and prepared examples for the first 256 training targets using seed 42 and epoch 0. The preparation manifest SHA-256 was `373220e61f7ca69fa6e4568638686e8278826d4890e3b02f48eea1c48ee5e592`, verified again in 5.4.
+
+| Exercise | Observed outcome on the 256 targets |
+|---|---|
+| Event alteration | 72 S, 90 T and 94 C chosen. All 256 yielded a valid candidate. |
+| Other-history swap | 61 accepted, 60 skipped due to empty other history, and 135 reached the cap. |
+
+This checks the loader, feature and sampler wiring. The sample is one early chronological block. The outcome does not establish donor coverage across CERT, runtime for training a model, or detection quality. Keep the matching rule and record coverage on the broader 5.6 pilot before drawing conclusions.
+
+Use [the 5.1 contract](05-1-Design-and-Development-Contract.md) for defaults. The [5.3 trainer](05-3-Reference-Training-and-Checkpoints.md) constructs `OneHopReplay(warmup, train)` from complete prepared partitions, replays the allowed prefix, calls `OneHopSampler(replay).plan(event, epoch=...)` for each event in the current group, and then commits the genuine group. `OneHopReplay.build(event)` provides genuine inputs for frozen scoring. 5.4 checks the R objective on top of these inputs.
+
+<details>
+<summary>Version 1 — accepted historical implementation and evidence</summary>
+
+The implementation, dates, results and acceptance below apply to the first version.
+
+**Version 1 update:** 9 November 2026. **Historical status:** Implemented and locally verified. Accepted by the project owner. **Contributor:** Codex.
 
 [Issue #32](https://github.com/Hsenabbass/ADTG/issues/32) · [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [Main M5 report](../milestones/05-Model-Development.md)
 
@@ -54,3 +111,5 @@ A local smoke check loaded the manifest-backed pilot observations, indexed 225,2
 5.3 receives replay, pre-projection inputs and event plans. 5.4 receives donor replacements, common eligibility and shuffled-path outcomes. 5.5 can reuse the scan oracle and coverage counters. Neural training, checkpoint replay, model-level intervention checks and preflight measurements remain downstream.
 
 The earlier November 7 settings remain available in the [historical issue record](https://github.com/Hsenabbass/ADTG/blob/69d62aa3cfac5331a0df6cf1b45b812aabef4695/docs/models/05-2-Histories-and-Contrast-Sampling.md).
+
+</details>

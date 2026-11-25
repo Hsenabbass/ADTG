@@ -2,9 +2,9 @@
 
 **Milestone:** [M6 plan](../../Plan/Milestones/06-Controlled-Evaluation.md) · [Main report](../milestones/06-Controlled-Evaluation.md)
 
-**Status:** The proposed model’s 10K, 25K and 50K five-epoch runs are complete. The matched references at 10K, 25K and 50K are complete. 6.1A is implemented and verified on synthetic fixtures, with review pending. Tuning is pending.
+**Status:** 6.1A is implemented and verified on synthetic fixtures, with review pending. The owner accepted the Version 2 M5 handoff on 26 November 2026. Review it for 6.1B before formal tuning. The Version 1 and Version 2 Mac diagnostics are recorded below.
 
-**Updated:** 19 November 2026
+**Updated:** 26 November 2026
 
 **Contributors:** Codex (setup, execution and verification), huseinZahweh / ADTG execution (6.1A implementation and specification). The project owner handles review and acceptance. M6 acceptance is pending.
 
@@ -18,13 +18,74 @@
 
 ## Goal and dependencies
 
-Prepare a defensible comparison using the completed Milestone 03 study design, Milestone 04 canonical pipeline and baseline codebase, and the accepted Milestone 05 handoff. Accept 6.1A separately; close this issue only after 6.1B integrates the accepted M5 package and all required implementations are ready.
+Prepare the comparison using the M3 study design, the M4 pipeline and baselines, and the accepted Version 2 [M5 handoff](../models/05-6-Pilots-and-M6-Handoff.md#version-2-handoff). Review 6.1A independently. Accept 6.1B once the handoff is reconciled with the comparison matrix, budgets and required implementations.
+
+## Version 2 fixed 10K validation diagnostic
+
+On 25 November 2026 the project owner requested a matched development comparison with the earlier TGAT-inspired proposed model. Version 2 uses the same 10,000 training events at offsets `[912664, 922664)`, seed 42 and a continuous five-pass fit on the Mac CPU. Its settings are the approved 5.1 defaults. Evaluate the frozen checkpoints from passes 1, 3 and 5 without feeding validation results back into training.
+
+Use the 1,000 exact validation event IDs saved in the [Version 1 plan](#10k-proposed-run-and-reference-comparison), with 58 labeled positives across 40 incidents. Verify the plan hash, preparation identity, checkpoint hashes and saved Version 1 score IDs first. Rebuild the observed graph for each Version 2 checkpoint using warmup, training and the genuine validation events between scored groups. Use annotations only after the scores are saved. Recompute average precision from the raw scores and recall at each cutoff as positives found divided by the 58 labeled positives. Sort higher anomaly scores first and break exact top-list ties by increasing event ID. The old metrics are recomputed from the saved scores using those same rules.
+
+| Pass | Average precision V1 / V2 | Recall@50 V1 / V2 | Recall@100 V1 / V2 |
+|---:|---:|---:|---:|
+| 1 | 0.4434 / 0.2321 | 43.1% / 34.5% | 53.4% / 46.6% |
+| 3 | 0.4792 / 0.2767 | 46.6% / 41.4% | 50.0% / 43.1% |
+| 5 | 0.5145 / 0.3125 | 50.0% / 39.7% | 56.9% / 39.7% |
+
+Version 1 led on all three measures at every checked pass. Version 2 average precision improved over the five passes. Its top-50 count peaked at 24 of 58 at pass 3, and its top-100 count fell from 27 to 25 to 23. At pass 5, Version 1 found 29 positives in the top 50 and 33 in the top 100. Version 2 found 23 at both cutoffs.
+
+The Version 2 fit used 14.27 seconds of training and 28.33 seconds including setup and checkpoint saves. Validation took 19.75, 19.34 and 19.21 seconds per checkpoint including frozen restore and replay. The whole run took 90.17 seconds, compared with 1 hour 29 minutes 22 seconds for the earlier Version 1 diagnostic. Peak sampled Version 2 process RAM was 3.27 GB during fit and 4.20 GB during validation. The local output root `local_outputs/m6_mac_v2_10k_2026-11-25/` preserves the runner, frozen plan, fit settings, scores, checkpoint hashes, and comparison summary. The Version 1 plan SHA-256 was `f591440d08af8cd6f22f57899accaa9764afe535375c4139898255132c19c77d`.
+
+This fixed diagnostic adds one Version 2 configuration fit at one seed and three validation checkpoint exposures to the cumulative record. The validation subset was enriched to contain 5.8% labeled positives. The observed results describe this shared subset. Full-validation selection and held-out evaluation remain pending under M3.
+
+### Twenty-pass follow-up
+
+The project owner requested a longer run on 25 November 2026. The run used seed 42, the same Version 2 settings and the exact 10,000 training and 1,000 validation events. It started from the same seeded initialization and completed 20 passes on the Mac CPU. Pass 5 reproduced all 1,000 scores from the earlier Version 2 run exactly.
+
+| Pass | Average precision | Recall@50 | Recall@100 |
+|---:|---:|---:|---:|
+| 5 | 0.3125 | 39.7% (23/58) | 39.7% (23/58) |
+| 10 | 0.3258 | 32.8% (19/58) | 39.7% (23/58) |
+| 15 | 0.3400 | 32.8% (19/58) | 36.2% (21/58) |
+| 20 | 0.2964 | 29.3% (17/58) | 34.5% (20/58) |
+
+Pass 15 had the highest average precision among these four checkpoints. Pass 5 had the best top-50 recall and tied pass 10 for the best top-100 recall. The 20-pass fit used 55.69 seconds of training and 69.43 seconds including setup and checkpoint saves. The full run took 149.88 seconds. The saved scores, exact plan, checkpoints and hashes are under `local_outputs/m6_mac_v2_10k_20pass_2026-11-25/`. The follow-up adds one single-seed fit and four validation checkpoint exposures, including the repeated pass 5. Both Version 2 diagnostics together account for two fits and seven checkpoint scoring runs on this same sample.
+
+### 50K follow-up
+
+The owner requested a 20-pass fit on the frozen 50K training window. It starts at the same offset as the 10K runs and uses 50,001 events at offsets `[912664, 962665)` to preserve the final timestamp group. It keeps the Version 2 settings, seed 42, Mac CPU, and the same 1,000 validation events with 58 labeled positives. A separate annotation check at the owner's request found zero labeled positives in both training windows. The fit uses only observed event data. Score the saved checkpoints at passes 5, 10, 15 and 20. At equal passes, the larger window also gives the optimizer more updates.
+
+| Pass | Average precision 10K / 50K | Recall@50 10K / 50K | Recall@100 10K / 50K |
+|---:|---:|---:|---:|
+| 5 | 0.3125 / 0.5026 | 39.7% / 46.6% | 39.7% / 53.4% |
+| 10 | 0.3258 / 0.5798 | 32.8% / 58.6% | 39.7% / 65.5% |
+| 15 | 0.3400 / 0.5780 | 32.8% / 55.2% | 36.2% / 67.2% |
+| 20 | 0.2964 / 0.5050 | 29.3% / 50.0% | 34.5% / 63.8% |
+
+The 50K fit led at all four matched checkpoints. Its best average precision and top-50 count came at pass 10, with 34 of 58 positives in the top 50. Pass 15 had the best top-100 count, with 39 of 58. The 50K fit used 193 optimizer steps per pass and took 275.15 seconds of training. Fit setup and checkpoint writes brought that to 288.89 seconds. The full run took 368.62 seconds, including four validations. All scores and metrics were checked from the saved files. The local output root is `local_outputs/m6_mac_v2_50k_20pass_2026-11-25/`. This adds one fit and four scoring runs on the same enriched validation sample. Across the three Version 2 diagnostics, that makes three single-seed fits and eleven checkpoint scoring runs. Full-validation selection and held-out quality remain open.
+
+### 100K follow-up
+
+The owner requested a 100K diagnostic before planning the next set of experiments. It extends the same training window to exactly 100,000 events at offsets `[912664, 1012664)`, with complete timestamp groups. It uses seed 42, the same Version 2 settings, Mac CPU and the exact same 1,000 validation events. Fit for 20 passes and score the saved checkpoints at passes 5, 10, 15 and 20. This compares a larger window and more weight updates per pass.
+
+| Pass | Average precision 50K / 100K | Recall@50 50K / 100K | Recall@100 50K / 100K |
+|---:|---:|---:|---:|
+| 5 | 0.5026 / 0.4994 | 46.6% / 44.8% | 53.4% / 50.0% |
+| 10 | 0.5798 / 0.5246 | 58.6% / 44.8% | 65.5% / 58.6% |
+| 15 | 0.5780 / 0.4568 | 55.2% / 43.1% | 67.2% / 55.2% |
+| 20 | 0.5050 / 0.4275 | 50.0% / 41.4% | 63.8% / 48.3% |
+
+The 50K run led on every metric at every matched checkpoint. For 100K, pass 10 had the highest average precision and top-100 recall. Passes 5 and 10 tied at 26 of 58 positives in the top 50. The 100K run used 385 weight updates per pass. Five 100K passes and ten 50K passes took nearly the same number of updates (1,925 and 1,930) and reached 0.4994 and 0.5798 AP, respectively. This is a comparison of the two schedules and windows on one seed and one reused validation sample.
+
+Training took 549.97 seconds, or 563.90 seconds including setup and saving. The complete run took 645.33 seconds with validation. The run checked the exact event IDs and score-file hashes, and an independent calculation reproduced all reported metrics. The local output root is `local_outputs/m6_mac_v2_100k_20pass_2026-11-25/`. Version 2 has now had four single-seed diagnostic fits and 15 checkpoint scoring runs on this 1,000-event sample. Full-validation selection and held-out quality remain open.
+
+On 26 November the owner confirmed that these were exploratory runs to understand the new model's behavior before formal M6 tuning. The [aggregate archive](../../verification/m6_mac_v2_diagnostics.json) records all four fits and 15 scoring runs, including settings, timing, metrics and verified artifact hashes. Exact validation IDs, event-level scores and checkpoints remain in the local run directories. Increasing the window from 10K to 50K helped on this sample. The move from 50K to 100K did not improve the matched checkpoints. These results inform planning on the tested window, seed and validation sample.
 
 ---
 
 ## AUB lab benchmark
 
-**First lab task for Wednesday, 18 November 2026.** M5 optimized the main ADTG model and measured it on the Mac. This lab session measures the same model on an AUB i9 CPU so the team can budget longer runs.
+**Historical Version 1 benchmark plan, 18 November 2026.** M5 optimized the main ADTG model and measured it on the Mac. This lab session measures the same model on an AUB i9 CPU so the team can budget longer runs.
 
 1. Clone ADTG onto the lab desktop. Download and prepare CERT r5.2 locally using the [setup guide](../../START_HERE.md) and [dataset access record](../data/02-2-Access-and-Selection.md#source-access-and-credibility). Open Codex in the checkout and ask it to follow this section.
 2. Run **one epoch at 10K, then 25K, then 50K training targets**, checking each result before moving up. Start with the [same 10K window and settings measured on the Mac](../models/05-7-Runtime-Optimization.md#10k-cold-and-warm-on-mac-cpu). Extend that window for larger runs, keeping whole timestamp groups and replaying the required earlier history. Use the proposed model on CPU with fixed settings. Use training observations only.
@@ -39,6 +100,8 @@ Prepare a defensible comparison using the completed Milestone 03 study design, M
 These are training times. Setup and validation add time. The longer runs and tuning schedule remain decisions for M6 after the lab measurements.
 
 ## Mac 25K diagnostic
+
+**Version 1 evidence.** This and the following Mac results are development history for the first model.
 
 The AUB 10K run and this Mac run answer different questions. The Mac run checks the optimized proposed model's one-epoch train, checkpoint and validation workflow on a larger sample. It is a diagnostic for the setup and cost. The M3 selection and held-out protocol still applies.
 
@@ -198,7 +261,7 @@ Planning and preparation reviewed the project instructions, M3's approved protoc
 | [M1](../milestones/01-Research-Foundations.md) and [M2](../milestones/02-Data-Feasibility.md) | Contribution is explicit learning, not typed inputs alone. CERT label/history/local-use limits remain. |
 | [M3](../milestones/03-Study-Design.md) and [comparison detail](../protocol/03-2-Evaluation-and-Comparisons.md) | Settled losses, controls, fairness, chronological replay, metrics and uncertainty; do not redesign them in M6. |
 | [M4](../milestones/04-Pipeline-and-Baselines.md), [4.4](../baselines/04-4-Integration-and-Runs.md), [verification](../../verification/issue44_verification.json) | Recorded 116 tests and 11 fixed-setting development workers. Preserve their evidence; no need to repeat them merely to prepare M6. These are not tuned final comparisons. |
-| [M5 plan](../../Plan/Milestones/05-Model-Development.md) and [5.6](../models/05-6-Pilots-and-M6-Handoff.md) | M5 delivered the model, causal replay, checkpoint checks and measured Mac runtime. The bounded handoff and its comparison limits are accepted. |
+| [M5 plan](../../Plan/Milestones/05-Model-Development.md) and [5.6](../models/05-6-Pilots-and-M6-Handoff.md) | The accepted Version 2 model, causal replay, checkpoint verification, runtime and swap coverage are ready for the 6.1B review. Version 1 evidence is retained separately. |
 | Current source | `src/eval/experiments.py` is a fixed classical-only development plan, not a general tuning service. Reuse runner replay/failure/provenance guards, metrics, `ResourceTracker` and bootstrap/seed tools; `load_development` excludes real test and annotations. Task 6.1A adds modular comparison-readiness utilities in `src/eval/comparison_readiness.py`. |
 | [M7](../../Plan/Milestones/07-Analysis-and-Extensions.md) and [M8](../../Plan/Milestones/08-Report-and-Release.md) | Prepare claim/evidence and reproduction inputs now; final analysis and another-machine reproduction retain their later ownership. |
 
@@ -221,9 +284,11 @@ No evidenced missing M4 prerequisite requires reopening it. M6 preparation exten
 
 ## 6.1B — Integrated readiness after M5
 
-Use the [5.7 timing evidence](../models/05-7-Runtime-Optimization.md) and AUB lab benchmark results to price each fit and checkpoint evaluation. Propose the training-size ladder, sample membership rules, checkpoint cadence and a total budget before search. If validation or test scoring is reduced, use shared populations, define how incident support and daily metrics will be handled, and record any needed M3 amendment before quality comparisons. Apply the accepted M5 exit criteria when reviewing the handoff. [Proposed M6 scope](../../Plan/Milestones/06-Controlled-Evaluation.md#resource-focused-scope)
+Use accepted Version 2 pilot timings from [5.6](../models/05-6-Pilots-and-M6-Handoff.md) to price each fit and checkpoint evaluation. Propose the training-size ladder, sample membership rules, checkpoint cadence and a total budget before search. If validation or test scoring is reduced, use shared populations, define how incident support and daily metrics will be handled, and record any needed M3 amendment before quality comparisons. Apply the accepted M5 exit criteria when reviewing the handoff. [Proposed M6 scope](../../Plan/Milestones/06-Controlled-Evaluation.md#resource-focused-scope)
 
-- [ ] Verify the accepted bounded M5 handoff, including the matched fit and checkpoint checks, causal/context/loss/eligibility evidence, formal arguments, costs and development ledger. Carry the accepted strict-shuffle and joint-encoder limits into the comparison plan.
+Measure history setup, replay, scoring and peak memory on the complete validation workload. If runtime threatens the comparison budget, consider reusing the weight-independent history index across checkpoints. Before the freeze, verify that causal replay and event IDs are unchanged and scores agree within the declared tolerance. Carry larger changes to the [M7 extension decision](../../Plan/Milestones/07-Analysis-and-Extensions.md#work). [Deferred runtime review](../models/05-7-Runtime-Optimization.md#version-2-runtime-assessment)
+
+- [ ] Verify the accepted Version 2 handoff, including the proposed fit and checkpoint checks, causal/context/loss/eligibility evidence, formal arguments, costs and development ledger. Recheck whether the matched controls are feasible under the new inputs and carry forward Version 1 limits as historical evidence.
 - [ ] Finalize the comparison/input/history matrix, including tabular window alignment, common auxiliary eligibility, training-step/capacity matching, source adaptations and exclusions.
 - [ ] Declare actual small grids and equal validation-scored trial allowances/per-trial compute caps, checkpoint accounting, stopping and seed/selection rules. Reconcile M4, all M5 development and any explicitly approved early classical tranche before further search.
 - [ ] Resolve practical-usefulness criteria and any instructor approval needed by dependent work. Record prior validation exposure honestly; this is not a claim of a previously unseen validation set.
@@ -916,6 +981,8 @@ ALGORITHM 3: Execute_And_Verify_Held_Out_Evaluation(freeze_manifest, model_famil
 
 ### 6.4 Preparation Findings, Reusable Interfaces, and Unresolved Choices Dependent on Milestone 05
 
+The interface checks below are the original 6.1A preparation record. The learned-model entries describe Version 1. Version 2 needs its own measured costs, checkpoints and control feasibility before 6.1B acceptance.
+
 | Component / Decision Area | Status in Task 6.1A | Reusable Code / Interface Ready Now | Unresolved Choice Dependent on Milestone 05 / 6.1B (`PROVISIONAL_M5`) | Stage Where Locked |
 | :--- | :--- | :--- | :--- | :--- |
 | **Canonical Data Splits & Load-Time Isolation** | **Confirmed & Verified** | [`load_development`](../../src/data/loaders.py), [`verify_prepared`](../../src/data/pipeline.py), `manifests/split_manifest_v1.json` (`373220e6...`) | None (splits and membership SHA-256 digests are permanently fixed by M3/M4) | Locked in M4.1 |
@@ -930,7 +997,7 @@ ALGORITHM 3: Execute_And_Verify_Held_Out_Evaluation(freeze_manifest, model_famil
 
 ## 7. Verification Record & Handoff
 
-* **Done when (Full Issue 6.1):** Both 6.1A and 6.1B have verified evidence, the AUB lab timing benchmark is recorded, and all required comparisons can enter 6.2 under a predeclared fair plan.
+* **Done when (Full Issue 6.1):** Both 6.1A and 6.1B have verified evidence, Version 2 costs are measured, and all required comparisons can enter 6.2 under a predeclared fair plan.
 * **Handoff:** Readiness/decision record, comparison matrix, actual budgets/search spaces, interfaces, and cumulative history for Stage 6.2.
 * **Checks & Recorded Outcomes (After Merging `origin/main` Into `Zahweh`):**
   * **Documentation & Formula Guard (`python tools/check_docs.py --self-test`, `--staged`, and working tree):** `Documentation checker regression cases passed. Checked 53 Markdown files: 0 errors.`

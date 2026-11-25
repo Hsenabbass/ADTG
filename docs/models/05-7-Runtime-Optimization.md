@@ -1,5 +1,17 @@
 # 5.7 — Runtime optimization
 
+**Version 2 disposition (26 November 2026):** The owner removed 5.7 from the active M5 scope. The runtime review supports handing off the current CPU implementation. [5.6 pilot measurements](05-6-Pilots-and-M6-Handoff.md#version-2-pilot-results) · [Version 2 design](05-1-Design-and-Development-Contract.md)
+
+## Version 2 runtime assessment
+
+The matched 10K mechanics run took 2.89 seconds of training on CPU versus 11.17 seconds on Apple GPU. The exploratory 50K and 100K runs with 20 passes and four validation checks finished in about 6 minutes 9 seconds and 10 minutes 45 seconds on the Mac CPU. The largest observed peak process memory was about 4.40 GB, within the 8 GiB pilot ceiling. Those measurements support local development at these sizes. [CPU and GPU pilot](05-6-Pilots-and-M6-Handoff.md#version-2-pilot-results) · [Archived diagnostics](../../verification/m6_mac_v2_diagnostics.json)
+
+M6 measures the complete validation workload to budget the comparisons. Each validation check currently restores a checkpoint and rebuilds its history index. If replay threatens that budget, the first candidate is to reuse the weight-independent index and reset the replay cursor for each checkpoint. Any M6 speedup must preserve causal replay, the scored event IDs and scores within the declared tolerance before the evaluation freeze. M7 can consider larger changes after reviewing the measured costs. [6.1B readiness](../evaluation/06-1-Comparison-Readiness.md#61b--integrated-readiness-after-m5) · [M7 extension plan](../../Plan/Milestones/07-Analysis-and-Extensions.md)
+
+## Version 1 record
+
+The implementation, dates, results and acceptance below apply to the first version.
+
 **Updated** 16 November 2026
 
 **Status** Implemented and locally verified. Accepted by the project owner on 16 November 2026.

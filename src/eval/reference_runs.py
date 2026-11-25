@@ -99,19 +99,19 @@ class RunResources:
 
     def check(self):
         if perf_counter() - self.started >= self.limits.seconds:
-            raise TimeoutError("Reference run exceeded its declared wall-clock limit")
+            raise TimeoutError("Neural run exceeded its declared wall-clock limit")
         if self.failure is not None:
             raise RuntimeError(self.failure)
         if max(self.rss_peak, self.mps_peak) >= self.limits.memory_mib * MIB:
-            raise RuntimeError("Reference run reached its declared memory limit")
+            raise RuntimeError("Neural run reached its declared memory limit")
         if self.disk_free < self.limits.free_disk_mib * MIB:
-            raise RuntimeError("Reference run reached its free-disk floor")
+            raise RuntimeError("Neural run reached its free-disk floor")
 
     def check_artifacts(self):
         self.check()
         size = sum(path.stat().st_size for path in self.output.rglob("*") if path.is_file())
         if size >= self.limits.new_disk_mib * MIB:
-            raise RuntimeError("Reference run reached its declared output limit")
+            raise RuntimeError("Neural run reached its declared output limit")
 
     def metrics(self):
         return {
@@ -258,7 +258,7 @@ def evaluate_inference_disruption(checkpoint, parts, annotations, original, prim
     return disrupted, paired, evaluation, summary
 
 
-def _provenance(root, manifest, dataset, path):
+def prepared_provenance(root, manifest, dataset, path):
     identity = {"sha256": sha256(path), "dataset": dataset}
     preprocessing = manifest["datasets"][dataset]["preprocessing"]
     prep_hash = sha256(root / preprocessing)
@@ -311,7 +311,7 @@ def run_reference(root, output, *, dataset, schedule, limits, seed=42, device="c
         try:
             manifest_path = root / "manifests/split_manifest_v1.json"
             manifest = json.loads(manifest_path.read_text())
-            provenance = _provenance(root, manifest, dataset, manifest_path)
+            provenance = prepared_provenance(root, manifest, dataset, manifest_path)
             identity = {**provenance["preparation"], "partitions": manifest["datasets"][dataset]["partitions"]}
             trainer = ReferenceDetector(
                 schedule, history=HistoryConfig(seed=seed), sampler=SamplerConfig(seed=seed, views=views),

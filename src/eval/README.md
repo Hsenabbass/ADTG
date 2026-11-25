@@ -6,6 +6,8 @@ The [4.3 report](../../docs/baselines/04-3-Evaluation-and-Provenance.md) records
 
 Use `python -m src.eval.experiments --prepared-root "<prepared>" --output-root "<new runs root>"` for the manifest-backed M4 development plan. See [04.4](../../docs/baselines/04-4-Integration-and-Runs.md) for fixed settings, complete replay/failure handling and reproduction. M6 owns final held-out comparisons. Bare synthetic examples below omit the production manifest and are labelled `manifest_verified=False`.
 
+Use `python -m src.eval.one_hop_runs --help` for Version 2 local training and frozen validation predictions. The [5.3 record](../../docs/models/05-3-Reference-Training-and-Checkpoints.md) describes settings, artifacts and checks.
+
 ---
 
 ## Quick Reference

@@ -1,4 +1,48 @@
-# Milestone 5 — Model foundations, implementation and readiness
+# Milestone 5 — Model development
+
+**Updated:** 26 November 2026. **Status:** Version 2 is complete. The project owner accepted the handoff and M5 scope on 26 November 2026 after documentation review. GitHub milestone 5 and issue #36 are closed. Independent review of M6 comparison readiness remains pending.
+
+[Execution plan](../../Plan/Milestones/05-Model-Development.md) · [GitHub milestone](https://github.com/Hsenabbass/ADTG/milestone/5)
+
+## What M5 delivers
+
+Version 2 is a small model that trains on a local CPU and gives every recorded session or device event one anomaly score. M3 supplies the study protocol and M4 supplies the prepared observations and evaluation interface. M5 built and checked the proposed model so M6 can test whether explicitly teaching it how the two histories fit together improves detection. Start with the event example, then read the checks and the M6 handoff. [M3 protocol](03-Study-Design.md) · [M4 pipeline](04-Pipeline-and-Baselines.md)
+
+The first model took roughly 24 hours for six short Mac development runs. In one profile, preparing histories and altered examples accounted for about two-thirds of training time. With about $100 available, Version 2 uses directly connected earlier events and a small network that averages their learned descriptions. [Version 1 Mac results](06-Controlled-Evaluation.md#mac-training-results) · [Version 1 runtime profile](../models/05-7-Runtime-Optimization.md#10k-mechanics-result)
+
+## Follow one event
+
+Suppose Maya connects a device to PC-12 at 09:07. The model builds separate summaries of earlier session and device activity. Each summary covers the same user–computer pair, the user on other computers, and other users on that computer. The model keeps the latest eight events per group by default and can also use how recently and how often activity occurred. Events at 09:07 see only history from before 09:07. The replay adds those events to the graph after the group has been processed. [Inputs and replay](../models/05-2-Histories-and-Contrast-Sampling.md)
+
+During training, the ordinary exercise changes one of the computer, time or action fields. The cross-relation exercise, called R, keeps Maya's device event and device history fixed and replaces the session history with one from a comparable earlier pair. Both exercises reward higher compatibility for the recorded input and lower compatibility for the altered input. If the R search fails, a usable ordinary example can still contribute. The average ordinary penalty and the average R penalty use their own eligible event counts. The training objective adds the ordinary average to **0.5 times** the R average under the starting settings. [Training objective and eligibility](../models/05-4-Cross-Relation-Objective-and-Controls.md)
+
+At scoring time, the model uses the actual device event and both genuine histories. The anomaly score is **1 minus compatibility**. For example, compatibility of 0.85 gives an anomaly score of 0.15. The score ranks events by how poorly they fit the learned patterns. A saved checkpoint can rebuild the permitted history and score the same events with frozen weights. [Model and checkpoints](../models/05-3-Reference-Training-and-Checkpoints.md)
+
+## Checks and evidence
+
+| Issue | What it established | Owner acceptance |
+|---|---|---|
+| [5.1 — Design](../models/05-1-Design-and-Development-Contract.md) | Defined the model, causal inputs, both exercises, and pilot limits. | 25 November |
+| [5.2 — Histories and sampling](../models/05-2-Histories-and-Contrast-Sampling.md) | Checked retrieval against a direct scan and verified the sampler on small fixtures and prepared CERT input. | 25 November |
+| [5.3 — Training and scoring](../models/05-3-Reference-Training-and-Checkpoints.md) | Checked the loss, weight updates and recovery of fixture scores from a saved checkpoint in a fresh process. | 25 November |
+| [5.4 — Swap objective](../models/05-4-Cross-Relation-Objective-and-Controls.md) | Verified the isolated history swap in both directions, and recorded search failures and donor differences. | 25 November |
+| [5.5 — Correctness and learning probe](../models/05-5-Correctness-and-Dependency-Probes.md) | In a balanced synthetic example, either history alone carried equal evidence for matches and mismatches. End-to-end training missed the pairing across four seeds. With the relevant cue supplied, the scoring head learned the pairing. | 25 November |
+| [5.6 — Pilot and handoff](../models/05-6-Pilots-and-M6-Handoff.md) | Matched CPU and Apple GPU runs checked local cost, swap counts and reproducible frozen scores on CERT. The full suite had 225 passes with native GPU access. | 26 November |
+
+On the matched 10,000-event mechanics pilot, training took **2.89 seconds on CPU** and **11.17 seconds on Apple GPU**. Peak process memory was **3.07 GiB** and **4.32 GiB**, respectively. Both runs found 4,241 usable swaps. The rate was **61.3% for session events** and **8.8% for device events**, so in that window device events received much less of the extra training signal. Donors can differ in recency even when their counts match. [Measured pilots and donor review](../models/05-6-Pilots-and-M6-Handoff.md#version-2-pilot-results)
+
+The owner also requested exploratory fits on 10K, 50K and 100K training windows. On the shared, label-enriched 1,000-event validation sample, the best observed average precision was **0.340 at 10K**, **0.580 at 50K** and **0.525 at 100K**. These four fits and 15 checkpoint evaluations used one seed and nested windows. They inform the next experiments, with broader validation and held-out quality still open. [Diagnostic results](../evaluation/06-1-Comparison-Readiness.md#version-2-fixed-10k-validation-diagnostic) · [Run archive](../../verification/m6_mac_v2_diagnostics.json)
+
+## Handoff to M6
+
+- Use the accepted CPU implementation, causal replay, separate histories and checkpoint interface. Budget complete validation using the measured local costs. The owner moved further runtime work out of M5. [Handoff package](../models/05-6-Pilots-and-M6-Handoff.md#version-2-handoff) · [Runtime review](../models/05-7-Runtime-Optimization.md#version-2-runtime-assessment)
+- Test whether R helps by comparing the same model with the swap exercise enabled and disabled, with both genuine histories available in both cases. Match comparison conditions, check control eligibility, and count earlier development exposures under M3. [Comparison readiness](../evaluation/06-1-Comparison-Readiness.md#61b--integrated-readiness-after-m5)
+- Set training size, passes and validation selection in M6. Confirm the comparison setup before tuning, and freeze it before held-out evaluation. Treat swap coverage, the synthetic pairing failure and the limited validation sample as limits on what we can claim. [M6 plan](../../Plan/Milestones/06-Controlled-Evaluation.md)
+
+<details>
+<summary>Version 1 — accepted historical milestone report</summary>
+
+The report below applies to the first version. Its approvals and run results do not establish Version 2 readiness.
 
 **Updated:** 16 November 2026. **Status:** 5.1 closed by the project owner. 5.2 accepted by the project owner. 5.3 accepted by the project owner. 5.4 accepted by the project owner. 5.5 is locally verified and accepted by the project owner. 5.7 is accepted. 5.6 completed Gate F and bounded readiness. The project owner accepted 5.6 and the bounded scope on 16 November 2026. M5 is complete.
 
@@ -69,3 +113,5 @@ The [5.1 tuning register](../models/05-1-Design-and-Development-Contract.md#tuni
 M6 retains fair tuning of **EdgeBank, adapted MIDAS-R, Isolation Forest and learned comparisons**, reviewed freezing and held-out evaluation. Reconcile any adopted protocol/interface changes before M6 integration. Independent 6.1A preparation can continue with model-dependent assumptions open. M7 consolidates final claims/extensions; **M8 owns reproduction on another machine**.
 
 **Closure decision.** The project owner accepted the bounded check in place of the earlier pilot/full-development readiness matrix, with the recorded limits for strict shuffle and the two joint encoders. M3 still governs M6. Resolve any change to required comparisons or evaluation populations prospectively before selection. [Comparison limits](../models/05-6-Pilots-and-M6-Handoff.md#control-dispositions-for-approval)
+
+</details>

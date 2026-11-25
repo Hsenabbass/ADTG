@@ -1,6 +1,75 @@
-# 5.3 — Reference model, training and checkpoints
+# 5.3 — Proposed model, training and checkpoints
 
-**Updated:** 9 November 2026. **Status:** Implemented and locally verified on synthetic fixtures. Accepted by the project owner. **Contributor:** Codex.
+[Issue #33](https://github.com/Hsenabbass/ADTG/issues/33) · [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [Main M5 report](../milestones/05-Model-Development.md)
+
+**Updated:** 25 November 2026. **Status:** Version 2 implemented and locally verified. The project owner accepted 5.3 on 25 November 2026, and issue #33 is closed. **Contributor:** Codex. **Reviewer:** Project owner.
+
+**Goal:** Fit, save and restore the one proposed model from the [5.1 contract](05-1-Design-and-Development-Contract.md). Start with how the model reads an event, then follow training, frozen scoring and the checks. Comparison fits remain later work.
+
+## What the model reads
+
+The model sees the current event and the two earlier histories built in [5.2](05-2-Histories-and-Contrast-Sampling.md). For each past edge, the same small network reads its group, age and action. It maps the edge's eight fields through two layers of width 16 with a ReLU between them. A ReLU keeps positive values and clips negative ones to zero. The model averages the resulting vectors separately inside each history group. For example, two edges with first coordinates 2 and 4 produce a group mean with first coordinate 3. An empty group gives a zero vector and a separate occupancy field. Counts and elapsed times follow the group means in the layout defined in 5.1.
+
+The session and device blocks stay separate until the scorer joins them with the current-event vector. Each block has 63 fields at the default width. The current-event vector has 10 fixed fields plus the two expanded category vocabularies, each including missing and unknown entries. The joined vector passes through a 32-unit layer with ReLU and a final linear layer to yield one real number, the compatibility logit. The head sees both histories together, so its response to a session pattern can depend on the device pattern. [Scorer and model settings](../../src/models/one_hop_training.py)
+
+## How learning works
+
+For each genuine training event, 5.2 tries one change to the computer, time or action. If it can also find an eligible R swap, it offers a second altered example with only the other history changed. The small network uses the same scorer for all inputs. Training pushes the genuine logit up and both kinds of altered logits down. Each task averages over the events for which it had a usable altered example. Multiply the R average by the configured weight, initially 0.5, and add it to the ordinary task average. The scorer gets the same genuine logit in both exercises. Incident annotations play no role in fitting.
+
+For a genuine logit g and an altered logit h, binary log loss equals softplus of −g plus softplus of h. Substituting the sigmoid into the two log penalties yields this expression. Its derivatives are sigmoid of g minus one and sigmoid of h. For genuine compatibility 0.8 and altered compatibility 0.2, the penalty is about 0.446. A block containing ten event examples and two eligible R examples divides the event sum by ten and the R sum by two. With no eligible swaps the R term is zero. A block with no eligible event examples advances history and skips the weight update.
+
+```text
+fit verified warmup and training observations
+    fit the category vocabulary on training and initialize the scorer
+    for each declared epoch:
+        reset to the genuine prefix at the start of the complete-group target window
+        stage inputs for each complete timestamp group, then commit its observations
+        at the first group ending at or above the block target, or at the end:
+            count eligible event and R examples separately
+            if the block has eligible event examples:
+                accumulate chunk gradients using the two full-block counts
+                check and clip the gradient norm, then take one AdamW step
+        save an independent snapshot of that epoch's weights
+
+score using a separate restored model
+    verify the preparation, vocabulary and next complete observed batches
+    rebuild the permitted prefix by replaying original observations
+    compute all scores for each timestamp group, then commit its observations
+    on failure, roll back the current batch and record its targets as unscored
+```
+
+The default block target is 256 observed events, and a chunk holds up to 64 eligible events' inputs and gradients. Before the last group enters, the block has fewer than 256 events, so the maximum staging count is 255 plus the largest timestamp group's size. Each staged target has up to three inputs, with bounded edge rows per input. A complete-group window may restrict fitting by training-row offsets. Events before it still supply history. Because replay state is the position in an index of genuine events, each epoch can reset and advance directly to the verified starting boundary. The original prepared training partition supplies category vocabularies. CPU float32, the AdamW settings and the defaults in 5.1 are explicit in the training configuration. PyTorch initialization uses a separate seed derived by reducing the 128-bit initialization-domain digest modulo two to the power of 64. The sampler uses the 5.2 keyed streams with epoch 1 for the first training pass.
+
+## How scoring and checkpoints work
+
+At scoring time, the model receives only the genuine event and its earlier histories. Convert the logit to compatibility with a sigmoid and subtract from one. Compatibility 0.85 gives anomaly score 0.15. The code evaluates the sigmoid of the negative logit, which gives the same result by algebra and avoids subtracting a rounded value close to one. A large score means the event fits the learned patterns poorly. Estimating a probability of a real incident would require separate calibration evidence.
+
+The fit runner saves the starting weights and one snapshot per completed epoch. Each contains the configuration, ordered relations, training vocabularies, preparation and preprocessing identities, seed and source digests. The run record gives each saved file's SHA-256 and records index, sampling and optimization times, coverage, and sampled memory. The frozen scorer loads weights on CPU and rebuilds the prefix from the same prepared observations. Validation uses warmup and training as its initial prefix. The detector can also replay validation before a separately authorized held-out run. The 5.3 command scores validation observations only. The separate M4 evaluator can join annotations to the resulting prediction table. A failed scoring run preserves earlier successful batches and writes error rows for the remaining known targets.
+
+The [local runner](../../src/eval/one_hop_runs.py) supports `fit` and `score` subcommands. Use the [neural requirements](../../requirements-reference.txt). Each command requires a prepared root, a new output directory and a dataset name (`pilot` or `full`). Scoring also takes a saved checkpoint. For fits, `--settings` accepts JSON with `training`, `history` and `sampling` overrides. For example, `{"training":{"block_targets":128},"history":{"latest":4}}` overrides those two defaults. Resource checks use the 5.1 local limits at processing and artifact boundaries. The checkpoint saves weights for scoring, and a failed fit restarts in a new directory.
+
+5.6 added `--device mps` for native Apple GPU execution with CPU fallback disabled. CPU remains the default. Both devices save CPU snapshots, and a scorer can restore on either backend. The checkpoint records the original training device. [Device checks](05-6-Pilots-and-M6-Handoff.md#version-2-pilot-method)
+
+## Correctness and evidence
+
+| Claim | Reasoning and verification |
+|---|---|
+| 5.3-V2-C1. Separate task means give the intended block gradient, conditional on fixed parameters for that block. | Split each task's sum across chunks while using the same full-block denominator in each chunk. Linearity gives the block gradient in exact arithmetic. Clip and update only after accumulating it. [Tests](../../tests/test_one_hop_training.py) compare the objective and gradients with independently assembled binary losses and compare updated weights at different chunk sizes. |
+| 5.3-V2-C2. Frozen scores use strictly earlier observed history, conditional on complete canonical inputs and the verified 5.2 prefix lookup. | At each group, 5.2 reads strictly before its cutoff. After the group's scores are computed, committing only its observations makes the next strictly earlier prefix available. A failed batch restores the original cursor before propagating the error. Tests check incomplete groups, failed-batch replay and the earlier splits needed for validation and test. |
+| 5.3-V2-C3. Weights and the genuine prefix suffice to reconstruct a score under the same CPU configuration. | The scorer has no learned replay state. It recomputes its summary from the supplied prefix and fixed weights. A separate process reproduces fixture scores within an absolute tolerance of 0.0000001. Numerical parity across different runtimes or hardware requires its own check. |
+
+The [5.3 tests](../../tests/test_one_hop_training.py) also check the group mean by hand, both history blocks reaching the head, rejection of an interrupted epoch snapshot, and a manifest-backed run with synthetic data. The existing evaluator accepted the complete prediction file and rejected the failed file. In a controlled action-only fixture, the mean training penalty fell from 1.395 to 0.595 over 24 fixture epochs. The 5.3 local suite had 208 passes and two skips for Apple GPU access. [5.4](05-4-Cross-Relation-Objective-and-Controls.md) verifies the R exercise and its coverage report. The real-data training pilot remains in 5.6.
+
+```sh
+python -B -m pytest -q -p no:cacheprovider tests/test_one_hop_training.py tests/test_one_hop.py
+python3 -B tools/check_docs.py --self-test
+```
+
+## Version 1 record
+
+The implementation, dates, results and acceptance below apply to the first version.
+
+**Version 1 update:** 9 November 2026. **Historical status:** Implemented and locally verified on synthetic fixtures. Accepted by the project owner. **Contributor:** Codex.
 
 [Issue #33](https://github.com/Hsenabbass/ADTG/issues/33) · [M5 plan](../../Plan/Milestones/05-Model-Development.md) · [Main M5 report](../milestones/05-Model-Development.md)
 
