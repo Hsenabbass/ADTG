@@ -4,7 +4,7 @@
 
 ## Runtime assessment
 
-The matched 10K mechanics run took 2.89 seconds of training on CPU versus 11.17 seconds on Apple GPU. The exploratory 50K and 100K runs with 20 passes and four validation checks finished in about 6 minutes 9 seconds and 10 minutes 45 seconds on the Mac CPU. The largest observed peak process memory was about 4.40 GB, within the 8 GiB pilot ceiling. Those measurements support local development at these sizes. [CPU and GPU pilot](05-6-Pilots-and-M6-Handoff.md#pilot-results) · [Archived diagnostics](../../verification/m6_mac_v2_diagnostics.json)
+The matched 10K mechanics run took 2.89 seconds of training on CPU versus 11.17 seconds on Apple GPU. The exploratory 50K and 100K runs with 20 passes and four validation checks finished in about 6 minutes 9 seconds and 10 minutes 45 seconds on the Mac CPU. The largest observed peak process memory was about 4.40 GB, within the 8 GiB pilot ceiling. Those measurements support local development at these sizes. [Version 2 training and validation timing](../evaluation/06-1-Comparison-Readiness.md#version-2-one-hop-timing) · [CPU and GPU pilot](05-6-Pilots-and-M6-Handoff.md#pilot-results) · [Archived diagnostics](../../verification/m6_mac_v2_diagnostics.json)
 
 M6 measures the complete validation workload to budget the comparisons. Each validation check currently restores a checkpoint and rebuilds its history index. If replay threatens that budget, the first candidate is to reuse the weight-independent index and reset the replay cursor for each checkpoint. Any M6 speedup must preserve causal replay, the scored event IDs and scores within the declared tolerance before the evaluation freeze. M7 can consider larger changes after reviewing the measured costs. [6.1 preflight](../evaluation/06-1-Comparison-Readiness.md#first-implementation-and-exit-checks) · [M7 extension plan](../../Plan/Milestones/07-Analysis-and-Extensions.md)
 
@@ -50,7 +50,7 @@ Frozen scoring verifies the supplied batch against the next indexed rows, includ
 
 Replay the same three Gate F windows on CPU and Apple MPS using float32, four CPU intra-op threads, one inter-op thread and MPS fallback disabled. Match the prepared dataset, seed, input and model settings, window boundaries and optimizer blocks. Compare the optimized measurement with the historical [Gate F profile](https://github.com/Hsenabbass/ADTG/blob/a52aa7b81cc5974468f37fd3bf057b29014971c9/docs/models/05-6-Pilots-and-M6-Handoff.md#cpu-and-mac-gpu-results). The comparisons measure the combined effect of retrieval, reuse and batching.
 
-The mechanics run uses the proposed model, one CPU epoch and one frozen scoring pass on about 10,000 training targets. Start at the same whole-group block as the 50% profile and extend to the end of the timestamp group containing the 10,000th target. Read all earlier observations as history. The benchmark opens no validation or held-out files. Scores on training targets measure throughput. The timing excludes annotation joins, metrics and final prediction-file writes.
+The mechanics run uses the TGAT V1 auxiliary-on arm, one CPU epoch and one frozen scoring pass on about 10,000 training targets. Start at the same whole-group block as the 50% profile and extend to the end of the timestamp group containing the 10,000th target. Read all earlier observations as history. The benchmark opens no validation or held-out files. Scores on training targets measure throughput. The timing excludes annotation joins, metrics and final prediction-file writes.
 
 Workers ran serially. The local cap was 900 seconds for each short profile worker and 3,600 seconds for the mechanics worker, with 8 GiB ceilings on sampled process-tree memory, MPS driver allocation and new output size, and a 15 GiB free-disk floor. Each worker recorded configuration, timings, matching digests and status. The provenance file recorded the base revision and modified source hashes.
 
@@ -58,7 +58,7 @@ Workers ran serially. The local cap was 900 seconds for each short profile worke
 
 Every row contains 256 training and scoring targets. Times are in seconds and exclude loading and index construction. Frozen scoring uses a reloaded checkpoint and the training window. These before/after samples were collected on different days. The late CPU baseline crossed a sleep/wake cycle.
 
-| Position | Device | Variant | Training before → after | Scoring before → after |
+| Position | Device | TGAT V1 variant | Training before → after | Scoring before → after |
 |---|---|---|---:|---:|
 | 5% | CPU | Reference | 31.18 → 13.88 | 5.42 → 3.82 |
 | 5% | CPU | Proposed | 36.15 → 16.02 | 5.42 → 3.86 |
@@ -73,7 +73,7 @@ Every row contains 256 training and scoring targets. Times are in seconds and ex
 | 95% | MPS | Reference | 180.92 → 41.42 | 66.32 → 15.74 |
 | 95% | MPS | Proposed | 172.57 → 44.59 | 62.48 → 15.61 |
 
-The proposed model trained **2.26–3.77 times faster on CPU** and **2.89–3.87 times faster on MPS**. Its frozen scoring was **1.41–3.65 times faster on CPU** and **2.70–4.00 times faster on MPS**. CPU was slightly faster than MPS for both variants in each optimized window. On the midpoint CPU proposed run, history retrieval, event contrast construction and donor search fell from 71.51 to 22.33 seconds and still used 67% of training time. The peak sampled process-tree memory across the six workers was 4.61 GiB. MPS driver allocation separately peaked at 3.15 GiB, up from 0.24 GiB in Gate F. Larger batches trade device memory for fewer model calls.
+The TGAT V1 auxiliary-on arm trained **2.26–3.77 times faster on CPU** and **2.89–3.87 times faster on MPS**. Its frozen scoring was **1.41–3.65 times faster on CPU** and **2.70–4.00 times faster on MPS**. CPU was slightly faster than MPS for both variants in each optimized window. On the midpoint CPU proposed run, history retrieval, event contrast construction and donor search fell from 71.51 to 22.33 seconds and still used 67% of training time. The peak sampled process-tree memory across the six workers was 4.61 GiB. MPS driver allocation separately peaked at 3.15 GiB, up from 0.24 GiB in Gate F. Larger batches trade device memory for fewer model calls.
 
 All twelve before/after profiles matched preparation, population, configuration, initial weights, sampled event and donor plan digests, optimizer boundaries and coverage totals for eligible, contrast and auxiliary targets. The largest change in any reported mean event or auxiliary loss was below 0.00000010. The saved profiles report score counts and timings. Score equivalence is checked separately on controlled fixtures.
 
@@ -81,7 +81,7 @@ All twelve before/after profiles matched preparation, population, configuration,
 
 The CPU worker processed exactly 10,000 targets at training-relative offsets 912,664 through 922,663. It completed 40 optimizer updates and scored the same 10,000 training observations with a restored checkpoint.
 
-| Phase | Measured time |
+| TGAT V1 phase | Measured time |
 |---|---:|
 | Load and build index | 17.07 seconds |
 | Train one epoch | 21 minutes 10 seconds |
@@ -119,7 +119,7 @@ Both optimized epochs produced byte-identical model weight tensors compared with
 
 ### 10K cold and warm on Mac CPU
 
-| Phase | Measured time | Auxiliary targets |
+| TGAT V1 phase | Measured time | Auxiliary targets |
 |---|---:|---:|
 | Previous epoch 1 | 21 min 10 s | 1,274 |
 | Optimized epoch 1, cold | 17 min 23 s | 1,274 |

@@ -74,28 +74,43 @@ TGB and TGB 2.0 show how shared data and evaluation tooling can support comparis
 
 1. Run one synthetic study specification containing the R-on/R-off pair, EdgeBank, fixed candidate settings and a small replay. Include multiple neural checkpoints, one seed for the mechanics exercise, complete timestamp groups, one deliberately failing attempt and a restart. Check the selected record on eligible synthetic fixtures and block synthetic selection when AP is undefined.
 2. Integrate adapted MIDAS-R, Isolation Forest and the required one-hop controls through that same entry point. Verify their permitted features, score direction, causal behavior, ordered coverage and matching. Check that the runner can accept a new adapter without changing the evaluator or split policy. Preflight per-variant support and record any required scope decision.
-3. On local CERT development data, run a declared fixed-schedule preflight to measure index setup, fit/optimizer time, checkpoint restoration, full warmup and training replay, scoring all 391,196 validation targets, peak memory and artifacts. Keep outcome metrics out of the preflight selection path. Use the M5 CPU measurements as a starting point, with local hardware/software and actual resource figures recorded. Measure representative baseline and control workloads before pricing their trial allowances.
+3. On local CERT development data, run a declared fixed-schedule preflight to measure index setup, fit/optimizer time, checkpoint restoration, full warmup and training replay, scoring all 391,196 validation targets, peak memory and artifacts. Keep outcome metrics out of the preflight selection path. Use the [one-hop measurements below](#version-2-one-hop-timing) as a starting point. Record local hardware, software and actual resource figures, including the cost of scoring the full validation split. Measure representative baseline and control workloads before pricing their trial allowances.
 4. Hand 6.2 the verified interfaces, comparison matrix, full-workload measurements and historical exposure references. Obtain recorded review of the checks and control feasibility. The synthetic fixtures and measurements above are planned for future execution.
 
 ## Inherited development evidence
 
 M4 established the classical baseline workflow at fixed settings. M5 established bounded one-hop training and checkpoint replay. The diagnostics below were run before this plan. Their metrics describe the indicated samples and model versions. The earlier heavy TGAT-inspired model is Version 1. Its recorded results below and its tracked aggregate are historical trial evidence. The 6.1 runner starts from the accepted one-hop model and the canonical CERT preparation. [Version 1 aggregate](../../verification/m6_mac_diagnostics.json) · [M4 evidence](../milestones/04-Pipeline-and-Baselines.md) · [Accepted M5 evidence](../models/05-6-Pilots-and-M6-Handoff.md)
 
-## Fixed 10K validation diagnostic
+## Version 2 one-hop timing
 
-On 25 November 2026 the project owner requested a matched development comparison with the earlier TGAT-inspired model. The proposed model uses the same 10,000 training events at offsets `[912664, 922664)`, seed 42 and a continuous five-pass fit on the Mac CPU. Its settings are the approved 5.1 defaults. The run evaluated frozen checkpoints from passes 1, 3 and 5 without feeding validation results back into training.
+These four exploratory fits used the accepted lightweight one-hop model with the auxiliary exercise enabled, on Mac CPU with seed 42. Training time measures work inside the training passes. Fit time also includes setup and checkpoint saves. Full run time includes checkpoint scoring on the same enriched sample of 1,000 validation events. M6 still needs a cost measurement on the full validation split.
+
+| Training events | Passes | Training time | Fit with setup and saves | Full run with sample validation |
+|---:|---:|---:|---:|---:|
+| 10,000 | 5 | 14.27 s | 28.33 s | 90.17 s |
+| 10,000 | 20 | 55.69 s | 69.43 s | 149.88 s |
+| 50,001 | 20 | 275.15 s | 288.89 s | 368.62 s |
+| 100,000 | 20 | 549.97 s | 563.90 s | 645.33 s |
+
+[Version 2 run archive](../../verification/m6_mac_v2_diagnostics.json) · [Accepted one-hop handoff](../models/05-6-Pilots-and-M6-Handoff.md)
+
+<a id="fixed-10k-validation-diagnostic"></a>
+
+## Cross-version 10K diagnostic — TGAT-inspired V1 and one-hop V2
+
+On 25 November 2026 the project owner requested a matched development comparison of the TGAT-inspired V1 and one-hop V2 designs. The V2 fit used the same 10,000 training events at offsets `[912664, 922664)`, seed 42 and a continuous five-pass fit on the Mac CPU. Its settings are the approved 5.1 defaults. The run evaluated frozen checkpoints from passes 1, 3 and 5 without feeding validation results back into training.
 
 The comparison used the same 1,000 validation event IDs as the [Version 1 10K run](#10k-proposed-run-and-reference-comparison), including 58 labeled positives across 40 incidents. It verified the plan hash, preparation identity, checkpoint hashes and saved Version 1 score IDs before rebuilding the graph for each one-hop checkpoint. The external evaluator joined annotations after scoring. Both versions used pooled AP and recall at each cutoff, sorting higher scores first and breaking exact top-list ties by increasing event ID.
 
-| Pass | Average precision Earlier model / Proposed model | Recall@50 Earlier model / Proposed model | Recall@100 Earlier model / Proposed model |
+| Pass | AP, TGAT V1 / one-hop V2 | Recall@50, TGAT V1 / one-hop V2 | Recall@100, TGAT V1 / one-hop V2 |
 |---:|---:|---:|---:|
 | 1 | 0.4434 / 0.2321 | 43.1% / 34.5% | 53.4% / 46.6% |
 | 3 | 0.4792 / 0.2767 | 46.6% / 41.4% | 50.0% / 43.1% |
 | 5 | 0.5145 / 0.3125 | 50.0% / 39.7% | 56.9% / 39.7% |
 
-The earlier model led on all three measures at every checked pass. The proposed model’s average precision improved over the five passes. Its top-50 count peaked at 24 of 58 at pass 3, and its top-100 count fell from 27 to 25 to 23. At pass 5, Version 1 found 29 positives in the top 50 and 33 in the top 100. The proposed model found 23 at both cutoffs.
+TGAT V1 led on all three measures at every checked pass. One-hop V2's average precision improved over the five passes. Its top-50 count peaked at 24 of 58 at pass 3, and its top-100 count fell from 27 to 25 to 23. At pass 5, TGAT V1 found 29 positives in the top 50 and 33 in the top 100. One-hop V2 found 23 at both cutoffs.
 
-The proposed fit used 14.27 seconds of training and 28.33 seconds including setup and checkpoint saves. Validation took 19.75, 19.34 and 19.21 seconds per checkpoint including frozen restore and replay. The whole run took 90.17 seconds, compared with 1 hour 29 minutes 22 seconds for the earlier Version 1 diagnostic. Peak sampled process RAM for the proposed fit was 3.27 GB during fit and 4.20 GB during validation. The local output root `local_outputs/m6_mac_v2_10k_2026-11-25/` preserves the runner, frozen plan, fit settings, scores, checkpoint hashes, and comparison summary. The one-hop files include the exact validation membership. The original side-by-side runner required the Version 1 checkpoints and scores, which have been retired. The Version 1 plan SHA-256 was `f591440d08af8cd6f22f57899accaa9764afe535375c4139898255132c19c77d`.
+The one-hop V2 fit used 14.27 seconds of training and 28.33 seconds including setup and checkpoint saves. Validation took 19.75, 19.34 and 19.21 seconds per checkpoint including frozen restore and replay. The whole run took 90.17 seconds, compared with 1 hour 29 minutes 22 seconds for the earlier Version 1 diagnostic. Peak sampled process RAM for the proposed fit was 3.27 GB during fit and 4.20 GB during validation. The local output root `local_outputs/m6_mac_v2_10k_2026-11-25/` preserves the runner, frozen plan, fit settings, scores, checkpoint hashes, and comparison summary. The one-hop files include the exact validation membership. The original side-by-side runner required the Version 1 checkpoints and scores, which have been retired. The Version 1 plan SHA-256 was `f591440d08af8cd6f22f57899accaa9764afe535375c4139898255132c19c77d`.
 
 This fixed diagnostic adds one fit of the proposed configuration at one seed and three validation checkpoint exposures to the cumulative record. The validation subset was enriched to contain 5.8% labeled positives. The observed results describe this shared subset. Full-validation selection and held-out evaluation remain pending under M3.
 
@@ -160,7 +175,7 @@ The table gives training times for Version 1. Setup and validation add time.
 
 ## Mac 25K diagnostic
 
-**Historical Version 1 evidence.** This and the following Mac results document runs of the earlier model. The local artifacts were retired. Use the [tracked aggregate](../../verification/m6_mac_diagnostics.json) for trial accounting. The [previous 6.1 revision](https://github.com/Hsenabbass/ADTG/blob/64ab55473db6e9f21376764eadda1791a24a9af0/docs/evaluation/06-1-Comparison-Readiness.md#mac-25k-diagnostic) records the original commands.
+**Historical TGAT V1 evidence.** This and the following Mac results document runs of the earlier model. The tracked archive calls its auxiliary-off arm reference and its auxiliary-on arm proposed. The local artifacts were retired. Use the [tracked aggregate](../../verification/m6_mac_diagnostics.json) for trial accounting. The [previous 6.1 revision](https://github.com/Hsenabbass/ADTG/blob/64ab55473db6e9f21376764eadda1791a24a9af0/docs/evaluation/06-1-Comparison-Readiness.md#mac-25k-diagnostic) records the original commands.
 
 The 25K Mac run tested the Version 1 fit, checkpoint and validation workflow on a larger sample to measure setup and cost.
 
@@ -175,7 +190,7 @@ The earlier pilot runner froze event membership and preparation identity before 
 
 A fresh fit reused the frozen 25,007 training targets, 2,500 validation events, seed 42 and model settings. One optimizer ran through all five epochs. Checkpoints at epochs 1, 3 and 5 were restored separately for validation. Recall at 50 counts how many of the 58 positives appear in the 50 highest scores across this subset. Ties use ascending event ID.
 
-| Epoch | Training time while awake | Validation time | AP | Positives in top 50 | Recall at 50 |
+| Epoch | TGAT V1 training while awake | TGAT V1 validation | V1 AP | Positives in top 50 | Recall at 50 |
 |---:|---:|---:|---:|---:|---:|
 | 1 | 42 min 43 s | 1 min 59 s | 0.4593 | 26 | 44.8% |
 | 2 | 43 min 2 s | — | — | — | — |
@@ -185,7 +200,7 @@ A fresh fit reused the frozen 25,007 training targets, 2,500 validation events, 
 
 Total active run time was 3 h 42 min, or about 4 h 2 min on the clock. The Mac power log records a lid-close sleep in epoch 4. Peak sampled process RAM was 5.33 GB. The epoch-one scores matched the previous run byte for byte. The three checkpoint hashes, frozen event IDs, AP and recall were verified from the saved artifacts.
 
-Among the measured checkpoints, epoch 3 had the highest AP and recall. Epoch 5 had lower training event loss and worse detection on this subset. This single-seed curve does not establish a stopping rule or whether the proposed model beats the matched reference. No held-out scoring ran.
+Among the measured checkpoints, epoch 3 had the highest AP and recall. Epoch 5 had lower training event loss and worse detection on this subset. This single-seed curve does not establish a stopping rule or whether the TGAT V1 auxiliary-on arm beats the matched reference. No held-out scoring ran.
 
 The learning-curve runner reused the frozen plan and validation code.
 
@@ -193,7 +208,7 @@ The learning-curve runner reused the frozen plan and validation code.
 
 The frozen run extends the 25K window from the same training offset to **50,001 targets** at zero-based offsets `[912664, 962665)`. One extra row keeps the final timestamp group intact. It retains the original 25K events and adds later training events, with the same causal replay. This isolates the effect of extending this particular window and gives the model more updates per epoch.
 
-Start from seed 42 and fresh weights. Train the proposed model for five epochs with the same settings and one continuous optimizer. Score 5,000 frozen validation events at epochs 1, 3 and 5. Keep the original 2,500 events and add seeded complete blocks containing no labeled positives. The expanded set retains 58 positives from 40 incidents. Record AP, recall at 25, 50, 100 and 250, training and validation times, sampled RAM, checkpoints and failures. Compare the models on shared validation events. Use this as a training-size diagnostic under the existing M3 evaluation scope. Keep held-out data untouched.
+Start from seed 42 and fresh weights. Train the TGAT V1 auxiliary-on arm for five epochs with the same settings and one continuous optimizer. Score 5,000 frozen validation events at epochs 1, 3 and 5. Keep the original 2,500 events and add seeded complete blocks containing no labeled positives. The expanded set retains 58 positives from 40 incidents. Record AP, recall at 25, 50, 100 and 250, training and validation times, sampled RAM, checkpoints and failures. Compare the models on shared validation events. Use this as a training-size diagnostic under the existing M3 evaluation scope. Keep held-out data untouched.
 
 The 25K timings project to about **7 h 15 min** including validation if cost scales roughly with target count. Allow **7–9 hours awake** because the added histories can cost more to process. The runner guards at 12 hours of active elapsed time, 8 GiB sampled RAM, 512 MiB of output and a 15 GiB free-disk floor. Use AC power and leave the lid open. On the 25K run, closing the lid suspended training despite `caffeinate`.
 
@@ -203,13 +218,13 @@ The executed plan included the full 25K training window and retained every origi
 
 All five epochs finished on the Mac CPU with 50,001 targets and 199 optimizer steps per epoch. Total time was **7 h 23 min 19 s** and peak sampled process RAM was **5.11 GB**. Process-tree RAM was unavailable. Training at epochs 2 and 4 took 1 h 26 min 30 s and 1 h 26 min 27 s, respectively.
 
-| Epoch | 50K training | 50K validation | 50K AP | Recall at 25 | Recall at 50 | Recall at 100 | Recall at 250 |
+| Epoch | TGAT V1 50K training | TGAT V1 50K validation | V1 50K AP | Recall at 25 | Recall at 50 | Recall at 100 | Recall at 250 |
 |---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 1 h 26 min 4 s | 3 min 43 s | 0.2782 | 22.4% | 22.4% | 24.1% | 53.4% |
 | 3 | 1 h 26 min 20 s | 3 min 42 s | 0.2049 | 17.2% | 32.8% | 37.9% | 41.4% |
 | 5 | 1 h 26 min 28 s | 3 min 42 s | 0.1296 | 17.2% | 17.2% | 22.4% | 24.1% |
 
-The recall denominator is 58 labeled positives. We restored the three saved 25K checkpoints and scored the same 5,000 events without fitting again. Both training sizes use the proposed model.
+The recall denominator is 58 labeled positives. We restored the three saved 25K checkpoints and scored the same 5,000 events without fitting again. Both training sizes use the TGAT V1 auxiliary-on arm.
 
 | Epoch | 25K AP | 50K AP | 25K recall at 50 | 50K recall at 50 | 25K recall at 100 | 50K recall at 100 |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -221,16 +236,18 @@ The 25K fit led at all recorded checkpoints on AP, recall at 50 and recall at 10
 
 We verified all six checkpoint hashes, score coverage and metrics. Rescoring the 25K checkpoints reproduced their original metrics on the shared 2.5K events. The aggregate preserves the shared-population comparison metrics.
 
-### 10K proposed run and reference comparison
+<a id="10k-proposed-run-and-reference-comparison"></a>
+
+### Historical TGAT V1 — 10K run and comparison setup
 
 The comparison uses one continuous five-epoch fit per model and size, with validation at epochs 1, 3 and 5. Use the original validation population for each proposed/reference pair: 1K at 10K, 2.5K at 25K and 5K at 50K. The shared 5K and 1K tables compare proposed-model sizes. Earlier training-only timing checks and the standalone 25K check are historical audit evidence.
 
-The 10K proposed fit used the first 10,000 events of the 25K window, offsets `[912664, 922664)`, with complete timestamp groups. For validation, select exactly 1,000 events from the original 2,500. Keep the complete timestamp group of every labeled positive, then fill with seeded timestamp groups containing no labeled positives. This preserves all 58 positives across 40 incidents and gives 942 events without a positive label. Replay the genuine observations between sampled groups. Keep the same seed, model settings, AP, recall cutoffs and timing records. The runner used a frozen plan.
+The 10K TGAT V1 auxiliary-on fit used the first 10,000 events of the 25K window, offsets `[912664, 922664)`, with complete timestamp groups. For validation, select exactly 1,000 events from the original 2,500. Keep the complete timestamp group of every labeled positive, then fill with seeded timestamp groups containing no labeled positives. This preserves all 58 positives across 40 incidents and gives 942 events without a positive label. Replay the genuine observations between sampled groups. Keep the same seed, model settings, AP, recall cutoffs and timing records. The runner used a frozen plan.
 
 
 The 10K run finished in **1 h 29 min 22 s**, with **5.24 GB** peak sampled process RAM. It completed 40 optimizer updates per epoch. Training for epochs 2 and 4 took 17 min 6 s and 16 min 59 s, respectively.
 
-| Epoch | 10K training | Validation | 10K AP | Recall at 50 | Recall at 100 |
+| Epoch | TGAT V1 10K training | TGAT V1 validation | V1 10K AP | Recall at 50 | Recall at 100 |
 |---:|---:|---:|---:|---:|---:|
 | 1 | 17 min 22 s | 1 min 7 s | 0.4434 | 43.1% (25/58) | 53.4% (31/58) |
 | 3 | 17 min 8 s | 1 min 7 s | 0.4792 | 46.6% (27/58) | 50.0% (29/58) |
@@ -246,49 +263,61 @@ Filtering the saved 25K and 50K predictions to the same 1,000 events gives these
 
 Epoch 5 was the strongest measured 10K checkpoint. The strongest overall AP on this subset was 25K at epoch 3, with 31 of 58 positives in the top 50. The 25K epoch-one checkpoint had the highest recall at 100, with 41 of 58. Verified the three 10K checkpoint hashes, score coverage and saved metrics. The aggregate also records recall at 25 and 250.
 
-The reference comparison uses five epochs at each training size. For each size, match the proposed run’s training window, seed, genuine replay, validation IDs and checkpoint schedule. The reference sets the cross-relation loss weight to zero. To compare all three training sizes on equal footing, filter the saved 25K and 50K predictions to the same 1,000 IDs and recompute the metrics. Keep their existing 5K results in the record. This smaller subset has a 5.8% positive fraction by construction. Its metrics describe this development diagnostic.
+The reference comparison uses five epochs at each training size. For each size, match the TGAT V1 auxiliary-on run’s training window, seed, genuine replay, validation IDs and checkpoint schedule. The reference sets the cross-relation loss weight to zero. To compare all three training sizes on equal footing, filter the saved 25K and 50K predictions to the same 1,000 IDs and recompute the metrics. Keep their existing 5K results in the record. This smaller subset has a 5.8% positive fraction by construction. Its metrics describe this development diagnostic.
 
-#### Matched 10K reference results
+<a id="matched-10k-reference-results"></a>
 
-The reference ran all five epochs on the same 10K training window, seed 42 and 1K validation set. The auxiliary weight was zero for the reference and 0.5 for the proposed model. Event-contrast and optimizer-boundary hashes matched in all five epochs. The first preflight rejected a representation mismatch in the run configuration before training. Normalizing the configuration to its recorded JSON format and accounting for the reference’s implicit variant fixed the check.
+#### Historical TGAT V1 — matched 10K auxiliary-off vs. auxiliary-on
 
-| Epoch | Reference training | Reference validation | AP, reference / proposed | Recall at 50, reference / proposed | Recall at 100, reference / proposed |
+Both arms used TGAT V1. The first arm disabled the auxiliary objective. The second used the V1 auxiliary weight of 0.5.
+
+The reference ran all five epochs on the same 10K training window, seed 42 and 1K validation set. The auxiliary weight was zero for the reference and 0.5 for the TGAT V1 auxiliary-on arm. Event-contrast and optimizer-boundary hashes matched in all five epochs. The first preflight rejected a representation mismatch in the run configuration before training. Normalizing the configuration to its recorded JSON format and accounting for the reference’s implicit variant fixed the check.
+
+| Epoch | TGAT V1 auxiliary-off training | TGAT V1 auxiliary-off validation | V1 AP, off / on | V1 recall at 50, off / on | V1 recall at 100, off / on |
 |---:|---:|---:|---:|---:|---:|
 | 1 | 15 min 46 s | 1 min 5 s | 0.4575 / 0.4434 | 43.1% / 43.1% | 51.7% / 53.4% |
 | 3 | 15 min 53 s | 1 min 6 s | 0.4602 / 0.4792 | 44.8% / 46.6% | 48.3% / 50.0% |
 | 5 | 15 min 43 s | 1 min 6 s | 0.5002 / 0.5145 | 44.8% / 50.0% | 55.2% / 56.9% |
 
-The reference took **1 h 22 min 23 s** total versus **1 h 29 min 22 s** for the proposed model. At epoch 5 the proposed model found three more positives in the top 50 and one more in the top 100. At the tighter top-25 cutoff, the reference found 23 positives versus 21 for the proposed model. These differences come from one seed and the enriched validation subset.
+The reference took **1 h 22 min 23 s** total versus **1 h 29 min 22 s** for the TGAT V1 auxiliary-on arm. At epoch 5 the TGAT V1 auxiliary-on arm found three more positives in the top 50 and one more in the top 100. At the tighter top-25 cutoff, the reference found 23 positives versus 21 for the TGAT V1 auxiliary-on arm. These differences come from one seed and the enriched validation subset.
 
-The local `reference_comparison.json` stores AP, AUROC, recall at 25, 50, 100 and 250, and timings. We verified all six checkpoint hashes and recomputed metrics from the saved scores. The 25K reference was subsequently run as recorded below. The 50K reference subsequently completed as recorded below.
+The tracked Version 1 aggregate preserves AP, AUROC, recall at 25, 50, 100 and 250, and timings. We verified all six checkpoint hashes and recomputed metrics from the saved scores. The 25K reference was subsequently run as recorded below. The 50K reference subsequently completed as recorded below.
 
-#### Matched 25K reference results
+<a id="matched-25k-reference-results"></a>
 
-The reference completed five epochs with the same 25,007 training events, original 2,500 validation IDs, seed, settings and optimizer boundaries as the proposed model. Only the auxiliary objective was disabled. All five paired event-plan and optimizer-boundary hashes matched.
+#### Historical TGAT V1 — matched 25K auxiliary-off vs. auxiliary-on
 
-| Epoch | Reference training | Reference validation | AP, reference / proposed | Recall at 50, reference / proposed | Recall at 100, reference / proposed |
+Both arms used TGAT V1. The first arm disabled the auxiliary objective. The second used the V1 auxiliary weight of 0.5.
+
+The reference completed five epochs with the same 25,007 training events, original 2,500 validation IDs, seed, settings and optimizer boundaries as the TGAT V1 auxiliary-on arm. Only the auxiliary objective was disabled. All five paired event-plan and optimizer-boundary hashes matched.
+
+| Epoch | TGAT V1 auxiliary-off training | TGAT V1 auxiliary-off validation | V1 AP, off / on | V1 recall at 50, off / on | V1 recall at 100, off / on |
 |---:|---:|---:|---:|---:|---:|
 | 1 | 39 min 1 s | 2 min 3 s | 0.4127 / 0.4593 | 41.4% / 44.8% | 48.3% / 50.0% |
 | 3 | 38 min 50 s | 2 min 2 s | 0.4368 / 0.5000 | 39.7% / 50.0% | 69.0% / 62.1% |
 | 5 | 39 min 50 s | 2 min 1 s | 0.3747 / 0.3388 | 36.2% / 34.5% | 50.0% / 56.9% |
 
-The reference consumed **3 h 23 min 4 s** of active run time and peaked at **5.16 GB** sampled process RAM. Lid-close sleep suspended the process during epoch 4. After wake, CPU activity and completion confirmed that the same process resumed. Actual time away from the computer includes that sleep interval.
+The TGAT V1 auxiliary-off arm consumed **3 h 23 min 4 s** of active run time and peaked at **5.16 GB** sampled process RAM. Lid-close sleep suspended the process during epoch 4. After wake, CPU activity and completion confirmed that the same process resumed. Actual time away from the computer includes that sleep interval.
 
-The proposed model led on AP and recall at 50 at epoch 3, the best AP checkpoint for both fits. The reference led on recall at 100 at epoch 3 and AP at epoch 5. This single-seed result is mixed and does not establish a general gain. The original 2.5K subset is the comparison population here.
+The TGAT V1 auxiliary-on arm led on AP and recall at 50 at epoch 3, the best AP checkpoint for both fits. The reference led on recall at 100 at epoch 3 and AP at epoch 5. This single-seed result is mixed and does not establish a general gain. The original 2.5K subset is the comparison population here.
 
 Verified six checkpoint hashes, complete score membership, AP, AUROC and recall at 25, 50, 100 and 250. The 50K reference subsequently completed as recorded below.
 
-#### Matched 50K reference results
+<a id="matched-50k-reference-results"></a>
 
-The reference completed five epochs on the same 50,001 training events, seed 42, model settings and 5,000 validation IDs as the proposed model. The reference auxiliary weight was zero. Event-plan and optimizer-boundary hashes matched in all five epochs.
+#### Historical TGAT V1 — matched 50K auxiliary-off vs. auxiliary-on
 
-| Epoch | Reference training | Reference validation | AP, reference / proposed | Recall at 50, reference / proposed | Recall at 100, reference / proposed |
+Both arms used TGAT V1. The first arm disabled the auxiliary objective. The second used the V1 auxiliary weight of 0.5.
+
+The reference completed five epochs on the same 50,001 training events, seed 42, model settings and 5,000 validation IDs as the TGAT V1 auxiliary-on arm. The reference auxiliary weight was zero. Event-plan and optimizer-boundary hashes matched in all five epochs.
+
+| Epoch | TGAT V1 auxiliary-off training | TGAT V1 auxiliary-off validation | V1 AP, off / on | V1 recall at 50, off / on | V1 recall at 100, off / on |
 |---:|---:|---:|---:|---:|---:|
 | 1 | 1 h 17 min 25 s | 3 min 40 s | 0.2908 / 0.2782 | 24.1% / 22.4% | 25.9% / 24.1% |
 | 3 | 1 h 18 min 7 s | 3 min 41 s | 0.2691 / 0.2049 | 27.6% / 32.8% | 27.6% / 37.9% |
 | 5 | 1 h 18 min 31 s | 3 min 42 s | 0.2107 / 0.1296 | 22.4% / 17.2% | 25.9% / 22.4% |
 
-Total reference runtime was **6 h 41 min 10 s**, versus **7 h 23 min 19 s** for the proposed model. Peak sampled process RAM was **5.87 GB**. The reference led on AP at all three checkpoints, while the proposed model led on recall at 50 and 100 at epoch 3. Both models lost AP from epoch 1 to epoch 5 on this subset. This mixed single-seed evidence does not establish a general improvement from the auxiliary objective.
+Total TGAT V1 auxiliary-off runtime was **6 h 41 min 10 s**, versus **7 h 23 min 19 s** for the TGAT V1 auxiliary-on arm. Peak sampled process RAM was **5.87 GB**. The reference led on AP at all three checkpoints, while the TGAT V1 auxiliary-on arm led on recall at 50 and 100 at epoch 3. Both models lost AP from epoch 1 to epoch 5 on this subset. This mixed single-seed evidence does not establish a general improvement from the auxiliary objective.
 
 The tracked aggregate records AP, AUROC, recall at 25, 50, 100 and 250, and checkpoint timings. Checkpoint hashes, full score coverage, metrics and matching event/update plans were verified. The temporary training environment lost package files after fitting; metric verification used a new temporary environment and the saved scores. All three sizes now have a completed proposed/reference diagnostic pair. Validation populations differ by size, so cross-size ranking requires the shared-ID comparisons already recorded. No held-out scoring was performed.
 
