@@ -4,7 +4,7 @@
 
 **Needs:** Results from 06; investigate pilot failures earlier as needed | **Next review:** Set when assigned
 
-**Goal:** explain what version 1 establishes and choose justified follow-up work.
+**Goal:** explain what the controlled evaluation establishes and choose justified follow-up work.
 
 Investigate development failures during M5/M6 rather than waiting for this milestone. M7 consolidates final evidence from M6.4 into claims, limitations and extension decisions. Changes prompted by held-out results are new exploratory work, not another hidden tuning round on the same test set. Extensions are optional and must not delay the core M8 delivery.
 
@@ -17,7 +17,7 @@ Investigate development failures during M5/M6 rather than waiting for this miles
 - [ ] Check which findings vary by relation type, time, or scenario. Distinguish anomaly detection from recovery of known attacks and avoid interpreting scores as calibrated probabilities or causal explanations.
 - [ ] Summarize limitations, computational trade-offs, and practical score-use options supported by the evidence.
 - [ ] If M6 finds a substantial runtime bottleneck, decide whether a larger optimization is worth a separate extension. Use the [M6 profiling evidence](../../docs/evaluation/06-1-Comparison-Readiness.md#first-implementation-and-exit-checks) to identify the cost and define the equivalence or quality checks before changing the implementation.
-- [ ] Decide: finish version 1, revisit a specific earlier milestone, or attempt one justified extension.
+- [ ] Decide: finish the two-relation study, revisit a specific earlier milestone, or attempt one justified extension.
 
 **Possible extensions:** more relation types, robust history/memory, calibration/false-alert control, or further datasets/domains. Each needs a question, owner, budget, comparison, and its own completion condition before work starts. Protect the core report/reproduction effort.
 
@@ -31,4 +31,4 @@ Investigate development failures during M5/M6 rather than waiting for this miles
 
 - Next action: explain the most consequential findings from 06.
 - Output/evidence links: —
-- Decisions / open issues: extension choices wait for version 1 evidence.
+- Decisions / open issues: extension choices wait for held-out evidence.

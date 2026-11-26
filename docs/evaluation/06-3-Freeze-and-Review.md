@@ -17,7 +17,7 @@ Turn the selected study into one executable, reviewed specification. Read the se
 
 ## Rehearse before the holdout
 
-The **held-out entry point** verifies the freeze, approval and selected artifacts before requesting any held-out events or evaluator annotations. A missing checksum or invalid approval is a failed precondition. The entry point accepts only the frozen study, and the scorer gets observations while the evaluator performs the annotation join after prediction validation. The draft 6.1A helper checks a supplied digest, and the raw loader has an explicit test-access flag. Verify the enforcement in the actual M6 entry point. Treat these checks as workflow integrity within that entry point. [Draft validator](../../src/eval/comparison_readiness.py) · [Split loaders](../../src/data/loaders.py)
+The **held-out entry point** verifies the freeze, approval and selected artifacts before requesting any held-out events or evaluator annotations. A missing checksum or invalid approval is a failed precondition. The entry point accepts only the frozen study, and the scorer gets observations while the evaluator performs the annotation join after prediction validation. The existing validator checks a supplied digest, and the raw loader has an explicit test-access flag. Verify that the M6 entry point requires the digest and accepted freeze before requesting either held-out input. [Draft validator](../../src/eval/comparison_readiness.py) · [Split loaders](../../src/data/loaders.py)
 
 ```text
 verify required manifest fields, exact content digest and recorded review acceptance

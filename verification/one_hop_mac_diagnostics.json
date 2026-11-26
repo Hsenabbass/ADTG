@@ -10,10 +10,7 @@
   "runs": [
     {
       "artifact_sha256": {
-        "fit": "10b48b19f0f9d0f795f236daf12b66aa93f82f107da067bdaff9cce0f8e0352e",
-        "plan": "90d1144a99e171e025f012a6f584eed587c6af785d4ab7d90018ff6be45fa1e6",
-        "runner": "ffcc054612667c196be5af1a6ae955328230df9850ad0f890210b3f6b850b399",
-        "summary": "af4d74f3b02d444df260bd791a0aae8d43ecc949ff63b0dff7138ed3a304867f"
+        "fit": "10b48b19f0f9d0f795f236daf12b66aa93f82f107da067bdaff9cce0f8e0352e"
       },
       "checkpoints": [
         {
@@ -77,7 +74,7 @@
       "code_commit": "02919ed36d96358cb07403c197e5d005f5732abc",
       "device": "cpu",
       "id": "10k-five-pass",
-      "local_artifact_root": "local_outputs/m6_mac_v2_10k_2026-11-25",
+      "local_artifact_root": "local_outputs/m6_mac_one_hop_10k_2026-11-25",
       "model_config": {
         "device": "cpu",
         "history": {
@@ -239,7 +236,7 @@
       "code_commit": "02919ed36d96358cb07403c197e5d005f5732abc",
       "device": "cpu",
       "id": "10k-twenty-pass",
-      "local_artifact_root": "local_outputs/m6_mac_v2_10k_20pass_2026-11-25",
+      "local_artifact_root": "local_outputs/m6_mac_one_hop_10k_20pass_2026-11-25",
       "model_config": {
         "device": "cpu",
         "history": {
@@ -416,7 +413,7 @@
       "code_commit": "02919ed36d96358cb07403c197e5d005f5732abc",
       "device": "cpu",
       "id": "50k-twenty-pass",
-      "local_artifact_root": "local_outputs/m6_mac_v2_50k_20pass_2026-11-25",
+      "local_artifact_root": "local_outputs/m6_mac_one_hop_50k_20pass_2026-11-25",
       "model_config": {
         "device": "cpu",
         "history": {
@@ -593,7 +590,7 @@
       "code_commit": "02919ed36d96358cb07403c197e5d005f5732abc",
       "device": "cpu",
       "id": "100k-twenty-pass",
-      "local_artifact_root": "local_outputs/m6_mac_v2_100k_20pass_2026-11-25",
+      "local_artifact_root": "local_outputs/m6_mac_one_hop_100k_20pass_2026-11-25",
       "model_config": {
         "device": "cpu",
         "history": {
@@ -683,7 +680,7 @@
       ]
     }
   ],
-  "scope": "Owner-requested Version 2 development diagnostics ahead of formal M6 tuning and selection.",
+  "scope": "Owner-requested one-hop development diagnostics ahead of formal M6 tuning and selection.",
   "validation": {
     "chronological_event_ids_sha256": "437aa84eb69590b731c94a1a0d9ef14db51b75f25ae0337df664cf73fada9d63",
     "dataset": "full",
@@ -691,7 +688,6 @@
     "event_ids_hash_encoding": "Compact JSON UTF-8 array in chronological order",
     "events": 1000,
     "labeled_positives": 58,
-    "original_plan_sha256": "f591440d08af8cd6f22f57899accaa9764afe535375c4139898255132c19c77d",
     "positive_fraction": 0.058,
     "preparation": {
       "dataset": "full",
