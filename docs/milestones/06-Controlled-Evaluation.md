@@ -1,6 +1,6 @@
 # Milestone 6 — Controlled evaluation
 
-**Updated:** 26 November 2026. **Status:** M5 is accepted. The project owner approved the 6.1 handoff and directed closure. Local verification is recorded. Independent sign-off is unrecorded. 6.2 awaits authorization to start. [Execution plan](../../Plan/Milestones/06-Controlled-Evaluation.md) · [GitHub milestone](https://github.com/Hsenabbass/ADTG/milestone/6)
+**Updated:** 26 November 2026. **Status:** M5 is accepted. The project owner approved the 6.1 handoff and directed closure. Local verification is recorded. Independent sign-off is unrecorded. The owner authorized the first 6.2 run to measure the current R-on model on full validation. [Execution plan](../../Plan/Milestones/06-Controlled-Evaluation.md) · [GitHub milestone](https://github.com/Hsenabbass/ADTG/milestone/6)
 
 ## What M6 will deliver
 
@@ -13,7 +13,7 @@ M4 supplies the prepared event stream, evaluator and baseline adapters. M5 suppl
 | Issue | Deliverable | Current evidence |
 |---|---|---|
 | [6.1 — Shared experiment pipeline](../evaluation/06-1-Comparison-Readiness.md) | One local runner, verified model/control adapters and measured full-validation costs. | Synthetic workflow, required controls and full-validation cost checks without labels. Owner-approved handoff. |
-| [6.2 — Model development and fair selection](../evaluation/06-2-Validation-Tuning-and-Selection.md) | A tested design decision, a common setting and checkpoint pass for the R pair, valid control and baseline selections, and disclosed search and costs. | Prior exposures recorded separately. Design experiments and formal selection are pending. |
+| [6.2 — Model development and fair selection](../evaluation/06-2-Validation-Tuning-and-Selection.md) | A tested design decision, a common setting and checkpoint pass for the R pair, valid control and baseline selections, and disclosed search and costs. | The initial R-on reference run is authorized. Earlier exposures remain recorded for the ledger. |
 | [6.3 — Freeze and review](../evaluation/06-3-Freeze-and-Review.md) | Exact, independently accepted experiment and analysis manifest. | Freeze and synthetic rehearsal are pending. |
 | [6.4 — Held-out evaluation and evidence](../evaluation/06-4-Held-Out-Evaluation-and-Handoff.md) | Full test predictions, paired gain and uncertainty, practical yield, cost and reproduction artifacts. | Awaits the accepted freeze. |
 
@@ -23,13 +23,13 @@ A versioned study specification lists the models, settings, seeds and checkpoint
 
 The synthetic workflow exercised two passes of the proposed R-on and R-off comparison and a deterministic EdgeBank configuration. Checks covered failed and interrupted attempts, restart, checkpoint integrity and undefined AP. The fixed local preflight then exercised MIDAS-R, Isolation Forest and the M3 controls through the same runner. Its timing records cover complete validation replay and scoring. [Methods and measurements](../evaluation/06-1-Comparison-Readiness.md#first-implementation-and-exit-checks)
 
-In 6.2, the team can test changes to the proposed model, such as deeper retained history or a bounded second hop. Compare each candidate against the accepted one-hop design with both R-on and R-off. This shows whether the candidate improves the detector and how it changes the measured contribution of R. Choose the design before final tuning and include the earlier validation runs in the budget ledger. [Model-development stage](../evaluation/06-2-Validation-Tuning-and-Selection.md#develop-the-proposed-model-before-final-tuning)
+In 6.2, every model trial uses the shared runner. First compare deeper retained history, a bounded second hop, or other declared candidates against the accepted one-hop R-on model. Then run both R arms on the finalists to see how the design change affects detection and the measured contribution of R. Keep all screening and finalist attempts in the budget ledger. [Model-development stage](../evaluation/06-2-Validation-Tuning-and-Selection.md#develop-the-proposed-model-before-final-tuning)
 
 The primary pair varies only R. A same-relation auxiliary control tests whether the kind of swap matters on targets where both swaps are feasible. Shuffled training tests the role of genuine alignment. Inference-time disruption measures sensitivity separately. The three classical baselines receive fair tuning on the same validation population. [Comparison details](../evaluation/06-1-Comparison-Readiness.md#comparison-contract)
 
 The models train on observations. An external evaluator joins incident annotations to frozen predictions. Selection uses full-validation pooled average precision (AP), which summarizes the precision–recall ranking over all validation events. For the main pair, average each arm's pooled AP over the same three seeds, then average the two arm means to choose one shared setting and pass. This makes the choice symmetric between arms and keeps the schedule matched. The held-out question uses the **difference** between the arms.
 
-The owner approved starting graph trials on the existing 100,000 training events from 25 June to 15 July 2010. Both R arms use the same targets. The starting schedule trains for ten passes with one full-validation score run at pass ten. A planned check of passes 5, 10 and 15 will help select the shared pass count before the main tuning sweep. The 81-day validation block is fixed. Device-event support in the controls and the training window's three-week span are the main limitations to follow up. [Approved schedule and follow-up work](../evaluation/06-1-Comparison-Readiness.md#approved-starting-schedule-for-62)
+The owner approved starting graph trials on the existing 100,000 training events from 25 June to 15 July 2010. Both R arms use the same targets. The starting schedule trains for ten passes with one full-validation score run at pass ten. After choosing the graph design, check passes 5, 10 and 15 with both R arms to select a shared pass count for the main tuning sweep. The 81-day validation block is fixed. Device-event support in the controls and the training window's three-week span are the main limitations to follow up. [Approved schedule and follow-up work](../evaluation/06-1-Comparison-Readiness.md#approved-starting-schedule-for-62)
 
 ## How the result will be read
 
