@@ -16,7 +16,7 @@ Investigate development failures during M5/M6 rather than waiting for this miles
 - [ ] Inspect representative successes/errors and relevant historical dependencies. Examine alternative explanations: volume, identities, labels, sampling artifacts, or drift.
 - [ ] Check which findings vary by relation type, time, or scenario. Distinguish anomaly detection from recovery of known attacks and avoid interpreting scores as calibrated probabilities or causal explanations.
 - [ ] Summarize limitations, computational trade-offs, and practical score-use options supported by the evidence.
-- [ ] If M6 finds a substantial runtime bottleneck, decide whether a larger optimization is worth a separate extension. Use the [M6 profiling evidence](../../docs/evaluation/06-1-Comparison-Readiness.md#61b--integrated-readiness-after-m5) to identify the cost and define the equivalence or quality checks before changing the implementation.
+- [ ] If M6 finds a substantial runtime bottleneck, decide whether a larger optimization is worth a separate extension. Use the [M6 profiling evidence](../../docs/evaluation/06-1-Comparison-Readiness.md#first-implementation-and-exit-checks) to identify the cost and define the equivalence or quality checks before changing the implementation.
 - [ ] Decide: finish version 1, revisit a specific earlier milestone, or attempt one justified extension.
 
 **Possible extensions:** more relation types, robust history/memory, calibration/false-alert control, or further datasets/domains. Each needs a question, owner, budget, comparison, and its own completion condition before work starts. Protect the core report/reproduction effort.

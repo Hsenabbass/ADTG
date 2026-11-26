@@ -1,52 +1,81 @@
-# 6.2 — Fair validation tuning and selection
+# 6.2 — Model development and fair selection
 
-**Milestone:** [M6 plan](../../Plan/Milestones/06-Controlled-Evaluation.md) · [Main report](../milestones/06-Controlled-Evaluation.md)
+**Milestone:** [M6 plan](../../Plan/Milestones/06-Controlled-Evaluation.md) · [Main report](../milestones/06-Controlled-Evaluation.md) · [Issue #38](https://github.com/Hsenabbass/ADTG/issues/38)
 
-**Status:** Planned; ordinary execution waits for accepted 6.1B. No tuning or experiments started.
+**Updated:** 26 November 2026. **Status:** Revised plan for review. **Planning contributor:** Codex. **Execution and review:** Pending assignment and evidence.
 
-**Updated:** 25 November 2026
+## Goal and inputs
 
-**Contributors:** Codex (planning); assignments and acceptance not recorded.
+Start with the verified runner and cost measurements from [6.1](06-1-Comparison-Readiness.md). First, test a small set of changes to the proposed model and decide which graph design should enter final tuning. Then tune that design, the required controls and the classical baselines under the common rules. Hand the design decision, complete ledger and selected artifacts to 6.3. Earlier diagnostics inform planning and remain identifiable as prior development.
 
-**GitHub:** [#38](https://github.com/Hsenabbass/ADTG/issues/38) — open in [M6](https://github.com/Hsenabbass/ADTG/milestone/6).
+## Develop the proposed model before final tuning
 
-**Depends on:** [6.1](06-1-Comparison-Readiness.md) integrated readiness and the accepted M5 model handoff. Independent execution/schema preparation belongs to 6.1A.
+Use the accepted one-hop model as the starting design and the reference for any proposed model change. **Model development** tests a hypothesis about how the graph detector should work. **Final tuning** chooses settings and checkpoints within the model designs entering the controlled study. A parameter such as history depth may serve either purpose. Testing whether older observations add useful evidence is a model-development experiment. Choosing a retained depth from a declared list for a fixed encoder is tuning.
 
-## Goal
+| Candidate change | Question to answer |
+|---|---|
+| Retained history or count window | Do more past events per group, or counts over a longer span, help detection enough to justify their cost? Vary the retained event count and time window separately. The one-hop defaults are eight retained events per group and 24 hours for counts. |
+| A bounded second hop | Does evidence from further graph neighbors add value beyond direct history? Define which paths are visible, how time and relation membership constrain a path, how duplicate paths are handled, and how the extra history preserves the intended R swap. Check causal retrieval and checkpoint replay before validation. |
+| Encoder, aggregation or sampler changes | Does a different way to summarize history or sample R donors improve detection or increase usable R coverage? Specify one change and measure coverage by relation as well as ranking and cost. |
 
-Select each required method fairly on complete full-validation pooled AP. All three classical baselines receive a real tuning opportunity alongside learned comparisons; M4 settings remain previous development evidence.
+Before running a candidate, record its hypothesis, the single design change, the expected effect on available evidence, causal and control invariants, and the resource and performance criteria for advancing it. Start with synthetic correctness and training-only feasibility checks. For a quality check, compare the accepted design and the candidate on the canonical validation split. Run R-on and R-off for each design with matched seeds, training targets and checkpoint opportunities. Compare the R-on score across designs to assess whether the detector improved, and report the R-on minus R-off difference within each design to see how the usefulness of R changed. Use pooled AP and report relation results, coverage and fit/replay costs. These are development findings.
 
-Count the [fixed 10K, 50K and 100K diagnostics](06-1-Comparison-Readiness.md#fixed-10k-validation-diagnostic) in the earlier development exposure record. The four fits used the same seed and 15 checkpoint scoring runs on the old 1,000-event validation sample, including the repeated 10K pass-5 checkpoint. Full-validation selection remains in this issue.
+Plan these experiments in a bounded part of the cumulative budget before any validation scoring. Carry every fit cost and validation exposure, including rejected designs, into the allowances used for final tuning. Protect the required baseline and control tuning and the final evaluation. The advancement decision uses a predeclared AP target or quality tolerance and resource ceiling, with verified control feasibility. Keep the accepted one-hop primary pair by default. The owner can select a tested successor for both primary arms before final tuning if it meets the criteria and preserves the approved protocol. Record the reason and verify affected replay, matching, controls and baseline feature alignment. Changes to an approved M3 rule require its amendment process. Defer ideas that do not fit the study budget to M7.
 
-## Proposed model comparison sequence
+## Declare the search before scoring validation
 
-Measure quality for the matched R-off reference and R-on proposed model at the same training size and schedule after 6.1B. Compare a few predeclared model changes in matched pairs and change one factor at a time. For example, a smaller retained history gives the models less evidence and may save time. Refit both variants, measure pooled AP and the proposed-minus-reference gain alongside runtime and memory, and apply a declared tolerance for acceptable quality loss. Reserve budget for repeating the selected comparison and tuning the classical baselines. [Proposed M6 scope](../../Plan/Milestones/06-Controlled-Evaluation.md#resource-focused-scope)
+For final tuning, use short ordered candidate lists for the recorded design, the controls and the baselines. Include the starting settings for the design, using the accepted one-hop defaults where applicable. Consider a few changes to a shared setting with a clear reason, such as training target count, history retention, or optimizer schedule. A candidate specifies the exact chronological, whole-group training target membership or a deterministic label-independent rule for deriving it. State which observations provide replay and preprocessing. A separate fit evaluates each candidate for each required seed, and only declared checkpoint steps can participate in selection.
 
-## Conditional early classical tranche
+Start each classical search from its M4 configuration and give each model a meaningful opportunity to tune its own supported settings. EdgeBank can vary supported retention and score rules. Adapted MIDAS-R can vary tick width, decay and sketch size. Isolation Forest can vary tree and sample counts and documented feature choices. Resolve window matching against the graph model's actual count and elapsed inputs in 6.1. Record the scoring direction and fit population.
 
-The default is to wait for 6.1B. The [plan](../../Plan/Milestones/06-Controlled-Evaluation.md#parallel-work-without-weakening-dependencies) permits a separately reviewed early classical-only tranche after numerical budgets/search/seed/selection rules, cumulative accounting and reserved learned-comparison capacity are recorded before its first evaluation. This is not unrestricted search or permission to finalize history/window matching without M5.
+Use recorded seeds 42, 43 and 44 as the proposed common stochastic schedule. Each seed yields its own fitted run and per-checkpoint AP. Run deterministic methods once per setting and report unused opportunities. The same-relation and shuffled-training comparisons use matched configuration lists, training steps and tuning opportunities for their own comparator pairs. A shared artifact may serve more than one comparison when it has the exact same identity and the budget and exposure record shows which comparisons used it.
 
-If comparability cannot be specified yet, do preparation only. Reconcile early outcomes in 6.1B; preserve all trials, and rerun incompatible configurations rather than treating them as final matched selections. Full issue acceptance still waits for integrated readiness and all required methods.
+### Budget and stopping
 
-## Planned work after readiness
+Define a **configuration trial** as one method and candidate setting over its declared seeds and checkpoints. A fit or scoring attempt is one worker execution. A **checkpoint evaluation** is a scoring pass used to expose a frozen checkpoint to validation metrics. Track each separately. Reserve for failed attempts, planned retries and the frozen run before launching bulk work.
 
-- [ ] Use the [proposed model design](../models/05-1-Design-and-Development-Contract.md) and accepted pilot record when setting learned-model candidates and constraints. Reconcile previous costs and development records before declaring the search space. Count M5 full-validation candidates as prior exposure, including failed evaluations. The preflight uses training-only inputs. Any later M5 full-validation candidates are preliminary development evidence.
+Use the same numerical allowance for validation-scored configuration trials and the same per-trial compute ceiling across required methods. Specify the cap's accounting unit and hardware, a worker time limit, checkpoint allowance, total attempt and resource limits, and memory/disk bounds. The cap must account for fits and every checkpoint replay and evaluation, including partial or failed work and retries. Matched arms have the same checkpoint opportunities. Classical methods with one fitted state per trial report their unused checkpoint allowance. Record actual costs and the scope of any overhead. The 6.1 measurements determine the numerical budgets.
 
-- [ ] Execute bounded training/full-validation searches for EdgeBank, adapted MIDAS-R, Isolation Forest, reference/proposed and required auxiliary controls; include only optional models accepted in 6.1.
-- [ ] Keep canonical splits/populations and training-only preprocessing. Every checkpoint evaluation resets/replays warmup + training under frozen parameters; the evaluator returns aggregate selection metrics only.
-- [ ] Match/disclose feature/history access, auxiliary eligibility, capacity, training steps and tuning opportunity as M3 requires. Baseline-specific hyperparameters need not be identical.
-- [ ] Declare whether a configuration's selection value is mean AP across the same three seeds or another explicitly justified M3-compatible seed policy; fix checkpoint/tie/early-stopping rules before outcomes. Preserve per-seed results and complete evaluation counts.
-- [ ] Use seeds 42, 43, 44 as the initial proposal for stochastic/neural methods; identify deterministic runs without artificial repeats. Record configuration trials separately from seed repetitions and checkpoint evaluations; none may be hidden as free selection.
-- [ ] Log actual costs, timeouts, numerical/scoring failures, abandoned attempts, repairs, reused saved results and unused deterministic budget. Keep all failed target rows/reasons and invalidate incomplete runs for primary comparisons.
-- [ ] Select each method by pooled full-validation AP, with corresponding per-relation/supporting measures retained. The zero-positive pilot supports fixed-schedule mechanics/resources only; no AP-based pilot selection or favorable slice search.
-- [ ] Save selected configuration/checkpoint/preprocessing identities for every seed and supporting trial records. Do not average raw seed scores into an unplanned ensemble or refit on validation.
+Budget a whole matched candidate before dispatching its first arm. For example, one paired configuration at three seeds and two checkpoint passes means six fits and twelve scoring passes. Price the fits at the full scheduled training cap and include restoration, prefix replay, metrics and artifact writing for each scoring pass. This example counts planned work. Record actual resources separately and reserve a bounded margin for failure recovery.
 
-## Mathematical logic and revision rules
+Predeclare candidate and checkpoint priorities, fit/pass ceilings, and any retry or stopping rule. Begin with a fixed queue and fixed checkpoint cadence. The runner automates this queue and the selector, including repeated validation across seeds and checkpoints. If required work does not fit, revise the future schedule transparently before more validation or seek an M3 scope decision. Preserve all prior attempts. Training-only and synthetic mechanics checks carry their own costs and exposure status.
 
-Define the selection statistic, candidate set, randomness and deterministic tie policy; specify pseudocode and derivations or applicable sources in this issue. Discuss selection optimism and earlier development exposure. Seed SD describes run variation, not an uncertainty interval.
+Repeated search over a finite validation set can overfit the selection criterion. Use the holdout once the work is frozen. Multiple sources of variation motivate recording the seeds and search schedule and preserving all results. Findings about compute-sensitive rankings in other tasks motivate capping and reporting tuning expenditure here. The exact candidate lists are an ADTG design choice. [Cawley and Talbot](https://www.jmlr.org/papers/v11/cawley10a.html) · [Bouthillier et al.](https://arxiv.org/abs/2103.03098) · [Lucic et al.](https://proceedings.neurips.cc/paper_files/paper/2018/file/e46de7e1bcaaced9a54f1e9d0d2f800d-Paper.pdf)
 
-A changed implementation/history returns to 6.1B, with core fixes in M5 and affected selection repeated. Any budget amendment is prospective, dated and recorded before more evaluations, without erasing previous trials. No real-test access or test-guided change is allowed.
+If a later study justifies broader search spaces, a seeded random generator can supply the candidate queue and preserve the same trial interface. Bergstra and Bengio motivate this option for spaces in which a few settings explain most performance variation. The initial ADTG study uses short explicit lists because the comparison factors are few and the full-validation budget needs to be predictable. [Bergstra and Bengio](https://jmlr.org/papers/v13/bergstra12a.html)
 
-**Done when:** each required method has a traceable selected configuration and the planned seed/checkpoint evidence; fairness, costs, failures, unused allowances and deviations are accounted for. Required omissions need an explicit scoped decision, not a quiet skip.
+## Select one common operating point for each paired comparison
 
-**Handoff:** selected artifacts, full cumulative trial ledger and selection rationale for 6.3. Actual grids, numerical caps, commands/results and review remain pending.
+A **selection candidate** for the primary comparison is a shared configuration and checkpoint pass. Select a pair together so both arms reach the test with the same settings and pass. Let $c$ denote the shared configuration, $k$ the pass, and $S$ the recorded three-seed set. For each arm and seed, calculate pooled AP from that arm's predictions on the full validation split. Average those AP values with equal weight across arms and seeds:
+
+```math
+J(c,k)=
+\frac{1}{2\lvert S\rvert}
+\sum_{s\in S}
+\left(\mathrm{AP}_{\mathrm{on},s}(c,k)+\mathrm{AP}_{\mathrm{off},s}(c,k)\right).
+```
+
+For example, if arm means are 0.12 and 0.08, the joint value is 0.10. If another candidate has means 0.15 and 0.03, its value is 0.09. The first ranks higher by joint AP. This example illustrates the selection rule. The paired R-on minus R-off gain remains the primary held-out statistic. Apply the same joint rule to matched control pairs, with their declared comparator and shared eligibility. Select each classical method independently by mean pooled validation AP across its required seeds, or single AP for a deterministic method.
+
+An eligible selection candidate needs every required arm and seed, each with exact target coverage and defined AP. For exact ties, use the predeclared candidate priority, then earlier checkpoint step. Report all scores, costs and reasons for ineligibility. If a required comparison has no eligible candidate, report it as blocked.
+
+```text
+verify the accepted runner and the predeclared search specification
+ingest and label prior trials and checkpoint exposures
+execute the bounded development queue and validate every recorded artifact
+for each comparison or baseline:
+    form eligible candidates from complete arm and seed records
+    rank by the declared pooled validation AP aggregate and tie rule
+    select checkpoint hashes, or record that no candidate qualifies
+return all attempts, selected artifacts and the reason for each selection
+```
+
+**6.2-C1 · Conditional selection property.** Given a nonempty finite eligible candidate set with finite joint AP and distinct candidate-priority/pass keys, sorting by descending AP and ascending priority and pass selects a unique maximum under that order. Exchanging the two arm labels leaves the sum unchanged. The rule gives the arms equal weight and preserves a common checkpoint schedule. It provides no estimate of how either arm would perform under independent optimization. Verify tie, missing seed, invalid score and unequal-checkpoint cases on synthetic records. **Review and checks pending.**
+
+## Reconcile previous exposure and hand off
+
+Start with the eleven [M4 workers](../../verification/issue44_verification.json), including the pilot mechanics, full-validation runs and deterministic repeat. Check exact code/configuration, manifest, preprocessing, population, predictions and metrics before allowing an earlier full-validation result into selection. Charge reused eligible configurations and checkpoint exposures under the declared rules. Keep the prior fit and any necessary rerun in the cumulative record.
+
+Log the four one-hop exploratory fits and 15 checkpoint evaluations on the reused enriched sample, the earlier Version 1 fits and rescoring, and any new mechanics or diagnostic runs. Record model version, membership or population identifier, seed, checkpoint, validity and eligibility. The sample diagnostics do not qualify for full-validation selection. Account for full-validation exposure separately from mechanics and enriched-sample exposure. [Historical run record](06-1-Comparison-Readiness.md#inherited-development-evidence) · [One-hop diagnostics archive](../../verification/m6_mac_v2_diagnostics.json) · [Version 1 run archive](../../verification/m6_mac_diagnostics.json)
+
+Before final evaluation commitments, document the practical gain criterion, including the minimum AP gain worth interpreting alongside daily review yield and incremental cost. Record any instructor approval needed for dependent work. Hand 6.3 the design decision and supporting evidence, selected checkpoint and preprocessing hashes for each seed, the complete trial and resource ledger, exact candidate and selection rules, and open limitations. **Done** requires traceable valid selections for every required comparison or an explicit scope decision under M3.

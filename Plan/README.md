@@ -2,7 +2,7 @@
 
 Updated: 26 November 2026
 
-**Current work.** M5 is complete. The owner accepted the [M5 model handoff](../docs/models/05-6-Pilots-and-M6-Handoff.md#handoff-to-m6) on 26 November 2026. [M6 integrated readiness](../docs/evaluation/06-1-Comparison-Readiness.md#61b--integrated-readiness-after-m5) comes next.
+**Current work.** M5 is complete. The owner accepted the [M5 model handoff](../docs/models/05-6-Pilots-and-M6-Handoff.md#handoff-to-m6) on 26 November 2026. The revised [M6 plan](Milestones/06-Controlled-Evaluation.md) is ready for review. Its first implementation task is the [shared experiment pipeline](../docs/evaluation/06-1-Comparison-Readiness.md).
 
 ## Vision and direction
 
@@ -12,7 +12,7 @@ For each selected observed event, produce an anomaly score using its properties 
 
 Start experiments with **two relation types**, while designing the method to accommodate more. Two types can involve many historical events, node types, and paths. Cybersecurity is the initial experimental setting; the formulation remains generic. An anomaly score expresses deviation from learned behavior, not proof of an attack.
 
-The intended contribution is the **cross-relation mechanism and evidence of its value**. Its novelty needs verification. The agreed [M3 protocol](../docs/milestones/03-Study-Design.md) fixes self-supervised objectives, one shared scalar compatibility head, event scores, splits, comparisons and metrics. Pooled AP is primary; a shared daily review budget of 50 is a supporting retrospective evaluation. M5 develops and verifies the encoder, histories and contrast sampler. M6 sets the experimental training schedule, tunes settings and compares model variants. Live deployment and calibrated attack probabilities are not established.
+The intended contribution is the **cross-relation mechanism and evidence of its value**. Its novelty needs verification. The agreed [M3 protocol](../docs/milestones/03-Study-Design.md) fixes self-supervised objectives, one shared scalar compatibility head, event scores, splits, comparisons and metrics. Pooled AP is primary; a shared daily review budget of 50 is a supporting retrospective evaluation. M5 develops and verifies the encoder, histories and contrast sampler. M6 builds the shared runner, selects settings and compares frozen model variants. Live deployment and calibrated attack probabilities are not established.
 
 The owner approved the causal history, model architecture, training objectives and local preflight in [5.1](../docs/models/05-1-Design-and-Development-Contract.md) on 25 November. The accepted pilot costs inform the comparison budget in M6.
 
@@ -39,7 +39,7 @@ Use notation that can describe a finite set of relation types while keeping the 
 
 Numbers show dependencies, not a rigid schedule. Reading, writing, and small diagnostic experiments continue throughout.
 
-The [M5 plan](Milestones/05-Model-Development.md) and [main report](../docs/milestones/05-Model-Development.md) record the proposed model through the 5.6 handoff. M6 measures costs for the comparison, then proceeds through validation selection, a reviewed freeze and held-out evaluation. Larger runtime work is an M7 extension decision.
+The [M5 plan](Milestones/05-Model-Development.md) and [main report](../docs/milestones/05-Model-Development.md) record the proposed model through the 5.6 handoff. M6 builds the shared runner and measures costs, then proceeds through validation selection, a reviewed freeze and held-out evaluation. Larger runtime work is an M7 extension decision.
 
 M4's single-configuration runs verify execution and provide starting measurements. M6 must fairly tune EdgeBank, adapted MIDAS-R and Isolation Forest alongside the learned models, accounting for prior trials before final freeze/testing. Teammate review of M4 is approved; independent reproduction on another machine is deferred to M8 by project-owner decision on 7 November 2026.
 
@@ -50,13 +50,13 @@ M4's single-configuration runs verify execution and provide starting measurement
 | [03](Milestones/03-Study-Design.md) | Task and study design | Findings from 01 + 02 | Complete — protocol agreed; implementation verification belongs to M4 |
 | [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Agreed protocol from 03 | Done — verified development runs and teammate approval; cross-machine reproduction assigned to M8 |
 | [05](Milestones/05-Model-Development.md) | Model development and pilots | Findings from 01 + 02; approved 03; completed pipeline from 04 | Complete. Model handoff accepted on 26 November |
-| [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | M4 supports 6.1A preparation; the accepted M5 handoff gates 6.1B onward | 6.1A prepared. Review the model handoff in 6.1B |
+| [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | M3 protocol, M4 pipeline and accepted M5 model | Revised plan for review. Shared experiment pipeline is first |
 | [07](Milestones/07-Analysis-and-Extensions.md) | Analysis and extension decisions | Results from 06 | Waiting |
 | [08](Milestones/08-Report-and-Release.md) | Report, reproduction, and presentation | Final evidence from 07; draft throughout | Waiting |
 
 **Milestone 02 use condition:** CERT stays on local PCs for research under CMU's current [CC BY 4.0 listing](https://api.figshare.com/v2/articles/12841247). The older bundled agreement has not been confirmed superseded; retain notices and revisit terms before data uploads/distribution or a change of use. See the [recorded decision](../docs/data/02-2-Access-and-Selection.md#source-access-and-credibility).
 
-M6's four-issue plan separates **6.1A independent preparation**, which can proceed alongside M5 after activation, from **6.1B integrated readiness**, which requires the accepted M5 handoff. Validation selection, reviewed freezing and held-out execution follow in 6.2–6.4. Actual model-dependent settings remain provisional; any early classical search requires a reviewed predeclared fair allowance and cumulative trial accounting. See the [M6 plan](Milestones/06-Controlled-Evaluation.md) and [main report](../docs/milestones/06-Controlled-Evaluation.md). The completed Mac diagnostics are recorded in 6.1.
+M6 will use one local workflow for model variants, required controls and classical baselines. Start with an end-to-end synthetic study covering the one-hop pair and EdgeBank, then verify the adapters and measure full-validation cost. Use that runner for bounded model development and fair final tuning before the reviewed freeze and held-out evaluation. Earlier diagnostic results remain in the [6.1 evidence record](../docs/evaluation/06-1-Comparison-Readiness.md#inherited-development-evidence). [M6 plan](Milestones/06-Controlled-Evaluation.md) · [Main report](../docs/milestones/06-Controlled-Evaluation.md)
 
 ## Working as a team of three
 

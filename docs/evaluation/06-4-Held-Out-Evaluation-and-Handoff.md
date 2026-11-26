@@ -1,58 +1,48 @@
-# 6.4 — Held-out evaluation and evidence handoff
+# 6.4 — Held-out evaluation and evidence
 
-**Milestone:** [M6 plan](../../Plan/Milestones/06-Controlled-Evaluation.md) · [Main report](../milestones/06-Controlled-Evaluation.md)
+**Milestone:** [M6 plan](../../Plan/Milestones/06-Controlled-Evaluation.md) · [Main report](../milestones/06-Controlled-Evaluation.md) · [Issue #40](https://github.com/Hsenabbass/ADTG/issues/40)
 
-**Status:** Planned; real runs wait for the accepted 6.3 freeze. No test access, execution or results from this planning task.
+**Updated:** 26 November 2026. **Status:** Revised plan for review. **Planning contributor:** Codex. **Execution and review:** Pending assignment and the accepted [6.3 freeze](06-3-Freeze-and-Review.md).
 
-**Updated:** 7 November 2026
+## Goal and route
 
-**Contributors:** Codex (planning); assignments, independent review and acceptance pending.
+Run the frozen study on the full canonical test split. Save and verify predictions, then estimate the paired R-on versus R-off gain and report the control and baseline results. Hand the evidence and limitations to M7 and the reproduction recipe to M8.
 
-**GitHub:** [#40](https://github.com/Hsenabbass/ADTG/issues/40) — open in [M6](https://github.com/Hsenabbass/ADTG/milestone/6).
+## Execute and verify
 
-**Depends on:** [6.3](06-3-Freeze-and-Review.md). Execution, aggregation and handoff are ordered tasks within this single issue.
-
-## Goal and early preparation
-
-Execute the frozen study and deliver honest, traceable evidence. Run/aggregation schemas and artificial checks may be drafted in 6.1A; this creates no authorization for real test access before the freeze.
-
-## Frozen held-out runs
-
-- [ ] Verify freeze acceptance, exact artifacts, environment and resource plan before opening real held-out events/annotations.
-- [ ] Restore each selected per-seed checkpoint/preprocessing; reset dynamic state and replay warmup + training + validation with no optimization. Score all test targets chronologically with complete timestamp groups and score-before-update semantics.
-- [ ] Use separate evaluator-only annotations, never model features/state. Do not refit preprocessing or parameters on validation/test, move boundaries or remove difficult/incident history.
-- [ ] Save complete predictions/status/reasons, evaluation JSON, checkpoints/hashes and actual resource records. Failed/incomplete runs remain invalid for primary comparisons; preserve their artifacts and causes.
-- [ ] Check score direction, exact membership, seed/configuration identities and saved metric recalculation. A timeout/numerical issue is investigated against frozen rules, not used for tuning. Any rerun is logged with cause; never replace an unfavorable valid result.
-- [ ] Apply only diagnostic interventions fixed in 6.3, preserving original primary predictions. No real-test response drives new features, sampling, hyperparameters or stopping decisions.
-
-**Execution check:** frozen runs or explicit failures/approved scoped omissions have complete provenance. Required unresolved failures block the corresponding comparison and milestone acceptance.
-
-## Aggregation, uncertainty and handoff
-
-- [ ] Summarize full-population pooled/per-relation AP/AUROC, counts/prevalence, shared deterministic daily top-50 metrics, apparent unmatched alerts and incident coverage. Preserve expected random-tie sensitivity separately.
-- [ ] Report per-seed values and mean/sample SD for stochastic methods; deterministic baselines are labelled. Do not average scores into an undeclared ensemble.
-- [ ] Run the frozen paired bootstrap on saved aligned predictions: 2,000 replicates; seven-day primary and one-/fourteen-day sensitivity blocks; same blocks across compared models/seeds; pooled metrics recomputed per replicate and paired differences averaged over seeds.
-- [ ] Preserve repeated sampled days separately; keep undefined replicates without redraw and flag intervals below 95% valid. Report evaluation duration, available blocks and sparse-label/dependence limits. Incident coverage stays descriptive.
-- [ ] Separate optimization, prefix replay, validation, causal inference, loading/writing/evaluation, total tuning and memory costs. State hardware/precision; throughput is not live latency.
-- [ ] Distinguish no benefit, inconclusive evidence and failed implementation. Do not claim taxonomy ground truth, calibrated attack probabilities, causal effects or general statistical guarantees from these results.
-- [ ] Update the main report with actual values, interval definitions, provenance, limits and recorded review/acceptance; link every comparison to the accepted freeze.
-- [ ] Give M7 a claim/evidence inventory, cases and unresolved observations. Give M8 frozen commands, artifacts, environments, tolerances and source/split identities for independent reproduction of a main result and representative selected baseline on another machine.
-
-## Mathematical definitions and scope
-
-Let AP_proposed and AP_reference denote pooled observed-event AP for the frozen learned pair. Their paired gain is:
-
-```math
-\Delta AP=AP_{\mathrm{proposed}}-AP_{\mathrm{reference}}.
+```text
+verify the accepted freeze and the exact selected artifacts before test access
+for each frozen model configuration and required seed:
+    restore fitted state and preprocessing in a fresh scoring instance
+    reset dynamic history and replay warmup, training and validation with fitting disabled
+    score every test timestamp group against strictly earlier history
+    commit genuine events only after scoring the group
+    save predictions and verify exact target IDs, run status, identities and score direction
+    evaluate the saved predictions with evaluator-only annotations
+run the frozen paired analysis and report failures, resources and results
 ```
 
-For S aligned stochastic seeds and bootstrap replicate b, define the reported mean paired difference:
+Keep every target prediction or explicit error row and verify finite scores for a valid comparison. Record actual setup, optimization, replay, inference, loading, writing, metric and overall tuning costs separately, including hardware, precision and memory. Keep failed attempts and retry only under the frozen rule. Run the inference disruption separately with the same frozen model and genuine persistent state. Preserve its original scores. [M3 replay and artifact rules](../milestones/03-Study-Design.md#step-8--save-complete-outputs-and-hand-off-the-contract) · [6.1 replay argument](06-1-Comparison-Readiness.md#procedure-and-reasoning)
+
+## Analyze the paired gain
+
+Average Precision (AP) measures ranking quality across the full observed-event split. Compute pooled AP from each seed's own prediction table before averaging. With common seeds in set $S$, let $M_{a,s}(D)$ be the frozen metric for arm $a$ and seed $s$ on the ordered test days $D$. Compute the mean paired difference:
 
 ```math
-\Delta_b=\frac{1}{S}\sum_{s=1}^{S}
-\left(M_{\mathrm{proposed},s}^{(b)}-M_{\mathrm{reference},s}^{(b)}\right).
+\Delta(D)=
+\frac{1}{\lvert S\rvert}
+\sum_{s\in S}
+\left(M_{\mathrm{on},s}(D)-M_{\mathrm{off},s}(D)\right).
 ```
 
-M denotes the frozen metric recomputed over sampled day occurrences; b identifies the common sampled blocks and s the recorded seed. The central learned-pair comparison uses three seeds. Comparisons involving deterministic methods must record explicit alignment/broadcast rules; do not silently pair unrelated seeds or average scores. These summarize M3, not new experimental rules or established exact-coverage theorems.
+Use pooled AP for the primary gain. For example, three paired AP differences of 0.02, 0.01 and 0.03 give a mean gain of 0.02 AP units. This is an illustration. Report each seed's result and sample standard deviation for stochastic models. For a deterministic baseline, pair its one prediction table against each aligned stochastic seed and identify the shared table in the record.
 
-**Done when:** required comparisons, uncertainty and costs are complete/explicitly scoped, every result traces to the freeze, required failures are resolved, and M7/M8 have usable packages. Favorable results are not required. Actual outcomes/commands/acceptance remain pending.
+Use the M3 paired moving-block bootstrap on saved predictions. In each of 2,000 replicates, resample blocks of consecutive source-calendar days with replacement, include empty days in the calendar span, truncate to the original duration, and use the same sampled day occurrences for both arms and every seed. Recompute the metric for each arm and seed, then apply the same paired difference. Use seven-day blocks for the primary 95% percentile interval and one- and fourteen-day blocks for sensitivity. Keep undefined replicates without redrawing and flag reliability below 95% valid. Record duration, available blocks and positive support. The interval is conditional on these fitted models and saved predictions. Sparse labels, dependence, drift and incidents that span days limit inference. [Approved metrics and uncertainty](../milestones/03-Study-Design.md#8-how-success-is-measured) · [Existing bootstrap implementation](../../src/eval/bootstrap.py)
+
+**6.4-C1 · Conditional seed aggregation.** For the same finite seed set and a metric defined for every arm and seed, the mean paired difference equals the difference of the arm means by linearity of finite sums. Check this with synthetic prediction outputs and identical day draws. The equality applies to already computed metrics. Averaging raw scores would define a different prediction rule. Block intervals remain approximate, and seed standard deviation describes run variability. **Review and checks pending.**
+
+Report pooled and per-relation AP and AUROC with counts and prevalence, one shared daily top 50 with the frozen deterministic tie rule, expected random-tie yield separately, and descriptive incident coverage. Contrast practical yield and incremental cost with the criterion in the freeze. Label specificity and shuffled-training findings by the controls' actual shared support. Explain whether the evidence supports a gain, excludes a practically useful gain under this design, remains inconclusive, or is incomplete because a required run failed. Donor difficulty and unequal R coverage limit what can be attributed to alignment.
+
+## Complete the handoff
+
+Record final values, provenance, costs, limitations and review in the main report. Give M7 the paired results and claim/evidence inventory. Give M8 exact commands, artifact hashes, environment and tolerances for independent reproduction of a final main result and representative baseline. Keep raw, prepared and prediction artifacts local. **Done** requires valid required comparisons or explicit scoped decisions, plus the reviewed evidence and usable reproduction package.
