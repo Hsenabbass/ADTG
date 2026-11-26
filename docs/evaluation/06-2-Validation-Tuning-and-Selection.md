@@ -2,26 +2,27 @@
 
 **Milestone:** [M6 plan](../../Plan/Milestones/06-Controlled-Evaluation.md) · [Main report](../milestones/06-Controlled-Evaluation.md) · [Issue #38](https://github.com/Hsenabbass/ADTG/issues/38)
 
-**Updated:** 26 November 2026. **Status:** Paused at the project owner's direction. The revised validation plan is documented below. **Planning and execution contributor:** Codex. **Review:** Pending.
+**Updated:** 26 November 2026. **Status:** July R-on results are verified. The owner approved a three-period comparison with EdgeBank. Split and reuse checks passed. Execution of the three reference plans is next. **Planning and execution contributor:** Codex. **Review:** Pending.
 
 ## Goal and inputs
 
-Start with the verified runner and cost measurements from [6.1](06-1-Comparison-Readiness.md). Use a fixed training and validation window for each training size. Screen graph changes with R enabled, check the finalists as matched pairs, and check the pass count on the selected design. Use the canonical full-scale split for formal tuning of the graph model, controls and classical baselines. Hand the design decision, complete ledger and selected artifacts to 6.3. Earlier diagnostics inform planning and remain identifiable as prior development.
+Start with the verified runner and cost measurements from [6.1](06-1-Comparison-Readiness.md). First compare the unchanged R-on detector and EdgeBank across three fixed periods within canonical training. Use their results to choose a bounded set of R-on design and tuning trials, check the finalists as matched pairs, and check the pass count on the selected design. Use the canonical full-scale split for formal tuning of the graph model, controls and classical baselines. Hand the design decision, complete ledger and selected artifacts to 6.3. Earlier diagnostics inform planning and remain identifiable as prior development.
 
 ## Fix the split for each training size
 
-The owner revised the 6.2 screening plan on 26 November 2026. At each training size, every model, seed and checkpoint shares the same declared fit window and the same later validation events. Matched controls apply their documented shared loss support within that window. The canonical full-scale training, validation and held-out populations follow the approved M3 protocol.
+For 100K development, fit each model afresh on 100,000 consecutive observations and score the roughly 20,000 observations immediately afterward. Repeat at three fixed points in canonical training. Every model uses identical targets and replay history within each period. Full-scale selection uses all 1,825,644 canonical training rows and the separate 391,196-row validation partition. The canonical test stays reserved for the reviewed freeze.
 
-| Purpose | Training targets | Fixed validation target population |
-|---|---|---|
-| 100K development | 100,000 canonical training rows at offsets `[912664, 1012664)` | The next **20,006** canonical training rows, at offsets `[1012664, 1032670)`. |
-| Full-scale tuning and selection | All **1,825,644** canonical training rows | The canonical **391,196** validation rows. |
+| 2010 period | Fit dates | Validation dates | Fit start / validation start / exclusive end in canonical training | Validation events |
+|---|---|---|---|---:|
+| April | Apr 1–21 | Apr 21–23 | 456432 / 556432 / 576434 | 20,002 |
+| July, previously inspected | Jun 25–Jul 15 | Jul 15–20 | 912664 / 1012664 / 1032670 | 20,006 |
+| October | Sep 21–Oct 11 | Oct 11–14 | 1369256 / 1469256 / 1489265 | 20,009 |
 
-Offsets are zero-based and the upper endpoint is excluded. At 100K, the fit ends at 13:41:15 on 15 July 2010. Validation starts at 13:41:19 that day and ends at 07:48:00 on 20 July in the source calendar. The nominal 20,000-row boundary fell within a simultaneous group. Keeping that group intact added six rows. Both fit boundaries also preserve whole groups.
+**How the dates were chosen.** Preserve the original July membership. For each new period, start at one quarter or three quarters of the canonical training row count, rounded down. Move forward to the first row where both the start and the row exactly 100,000 later begin new timestamp groups. From that validation start, take 20,000 events and extend to the end of the final timestamp group. This gives equal fit sizes, distinct validation periods, and intact simultaneous events. The offsets above are zero-based. Only the training timestamp column was read to set them. The label and incident counts for April and October are unknown. Their differing calendar durations reflect event volume.
 
-For any additional training size, declare the fit window and length of its immediately following validation block before auditing labels or scoring models. Keep both inside canonical training for development. Round the requested boundaries to complete timestamp groups, record the exact timestamps, counts and ordered membership digests in the local manifest, and reuse that split for every model at that size. The same split identity is required for direct AP comparisons. Keep the canonical held-out test reserved for the frozen selection.
+For another training size, declare the time or count rule, all periods, and the treatment of timestamp ties before inspecting labels. Compare methods within identical memberships. Several time origins exercise different periods of activity, while shared seeds measure fit variation on each period. These three periods are development samples from one synthetic organization. [Cerqueira et al.](https://arxiv.org/abs/1905.11744) · [Bouthillier et al.](https://arxiv.org/abs/2103.03098)
 
-### Read-only audit of the 100K split
+### Read-only audit of the original July split
 
 The proposed boundary was derived from chronology and row count. The audit joined the canonical training observations and answer key by exact ordered event IDs, then counted coverage on the two fixed ranges. It used the answer key to assess label support.
 
@@ -36,21 +37,37 @@ The proposed boundary was derived from chronology and row count. The audit joine
 | Incidents / scenario types | 4 / 2 | 4 / 2 |
 | Days with labeled events | 5 | 4 |
 
-All four actions appear in both ranges. All validation users and computers, and 2,052 of its 2,752 distinct user–computer pairs, appear in the fit window. One labeled incident spans both windows. The event mix and endpoint coverage support a comparison of nearby activity. Label prevalence is higher in the validation block. With 24 positives from four incidents and six calendar days, use this block for an initial screen. Treat close AP scores and daily top-50 counts as limited evidence, and confirm any candidates advanced from screening on the full-scale split. Record the AP tolerance and cost criteria before model scoring. If a future size has inadequate label support, record it and use the block for feasibility unless a revised split is approved.
+All four actions appear in both ranges. All validation users and computers, and 2,052 of its 2,752 distinct user–computer pairs, appear in the fit window. One labeled incident spans both windows. The event mix and endpoint coverage support a comparison of nearby activity. Label prevalence is higher in the validation block. Four incidents across six calendar days provide limited evidence for close differences in AP or daily top-50 yield. July contributes one of the three development comparisons. Formal selection takes place at full scale.
 
 ## Run every trial through the shared pipeline
 
-The project owner approved R-on screening first, matched finalist checks second, and the pass-count check on the selected design before the main tuning sweep.
+### First comparison and budget
+
+Run the unchanged one-hop R-on model for seeds 42, 43 and 44, ten passes each and one validation after pass ten. Compare with the M4 EdgeBank configuration once per period. It scores an unseen user–computer pair as one and a previously observed pair as zero, using all available past observations. Report the protocol’s deterministic daily top 50 and its expected random-tie yield because this binary score produces many ties. This comparison establishes how the two reference methods behave before testing any change to the graph model.
+
+| Executable plan | New fits and scoring jobs | Worker attempts including retry slots |
+|---|---|---:|
+| [April](../../verification/issue38_reference_april_plan.json) | Three R-on fits and one EdgeBank fit, each scored once | 10 |
+| [July](../../verification/issue38_reference_july_plan.json) | One EdgeBank fit and score. Reuse the three recorded July R-on fits and their scores. | 4 |
+| [October](../../verification/issue38_reference_october_plan.json) | Three R-on fits and one EdgeBank fit, each scored once | 10 |
+
+Use a separate output directory per plan. The new work totals nine fits and nine scoring jobs, with six extra worker attempts across the plans. Each attempt reserves up to 600 seconds, for at most four additional reserved worker-hours. Each job allows two attempts within the period budget. Each configuration has the same 4,800-second per-period ceiling, subject to the study limit. Workers use four CPU threads, an 8,192 MiB memory limit, a 512 MiB new-output limit and at least 15,360 MiB free disk. These are ceilings. The existing July runs used 15.4 worker-minutes and remain charged once in the cumulative ledger.
+
+Before using the July scores, reconcile their saved artifact hashes, model and evaluator settings, ordered fit/validation/replay memberships and preprocessing against the new comparison. The new split registrations extend the registry. A code hash change must be explained by reviewing the source difference against the recorded July revision. If equivalence or required artifacts cannot be established, pause the comparison and record the cost of a proposed rerun before scheduling it. Keep July identified as previously inspected.
+
+**How to read the comparison.** For each period, report validation days (including partial days), class prevalence, distinct incidents, per-seed pooled AP, events found out of labeled events and reviewed alerts, incidents found out of represented incidents, and resource use. For the deterministic reference, compare its single AP with each graph seed on the same period. Average those paired differences within the period. Show the individual periods before any equal-period mean. Each period has its own daily review denominator. Keep zero-positive periods in the report with undefined AP, event recall and incident coverage, and report their review volume. A missing or invalid worker blocks the comparison until resolved. A completed zero-positive period remains in place. Label counts, including shared incidents across periods, limit interpretation.
+
+**Decision before model changes.** Review which periods, relations or types of history account for missed labeled events and whether EdgeBank recovers them. Use this to declare a short list of hypotheses, settings, trial ceilings and a practical gain and cost criterion before scoring challengers. The baseline comparison itself selects no winner for deployment. For later screening, compare each challenger to the original R-on model seed by seed. Require a positive equal-period mean AP difference, positive seed-mean differences in at least two periods with defined AP, and the predeclared practical gain and cost criteria to advance. If fewer than two periods support AP, report the screen as inconclusive and retain the original design. Keep every period and exposure. These are development decisions. Formal model selection still uses the M3 full-scale protocol.
 
 Use the [shared study runner](../../src/eval/study.py) for every experimental fit or scoring run, including exploratory model changes, feasibility checks, and tuning. Add or extend a model adapter when a candidate needs different fitting, checkpoint restoration, or scoring logic. Declare candidate settings, seed, checkpoints and resource limits in the study specification.
 
-The [100K plan](../../verification/issue38_r_on_100k_plan.json) selects `train_100k` in the full dataset namespace. The [split loader](../../src/eval/study_splits.py) projects the fit and validation windows from canonical training. It preserves the original event IDs and assigns the earlier training prefix to replay alongside warmup. Only the 100,000 fit rows are passed to the adapters as training. Context vocabularies are rebuilt from those rows, with separate codes for missing and unseen categories. Causal counts and elapsed fields keep their original earlier-observation semantics. The runner records fit, replay and validation membership digests in the study manifest and checks them before use.
+The original [July R-on plan](../../verification/issue38_r_on_100k_plan.json) selects `train_100k` in the full dataset namespace. The [split loader](../../src/eval/study_splits.py) projects the fit and validation windows from canonical training. It preserves the original event IDs and assigns the earlier training prefix to replay alongside warmup. Only the 100,000 fit rows are passed to the adapters as training. Context vocabularies are rebuilt from those rows, with separate codes for missing and unseen categories. Causal counts and elapsed fields keep their original earlier-observation semantics. The runner records fit, replay and validation membership digests in the study manifest and checks them before use.
 
 Use `canonical` or omit `split` for the canonical full-scale fit and validation. In labeled full-dataset validation, the runner requires all fit targets for the selected split. The earlier 100K-with-full-validation specification below is preserved as historical provenance.
 
 The score worker restores frozen weights, replays warmup and all earlier observations up to the chosen validation block, and scores complete timestamp groups. The evaluator loads annotations for the exact scored IDs after saving predictions. Unlabeled preflight uses the same split routing. Keep every attempt and artifact in the cumulative ledger.
 
-Split checks on synthetic fixtures covered fit, replay and evaluator roles, category isolation, incorrect membership, indivisible timestamp groups, and the canonical path. Read-only checks on the local CERT preparation verified the exact 100,000 and 20,006 memberships, the 24 aligned validation labels, and the 1,825,644 and 391,196 canonical counts. Model trials on the revised split remain pending.
+Split checks on synthetic fixtures covered fit, replay and evaluator roles, category isolation, incorrect membership, indivisible timestamp groups, and the canonical path. Read-only checks on the local CERT preparation verified the exact 100,000 and 20,006 memberships, the 24 aligned validation labels, and the 1,825,644 and 391,196 canonical counts. Those checks and results cover the July split. On 26 November the runner and one-hop control suites passed all 13 tests. A separate read of the canonical training timestamps and event IDs reproduced the April and October quarter-position boundaries, matched all three registered fit and validation memberships, and confirmed strict replay/fit/validation timestamp boundaries. All three plans normalized. The July replay, fit and validation digests, preprocessing and preparation identities, normalized R-on settings and all six saved jobs’ artifact hashes matched. Source review found only the two added split entries and explanatory comments. The original July results qualify for reuse.
 
 ## Develop the proposed model before final tuning
 
@@ -64,14 +81,28 @@ Use the accepted one-hop model as the starting design and the reference for any 
 
 Before running a candidate, record its hypothesis, the single design change, affected causal and control checks, and the performance and cost criteria for advancing it. Use synthetic correctness and label-free feasibility checks before labeled scoring. Declare the development budget and candidate list in advance.
 
-1. **Screen candidates with R-on.** Run the accepted one-hop R-on model and each candidate through the shared runner. Use the same [100,000 training targets](06-1-Comparison-Readiness.md#approved-starting-schedule-for-62), declared seeds, ten passes, and one score run on the fixed 20,006-event development block at pass ten. Compare pooled average precision (AP), coverage by relation, and cost.
-2. **Check the finalists with both R arms.** Keep the accepted one-hop design as the reference and advance the strongest challenger that meets the declared screening criteria. For each finalist, compare R-on and R-off on the same 100K fit window, 20,006-event validation block, seeds and ten-pass checkpoint schedule. Reuse a screening artifact when its identity matches the paired run exactly and the ledger accounts for its use. Compare R-on scores across designs and record the R-on minus R-off difference within each design. Verify affected replay, matching, controls and baseline feature alignment before advancing a successor.
+1. **Screen candidates with R-on.** After the reference comparison, run each declared candidate on all three periods with the same seeds, ten passes and a single score at pass ten. Consider retained history and learning rate separately. A bounded second hop needs a specific failure it could address and a cost estimate. Use the comparison and advancement rule above.
+2. **Check finalists with both R arms.** Keep the accepted one-hop design as reference and advance at most one qualifying challenger. Check both R arms on each period with matched settings, seeds, training steps and genuine scoring inputs. Record R-on performance across designs and the within-design R-on minus R-off difference by period. Reuse eligible artifacts only after establishing identity. Verify affected replay, matching, controls and baseline feature alignment before advancing a successor.
 
 Carry every fit cost and validation exposure into the cumulative budget. Protect the required baseline and control tuning and the final evaluation. Keep the accepted one-hop design as the default. The owner can advance a verified successor for both primary arms under the declared performance, cost and control criteria. Record the reason for the choice. Changes to an approved M3 rule require its amendment process. Defer ideas that exceed the study budget to M7.
 
+### R-on reference on the 100K development split
+
+The owner authorized the current one-hop R-on model with the [fixed 100K plan](../../verification/issue38_r_on_100k_plan.json) before model-change trials. All six workers completed on their first attempts. Each fit used ten passes, with one validation at pass ten. All three score tables covered all 20,006 ordered validation events, including 24 labeled events across four incidents. The daily budget of 50 across both relations selected 300 events over six calendar days, including two partial days.
+
+| Seed | Pooled AP | Session AP | Device AP | Positives in the daily top 50 | Incidents in the daily top 50 |
+|---:|---:|---:|---:|---:|---:|
+| 42 | 0.06648 | 0.03258 | 0.10155 | 5 / 24 | 4 / 4 |
+| 43 | 0.03584 | 0.10247 | 0.03293 | 6 / 24 | 3 / 4 |
+| 44 | 0.07356 | 0.13161 | 0.06425 | 8 / 24 | 4 / 4 |
+
+Mean pooled AP was **0.05863** and sample standard deviation across seeds was **0.02005**. The spread describes three fits on the same validation rows. Use these seed-paired records to compare later R-on candidates on this split. The block's four incidents limit what close scores can establish.
+
+Fit workers took 286.8–287.8 seconds each and score workers took 19.8–20.2 seconds each, including evaluation. The recorded attempts cost 15.4 worker minutes. Peak sampled process RSS was 2.64 GB. Charge one configuration, three fits and three labeled checkpoint evaluations to screening. A separate read of the saved artifacts verified exact ordered membership and file hashes and recomputed pooled AP, relation AP, and the daily top-50 yield. [Verification record](../../verification/issue38_r_on_100k_verification.json)
+
 ## Check the training pass count
 
-After selecting the design, use its matched R-on and R-off versions to check the starting schedule on the 100K split. For each arm and seed, fit once through pass 15 and score checkpoints 5, 10 and 15 on the same 20,006-event validation block. With three seeds this means six fits and eighteen development score runs. Use the [joint AP rule below](#select-one-common-operating-point-for-each-paired-comparison) and choose the shortest pass schedule within the declared AP tolerance of the best joint score. Declare the tolerance and resource ceiling before scoring. Charge all of these attempts to the cumulative ledger. Carry the chosen pass into full-scale planning as a starting schedule. Full-scale checkpoint opportunities and budgets are declared separately and shared by both arms.
+After selecting the design, use its matched R-on and R-off versions to check the starting schedule on all three 100K periods. Within each period and for each arm and seed, fit once through pass 15 and score checkpoints 5, 10 and 15 on its fixed validation block. This schedules eighteen fits and fifty-four development score runs before any eligible reuse. Average the within-period joint scores with equal weight across periods with defined AP and disclose the contributing periods. Require at least two such periods to make a development choice. For the within-period computation use the [joint AP rule below](#select-one-common-operating-point-for-each-paired-comparison). Choose the shortest pass schedule within the declared AP tolerance of the best joint score. Declare the tolerance and resource ceiling before scoring. Charge all of these attempts to the cumulative ledger. Carry the chosen pass into full-scale planning as a starting schedule. Full-scale checkpoint opportunities and budgets are declared separately and shared by both arms.
 
 ## Declare the search before scoring validation
 
@@ -113,8 +144,9 @@ An eligible selection candidate needs every required arm and seed, each with exa
 ```text
 verify the shared runner and the declared split manifest for each training size
 ingest and label prior trials and checkpoint exposures
-screen declared R-on designs on the fixed development split
-verify finalists with matched R-on and R-off fits on that split
+compare the unchanged R-on model and EdgeBank in April, July and October
+screen declared R-on changes across those same periods
+verify finalists with matched R-on and R-off fits within each period
 select the graph design and check passes 5, 10, and 15 for both arms
 run the full-scale tuning queue and verify the recorded artifacts
 for each comparison or baseline:

@@ -8,7 +8,14 @@ from src.data.pipeline import membership_sha256
 
 
 PARTITION_FIELDS = ("events", "membership_sha256", "start_inclusive", "last_timestamp_inclusive")
-DEVELOPMENT_WINDOWS = {"train_100k": (912664, 1012664, 1032670)}
+# Zero-based canonical training offsets: fit start, validation start, validation stop.
+# April and October use the quarter-position rule in the 6.2 record. July is the
+# previously registered split and retains its original identity for artifact reuse.
+DEVELOPMENT_WINDOWS = {
+    "train_100k_april": (456432, 556432, 576434),
+    "train_100k": (912664, 1012664, 1032670),
+    "train_100k_october": (1369256, 1469256, 1489265),
+}
 
 
 def partition_facts(frame):
