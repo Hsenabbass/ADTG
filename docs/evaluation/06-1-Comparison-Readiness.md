@@ -6,7 +6,7 @@
 
 ## Goal and reading route
 
-Run a declared set of experiments through one local workflow. The workflow should restore and validate many checkpoints without custom scripts for each comparison. Start with the comparison contract, then follow a candidate from configuration through fit, replay, scoring and recorded outcome. Finish with the first end-to-end check and the measured handoff to 6.2. Earlier development evidence follows the current plan.
+Run a declared set of experiments through one local workflow. The workflow should restore and validate many checkpoints without custom scripts for each comparison. Start with the comparison contract, then follow a candidate from configuration through fit, replay, scoring and recorded outcome. Finish with the first end-to-end check and the measured handoff to 6.2. Earlier development evidence follows the current plan for trial accounting.
 
 <a id="61b--integrated-readiness-after-m5"></a>
 
@@ -79,13 +79,13 @@ TGB and TGB 2.0 show how shared data and evaluation tooling can support comparis
 
 ## Inherited development evidence
 
-M4 established the classical baseline workflow at fixed settings. M5 established bounded one-hop training and checkpoint replay. The diagnostics below were run before this plan. Their costs and validation exposure inform the new study. Their metrics describe the indicated samples and model versions. [M4 evidence](../milestones/04-Pipeline-and-Baselines.md) · [Accepted M5 evidence](../models/05-6-Pilots-and-M6-Handoff.md)
+M4 established the classical baseline workflow at fixed settings. M5 established bounded one-hop training and checkpoint replay. The diagnostics below were run before this plan. Their metrics describe the indicated samples and model versions. The earlier heavy TGAT-inspired model is Version 1. Its recorded results below and its tracked aggregate are historical trial evidence. The 6.1 runner starts from the accepted one-hop model and the canonical CERT preparation. [Version 1 aggregate](../../verification/m6_mac_diagnostics.json) · [M4 evidence](../milestones/04-Pipeline-and-Baselines.md) · [Accepted M5 evidence](../models/05-6-Pilots-and-M6-Handoff.md)
 
 ## Fixed 10K validation diagnostic
 
-On 25 November 2026 the project owner requested a matched development comparison with the earlier TGAT-inspired model. The proposed model uses the same 10,000 training events at offsets `[912664, 922664)`, seed 42 and a continuous five-pass fit on the Mac CPU. Its settings are the approved 5.1 defaults. Evaluate the frozen checkpoints from passes 1, 3 and 5 without feeding validation results back into training.
+On 25 November 2026 the project owner requested a matched development comparison with the earlier TGAT-inspired model. The proposed model uses the same 10,000 training events at offsets `[912664, 922664)`, seed 42 and a continuous five-pass fit on the Mac CPU. Its settings are the approved 5.1 defaults. The run evaluated frozen checkpoints from passes 1, 3 and 5 without feeding validation results back into training.
 
-Use the 1,000 exact validation event IDs saved in the [Version 1 plan](#10k-proposed-run-and-reference-comparison), with 58 labeled positives across 40 incidents. Verify the plan hash, preparation identity, checkpoint hashes and saved Version 1 score IDs first. Rebuild the observed graph for each proposed-model checkpoint using warmup, training and the genuine validation events between scored groups. Use annotations only after the scores are saved. Recompute average precision from the raw scores and recall at each cutoff as positives found divided by the 58 labeled positives. Sort higher anomaly scores first and break exact top-list ties by increasing event ID. The old metrics are recomputed from the saved scores using those same rules.
+The comparison used the same 1,000 validation event IDs as the [Version 1 10K run](#10k-proposed-run-and-reference-comparison), including 58 labeled positives across 40 incidents. It verified the plan hash, preparation identity, checkpoint hashes and saved Version 1 score IDs before rebuilding the graph for each one-hop checkpoint. The external evaluator joined annotations after scoring. Both versions used pooled AP and recall at each cutoff, sorting higher scores first and breaking exact top-list ties by increasing event ID.
 
 | Pass | Average precision Earlier model / Proposed model | Recall@50 Earlier model / Proposed model | Recall@100 Earlier model / Proposed model |
 |---:|---:|---:|---:|
@@ -95,7 +95,7 @@ Use the 1,000 exact validation event IDs saved in the [Version 1 plan](#10k-prop
 
 The earlier model led on all three measures at every checked pass. The proposed model’s average precision improved over the five passes. Its top-50 count peaked at 24 of 58 at pass 3, and its top-100 count fell from 27 to 25 to 23. At pass 5, Version 1 found 29 positives in the top 50 and 33 in the top 100. The proposed model found 23 at both cutoffs.
 
-The proposed fit used 14.27 seconds of training and 28.33 seconds including setup and checkpoint saves. Validation took 19.75, 19.34 and 19.21 seconds per checkpoint including frozen restore and replay. The whole run took 90.17 seconds, compared with 1 hour 29 minutes 22 seconds for the earlier Version 1 diagnostic. Peak sampled process RAM for the proposed fit was 3.27 GB during fit and 4.20 GB during validation. The local output root `local_outputs/m6_mac_v2_10k_2026-11-25/` preserves the runner, frozen plan, fit settings, scores, checkpoint hashes, and comparison summary. The Version 1 plan SHA-256 was `f591440d08af8cd6f22f57899accaa9764afe535375c4139898255132c19c77d`.
+The proposed fit used 14.27 seconds of training and 28.33 seconds including setup and checkpoint saves. Validation took 19.75, 19.34 and 19.21 seconds per checkpoint including frozen restore and replay. The whole run took 90.17 seconds, compared with 1 hour 29 minutes 22 seconds for the earlier Version 1 diagnostic. Peak sampled process RAM for the proposed fit was 3.27 GB during fit and 4.20 GB during validation. The local output root `local_outputs/m6_mac_v2_10k_2026-11-25/` preserves the runner, frozen plan, fit settings, scores, checkpoint hashes, and comparison summary. The one-hop files include the exact validation membership. The original side-by-side runner required the Version 1 checkpoints and scores, which have been retired. The Version 1 plan SHA-256 was `f591440d08af8cd6f22f57899accaa9764afe535375c4139898255132c19c77d`.
 
 This fixed diagnostic adds one fit of the proposed configuration at one seed and three validation checkpoint exposures to the cumulative record. The validation subset was enriched to contain 5.8% labeled positives. The observed results describe this shared subset. Full-validation selection and held-out evaluation remain pending under M3.
 
@@ -146,11 +146,9 @@ On 26 November the owner confirmed that these were exploratory runs to understan
 
 ## AUB lab benchmark
 
-**Historical Version 1 benchmark plan, 18 November 2026.** M5 optimized the main ADTG model and measured it on the Mac. This lab session measures the same model on an AUB i9 CPU so the team can budget longer runs.
+**Superseded Version 1 benchmark plan, 18 November 2026.** The proposal was to measure the earlier model on an AUB i9 CPU. The [6.1 preflight](#first-implementation-and-exit-checks) sets the current runtime measurement.
 
-1. Clone ADTG onto the lab desktop. Download and prepare CERT r5.2 locally using the [setup guide](../../START_HERE.md) and [dataset access record](../data/02-2-Access-and-Selection.md#source-access-and-credibility). Open Codex in the checkout and ask it to follow this section.
-2. Run **one epoch at 10K, then 25K, then 50K training targets**, checking each result before moving up. Start with the [same 10K window and settings measured on the Mac](../models/05-7-Runtime-Optimization.md#10k-cold-and-warm-on-mac-cpu). Extend that window for larger runs, keeping whole timestamp groups and replaying the required earlier history. Use the proposed model on CPU with fixed settings. Use training observations only.
-3. Record the exact CPU, Git revision, preparation manifest, target count, setup time, training time and any failures. Use the measured time to decide what fits in **5 or 10 hours**. Leave room for validation when budgeting later tuning runs.
+The proposal called for one epoch each at 10K, 25K and 50K training targets using the same starting window as the earlier Mac benchmark. It would have measured setup, training and failures against a five- or ten-hour lab budget.
 
 | Training targets | Mac CPU, one epoch | AUB i9 CPU, one epoch |
 |---|---:|---:|
@@ -158,28 +156,20 @@ On 26 November the owner confirmed that these were exploratory runs to understan
 | 25K | 43–50 min estimated | 30–48 min estimated |
 | 50K | 1.4–1.7 h estimated | 1.0–1.6 h estimated |
 
-These are training times. Setup and validation add time. The longer runs and tuning schedule remain decisions for M6 after the lab measurements.
+The table gives training times for Version 1. Setup and validation add time.
 
 ## Mac 25K diagnostic
 
-**Version 1 evidence.** This and the following Mac results are development history for the first model.
+**Historical Version 1 evidence.** This and the following Mac results document runs of the earlier model. The local artifacts were retired. Use the [tracked aggregate](../../verification/m6_mac_diagnostics.json) for trial accounting. The [previous 6.1 revision](https://github.com/Hsenabbass/ADTG/blob/64ab55473db6e9f21376764eadda1791a24a9af0/docs/evaluation/06-1-Comparison-Readiness.md#mac-25k-diagnostic) records the original commands.
 
-The AUB 10K run and this Mac run answer different questions. The Mac run checks the optimized proposed model's one-epoch train, checkpoint and validation workflow on a larger sample. It is a diagnostic for the setup and cost. The M3 selection and held-out protocol still applies.
+The 25K Mac run tested the Version 1 fit, checkpoint and validation workflow on a larger sample to measure setup and cost.
 
 - **Training.** Start at the same chronological training offset as the 5.7 Mac benchmark and extend to 25,000 targets. The last timestamp group adds seven rows, for **25,007 targets** at zero-based offsets `[912664, 937671)`. The fit uses the full genuine earlier history and no training labels. This one window provides a runtime measurement for its histories.
 - **Validation.** Partition the manifest-backed validation stream into chronological blocks of up to 32 events, keeping entire timestamp groups. With seed 42, take blocks containing the middle labeled event of each represented incident, up to half the row budget. Fill the remaining budget with seeded blocks containing no labeled positive. The frozen sample has **2,500 events across 90 blocks**, with **58 labeled positives from 40 distinct incidents**. This gives fewer labels from any single burst and preserves ordinary activity. The selection uses annotations before model scoring. The model uses genuine observations only.
 - **Replay and evidence.** Save and restore the epoch-one checkpoint. Replay all warmup and training events and the validation gaps before each scored block. Save matching timestamps' scores in event order, checkpoint hash, training audit, training and validation times, peak sampled RAM, and any failure. Report AP and AUROC for this fixed subset. Its positive fraction is 2.32%, so its AP applies to this enriched subset. Freeze the same event IDs for any later matched diagnostic.
 - **Budget.** Use Mac CPU with four intra-op threads and one inter-op thread. Expect roughly 43–50 minutes for training, plus setup and validation. The runner checks a two-hour wall limit, 8 GiB sampled RAM limit, 512 MiB artifact limit and 15 GiB free disk floor.
 
-The [pilot runner](../../tools/m6_mac_pilot.py) separates `prepare` from `run`. Preparation writes the immutable event membership, preparation identity and runner hash to `local_outputs/m6_mac_25k_2026-11-17/plan.json`. The run checks that plan before fitting. Use a fresh local output directory and keep data-bearing artifacts local.
-
-```sh
-python -B -m tools.m6_mac_pilot run --prepared "$PREPARED" \
-  --plan local_outputs/m6_mac_25k_2026-11-17/plan.json \
-  --output local_outputs/m6_mac_25k_2026-11-17/run
-```
-
-The standalone one-epoch check remains in the local audit at `local_outputs/m6_mac_25k_2026-11-17/run/`. The five-epoch run below is the 25K comparison record.
+The earlier pilot runner froze event membership and preparation identity before fitting. A standalone one-epoch run checked mechanics before the five-epoch comparison below.
 
 ### Five-epoch Mac learning curve
 
@@ -195,9 +185,9 @@ A fresh fit reused the frozen 25,007 training targets, 2,500 validation events, 
 
 Total active run time was 3 h 42 min, or about 4 h 2 min on the clock. The Mac power log records a lid-close sleep in epoch 4. Peak sampled process RAM was 5.33 GB. The epoch-one scores matched the previous run byte for byte. The three checkpoint hashes, frozen event IDs, AP and recall were verified from the saved artifacts.
 
-Among the measured checkpoints, epoch 3 had the highest AP and recall. Epoch 5 had lower training event loss and worse detection on this subset. This single-seed curve does not establish a stopping rule or whether the proposed model beats the matched reference. Hold off on 10 epochs while establishing the matched comparison and evaluation plan. No held-out scoring ran.
+Among the measured checkpoints, epoch 3 had the highest AP and recall. Epoch 5 had lower training event loss and worse detection on this subset. This single-seed curve does not establish a stopping rule or whether the proposed model beats the matched reference. No held-out scoring ran.
 
-The [learning-curve runner](../../tools/m6_mac_learning_curve.py) reuses the frozen plan and validation code. Local artifacts are under `local_outputs/m6_mac_25k_2026-11-17/learning_curve/`.
+The learning-curve runner reused the frozen plan and validation code.
 
 ### Overnight 50K Mac diagnostic
 
@@ -207,7 +197,7 @@ Start from seed 42 and fresh weights. Train the proposed model for five epochs w
 
 The 25K timings project to about **7 h 15 min** including validation if cost scales roughly with target count. Allow **7–9 hours awake** because the added histories can cost more to process. The runner guards at 12 hours of active elapsed time, 8 GiB sampled RAM, 512 MiB of output and a 15 GiB free-disk floor. Use AC power and leave the lid open. On the 25K run, closing the lid suspended training despite `caffeinate`.
 
-The executed plan is preserved at `local_outputs/m6_mac_50k_2026-11-18/plan_5k.json`. It includes the full 25K training window and retains every original validation event.
+The executed plan included the full 25K training window and retained every original validation event.
 
 #### Overnight results
 
@@ -229,21 +219,14 @@ The recall denominator is 58 labeled positives. We restored the three saved 25K 
 
 The 25K fit led at all recorded checkpoints on AP, recall at 50 and recall at 100. This ordering also held on the original 2,500 events. The 50K fit had 199 updates per epoch versus 100 for 25K, so equal epochs compare a combined change in training data and update count. On this one seed and window, extending the training set took about twice as long and did not improve the diagnostic. The best observed checkpoint was 25K at epoch 3. These tables compare proposed-model training sizes. The matched reference results are recorded below.
 
-We verified all six checkpoint hashes, score coverage and metrics. Rescoring the 25K checkpoints reproduced their original metrics on the shared 2.5K events. Local evidence is under `local_outputs/m6_mac_50k_2026-11-18/`. The `run/` directory holds the fit artifacts and `comparison/comparison.json` records both shared-population comparisons and the 25K rescoring times.
+We verified all six checkpoint hashes, score coverage and metrics. Rescoring the 25K checkpoints reproduced their original metrics on the shared 2.5K events. The aggregate preserves the shared-population comparison metrics.
 
 ### 10K proposed run and reference comparison
 
 The comparison uses one continuous five-epoch fit per model and size, with validation at epochs 1, 3 and 5. Use the original validation population for each proposed/reference pair: 1K at 10K, 2.5K at 25K and 5K at 50K. The shared 5K and 1K tables compare proposed-model sizes. Earlier training-only timing checks and the standalone 25K check are historical audit evidence.
 
-The 10K proposed fit used the first 10,000 events of the 25K window, offsets `[912664, 922664)`, with complete timestamp groups. For validation, select exactly 1,000 events from the original 2,500. Keep the complete timestamp group of every labeled positive, then fill with seeded timestamp groups containing no labeled positives. This preserves all 58 positives across 40 incidents and gives 942 events without a positive label. Replay the genuine observations between sampled groups. Keep the same seed, model settings, AP, recall cutoffs and timing records. The frozen plan and run artifacts are local.
+The 10K proposed fit used the first 10,000 events of the 25K window, offsets `[912664, 922664)`, with complete timestamp groups. For validation, select exactly 1,000 events from the original 2,500. Keep the complete timestamp group of every labeled positive, then fill with seeded timestamp groups containing no labeled positives. This preserves all 58 positives across 40 incidents and gives 942 events without a positive label. Replay the genuine observations between sampled groups. Keep the same seed, model settings, AP, recall cutoffs and timing records. The runner used a frozen plan.
 
-```sh
-caffeinate -is python -B -m tools.m6_mac_learning_curve \
-  --prepared "$HOME/Desktop/CERT r5.2/prepared_m4_41_v2" \
-  --plan local_outputs/m6_mac_25k_2026-11-17/plan.json \
-  --extended-plan local_outputs/m6_mac_10k_2026-11-18/plan_1k.json \
-  --output local_outputs/m6_mac_10k_2026-11-18/run
-```
 
 The 10K run finished in **1 h 29 min 22 s**, with **5.24 GB** peak sampled process RAM. It completed 40 optimizer updates per epoch. Training for epochs 2 and 4 took 17 min 6 s and 16 min 59 s, respectively.
 
@@ -261,7 +244,7 @@ Filtering the saved 25K and 50K predictions to the same 1,000 events gives these
 | 3 | 0.4792 | 0.6131 | 0.4004 |
 | 5 | 0.5145 | 0.4946 | 0.2419 |
 
-Epoch 5 was the strongest measured 10K checkpoint. The strongest overall AP on this subset was 25K at epoch 3, with 31 of 58 positives in the top 50. The 25K epoch-one checkpoint had the highest recall at 100, with 41 of 58. Verified the three 10K checkpoint hashes, score coverage and saved metrics. The local `run/summary.json` and `comparison_1k.json` in `local_outputs/m6_mac_10k_2026-11-18/` include recall at 25 and 250.
+Epoch 5 was the strongest measured 10K checkpoint. The strongest overall AP on this subset was 25K at epoch 3, with 31 of 58 positives in the top 50. The 25K epoch-one checkpoint had the highest recall at 100, with 41 of 58. Verified the three 10K checkpoint hashes, score coverage and saved metrics. The aggregate also records recall at 25 and 250.
 
 The reference comparison uses five epochs at each training size. For each size, match the proposed run’s training window, seed, genuine replay, validation IDs and checkpoint schedule. The reference sets the cross-relation loss weight to zero. To compare all three training sizes on equal footing, filter the saved 25K and 50K predictions to the same 1,000 IDs and recompute the metrics. Keep their existing 5K results in the record. This smaller subset has a 5.8% positive fraction by construction. Its metrics describe this development diagnostic.
 
@@ -293,7 +276,7 @@ The reference consumed **3 h 23 min 4 s** of active run time and peaked at **5.1
 
 The proposed model led on AP and recall at 50 at epoch 3, the best AP checkpoint for both fits. The reference led on recall at 100 at epoch 3 and AP at epoch 5. This single-seed result is mixed and does not establish a general gain. The original 2.5K subset is the comparison population here.
 
-Verified six checkpoint hashes, complete score membership, AP, AUROC and recall at 25, 50, 100 and 250. Local evidence is in `local_outputs/m6_mac_25k_2026-11-17/reference/` and `reference_comparison.json`. The 50K reference subsequently completed as recorded below.
+Verified six checkpoint hashes, complete score membership, AP, AUROC and recall at 25, 50, 100 and 250. The 50K reference subsequently completed as recorded below.
 
 #### Matched 50K reference results
 
@@ -307,9 +290,9 @@ The reference completed five epochs on the same 50,001 training events, seed 42,
 
 Total reference runtime was **6 h 41 min 10 s**, versus **7 h 23 min 19 s** for the proposed model. Peak sampled process RAM was **5.87 GB**. The reference led on AP at all three checkpoints, while the proposed model led on recall at 50 and 100 at epoch 3. Both models lost AP from epoch 1 to epoch 5 on this subset. This mixed single-seed evidence does not establish a general improvement from the auxiliary objective.
 
-The local `local_outputs/m6_mac_50k_2026-11-18/reference_comparison.json` records AP, AUROC, recall at 25, 50, 100 and 250, and checkpoint timings. Checkpoint hashes, full score coverage, metrics and matching event/update plans were verified. The temporary training environment lost package files after fitting; metric verification used a new temporary environment and the saved scores. All three sizes now have a completed proposed/reference diagnostic pair. Validation populations differ by size, so cross-size ranking requires the shared-ID comparisons already recorded. No held-out scoring was performed.
+The tracked aggregate records AP, AUROC, recall at 25, 50, 100 and 250, and checkpoint timings. Checkpoint hashes, full score coverage, metrics and matching event/update plans were verified. The temporary training environment lost package files after fitting; metric verification used a new temporary environment and the saved scores. All three sizes now have a completed proposed/reference diagnostic pair. Validation populations differ by size, so cross-size ranking requires the shared-ID comparisons already recorded. No held-out scoring was performed.
 
-The [aggregate evidence](../../verification/m6_mac_diagnostics.json) records all six completed fits, configurations, checkpoint and score hashes, metrics, timing and resource measurements. Raw observations, event memberships and checkpoints stay local.
+The [aggregate evidence](../../verification/m6_mac_diagnostics.json) records all six completed fits, configurations, checkpoint and score hashes, metrics, timing and resource measurements.
 
 ---
 

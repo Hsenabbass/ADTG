@@ -6,11 +6,11 @@
 
 The matched 10K mechanics run took 2.89 seconds of training on CPU versus 11.17 seconds on Apple GPU. The exploratory 50K and 100K runs with 20 passes and four validation checks finished in about 6 minutes 9 seconds and 10 minutes 45 seconds on the Mac CPU. The largest observed peak process memory was about 4.40 GB, within the 8 GiB pilot ceiling. Those measurements support local development at these sizes. [CPU and GPU pilot](05-6-Pilots-and-M6-Handoff.md#pilot-results) · [Archived diagnostics](../../verification/m6_mac_v2_diagnostics.json)
 
-M6 measures the complete validation workload to budget the comparisons. Each validation check currently restores a checkpoint and rebuilds its history index. If replay threatens that budget, the first candidate is to reuse the weight-independent index and reset the replay cursor for each checkpoint. Any M6 speedup must preserve causal replay, the scored event IDs and scores within the declared tolerance before the evaluation freeze. M7 can consider larger changes after reviewing the measured costs. [6.1B readiness](../evaluation/06-1-Comparison-Readiness.md#61b--integrated-readiness-after-m5) · [M7 extension plan](../../Plan/Milestones/07-Analysis-and-Extensions.md)
+M6 measures the complete validation workload to budget the comparisons. Each validation check currently restores a checkpoint and rebuilds its history index. If replay threatens that budget, the first candidate is to reuse the weight-independent index and reset the replay cursor for each checkpoint. Any M6 speedup must preserve causal replay, the scored event IDs and scores within the declared tolerance before the evaluation freeze. M7 can consider larger changes after reviewing the measured costs. [6.1 preflight](../evaluation/06-1-Comparison-Readiness.md#first-implementation-and-exit-checks) · [M7 extension plan](../../Plan/Milestones/07-Analysis-and-Extensions.md)
 
 ## Version 1 record
 
-The implementation, dates, results and acceptance below apply to the first version.
+The implementation, dates, results and acceptance below document the earlier TGAT-inspired model. Its local run artifacts were retired. The tables preserve the measured results. The [previous runtime record](https://github.com/Hsenabbass/ADTG/blob/64ab55473db6e9f21376764eadda1791a24a9af0/docs/models/05-7-Runtime-Optimization.md#benchmark-population-and-limits) preserves the original command. Use the runtime assessment above for the accepted one-hop model.
 
 **Updated** 16 November 2026
 
@@ -52,20 +52,7 @@ Replay the same three Gate F windows on CPU and Apple MPS using float32, four CP
 
 The mechanics run uses the proposed model, one CPU epoch and one frozen scoring pass on about 10,000 training targets. Start at the same whole-group block as the 50% profile and extend to the end of the timestamp group containing the 10,000th target. Read all earlier observations as history. The benchmark opens no validation or held-out files. Scores on training targets measure throughput. The timing excludes annotation joins, metrics and final prediction-file writes.
 
-Run workers serially. The local cap is 900 seconds for each short profile worker and 3,600 seconds for the mechanics worker, with 8 GiB ceilings on sampled process-tree memory, MPS driver allocation and new output size, and a 15 GiB free-disk floor. Output stays local under `local_outputs/issue57_2026-11-16/`. Each worker writes configuration, timings, matching digests and status to `summary.json`. The provenance file records the base revision and modified source hashes.
-
-```sh
-export PYTORCH_ENABLE_MPS_FALLBACK=0 OMP_NUM_THREADS=4
-# Set PREPARED to the M4 prepared directory and OUTPUT to a new local output root.
-for pair in 5:cpu 5:mps 50:mps 50:cpu 95:cpu 95:mps; do
-    position=${pair%:*}
-    device=${pair#*:}
-    python -B -m src.eval.gate_f_preflight --prepared "$PREPARED" \
-      --output "$OUTPUT/${position}_${device}" --device "$device" --position "$position" --seconds 900
-done
-python -B -m src.eval.gate_f_preflight --prepared "$PREPARED" \
-  --output "$OUTPUT/mechanics_cpu" --position 50 --mechanics-targets 10000 --seconds 3600
-```
+Workers ran serially. The local cap was 900 seconds for each short profile worker and 3,600 seconds for the mechanics worker, with 8 GiB ceilings on sampled process-tree memory, MPS driver allocation and new output size, and a 15 GiB free-disk floor. Each worker recorded configuration, timings, matching digests and status. The provenance file recorded the base revision and modified source hashes.
 
 ## Matched-window results
 
@@ -115,7 +102,7 @@ The follow-up profiles event and donor preparation on the same 256-target midpoi
 - **Reuse summaries and comparisons.** Cache a record's summary features by mask. The record already defines its anchor time and all three observed summaries, and the summary encoder uses neither the parent nor the donor's recipient. Continue rebuilding parent-relative and remapped features. Cache the exact separated and joint comparison tuples per relation context, keyed by vocabulary and mask. The comparison still includes the event's current fields and every active branch, including multiplicities.
 - **Keep some genuine inputs across epochs.** A multi-epoch trainer retains the first genuine inputs that fit within a total budget of 180,000 root and record occurrences. This is an upper bound on retained tree size, measured in occurrences. The audit reports process memory separately. Reuse is local to one replay and one sampler. The sampler first verifies the target against the live replay cursor. The same indexed event under the same replay configuration has exactly the same strict prefix on every epoch, so its genuine history and features can be reused. Candidate searches still use the epoch-specific seed, and the model still computes activations and gradients each time.
 
-For timing, run two proposed-model CPU epochs on the same complete groups near the training midpoint. The first epoch begins with empty feature and history caches, and the second continues with the same optimizer and caches while replay resets. Compare the previous and optimized implementations on the same roughly 1K targets, then run the optimized implementation on the same 10K targets as the earlier mechanics run. Times cover training with four CPU intra-op threads and one inter-op thread, with load and index costs tracked separately. Both runs use only training observations, a 900-second worker cap for 1K, a 3,600-second cap for 10K, and the same resource ceilings as the first pass. Local reproduction scripts, source hashes, profiler output and exact epoch audit records are under `local_outputs/issue57_pass2/`.
+The timing comparison ran two CPU epochs on the same complete groups near the training midpoint. The first epoch began with empty feature and history caches. The second continued with the same optimizer and caches after resetting replay. The previous and optimized implementations ran on the same roughly 1K targets, then the optimized implementation ran on the same 10K targets as the earlier mechanics run. Training used four CPU intra-op threads and one inter-op thread, with load and index costs tracked separately. Both runs used only training observations, a 900-second worker cap for 1K, a 3,600-second cap for 10K, and the same resource ceilings as the first pass.
 
 ### Matched cold and warm comparison
 
