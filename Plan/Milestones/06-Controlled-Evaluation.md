@@ -4,13 +4,13 @@
 
 **Updated:** 26 November 2026
 
-**Status.** Revised plan for review. M5 is accepted. The experiment runner described here has yet to be built or verified. There is no formal selection, accepted freeze, or held-out result.
+**Status.** M5 is accepted. The 6.1 runner is locally verified and the owner approved the handoff on 26 November. Independent sign-off is unrecorded. 6.2 awaits authorization to start.
 
 ## Goal and scope
 
 Determine whether adding the **R training exercise** improves detection on the canonical CERT session and device event stream. R teaches the graph model to distinguish genuine other-relation history from a matched replacement. Start from the accepted one-hop model and test a small set of changes before selecting the design for final tuning. The main comparison trains two versions of the selected design under one shared configuration and schedule, varying only the R loss. Both score with genuine histories. Additional controls test whether a gain is specific to other-relation alignment. Fairly tuned classical baselines put the gain in context. [Approved M3 protocol](../../docs/milestones/03-Study-Design.md) · [Accepted M5 handoff](../../docs/models/05-6-Pilots-and-M6-Handoff.md)
 
-Deliver both a **local experiment pipeline** and a **frozen evaluation result**. One study specification expands into bounded trials and checkpoint evaluations. The pipeline owns split access, chronological replay, the evaluator, budgets and records. Model adapters supply fitting, checkpoint restoration and model-specific scoring behavior through the existing detector interface where it fits. The first runnable check should exercise the one-hop pair and a deterministic baseline through that same workflow.
+Deliver both a **local experiment pipeline** and a **frozen evaluation result**. One study specification expands into bounded trials and checkpoint evaluations. The pipeline owns split access, chronological replay, the evaluator, budgets and records. Model adapters supply fitting, checkpoint restoration and model-specific scoring behavior through the existing detector interface where it fits. The first runnable check exercised the one-hop pair and a deterministic baseline through that same workflow.
 
 ## Work and acceptance
 
@@ -21,7 +21,7 @@ Deliver both a **local experiment pipeline** and a **frozen evaluation result**.
 | [6.3 — Freeze and review](../../docs/evaluation/06-3-Freeze-and-Review.md) ([#39](https://github.com/Hsenabbass/ADTG/issues/39)) | Bind selected artifacts, exact populations and analysis to a reviewed manifest. Rehearse the held-out path with synthetic data and require the accepted manifest before loading real test data. | Dated independent acceptance, exact identities and execution recipe, and evidence that the held-out entry point rejects missing, altered or unaccepted freezes. |
 | [6.4 — Held-out evaluation and evidence](../../docs/evaluation/06-4-Held-Out-Evaluation-and-Handoff.md) ([#40](https://github.com/Hsenabbass/ADTG/issues/40)) | Rebuild history and score the complete test split with the frozen models. Report the paired gain, uncertainty, control comparisons, practical yield, failures and cost. | Traceable results with valid paired coverage or explicit scope decisions, evidence and limits for M7, and local-artifact reproduction recipes for M8. |
 
-The project owner handles ownership and review assignments under the arrangement recorded during M5. Record the contributor, reviewer, date and outcome at each gate. The first implementation step, once work begins, is the synthetic end-to-end workflow in 6.1. It exercises the main pair and one baseline before the rest of the adapters and controls depend on the interface.
+The project owner handles ownership and review assignments under the arrangement recorded during M5. Record the contributor, reviewer, date and outcome at each gate. 6.1 began with a synthetic end-to-end workflow for the main pair and EdgeBank. Its issue record includes the subsequent control and baseline evidence, full-validation costs, and owner-approved handoff. Start graph trials with the existing 100,000 training targets and ten passes, validating once at pass ten on the fixed full split. Before the main sweep, check passes 5, 10 and 15 on the same rows. [Schedule and remaining work](../../docs/evaluation/06-1-Comparison-Readiness.md#approved-starting-schedule-for-62)
 
 ## Rules that govern the study
 
@@ -33,4 +33,4 @@ The project owner handles ownership and review assignments under the arrangement
 
 ## Completion
 
-M6 completes when the runner is verified and reviewed for this study, selection is traceable, the freeze is independently accepted, and the held-out evidence and reproduction recipes are delivered. Required failed or missing comparisons stay visible and are resolved or addressed by an explicit M3 scope decision. An unfavorable or inconclusive result can complete the study. This planning revision establishes the path to those outcomes.
+M6 completes when the runner is verified and reviewed for this study, selection is traceable, the freeze is independently accepted, and the held-out evidence and reproduction recipes are delivered. Required failed or missing comparisons stay visible and are resolved or addressed by an explicit M3 scope decision. An unfavorable or inconclusive result can complete the study.

@@ -2,11 +2,17 @@
 
 **Milestone:** [M6 plan](../../Plan/Milestones/06-Controlled-Evaluation.md) · [Main report](../milestones/06-Controlled-Evaluation.md) · [Issue #38](https://github.com/Hsenabbass/ADTG/issues/38)
 
-**Updated:** 26 November 2026. **Status:** Revised plan for review. **Planning contributor:** Codex. **Execution and review:** Pending assignment and evidence.
+**Updated:** 26 November 2026. **Status:** Planned. Execution awaits authorization. **Planning contributor:** Codex. **Execution and review:** Pending assignment and evidence.
 
 ## Goal and inputs
 
 Start with the verified runner and cost measurements from [6.1](06-1-Comparison-Readiness.md). First, test a small set of changes to the proposed model and decide which graph design should enter final tuning. Then tune that design, the required controls and the classical baselines under the common rules. Hand the design decision, complete ledger and selected artifacts to 6.3. Earlier diagnostics inform planning and remain identifiable as prior development.
+
+## Check the training pass count
+
+Begin from the [owner-approved window and schedule](06-1-Comparison-Readiness.md#approved-starting-schedule-for-62). For the proposed graph model, the starting trial uses the same 100,000 training targets for both R arms, ten passes, and one full validation at pass ten. Use the existing training offsets `[912664, 1012664)` and all 391,196 validation events.
+
+Before the main sweep, use the current graph settings to check whether training for fewer or more passes makes a meaningful difference. For each arm and each of the declared paired seeds, fit once through pass 15 and evaluate checkpoints 5, 10 and 15. With three seeds this means six fits and eighteen full-validation scoring runs. Use the [joint AP rule below](#select-one-common-operating-point-for-each-paired-comparison) and choose the shortest pass schedule within a prospectively agreed AP tolerance of the best joint score. Set that tolerance and the compute ceiling before opening the validation results. Charge all of these attempts to the cumulative ledger. The main sweep uses a common pass schedule with one validation per fit, subject to the predeclared checkpoint and matching rules for each comparison.
 
 ## Develop the proposed model before final tuning
 
@@ -76,6 +82,6 @@ return all attempts, selected artifacts and the reason for each selection
 
 Start with the eleven [M4 workers](../../verification/issue44_verification.json), including the pilot mechanics, full-validation runs and deterministic repeat. Check exact code/configuration, manifest, preprocessing, population, predictions and metrics before allowing an earlier full-validation result into selection. Charge reused eligible configurations and checkpoint exposures under the declared rules. Keep the prior fit and any necessary rerun in the cumulative record.
 
-Log the four one-hop exploratory fits and 15 checkpoint evaluations on the reused enriched sample, and any other prior validation exposure or diagnostic runs. Record model version, membership or population identifier, seed, checkpoint, validity and eligibility. The sample diagnostics do not qualify for full-validation selection. Account for full-validation exposure separately from mechanics and enriched-sample exposure. [Historical run record](06-1-Comparison-Readiness.md#inherited-development-evidence) · [One-hop diagnostics archive](../../verification/one_hop_mac_diagnostics.json)
+Log the four one-hop exploratory fits and 15 checkpoint evaluations on the reused enriched sample, and any other prior validation exposure or diagnostic runs. Record model version, membership or population identifier, seed, checkpoint, validity and eligibility. The sample diagnostics apply to their enriched population. The 6.1 full-validation preflight adds fit and scoring cost but zero labeled metric exposures. Keep its mechanics records with the cumulative evidence. Account for full-validation exposure separately from mechanics and enriched-sample exposure. [Historical run record](06-1-Comparison-Readiness.md#inherited-development-evidence) · [One-hop diagnostics archive](../../verification/one_hop_mac_diagnostics.json)
 
 Before final evaluation commitments, document the practical gain criterion, including the minimum AP gain worth interpreting alongside daily review yield and incremental cost. Record any instructor approval needed for dependent work. Hand 6.3 the design decision and supporting evidence, selected checkpoint and preprocessing hashes for each seed, the complete trial and resource ledger, exact candidate and selection rules, and open limitations. **Done** requires traceable valid selections for every required comparison or an explicit scope decision under M3.

@@ -1,8 +1,10 @@
-"""Version 2 scorer, chronological fitting, and frozen checkpoint replay."""
+"""One-hop scorer, chronological fitting, and frozen checkpoint replay."""
 
 from collections import Counter
 from copy import deepcopy
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
+from hashlib import sha256
+import json
 from math import isfinite
 import os
 from time import perf_counter
@@ -19,6 +21,7 @@ from src.models.one_hop import (
     OneHopSampling,
 )
 from src.models.one_hop_audit import OneHopCrossAudit
+from src.models.one_hop_controls import TRAINING_CONTROLS, controlled_plan
 
 CHECKPOINT_FORMAT = "adtg-one-hop-v2.1"
 
@@ -60,8 +63,8 @@ class OneHopTraining:
             raise ValueError("Widths, epochs and block/chunk sizes must be positive integers")
         values = (self.learning_rate, self.matrix_decay, self.clip_norm, self.cross_weight)
         if (any(not isfinite(n) for n in values) or self.matrix_decay < 0
-                or min(self.learning_rate, self.clip_norm, self.cross_weight) <= 0):
-            raise ValueError("Use finite positive training settings and nonnegative matrix decay")
+                or self.cross_weight < 0 or min(self.learning_rate, self.clip_norm) <= 0):
+            raise ValueError("Use a positive learning rate and clipping limit, and nonnegative decay and R weight")
         if (type(self.first_target) is not int or self.first_target < 0
                 or (self.stop_target is not None
                     and (type(self.stop_target) is not int or self.stop_target <= self.first_target))):
@@ -144,10 +147,14 @@ class OneHopDetector(StreamAnomalyDetector):
     """Fit the proposed model and score with a separately restored instance."""
 
     def __init__(self, *, training=OneHopTraining(), history=OneHopConfig(),
-                 sampling=OneHopSampling(), provenance=None, guard=None, device="cpu"):
+                 sampling=OneHopSampling(), provenance=None, guard=None, device="cpu",
+                 control="standard"):
+        if control not in TRAINING_CONTROLS or (control != "standard" and not training.cross_weight):
+            raise ValueError("A matched control requires a supported control name and positive R weight")
         self.training = training
         self.history = history
         self.sampling = sampling
+        self.control = control
         self.provenance = dict(provenance or {})
         self.guard = guard or (lambda: None)
         self.device = self.fit_device = _execution_device(device)
@@ -158,14 +165,20 @@ class OneHopDetector(StreamAnomalyDetector):
         self.epoch_stats = []
         self.index_seconds = None
         self.preparation = None
+        self.initial_weights_sha256 = None
+        self.disruption = None
+        self.disruption_audit = None
 
     def get_config(self):
-        return {
+        config = {
             "training": asdict(self.training), "history": asdict(self.history),
             "sampling": asdict(self.sampling), "precision": "float32", "device": self.fit_device.type,
             "optimizer": {"name": "AdamW", "betas": (0.9, 0.999), "epsilon": 1e-8,
                           "bias_decay": 0.0},
         }
+        if self.control != "standard":
+            config["control"] = self.control
+        return config
 
     def _new_model(self, vocabularies):
         return OneHopScorer(vocabularies, self.history.relations, self.training,
@@ -191,6 +204,11 @@ class OneHopDetector(StreamAnomalyDetector):
         if self.provenance.get("preparation", self.preparation) != self.preparation:
             raise ValueError("Fitting data differs from the declared preparation")
         self.model = self._new_model(replay.categories)
+        initial = sha256()
+        for name, weight in self.model.state_dict().items():
+            initial.update(name.encode())
+            initial.update(weight.detach().cpu().numpy().tobytes())
+        self.initial_weights_sha256 = initial.hexdigest()
         matrices, biases = [], []
         for parameter in self.model.parameters():
             (matrices if parameter.ndim == 2 else biases).append(parameter)
@@ -221,6 +239,8 @@ class OneHopDetector(StreamAnomalyDetector):
         prefix_seconds = perf_counter() - began
         attempts = Counter()
         cross_audit = OneHopCrossAudit()
+        control_audits = {}
+        ordinary_plan, trained_targets, auxiliary_targets, optimizer_boundaries = (sha256() for _ in range(4))
         steps = empty_blocks = event_count = cross_count = block_size = 0
         event_sum = cross_sum = sampling_seconds = optimization_seconds = 0.0
         plans = []
@@ -229,11 +249,22 @@ class OneHopDetector(StreamAnomalyDetector):
             group = replay.next_group()
             for event in group:
                 self.guard()
-                plan = sampler.plan(event, epoch=epoch)
+                plan = sampler.plan(event, epoch=epoch, include_swap=bool(self.training.cross_weight))
+                altered = plan.alteration.event
+                _digest_row(ordinary_plan, (event.event_idx, plan.family, None if altered is None
+                                            else (altered.computer, altered.time, altered.action)))
+                plan, paths = controlled_plan(sampler, plan, self.control)
+                for name, path in paths:
+                    if name not in control_audits:
+                        control_audits[name] = OneHopCrossAudit()
+                    control_audits[name].record(path)
                 self._record_attempts(attempts, plan)
                 cross_audit.record(plan)
                 if plan.alteration.input is not None:
                     plans.append(plan)
+                    _digest_row(trained_targets, event.event_idx)
+                    if plan.swap.input is not None:
+                        _digest_row(auxiliary_targets, event.event_idx)
             replay.commit()
             block_size += len(group)
             sampling_seconds += perf_counter() - before
@@ -241,6 +272,7 @@ class OneHopDetector(StreamAnomalyDetector):
                 before = perf_counter()
                 n_cross = sum(plan.swap.input is not None for plan in plans)
                 if plans:
+                    _digest_row(optimizer_boundaries, (replay.committed, len(plans)))
                     event_loss, cross_loss = self._step(optimizer, plans, n_cross, cross_audit)
                     event_sum += event_loss
                     cross_sum += cross_loss
@@ -262,6 +294,11 @@ class OneHopDetector(StreamAnomalyDetector):
             "sampling_audit": [{"relation": kind, "exercise": task, "metric": metric, "count": n}
                                for (kind, task, metric), n in sorted(attempts.items())],
             "cross_audit": cross_audit.report(),
+            "control_audits": {name: audit.report() for name, audit in control_audits.items()},
+            "event_plan_sha256": ordinary_plan.hexdigest(),
+            "training_targets_sha256": trained_targets.hexdigest(),
+            "auxiliary_targets_sha256": auxiliary_targets.hexdigest(),
+            "optimizer_boundaries_sha256": optimizer_boundaries.hexdigest(),
         }
 
     @staticmethod
@@ -318,7 +355,8 @@ class OneHopDetector(StreamAnomalyDetector):
         detector = cls(training=OneHopTraining(**config["training"]),
                        history=OneHopConfig(**config["history"]),
                        sampling=OneHopSampling(**config["sampling"]),
-                       provenance=checkpoint["provenance"], guard=guard, device=config["device"])
+                       provenance=checkpoint["provenance"], guard=guard, device=config["device"],
+                       control=config.get("control", "standard"))
         epoch = checkpoint["epoch"]
         if config != detector.get_config() or type(epoch) is not int or not 0 <= epoch <= detector.training.epochs:
             raise ValueError("Checkpoint differs from the one-hop training contract")
@@ -346,6 +384,7 @@ class OneHopDetector(StreamAnomalyDetector):
         if replay.preparation != self.preparation or replay.categories != self.model.vocabularies:
             raise ValueError("Replay differs from checkpoint preparation or vocabularies")
         self.replay = replay
+        self.disruption = None
         self.scoring_split = "test" if test is not None else ("val" if val is not None else "train")
         self.reset_state()
 
@@ -353,6 +392,14 @@ class OneHopDetector(StreamAnomalyDetector):
         if self.replay is not None:
             self.replay.reset()
         self._reset_replay_guard()
+        self.disruption_audit = OneHopCrossAudit() if self.disruption is not None else None
+
+    def enable_inference_disruption(self, seed):
+        """Use a separate frozen scoring instance for the inference sensitivity."""
+        if self.replay is None or self.replay.committed != 0 or self.scoring_split == "train":
+            raise ValueError("Enable disruption on a freshly bound frozen validation/test replay")
+        self.disruption = OneHopSampler(self.replay, config=replace(self.sampling, seed=seed))
+        self.disruption_audit = OneHopCrossAudit()
 
     def _checked_end(self, batch):
         validate_observed_event_dataframe(batch, context="OneHopDetector replay")
@@ -383,10 +430,20 @@ class OneHopDetector(StreamAnomalyDetector):
         scores = []
         for start in range(0, len(events), self.training.chunk_targets):
             self.guard()
-            inputs = [self.replay.build(event)
-                      for event in events[start:start + self.training.chunk_targets]]
+            inputs = [self._inference_input(event) for event in events[start:start + self.training.chunk_targets]]
             scores.extend(torch.sigmoid(-self.model(inputs)).cpu().tolist())
         return np.asarray(scores, dtype=np.float64)
+
+    def _inference_input(self, event):
+        genuine = self.replay.build(event)
+        if self.disruption is None:
+            return genuine
+        other = next(block.name for block in genuine.relations if block.name != RELATION_NAMES[event.relation])
+        swap = self.disruption.swap_history(
+            event, genuine, other, epoch=0, stream="inference", history_end=self.replay.training_end
+        )
+        self.disruption_audit.record_swap(event, genuine, swap, "inference")
+        return genuine if swap.input is None else swap.input
 
     def score_and_update(self, batch):
         end = self._checked_end(batch)
@@ -406,3 +463,8 @@ class OneHopDetector(StreamAnomalyDetector):
             raise
         self._last_committed_timestamp = batch.timestamp.iloc[-1]
         return scores
+
+
+def _digest_row(digest, row):
+    digest.update(json.dumps(row, separators=(",", ":")).encode())
+    digest.update(b"\n")

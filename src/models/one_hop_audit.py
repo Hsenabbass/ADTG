@@ -49,21 +49,26 @@ class OneHopCrossAudit:
         self._positive_margins = Counter()
 
     def record(self, plan):
-        relation = RELATION_NAMES[plan.event.relation]
-        self._outcomes[relation, plan.family, plan.swap.search.outcome] += 1
-        self._attempts[relation] += plan.swap.search.attempts
-        if plan.swap.input is None:
+        self.record_swap(plan.event, plan.genuine, plan.swap, plan.family)
+
+    def record_swap(self, event, genuine, swap, family):
+        relation = RELATION_NAMES[event.relation]
+        self._outcomes[relation, family, swap.search.outcome] += 1
+        self._attempts[relation] += swap.search.attempts
+        if swap.input is None:
             return
-        slot = next(i for i, block in enumerate(plan.genuine.relations) if block.name != relation)
-        original = plan.genuine.relations[slot]
-        replacement = plan.swap.input.relations[slot]
+        slot, = (i for i, (original, replacement) in enumerate(
+            zip(genuine.relations, swap.input.relations, strict=True)
+        ) if original is not replacement)
+        original = genuine.relations[slot]
+        replacement = swap.input.relations[slot]
         for i, scope in enumerate(SCOPES):
             volume, retained, age = self._pairs[relation, scope]
             volume.record(original.prefix_counts[i], replacement.prefix_counts[i])
             retained.record(len(original.groups[i].rows), len(replacement.groups[i].rows))
             original_latest, replacement_latest = original.latest_times[i], replacement.latest_times[i]
             if original_latest is not None and replacement_latest is not None:
-                cutoff = plan.event.time
+                cutoff = event.time
                 age.record(cutoff - original_latest, cutoff - replacement_latest)
 
     def record_margin(self, event_relation, margin):
@@ -82,8 +87,9 @@ class OneHopCrossAudit:
                     by_family.setdefault(family, {})[outcome] = count
                     outcomes[outcome] += count
             targets = outcomes.total()
-            event_eligible = targets - outcomes["event_ineligible"]
-            search_targets = event_eligible - outcomes["empty_context"]
+            event_eligible = targets - outcomes["event_ineligible"] - outcomes["common_support_miss"]
+            search_targets = event_eligible - sum(outcomes[outcome] for outcome in
+                                                  ("empty_context", "disabled", "shared_auxiliary_miss"))
             accepted = outcomes["accepted"]
             scopes = {}
             for scope in SCOPES:

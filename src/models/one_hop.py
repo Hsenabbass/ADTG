@@ -1,4 +1,4 @@
-"""Version 2 one-hop inputs and bounded training example construction."""
+"""One-hop inputs and bounded training example construction."""
 
 from collections import Counter
 from dataclasses import dataclass, replace
@@ -109,6 +109,7 @@ class OneHopReplay(_PrefixReplay):
         self.config = config
         self._structure, self._time, self._context = (v in config.views for v in VIEWS)
         super().__init__(warmup, train, val, test=test)
+        self.training_end = train.timestamp.iloc[-1].value + 1
 
     def build(self, event):
         """Build input for a genuine target in the next uncommitted group."""
@@ -153,9 +154,10 @@ class OneHopReplay(_PrefixReplay):
             distinct = len({edge.user for edge in retained})
         return OneHopGroup(edge_rows, (float(bool(retained)), _log_count(rolling), _log_count(distinct)))
 
-    def _relation(self, cutoff, pair, name, *, match=None):
+    def _relation(self, cutoff, pair, name, *, match=None, history_end=None):
         self._check_cutoff(cutoff)
-        prefixes = self._scope_prefixes(pair, RELATION_NAMES.index(name), cutoff)
+        history_cutoff = cutoff if history_end is None else min(cutoff, history_end)
+        prefixes = self._scope_prefixes(pair, RELATION_NAMES.index(name), history_cutoff)
         counts = tuple(prefix.count for prefix in prefixes)
         if match is not None and _signature(counts) != match:
             return None
@@ -204,7 +206,7 @@ class OneHopSampler:
     def _rng(self, event, epoch, stream, slot=None):
         return Random(stable_seed("one-hop-v2", self.config.seed, epoch, event.event_idx, stream, slot))
 
-    def plan(self, event, *, epoch=0):
+    def plan(self, event, *, epoch=0, include_swap=True):
         """Prepare training examples without changing the observed prefix."""
         self.replay.require_target(event, "train")
         if type(epoch) is not int or epoch < 0:
@@ -214,6 +216,8 @@ class OneHopSampler:
         alteration = self._alter_event(event, genuine, family, epoch)
         if alteration.input is None:
             swap = OneHopAlteration(None, Search("event_ineligible"))
+        elif not include_swap:
+            swap = OneHopAlteration(None, Search("disabled"))
         else:
             swap = self._swap_other(event, genuine, epoch)
         return OneHopPlan(event, epoch, genuine, family, alteration, swap)
@@ -250,23 +254,35 @@ class OneHopSampler:
 
     def _swap_other(self, event, genuine, epoch):
         own = RELATION_NAMES[event.relation]
+        other = next(block.name for block in genuine.relations if block.name != own)
+        return self.swap_history(event, genuine, other, epoch=epoch, stream="donor")
+
+    def swap_history(self, event, genuine, relation, *, epoch, stream, exclude=None,
+                     history_end=None):
+        """Replace one visible block from a bounded, matched causal donor search."""
         slot, original = next((i, block) for i, block in enumerate(genuine.relations)
-                              if block.name != own)
+                              if block.name == relation)
         if not any(original.prefix_counts):
             return OneHopAlteration(None, Search("empty_context"))
         signature = _signature(original.prefix_counts)
+        anchor = event if history_end is None else replace(event, time=min(event.time, history_end))
         size, pairs = self.replay.candidates(
-            "donor", event, self._rng(event, epoch, "donor", original.name), self.config.donor_attempts,
+            "donor", anchor, self._rng(event, epoch, stream, original.name), self.config.donor_attempts,
         )
         key = original.visible()
+        exclude_key = None if exclude is None else exclude.input.relations[slot].visible()
         rejected = Counter()
         attempts = 0
         for attempts, pair in enumerate(pairs, start=1):
-            donor = self.replay._relation(event.time, pair, original.name, match=signature)
+            if exclude is not None and pair == exclude.donor_pair:
+                rejected["used_pair"] += 1
+                continue
+            donor = self.replay._relation(event.time, pair, original.name, match=signature,
+                                          history_end=history_end)
             if donor is None:
                 rejected["signature"] += 1
                 continue
-            if donor.visible() == key:
+            if donor.visible() in (key, exclude_key):
                 rejected["invisible"] += 1
                 continue
             blocks = genuine.relations[:slot] + (donor,) + genuine.relations[slot + 1:]

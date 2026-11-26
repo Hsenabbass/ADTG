@@ -2,7 +2,7 @@
 
 Updated: 26 November 2026
 
-**Current work.** M5 is complete. The owner accepted the [M5 model handoff](../docs/models/05-6-Pilots-and-M6-Handoff.md#handoff-to-m6) on 26 November 2026. The revised [M6 plan](Milestones/06-Controlled-Evaluation.md) is ready for review. Its first implementation task is the [shared experiment pipeline](../docs/evaluation/06-1-Comparison-Readiness.md).
+**Current work.** M5 is complete. The owner accepted the [M5 model handoff](../docs/models/05-6-Pilots-and-M6-Handoff.md#handoff-to-m6) on 26 November 2026. The [M6 shared experiment pipeline](../docs/evaluation/06-1-Comparison-Readiness.md) is locally verified and its handoff is owner-approved. 6.2 awaits authorization to start. [M6 plan](Milestones/06-Controlled-Evaluation.md)
 
 ## Vision and direction
 
@@ -50,13 +50,13 @@ M4's single-configuration runs verify execution and provide starting measurement
 | [03](Milestones/03-Study-Design.md) | Task and study design | Findings from 01 + 02 | Complete — protocol agreed; implementation verification belongs to M4 |
 | [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Agreed protocol from 03 | Done — verified development runs and teammate approval; cross-machine reproduction assigned to M8 |
 | [05](Milestones/05-Model-Development.md) | Model development and pilots | Findings from 01 + 02; approved 03; completed pipeline from 04 | Complete. Model handoff accepted on 26 November |
-| [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | M3 protocol, M4 pipeline and accepted M5 model | Revised plan for review. Shared experiment pipeline is first |
+| [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | M3 protocol, M4 pipeline and accepted M5 model | 6.1 complete by owner decision. 6.2 awaits authorization |
 | [07](Milestones/07-Analysis-and-Extensions.md) | Analysis and extension decisions | Results from 06 | Waiting |
 | [08](Milestones/08-Report-and-Release.md) | Report, reproduction, and presentation | Final evidence from 07; draft throughout | Waiting |
 
 **Milestone 02 use condition:** CERT stays on local PCs for research under CMU's current [CC BY 4.0 listing](https://api.figshare.com/v2/articles/12841247). The older bundled agreement has not been confirmed superseded; retain notices and revisit terms before data uploads/distribution or a change of use. See the [recorded decision](../docs/data/02-2-Access-and-Selection.md#source-access-and-credibility).
 
-M6 will use one local workflow for model variants, required controls and classical baselines. Start with an end-to-end synthetic study covering the one-hop pair and EdgeBank, then verify the adapters and measure full-validation cost. Use that runner for bounded model development and fair final tuning before the reviewed freeze and held-out evaluation. Earlier diagnostic results remain in the [6.1 evidence record](../docs/evaluation/06-1-Comparison-Readiness.md#inherited-development-evidence). [M6 plan](Milestones/06-Controlled-Evaluation.md) · [Main report](../docs/milestones/06-Controlled-Evaluation.md)
+M6 uses one local workflow for model variants, required controls and classical baselines. The shared runner was exercised on synthetic data and a full-validation workload without labels. 6.2 uses it for bounded model development and fair final tuning before the reviewed freeze and held-out evaluation. Earlier diagnostic results remain in the [6.1 evidence record](../docs/evaluation/06-1-Comparison-Readiness.md#inherited-development-evidence). [M6 plan](Milestones/06-Controlled-Evaluation.md) · [Main report](../docs/milestones/06-Controlled-Evaluation.md)
 
 ## Working as a team of three
 

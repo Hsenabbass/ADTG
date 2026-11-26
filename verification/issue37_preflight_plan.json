@@ -1,0 +1,181 @@
+{
+  "dataset": "full",
+  "mode": "preflight",
+  "threads": 4,
+  "batch_targets": 1000,
+  "limits": {
+    "seconds": 600,
+    "memory_mib": 8192,
+    "new_disk_mib": 512,
+    "free_disk_mib": 15360
+  },
+  "study_seconds": 14400,
+  "trial_seconds": 3600,
+  "max_attempts": 24,
+  "attempts_per_job": 2,
+  "pairs": [
+    [
+      "r_on",
+      "r_off"
+    ],
+    [
+      "same_support_r_on",
+      "same_relation"
+    ],
+    [
+      "shuffle_support_r_on",
+      "shuffled"
+    ]
+  ],
+  "candidates": [
+    {
+      "name": "r_on",
+      "model": "one_hop",
+      "variant": "r_on",
+      "settings": {
+        "training": {
+          "epochs": 1,
+          "first_target": 912664,
+          "stop_target": 922664
+        }
+      },
+      "seeds": [
+        42
+      ],
+      "checkpoints": [
+        1
+      ],
+      "disruption_seed": 43
+    },
+    {
+      "name": "r_off",
+      "model": "one_hop",
+      "variant": "r_off",
+      "settings": {
+        "training": {
+          "epochs": 1,
+          "first_target": 912664,
+          "stop_target": 922664
+        }
+      },
+      "seeds": [
+        42
+      ],
+      "checkpoints": [
+        1
+      ]
+    },
+    {
+      "name": "same_support_r_on",
+      "model": "one_hop",
+      "variant": "same_support_r_on",
+      "settings": {
+        "training": {
+          "epochs": 1,
+          "first_target": 912664,
+          "stop_target": 922664
+        }
+      },
+      "seeds": [
+        42
+      ],
+      "checkpoints": [
+        1
+      ]
+    },
+    {
+      "name": "same_relation",
+      "model": "one_hop",
+      "variant": "same_relation",
+      "settings": {
+        "training": {
+          "epochs": 1,
+          "first_target": 912664,
+          "stop_target": 922664
+        }
+      },
+      "seeds": [
+        42
+      ],
+      "checkpoints": [
+        1
+      ]
+    },
+    {
+      "name": "shuffle_support_r_on",
+      "model": "one_hop",
+      "variant": "shuffle_support_r_on",
+      "settings": {
+        "training": {
+          "epochs": 1,
+          "first_target": 912664,
+          "stop_target": 922664
+        }
+      },
+      "seeds": [
+        42
+      ],
+      "checkpoints": [
+        1
+      ]
+    },
+    {
+      "name": "shuffled",
+      "model": "one_hop",
+      "variant": "shuffled",
+      "settings": {
+        "training": {
+          "epochs": 1,
+          "first_target": 912664,
+          "stop_target": 922664
+        }
+      },
+      "seeds": [
+        42
+      ],
+      "checkpoints": [
+        1
+      ]
+    },
+    {
+      "name": "edgebank",
+      "model": "edgebank",
+      "variant": "standard",
+      "settings": {},
+      "seeds": [
+        42
+      ],
+      "checkpoints": [
+        1
+      ]
+    },
+    {
+      "name": "midas_r",
+      "model": "midas_r",
+      "variant": "standard",
+      "settings": {},
+      "seeds": [
+        42
+      ],
+      "checkpoints": [
+        1
+      ]
+    },
+    {
+      "name": "iforest",
+      "model": "iforest",
+      "variant": "standard",
+      "settings": {
+        "rolling_windows_seconds": [
+          86400
+        ]
+      },
+      "seeds": [
+        42
+      ],
+      "checkpoints": [
+        1
+      ]
+    }
+  ]
+}

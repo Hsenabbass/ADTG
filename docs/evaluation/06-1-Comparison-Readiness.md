@@ -2,7 +2,7 @@
 
 **Milestone:** [M6 plan](../../Plan/Milestones/06-Controlled-Evaluation.md) · [Main report](../milestones/06-Controlled-Evaluation.md) · [Issue #37](https://github.com/Hsenabbass/ADTG/issues/37)
 
-**Updated:** 26 November 2026. **Status:** Revised design for review. **Planning contributor:** Codex. **Implementation and review:** Pending assignment and evidence.
+**Updated:** 26 November 2026. **Status:** Implemented and locally verified. The project owner approved the handoff and directed closure on 26 November 2026. **Contributor:** Codex. **Independent review:** No independent sign-off is recorded.
 
 ## Goal and reading route
 
@@ -36,7 +36,11 @@ A worker executes one fit per configuration and seed and saves checkpoints at de
 
 Persist attempt registration and budget reservations before starting a worker. Commit accepted artifacts only after validation. Resume from a prior accepted artifact only if the planned identity and hashes verify. Retain failed, timed-out or interrupted attempts, and charge retries against a declared finite allowance. An interrupted worker may have spent resources even if no usable artifact survived. Record unknown cost as unknown and retain the reservation or a conservative charge when deciding what remains. Keep local execution serial initially to simplify resource measurement and recovery.
 
-Existing entry points include [the M4 runner](../../src/eval/runner.py), [classical development plans](../../src/eval/experiments.py), [one-hop fit and score](../../src/eval/one_hop_runs.py), [comparison utilities](../../src/eval/comparison_readiness.py) and [split loaders](../../src/data/loaders.py). Inspect and reuse compatible components after checking their assumptions. The one-hop trainer currently requires a positive R weight and the one-hop score entry point is validation-specific. The revised workflow needs the equivalent behavior verified for the accepted one-hop inputs. [One-hop trainer](../../src/models/one_hop_training.py)
+The [study entry point](../../src/eval/study.py) dispatches the [worker](../../src/eval/study_worker.py), which uses [M4 evaluation](../../src/eval/runner.py) and [canonical split loaders](../../src/data/loaders.py). Each registered [adapter](../../src/eval/study_adapters.py) normalizes settings and provides fit, restore, replay setup and a fitted-state fingerprint. Each score process checks fitted-state equality before and after replay. The one-hop adapter hashes the frozen tensors, model configuration, vocabularies and preparation identity. Classical adapters check the fitted detector after resetting its streaming state. Checkpoints and predictions have file SHA-256 digests. Only load a classical checkpoint from a trusted local study directory. The serialized object can run code when loaded.
+
+A run directory stores the normalized plan, source hashes and prepared-manifest digest in `study.json`. Each attempt directory has the request and a durable reservation before the worker runs. The worker writes a draft result and the scheduler commits a result after checking artifact hashes. On restart it checks those hashes again. An uncommitted attempt becomes an interruption with unknown elapsed time, and the explicit retry consumes another reservation. The scheduler reserves the full worker wall limit against the candidate across its seeds, fits and checkpoint stages, and against the study as a whole. It also enforces absolute attempt limits. Score-stage failures retain verified prediction rows when available. If a hard termination leaves no result table, the scheduler writes one error row for each validation ID reconstructed from manifest-verified contiguous membership. Failed evaluations remain ineligible, including when a prediction file survives.
+
+The local scheduler uses a process-group deadline and a file lock on macOS or Linux. Use the [fixed preflight plan](../../verification/issue37_preflight_plan.json) as a runnable example. The same command accepts a `validation` specification for a labeled development study. `preflight` saves full local predictions, computes coverage, and lacks the annotation join and AP. The eligibility helper requires both validation classes, all requested arms and seeds, and valid pooled AP for each included checkpoint. The 6.2 configuration priority, search budget, and final selection rule remain with that issue.
 
 ### Procedure and reasoning
 
@@ -60,9 +64,19 @@ for each queued configuration and seed:
 return attempts and verified eligible artifact references
 ```
 
-- **6.1-C1 · Conditional causal replay.** Given a validated chronological prefix and a scoring adapter that reads the current group before it commits, state before the first validation group contains only warmup and training observations. If state before a group contains only strictly earlier observations, a successful commit of the genuine group adds only events earlier than the next timestamp. Induction gives this invariant for each successful group. Frozen scoring and reset are adapter obligations. Check them with simultaneous-event, state-reset and fresh-restore fixtures and explicit parameter/preprocessor identity checks. The argument does not certify an adapter before those checks. **Review pending.**
-- **6.1-C2 · Conditional bounded execution.** A finite expanded queue with bounded retry reservations gives a finite number of dispatches. If workers are terminated at their deadlines and the scheduler bounds recovery and commit work, each dispatch ends and the queue terminates or reports a terminal blocked or failed study. Before relying on this, exercise interruption after fit, during scoring and before commit. Verify that invalid or partial predictions cannot become eligible. **Review pending.**
-- **6.1-C3 · Unresolved matching.** Verify exact initial-weight, ordinary contrast-plan and optimizer-boundary equality for the primary pair, even if R-off avoids computing R examples. A seeded sampler must preserve the ordinary random streams under that change. Define what the donor distributions and common support identify for each auxiliary control, then connect the argument to source, empirical audit and tolerances. **Implementation and evidence pending.**
+- **6.1-C1 · Conditional causal replay.** Given a validated chronological prefix and an adapter that reads a complete group before it commits, the first validation group sees only warmup and training observations. Inductively, committing a genuine group adds only observations earlier than the next group. This holds for successful groups. Exact-ID, before-update, reset and frozen-parameter checks bind those assumptions to the implementation. The synthetic control test additionally checks that a train-only donor remains train-only after a genuine validation prefix has been committed. [Baseline causality checks](../../tests/test_baselines_causality.py) · [One-hop controls](../../tests/test_one_hop_study_controls.py)
+- **6.1-C2 · Conditional bounded execution.** The finite candidate/seed/pass queue fixes the work types. A positive reservation reduces finite study and candidate budgets on every dispatch, including failed and interrupted ones. An attempt limit further bounds dispatches. A waiting scheduler kills the worker process group at the wall deadline, and the worker has a separate timer for an orphaned run. The scheduler's own hash checks, filesystem operations and failure-table writes are overhead outside reservation time. Termination assumes these operations return. Resource memory and free-space checks use sampled RSS and phase or batch guard points. This establishes bounded dispatch under those assumptions. [Failure and recovery tests](../../tests/test_study.py)
+- **6.1-C3 · Paired input and control matching.** Every ordinary event-contrast draw is keyed by seed, pass, event ID and its own family or alteration stream. Turning off R omits the donor stream, leaving the ordinary draws and event-eligible optimizer boundary decisions identical. The fit checks initialized weights and hashes the ordinary event plans, effective training target IDs and optimizer-update boundaries. Control pairs also hash the auxiliary target IDs. These checks establish equality for the measured fits. They cannot establish equal donor difficulty or a detection gain. [Sampler](../../src/models/one_hop.py) · [Trainer](../../src/models/one_hop_training.py) · [Control implementation](../../src/models/one_hop_controls.py)
+
+### Control support and causal donors
+
+A donor is a different user/computer pair observed strictly before the applicable cutoff. For each of the pair, user-other-computer, and computer-other-user scopes, match the history's prefix-count bin. Count zero is its own bin. For a positive count, the bin is the floor of the base-two logarithm of one plus that count. Counts 3 and 4 match, while counts 2 and 3 fall in different bins. The seeded search considers up to 16 distinct pairs in random order and accepts the first match whose visible history differs. Search is finite. The distribution is conditional on candidate support, the cap and the visible-state constraint. Recency and retained volume can differ within an accepted match. The audit records outcomes by target relation and exercise, accepted scope occupancy, volume and age differences, and training margins where the objective applies.
+
+- For the **same-relation comparison**, form the intersection where both the ordinary R donor and the independently seeded same-relation donor exist. The two fits retain all ordinarily eligible event examples and apply their two-point auxiliary loss only on that intersection. In the same-relation arm the auxiliary negative changes only same-relation history.
+- For the **shuffled-training comparison**, draw a separate other-history donor for the ordinary positive and another for the structural or temporal alteration at that altered event's anchor. An action-only alteration shares the positive donor so action remains the only difference. The auxiliary positive reuses the shuffled ordinary positive. Its negative uses the accepted ordinary R donor, which differs from the shuffled positive by pair and visible representation. When either replacement needed for the event exercise is unavailable, both arms omit the event and auxiliary losses for that target. For targets retained by both arms, auxiliary eligibility also requires the ordinary R donor. Each arm advances history with every genuine observation, including targets without losses. This compares alignment only on the resulting common support.
+- For **inference disruption**, the independently restored R-on checkpoint applies seeded donor replacements with a history cutoff at the end of training. Ages and count windows still use the validation target's time. The genuine target stays in the replay state. If the search has no eligible match, that target uses genuine inputs and the audit records the fallback. The sensitivity addresses the policy including its fallbacks.
+
+Matching support concerns which loss terms enter training. All variants use the complete validation population. Only inference disruption changes the scoring inputs. The distinct donor streams and first-acceptable search do not imply uniformity over graph histories, and a nonzero support count does not establish representativeness.
 
 ### Research basis
 
@@ -70,14 +84,77 @@ TGB and TGB 2.0 show how shared data and evaluation tooling can support comparis
 
 ## First implementation and exit checks
 
-1. Run one synthetic study specification containing the R-on/R-off pair, EdgeBank, fixed candidate settings and a small replay. Include multiple neural checkpoints, one seed for the mechanics exercise, complete timestamp groups, one deliberately failing attempt and a restart. Check the selected record on eligible synthetic fixtures and block synthetic selection when AP is undefined.
-2. Integrate adapted MIDAS-R, Isolation Forest and the required one-hop controls through that same entry point. Verify their permitted features, score direction, causal behavior, ordered coverage and matching. Check that the runner can accept a new adapter without changing the evaluator or split policy. Preflight per-variant support and record any required scope decision.
-3. On local CERT development data, run a declared fixed-schedule preflight to measure index setup, fit/optimizer time, checkpoint restoration, full warmup and training replay, scoring all 391,196 validation targets, peak memory and artifacts. Keep outcome metrics out of the preflight selection path. Use the [one-hop measurements below](#one-hop-timing) as a starting point. Record local hardware, software and actual resource figures, including the cost of scoring the full validation split. Measure representative baseline and control workloads before pricing their trial allowances.
-4. Hand 6.2 the verified interfaces, comparison matrix, full-workload measurements and historical exposure references. Obtain recorded review of the checks and control feasibility. The synthetic fixtures and measurements above are planned for future execution.
+The full regression suite passed 231 tests. The three Apple GPU checks were skipped because MPS was unavailable in this environment. The first end-to-end synthetic run used a two-pass R-on and R-off fit and an EdgeBank configuration. It exercised the same grouped chronological scorer and strict evaluator used for all adapters. The [study tests](../../tests/test_study.py) cover multiple checkpoints, symmetric selection eligibility, undefined AP, hard deadlines, a restart after fit and score interruption, refusal to reuse a changed checkpoint, and a run with validation annotations and held-out artifacts unavailable. Existing [baseline](../../tests/test_baselines_causality.py) and [one-hop](../../tests/test_one_hop_training.py) checks cover timestamp ties, state isolation and replay. The [control fixtures](../../tests/test_one_hop_study_controls.py) test both matched supports, frozen weights and the separate replacement paths.
+
+### Full-validation preflight
+
+Run the fixed plan from the repository root in an environment installed from `requirements-reference.txt`. Use a separate output directory outside the prepared data. A restart uses the same plan and directory.
+
+```sh
+python -B -m src.eval.study \
+  --prepared-root "/path/to/prepared" \
+  --output-root local_outputs/m6_61_preflight \
+  --plan verification/issue37_preflight_plan.json
+```
+
+The proposed model and controls share seed 42, one scheduled pass and the 10,000 training targets at offsets `[912664, 922664)`. Replay still includes every canonical warmup and training observation. The two extra seeds and larger schedules are 6.2 decisions. The baselines use their fixed M4 settings, with Isolation Forest using a 24-hour count window to match the graph configuration. The EdgeBank and MIDAS-R fit adapters run M4's prefix update as part of fit setup. The validation worker then independently rebuilds that state. Isolation Forest trains on all canonical training rows, using action, relation, calendar, role, department, elapsed values and availability masks. The windows and inclusive elapsed scopes align. Isolation Forest uses inclusive user, computer and pair counts. The graph uses disjoint pair and remainder counts and retains up to eight events per disjoint scope, including events older than 24 hours. EdgeBank scores unseen endpoint pairs higher. MIDAS-R scores larger causal burst statistics higher. Isolation Forest uses the negative of its fitted score for anomaly ordering. The graph uses the sigmoid of the negated compatibility logit.
+
+The preflight uses CPU with four numerical threads and one torch inter-op thread. Each worker has a 600-second wall cap, an 8,192 MiB sampled memory limit, a 512 MiB output cap and a 15,360 MiB free disk floor. The plan allows up to 24 worker attempts, at most two per job, 14,400 reserved worker seconds in total and 3,600 per candidate. Work runs serially. Table values are observed costs under these settings. They establish a starting point for the numerical budget in 6.2.
+
+All 19 workers completed on the first attempt. Nine workers fitted models and ten restored a checkpoint to score the exact ordered validation population of 391,196 events. The ten saved score tables had finite scores and matching membership digests. A separate read of the saved tables verified the artifact hashes and ordered rows. No validation annotations or held-out data were read. All three matched-fit comparisons passed. The preflight recorded 18.9 minutes of worker time and 43.0 MB of checkpoints and predictions. The scheduler conservatively reserved 190 minutes across attempts.
+
+| Model or arm | Fit worker (s) | Restore and bind (s) | Prefix replay (s) | Validation scoring (s) | Score worker (s) | Peak RSS (GB) |
+|---|---:|---:|---:|---:|---:|---:|
+| R-on | 17.6 | 13.1 | 5.9 | 54.4 | 77.9 | 3.78 |
+| Inference disruption | Shared | 13.5 | 6.2 | 87.7 | 112.0 | 3.86 |
+| R-off | 17.8 | 13.7 | 6.0 | 54.9 | 79.3 | 3.83 |
+| R-on on same-relation support | 19.8 | 14.0 | 6.1 | 54.0 | 78.9 | 3.85 |
+| Same-relation | 18.5 | 13.0 | 5.9 | 53.4 | 76.9 | 3.82 |
+| R-on on shuffle support | 18.5 | 12.7 | 5.8 | 53.4 | 76.5 | 3.74 |
+| Shuffled training | 18.8 | 12.9 | 5.7 | 53.7 | 76.9 | 3.86 |
+| EdgeBank | 74.2 | 0.0 | 65.5 | 21.6 | 91.4 | 1.91 |
+| MIDAS-R | 94.9 | 0.0 | 98.8 | 40.1 | 143.2 | 1.91 |
+| Isolation Forest | 7.6 | 0.0 | 4.5 | 27.0 | 35.8 | 5.70 |
+
+Worker times include startup, input loading, verification and writes. Restore and bind include the scoring index setup for the graph. Fit and score run separately. Peak RSS is the larger sampled process peak across the two workers. Process-tree RSS was unavailable under the local process permissions. No accelerator was used. The machine was an 11-core Apple M3 Pro with 18 GB RAM. The archive includes package versions, build/source hashes, stage timings including graph optimizer work, and checkpoint and prediction sizes and hashes. Local results are under `local_outputs/m6_61_preflight_2026-11-26/`. [Machine-readable verification](../../verification/issue37_preflight_verification.json)
+
+For budgeting 6.2, one genuine-input graph validation worker took 76–79 seconds on this machine, compared with 112 seconds for one disrupted score run. A baseline fit plus one validation took 166 seconds for EdgeBank, 238 for MIDAS-R and 43 for Isolation Forest. As a planning estimate, a 50,001-target configuration at 20 passes, two arms, three seeds and four checkpoints would take about 61 worker minutes for the primary pair alone. The estimate uses the prior 50K fit time and the upper observed genuine-input checkpoint cost per score worker. Add labeled evaluator time, the other comparisons, failed and repeated attempts, and the final evaluation reserve before selecting any formal budget. The estimate prices a workload without advancing a candidate or choosing a pass.
+
+### What the controls covered
+
+The primary fits used all 10,000 training targets and matched at 39 optimizer steps. The R-on checkpoint matched the earlier 10K diagnostic's pass-1 weight tensors exactly. Across the training window, 6,394 targets were session events and 3,606 were device events.
+
+| Training arm | Event-loss targets | Auxiliary targets | Session auxiliary | Device auxiliary |
+|---|---:|---:|---:|---:|
+| R-on | 10,000 | 4,241 | 3,922 | 319 |
+| R-off | 10,000 | 0 | 0 | 0 |
+| Either same-relation comparison arm | 10,000 | 785 | 759 | 26 |
+| Either shuffled-training comparison arm | 3,353 | 3,094 | 3,046 | 48 |
+
+Both controls have nonempty support on this window. The same-relation restriction preserves ordinary training and changes the auxiliary population. The shuffled comparison also limits ordinary training to its common support. Both controls have particularly sparse device auxiliary coverage here. The [audit archive](../../verification/issue37_preflight_verification.json) records the fallback and rejection reasons and paired age and volume differences.
+
+The inference intervention replaced history for 187,071 of 391,196 validation targets. It covered 179,998 of 268,332 session targets (67.08%) and 7,073 of 122,864 device targets (5.76%). All other targets used genuine history. This asymmetry limits the interpretation of the sensitivity and gives the reviewer a concrete feasibility check before 6.2. The preflight measured matching and coverage without using detection labels.
+
+## Approved starting schedule for 6.2
+
+On 26 November 2026, the project owner approved the following starting schedule for the graph model. The measured [6.1 preflight](#full-validation-preflight) used one pass on 10,000 training targets. Its evidence and runnable plan retain that schedule.
+
+- **Training targets.** Use the existing 100,000-event window at zero-based training offsets `[912664, 1012664)`, with the start included and the end excluded. The window runs from 25 June 2010 at 13:08:15 to 15 July 2010 at 13:41:15 in the source calendar. Both boundaries preserve whole timestamp groups. Every paired fit shares the exact targets. Earlier observations supply chronological history. At validation, restore frozen weights and replay all 39,008 warmup and 1,825,644 training observations.
+- **Coverage.** The window spans 21 calendar days and includes all four actions, 1,945 of 2,000 users and 1,949 of 2,004 computers. Device actions account for 32.1% of the window and 31.7% of all training observations. The window contains 26 answer-key matches across four incidents. The full training partition has 2,016 matches across 53 incidents. The descriptive count informs interpretation of the fixed window. Training receives observed features and generated contrasts. The warmup covers all 2,000 users and 2,004 computers across 3,592 user–computer pairs.
+- **Default trial.** Train for ten passes per setting and seed and score checkpoint ten once on all 391,196 validation events. This validation block spans 81 source-calendar days and includes 814 labeled events across 40 incidents and all four scenario types. Labels are evaluator-only. Pass ten led the single-seed 100K diagnostic on the enriched sample. The planned full-validation check will test whether to keep that pass count.
+- **Pass-count check.** Before the main sweep, fit the current settings to 15 passes with both R arms and the declared paired seeds. Save at passes 5, 10 and 15, then validate each checkpoint on the same full validation block. Choose one pass for both arms using their joint mean pooled AP. Declare the AP tolerance and budget before staging the check. Prefer the shortest schedule within tolerance of the best joint score and count every fit and score in the trial ledger. [6.2 check and selection rules](06-2-Validation-Tuning-and-Selection.md#check-the-training-pass-count)
+
+### Work carried forward
+
+6.2 begins with declaring the numerical trial budget, the candidate and checkpoint order, and the AP tolerance for the pass-count check. Complete the selection and exposure records across configurations, including the earlier M4 and one-hop runs and every new checkpoint evaluation. [6.2 planning and accounting](06-2-Validation-Tuning-and-Selection.md)
+
+Measure control support by relation again on the 100K window before committing to control tuning. The 10K preflight found sparse device support for both matched training controls and the inference intervention. If the counts remain too small for a planned claim, document the limitation and use the M3 scope process for any necessary change. [6.1 control coverage](#what-the-controls-covered)
+
+A second 100K window chosen in advance by chronology would test sensitivity to the training period. Consider it only if the main comparisons fit the budget. Use exact shared membership within each pair and keep the canonical validation set fixed. More extensive time-window experiments belong with the [M7 extension decisions](../../Plan/Milestones/07-Analysis-and-Extensions.md). As of closure, 6.2 is planned and awaits authorization to begin.
 
 ## Inherited development evidence
 
-M4 verified the classical baseline workflow at fixed settings. M5 verified bounded one-hop training and checkpoint replay. Carry these runs forward as developmental evidence. Full-validation selection and held-out evaluation remain pending. [M4 evidence](../milestones/04-Pipeline-and-Baselines.md) · [M5 handoff](../models/05-6-Pilots-and-M6-Handoff.md)
+M4 recorded three mechanics workers on the pilot partition and eight full-validation baseline workers at fixed settings. The eight include an EdgeBank repeat and three seeds each for adapted MIDAS-R and Isolation Forest. Preserve all attempts in the 6.2 ledger. M5 verified bounded one-hop training and checkpoint replay. The four enriched-sample fits below account for 15 checkpoint evaluations. Record preflight full-population scores as mechanics and cost evidence with zero labeled metric exposures. Full-validation selection and held-out evaluation remain pending. [M4 evidence](../milestones/04-Pipeline-and-Baselines.md) · [M5 handoff](../models/05-6-Pilots-and-M6-Handoff.md)
 
 ## One-hop exploratory validation
 
@@ -85,7 +162,7 @@ Four fits used the proposed model with the R exercise enabled, the approved [5.1
 
 ### One-hop timing
 
-Training time measures work inside the training passes. Fit time also includes setup and checkpoint saves. Full run time includes checkpoint scoring on the same enriched sample of 1,000 validation events. M6 still needs a cost measurement on the full validation split.
+Training time measures work inside the training passes. Fit time also includes setup and checkpoint saves. Full run time includes checkpoint scoring on the same enriched sample of 1,000 validation events. See the full-validation preflight above for the 391,196-event workload.
 
 | Training events | Passes | Training time | Fit with setup and saves | Full run with sample validation |
 |---:|---:|---:|---:|---:|
@@ -151,4 +228,4 @@ On 26 November the owner confirmed that these were exploratory runs to understan
 
 ## Earlier preparation checks
 
-The comparison-readiness utilities passed nine synthetic tests. The combined check with M4 data, baseline and evaluator tests passed 125 tests. Independent review of those utilities was pending. The shared runner and its control adapters still require the checks specified above. [Comparison-readiness tests](../../tests/test_comparison_readiness.py)
+The comparison-readiness utilities passed nine synthetic tests. The combined check with M4 data, baseline and evaluator tests passed 125 tests. Independent review of those utilities was pending. The implementation checks for the shared runner and its controls appear above. [Comparison-readiness tests](../../tests/test_comparison_readiness.py)
