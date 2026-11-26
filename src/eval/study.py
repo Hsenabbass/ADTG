@@ -19,7 +19,9 @@ import numpy as np
 
 from src.data.pipeline import membership_sha256, sha256
 from src.eval.reference_runs import RunLimits, prepared_provenance
+from src.eval.runner import validate_replay
 from src.eval.study_adapters import ADAPTERS
+from src.eval.study_splits import DEVELOPMENT_WINDOWS, PARTITION_FIELDS, load_study_frames, partition_facts
 from src.models.base import format_predictions_table, save_predictions_parquet
 
 
@@ -76,9 +78,14 @@ def _fields(mapping, required, optional=()):
 
 def normalize_plan(plan):
     _fields(plan, ("dataset", "mode", "threads", "batch_targets", "limits", "study_seconds",
-                   "trial_seconds", "max_attempts", "attempts_per_job", "candidates"), ("pairs",))
+                   "trial_seconds", "max_attempts", "attempts_per_job", "candidates"), ("pairs", "split"))
     if plan["dataset"] not in ("full", "pilot") or plan["mode"] not in ("preflight", "validation"):
         raise ValueError("Choose the full or pilot namespace and preflight or validation mode")
+    split = plan.get("split", "canonical")
+    if not isinstance(split, str) or (
+        split != "canonical" and (split not in DEVELOPMENT_WINDOWS or plan["dataset"] != "full")
+    ):
+        raise ValueError("Choose a registered development split in the full namespace")
     if not all(_positive_int(plan[k]) for k in ("threads", "batch_targets", "max_attempts", "attempts_per_job")):
         raise ValueError("Thread, batch and attempt allowances must be positive integers")
     for key in ("study_seconds", "trial_seconds"):
@@ -207,13 +214,30 @@ class Study:
         manifest_path = prepared / MANIFEST
         manifest = _read(manifest_path)
         provenance = prepared_provenance(prepared, manifest, plan["dataset"], manifest_path)
-        partitions = manifest["datasets"][plan["dataset"]]["partitions"]
-        split_facts = ("events", "membership_sha256", "start_inclusive", "last_timestamp_inclusive")
-        facts = {split: {key: partitions[split][key] for key in split_facts}
-                 for split in ("warmup", "train", "val")}
+        split = plan.get("split", "canonical")
+        if split == "canonical":
+            partitions = manifest["datasets"][plan["dataset"]]["partitions"]
+            facts = {name: {key: partitions[name][key] for key in PARTITION_FIELDS}
+                     for name in ("warmup", "train", "val")}
+        else:
+            frames = load_study_frames(prepared, plan["dataset"], split, include_validation=True)
+            if any(frame.attrs["preparation"] != provenance["preparation"] for frame in frames.values()):
+                raise ValueError("Preparation changed while registering the fixed split")
+            validate_replay(frames["train"], frames["warmup"], frames["val"], (), "val")
+            facts = {name: partition_facts(frame) for name, frame in frames.items()}
+            provenance["development_split"] = {
+                "name": split, "canonical_training_offsets": list(DEVELOPMENT_WINDOWS[split]),
+                "partitions": facts,
+            }
+        if split != "canonical" or (plan["dataset"] == "full" and plan["mode"] == "validation"):
+            for candidate in plan["candidates"]:
+                if candidate["model"] == "one_hop":
+                    settings = candidate["settings"]["training"]
+                    if settings["first_target"] != 0 or settings["stop_target"] not in (None, facts["train"]["events"]):
+                        raise ValueError("Fit every row of the declared split. Use a fixed development split for smaller validation studies.")
         self.base = {
             "prepared_root": str(prepared), "dataset": plan["dataset"], "mode": plan["mode"],
-            "provenance": provenance, "partitions": facts, "limits": plan["limits"],
+            "split": split, "provenance": provenance, "partitions": facts, "limits": plan["limits"],
             "first_val_id": facts["warmup"]["events"] + facts["train"]["events"],
             "threads": plan["threads"], "batch_targets": plan["batch_targets"],
         }
@@ -357,7 +381,7 @@ def run_study(prepared, output, specification):
             pair["matched"] for pair in matching
         )
         summary = {
-            "study_id": study.study_id, "mode": plan["mode"], "complete": complete,
+            "study_id": study.study_id, "mode": plan["mode"], "split": study.base["split"], "complete": complete,
             "attempt_count": len(study.reservations),
             "reserved_seconds": sum(r["reserved_seconds"] for r in study.reservations),
             "jobs": study.jobs, "matching": matching,

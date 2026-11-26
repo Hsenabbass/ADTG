@@ -1,0 +1,38 @@
+{
+  "dataset": "full",
+  "threads": 4,
+  "batch_targets": 1000,
+  "limits": {
+    "seconds": 600,
+    "memory_mib": 8192,
+    "new_disk_mib": 512,
+    "free_disk_mib": 15360
+  },
+  "attempts_per_job": 2,
+  "mode": "validation",
+  "study_seconds": 4800,
+  "trial_seconds": 4800,
+  "max_attempts": 8,
+  "pairs": [],
+  "candidates": [
+    {
+      "name": "r_on_baseline",
+      "model": "one_hop",
+      "variant": "r_on",
+      "settings": {
+        "training": {
+          "epochs": 10
+        }
+      },
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "checkpoints": [
+        10
+      ]
+    }
+  ],
+  "split": "train_100k"
+}

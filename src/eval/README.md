@@ -8,6 +8,8 @@ Use `python -m src.eval.experiments --prepared-root "<prepared>" --output-root "
 
 Use `python -m src.eval.study --help` for manifest-backed M6 development studies. The [6.1 record](../../docs/evaluation/06-1-Comparison-Readiness.md#first-implementation-and-exit-checks) links the fixed full-validation preflight plan and explains artifacts, budgets and restart behavior.
 
+For the 100K development split use the [fixed study plan](../../verification/issue38_r_on_100k_plan.json), which declares `dataset: full` and `split: train_100k`. The runner fits the 100,000-row window and scores the immediately following 20,006 rows. Select `split: canonical` or omit the field for the full training and validation populations. The [6.2 record](../../docs/evaluation/06-2-Validation-Tuning-and-Selection.md#fix-the-split-for-each-training-size) describes both populations.
+
 Use `python -m src.eval.one_hop_runs --help` for local training of the proposed model and frozen validation predictions. The [5.3 record](../../docs/models/05-3-Reference-Training-and-Checkpoints.md) describes settings, artifacts and checks.
 
 ---

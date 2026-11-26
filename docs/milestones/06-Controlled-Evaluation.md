@@ -13,7 +13,7 @@ M4 supplies the prepared event stream, evaluator and baseline adapters. M5 suppl
 | Issue | Deliverable | Current evidence |
 |---|---|---|
 | [6.1 — Shared experiment pipeline](../evaluation/06-1-Comparison-Readiness.md) | One local runner, verified model/control adapters and measured full-validation costs. | Synthetic workflow, required controls and full-validation cost checks without labels. Owner-approved handoff. |
-| [6.2 — Model development and fair selection](../evaluation/06-2-Validation-Tuning-and-Selection.md) | A tested design decision, a common setting and checkpoint pass for the R pair, valid control and baseline selections, and disclosed search and costs. | Two initial full-validation scores from 100K fits are prior exposure. The revised 100K validation block has been audited. Execution is paused. |
+| [6.2 — Model development and fair selection](../evaluation/06-2-Validation-Tuning-and-Selection.md) | A tested design decision, a common setting and checkpoint pass for the R pair, valid control and baseline selections, and disclosed search and costs. | Two initial full-validation scores from 100K fits are prior exposure. The revised 100K split is implemented and verified at the data boundary. Execution is paused. |
 | [6.3 — Freeze and review](../evaluation/06-3-Freeze-and-Review.md) | Exact, independently accepted experiment and analysis manifest. | Freeze and synthetic rehearsal are pending. |
 | [6.4 — Held-out evaluation and evidence](../evaluation/06-4-Held-Out-Evaluation-and-Handoff.md) | Full test predictions, paired gain and uncertainty, practical yield, cost and reproduction artifacts. | Awaits the accepted freeze. |
 

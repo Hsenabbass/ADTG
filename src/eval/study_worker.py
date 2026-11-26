@@ -10,19 +10,18 @@ import numpy as np
 import pandas as pd
 import torch
 
-from src.data.loaders import load_annotations, load_events
 from src.data.pipeline import sha256
 from src.eval.reference_runs import RunLimits, RunResources
 from src.eval.runner import collect_environment_metadata, evaluate_predictions, validate_replay
 from src.eval.study import MANIFEST, _read, _write
 from src.eval.study_adapters import ADAPTERS
+from src.eval.study_splits import load_study_annotations, load_study_frames, partition_facts
 from src.models.base import (format_predictions_table, iter_timestamp_group_batches,
                              save_predictions_parquet, validate_predictions_table)
 
 
 def _load_frames(request, root, identity, stage):
-    names = ("warmup", "train") if stage == "fit" else ("warmup", "train", "val")
-    frames = {split: load_events(root, split, dataset=request["dataset"]) for split in names}
+    frames = load_study_frames(root, request["dataset"], request["split"], include_validation=stage == "score")
     if any(frame.attrs.get("preparation") != request["provenance"]["preparation"]
            for frame in frames.values()):
         raise ValueError("Preparation changed after study registration")
@@ -32,8 +31,10 @@ def _load_frames(request, root, identity, stage):
     elif (not len(warmup) or not len(train) or warmup.event_idx.iloc[0] != 0
           or warmup.event_idx.iloc[-1] + 1 != train.event_idx.iloc[0]
           or warmup.timestamp.iloc[-1] >= train.timestamp.iloc[0]
-          or any(np.any(np.diff(frames[split].event_idx.to_numpy()) != 1) for split in names)):
+          or any(np.any(np.diff(frame.event_idx.to_numpy()) != 1) for frame in frames.values())):
         raise ValueError("Training replay requires the contiguous canonical prefix")
+    elif any(partition_facts(frame) != identity["partitions"][name] for name, frame in frames.items()):
+        raise ValueError("Training or replay membership does not match the study manifest")
     return frames
 
 
@@ -112,7 +113,8 @@ def _score(request, adapter, frames, guard, output, result):
 def run_worker(output):
     request = _read(output / "request.json")
     root = Path(request["prepared_root"])
-    identity = {**request["provenance"]["preparation"], "partitions": request["partitions"]}
+    identity = {**request["provenance"]["preparation"], "partitions": request["partitions"],
+                "study_split": request["split"]}
     stage = request["stage"]
     adapter = ADAPTERS[request["model"]]
     result = {
@@ -146,9 +148,7 @@ def run_worker(output):
                 artifacts = ["predictions.parquet"]
                 if request["mode"] == "validation":
                     start = perf_counter()
-                    annotations = load_annotations(root, "val", dataset=request["dataset"])
-                    if annotations.attrs["preparation"] != request["provenance"]["preparation"]:
-                        raise ValueError("Annotations do not match the study preparation")
+                    annotations = load_study_annotations(root, request["dataset"], request["split"], frames["val"])
                     metrics_path = output / "evaluation.json"
                     evaluation = evaluate_predictions(
                         predictions, annotations, frames["val"], model_name=request["model"],

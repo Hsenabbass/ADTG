@@ -186,3 +186,107 @@ def test_registered_adapter_extension_uses_same_evaluator(prepared, tmp_path, mo
     monkeypatch.setattr(study, "_launch", lambda request, location, fd, timeout: study_worker.run_worker(location))
     summary = study.run_study(prepared, tmp_path / "study", specification(candidate("fixture", "fixture_adapter")))
     assert summary["complete"] and study.eligible_selection(summary, ["fixture"], [42], [1])
+
+
+@pytest.fixture
+def development_window(monkeypatch):
+    from src.eval.study_splits import DEVELOPMENT_WINDOWS
+
+    monkeypatch.setitem(DEVELOPMENT_WINDOWS, "train_100k", (4, 12, 18))
+
+
+def test_fixed_split_worker_routes_fit_replay_and_labels(prepared, tmp_path, monkeypatch, development_window):
+    from src.data.loaders import load_annotations
+    from src.eval import study_splits
+
+    opened = []
+
+    def events_only(root, split, **kwargs):
+        opened.append(split)
+        assert split in ("warmup", "train")
+        return load_events(root, split, **kwargs)
+
+    def labels_only(root, split, **kwargs):
+        opened.append(f"annotations:{split}")
+        assert split == "train"
+        return load_annotations(root, split, **kwargs)
+
+    monkeypatch.setattr(study_splits, "load_events", events_only)
+    monkeypatch.setattr(study_splits, "load_annotations", labels_only)
+    plan = study.normalize_plan({**specification(candidate("graph", "one_hop", "r_on"),
+                                                 candidate("memory", "edgebank")),
+                                 "split": "train_100k"})
+    registered = study.Study(prepared, tmp_path, plan, None)
+    fit_request = registered.base
+    identity = {**fit_request["provenance"]["preparation"], "partitions": fit_request["partitions"]}
+    fit = study_worker._load_frames(fit_request, prepared, identity, "fit")
+    observations = load_events(prepared, "train")
+    warmup = load_events(prepared, "warmup")
+    assert set(fit) == {"train", "warmup"}
+    assert fit["train"].event_idx.tolist() == observations.event_idx.iloc[4:12].tolist()
+    assert fit["warmup"].event_idx.tolist() == warmup.event_idx.tolist() + observations.event_idx.iloc[:4].tolist()
+    assert fit["warmup"].split.eq("warmup").all()
+    assert fit["train"].split.eq("train").all()
+    assert opened == ["warmup", "train"] * 2
+
+    mismatched = deepcopy(identity)
+    mismatched["partitions"]["train"]["membership_sha256"] = "changed"
+    with pytest.raises(ValueError, match="Training or replay membership"):
+        study_worker._load_frames(fit_request, prepared, mismatched, "fit")
+
+    scoring = study_worker._load_frames(fit_request, prepared, identity, "score")
+    pd.testing.assert_frame_equal(scoring["train"], fit["train"])
+    pd.testing.assert_frame_equal(scoring["warmup"], fit["warmup"])
+    val = scoring["val"]
+    assert val.event_idx.tolist() == observations.event_idx.iloc[12:18].tolist()
+    assert val.split.eq("val").all()
+    assert fit_request["first_val_id"] == val.event_idx.iloc[0]
+    labels = study_splits.load_study_annotations(prepared, "full", "train_100k", val)
+    assert labels.event_idx.tolist() == val.event_idx.tolist()
+    assert opened == ["warmup", "train"] * 4 + ["annotations:train"]
+    with pytest.raises(ValueError, match="ordered study validation membership"):
+        study_splits.load_study_annotations(prepared, "full", "train_100k", val.iloc[::-1])
+
+
+def test_fixed_split_recodes_context_on_fit_rows_only(prepared, monkeypatch, development_window):
+    import numpy as np
+    from src.eval import study_splits
+
+    train = load_events(prepared, "train")
+    train.loc[train.index[:18], "role_id"] = np.array(
+        [4, -1, 9, 2, 9, 2, -1, 9, 2, -1, 9, 2, 4, -1, 2, 9, -2, 4], dtype=np.int32
+    )
+    monkeypatch.setattr(study_splits, "load_events",
+                        lambda root, split, **kwargs: train if split == "train" else load_events(root, split))
+    frames = study_splits.load_study_frames(prepared, "full", "train_100k", include_validation=True)
+    assert frames["warmup"].role_id.iloc[-4:].tolist() == [-2, -1, 1, 0]
+    assert frames["train"].role_id.tolist() == [1, 0, -1, 1, 0, -1, 1, 0]
+    assert frames["val"].role_id.tolist() == [-2, -1, 0, 1, -2, -2]
+    assert train.role_id.iloc[0] == 4
+
+
+def test_fixed_split_refuses_partial_training_and_split_timestamp(prepared, tmp_path, monkeypatch, development_window):
+    from src.eval import study_splits
+
+    partial = candidate("graph", "one_hop", "r_on", settings={"training": {"first_target": 2}})
+    for split in ("canonical", "train_100k"):
+        plan = study.normalize_plan({**specification(partial), "split": split})
+        with pytest.raises(ValueError, match="Fit every row"):
+            study.Study(prepared, tmp_path, plan, None)
+    plan = study.normalize_plan({**specification(candidate("memory", "edgebank")), "split": "train_100k"})
+    with pytest.raises(ValueError, match="registered development split"):
+        study.normalize_plan({**plan, "dataset": "pilot"})
+    monkeypatch.setitem(study_splits.DEVELOPMENT_WINDOWS, "train_100k", (4, 12, 19))
+    with pytest.raises(ValueError, match="whole timestamp groups"):
+        study.Study(prepared, tmp_path, plan, None)
+
+
+def test_canonical_split_keeps_original_validation(prepared, tmp_path):
+    plan = study.normalize_plan(specification(candidate("memory", "edgebank")))
+    registered = study.Study(prepared, tmp_path, plan, None)
+    base = registered.base
+    identity = {**base["provenance"]["preparation"], "partitions": base["partitions"]}
+    frames = study_worker._load_frames(base, prepared, identity, "score")
+    assert base["split"] == "canonical"
+    for name in ("warmup", "train", "val"):
+        pd.testing.assert_frame_equal(frames[name], load_events(prepared, name))
