@@ -1,6 +1,6 @@
 # Milestone 6 — Controlled evaluation
 
-**Updated:** 26 November 2026. **Status:** M5 is accepted. The project owner approved the 6.1 handoff and directed closure. Local verification is recorded. Independent sign-off is unrecorded. The owner authorized the first 6.2 run to measure the current R-on model on full validation. [Execution plan](../../Plan/Milestones/06-Controlled-Evaluation.md) · [GitHub milestone](https://github.com/Hsenabbass/ADTG/milestone/6)
+**Updated:** 26 November 2026. **Status:** M5 is accepted. The project owner approved the 6.1 handoff and directed closure. Local verification is recorded. Independent sign-off is unrecorded. 6.2 is paused after the owner revised the validation plan. [Execution plan](../../Plan/Milestones/06-Controlled-Evaluation.md) · [GitHub milestone](https://github.com/Hsenabbass/ADTG/milestone/6)
 
 ## What M6 will deliver
 
@@ -13,7 +13,7 @@ M4 supplies the prepared event stream, evaluator and baseline adapters. M5 suppl
 | Issue | Deliverable | Current evidence |
 |---|---|---|
 | [6.1 — Shared experiment pipeline](../evaluation/06-1-Comparison-Readiness.md) | One local runner, verified model/control adapters and measured full-validation costs. | Synthetic workflow, required controls and full-validation cost checks without labels. Owner-approved handoff. |
-| [6.2 — Model development and fair selection](../evaluation/06-2-Validation-Tuning-and-Selection.md) | A tested design decision, a common setting and checkpoint pass for the R pair, valid control and baseline selections, and disclosed search and costs. | The initial R-on reference run is authorized. Earlier exposures remain recorded for the ledger. |
+| [6.2 — Model development and fair selection](../evaluation/06-2-Validation-Tuning-and-Selection.md) | A tested design decision, a common setting and checkpoint pass for the R pair, valid control and baseline selections, and disclosed search and costs. | Two initial full-validation scores from 100K fits are prior exposure. The revised 100K validation block has been audited. Execution is paused. |
 | [6.3 — Freeze and review](../evaluation/06-3-Freeze-and-Review.md) | Exact, independently accepted experiment and analysis manifest. | Freeze and synthetic rehearsal are pending. |
 | [6.4 — Held-out evaluation and evidence](../evaluation/06-4-Held-Out-Evaluation-and-Handoff.md) | Full test predictions, paired gain and uncertainty, practical yield, cost and reproduction artifacts. | Awaits the accepted freeze. |
 
@@ -27,9 +27,9 @@ In 6.2, every model trial uses the shared runner. First compare deeper retained 
 
 The primary pair varies only R. A same-relation auxiliary control tests whether the kind of swap matters on targets where both swaps are feasible. Shuffled training tests the role of genuine alignment. Inference-time disruption measures sensitivity separately. The three classical baselines receive fair tuning on the same validation population. [Comparison details](../evaluation/06-1-Comparison-Readiness.md#comparison-contract)
 
-The models train on observations. An external evaluator joins incident annotations to frozen predictions. Selection uses full-validation pooled average precision (AP), which summarizes the precision–recall ranking over all validation events. For the main pair, average each arm's pooled AP over the same three seeds, then average the two arm means to choose one shared setting and pass. This makes the choice symmetric between arms and keeps the schedule matched. The held-out question uses the **difference** between the arms.
+The models train on observations. An external evaluator joins incident annotations to frozen predictions. Selection uses pooled average precision (AP) on the fixed validation split for each training size. The formal selection uses the full-scale validation block. For the main pair, average each arm's pooled AP over the same three seeds, then average the two arm means to choose one shared setting and pass. This makes the choice symmetric between arms and keeps the schedule matched. The held-out question uses the **difference** between the arms.
 
-The owner approved starting graph trials on the existing 100,000 training events from 25 June to 15 July 2010. Both R arms use the same targets. The starting schedule trains for ten passes with one full-validation score run at pass ten. After choosing the graph design, check passes 5, 10 and 15 with both R arms to select a shared pass count for the main tuning sweep. The 81-day validation block is fixed. Device-event support in the controls and the training window's three-week span are the main limitations to follow up. [Approved schedule and follow-up work](../evaluation/06-1-Comparison-Readiness.md#approved-starting-schedule-for-62)
+The 100K development split fits the existing 100,000 training events from 25 June to 15 July 2010 and validates on the next 20,006 events. The local block has 24 labeled events across four incidents, so comparisons there are preliminary. All 100K models share the split and start with ten passes and one score run. For the chosen graph design, check passes 5, 10 and 15 with both R arms on that split. Reserve the 391,196-event validation block for full-scale training. [Revised split and coverage audit](../evaluation/06-2-Validation-Tuning-and-Selection.md#fix-the-split-for-each-training-size)
 
 ## How the result will be read
 

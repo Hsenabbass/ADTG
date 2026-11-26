@@ -2,7 +2,7 @@
 
 Updated: 26 November 2026
 
-**Current work.** M5 is complete. The owner accepted the [M5 model handoff](../docs/models/05-6-Pilots-and-M6-Handoff.md#handoff-to-m6) on 26 November 2026. The [M6 shared experiment pipeline](../docs/evaluation/06-1-Comparison-Readiness.md) is locally verified and its handoff is owner-approved. The owner authorized the first 6.2 run of the current R-on model. [M6 plan](Milestones/06-Controlled-Evaluation.md)
+**Current work.** M5 is complete. The owner accepted the [M5 model handoff](../docs/models/05-6-Pilots-and-M6-Handoff.md#handoff-to-m6) on 26 November 2026. The [M6 shared experiment pipeline](../docs/evaluation/06-1-Comparison-Readiness.md) is locally verified and its handoff is owner-approved. 6.2 is paused with a revised plan for fixed chronological validation at each training size. [M6 plan](Milestones/06-Controlled-Evaluation.md)
 
 ## Vision and direction
 
@@ -50,7 +50,7 @@ M4's single-configuration runs verify execution and provide starting measurement
 | [03](Milestones/03-Study-Design.md) | Task and study design | Findings from 01 + 02 | Complete — protocol agreed; implementation verification belongs to M4 |
 | [04](Milestones/04-Pipeline-and-Baselines.md) | Shared pipeline and baselines | Agreed protocol from 03 | Done — verified development runs and teammate approval; cross-machine reproduction assigned to M8 |
 | [05](Milestones/05-Model-Development.md) | Model development and pilots | Findings from 01 + 02; approved 03; completed pipeline from 04 | Complete. Model handoff accepted on 26 November |
-| [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | M3 protocol, M4 pipeline and accepted M5 model | 6.1 complete by owner decision. 6.2 reference run authorized |
+| [06](Milestones/06-Controlled-Evaluation.md) | Controlled evaluation | M3 protocol, M4 pipeline and accepted M5 model | 6.1 complete by owner decision. 6.2 paused after validation-plan revision |
 | [07](Milestones/07-Analysis-and-Extensions.md) | Analysis and extension decisions | Results from 06 | Waiting |
 | [08](Milestones/08-Report-and-Release.md) | Report, reproduction, and presentation | Final evidence from 07; draft throughout | Waiting |
 
