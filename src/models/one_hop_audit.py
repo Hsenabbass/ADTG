@@ -49,7 +49,7 @@ class OneHopCrossAudit:
         self._positive_margins = Counter()
 
     def record(self, plan):
-        self.record_swap(plan.event, plan.genuine, plan.swap, plan.family)
+        self.record_swap(plan.event, plan.genuine, plan.swap, "all" if plan.extra_exercises else plan.family)
 
     def record_swap(self, event, genuine, swap, family):
         relation = RELATION_NAMES[event.relation]

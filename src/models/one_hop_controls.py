@@ -33,9 +33,9 @@ def controlled_plan(sampler, plan, control):
     # An action-only contrast has the same anchor. Keep its other-history donor
     # identical to the positive donor so that the action is the sole alteration.
     if plan.family == "C" and shuffled.input is not None:
-        shuffled_alteration = replace(
-            shuffled, input=replace(alteration.input, relations=shuffled.input.relations)
-        )
+        mixed = replace(alteration.input, relations=shuffled.input.relations)
+        mixed = sampler.replay.with_history_features(mixed, alteration.event, other, shuffled.donor_pair)
+        shuffled_alteration = replace(shuffled, input=mixed)
     elif plan.family == "C":
         shuffled_alteration = shuffled
     else:

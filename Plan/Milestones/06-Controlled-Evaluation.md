@@ -1,10 +1,12 @@
 # 06 — Controlled evaluation
 
+**M6.2 model handoff.** At 50 alerts per day across 20 weeks, the original found 77 of 1,136 labels, context plus relation change found 221, and adding older timing found 226. The original remains the reference pending review. [Results, model specifications and reproduction commands](../../docs/evaluation/06-2-Validation-Tuning-and-Selection.md#tsc-model-handoff)
+
 **Team reading.** [Main M6 report](../../docs/milestones/06-Controlled-Evaluation.md).
 
-**Updated:** 26 November 2026
+**Updated:** 28 November 2026
 
-**Status.** M5 is accepted. The 6.1 runner is locally verified and the owner approved the handoff on 26 November. Independent sign-off is unrecorded. The July R-on reference is verified. The owner approved a three-period reference comparison with EdgeBank. Its split and July reuse checks passed.
+**Status.** M5 is accepted and the owner approved the 6.1 handoff. The three-period reference comparison and the M6.2 development trials are complete. Final candidate selection and independent review are pending.
 
 ## Goal and scope
 

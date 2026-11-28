@@ -9,7 +9,10 @@ import torch
 
 from src.eval.comparison_readiness import canonicalize_model_config
 from src.eval.experiments import SETTINGS
+from src.eval.next_action_time_adapter import NextActionTimeAdapter
+from src.eval.relation_forecast_adapter import RelationForecastAdapter
 from src.models import EdgeBankDetector, IsolationForestDetector, MidasRDetector
+from src.models.action_surprise import ActionSurpriseDetector
 from src.models.one_hop import OneHopConfig, OneHopSampling
 from src.models.one_hop_controls import TRAINING_CONTROLS
 from src.models.one_hop_training import OneHopDetector, OneHopTraining
@@ -46,6 +49,39 @@ class OneHopAdapter:
             "history": asdict(OneHopConfig(**history)),
             "sampling": asdict(OneHopSampling(**sampling)),
         }
+        for key in ("peer_context","query_pool","path_attention","spaced_history"):
+            if not result["history"][key]:
+                del result["history"][key]
+        if not result["sampling"]["context_probability"]:
+            del result["sampling"]["context_probability"]
+        if not result["history"]["edge_composition"]:
+            del result["history"]["edge_composition"]
+        if not result["history"]["partner_allocation"]:
+            del result["history"]["partner_allocation"]
+        if not result["history"]["rhythm_history"]:
+            del result["history"]["rhythm_history"]
+        if not result["sampling"]["matched_timing"]:
+            del result["sampling"]["matched_timing"]
+        if not result["history"]["activity_shares"]:
+            del result["history"]["activity_shares"]
+        if not result["history"]["activity_change"]:
+            del result["history"]["activity_change"]
+        if not result["history"]["path_max"]:
+            del result["history"]["path_max"]
+        if not result["history"]["two_hop"]:
+            del result["history"]["two_hop"]
+        if not result["history"]["login_hour"]:
+            del result["history"]["login_hour"]
+        if not result["history"]["action_surprise"]:
+            del result["history"]["action_surprise"]
+        if not result["history"]["action_recency"]:
+            del result["history"]["action_recency"]
+        if result["sampling"]["device_donor_attempts"] is None:
+            del result["sampling"]["device_donor_attempts"]
+        if not result["sampling"]["familiar_probability"]:
+            del result["sampling"]["familiar_probability"]
+        if not result["sampling"]["all_event_families"]:
+            del result["sampling"]["all_event_families"]
         del result["sampling"]["seed"]
         return result
 
@@ -156,8 +192,21 @@ class ClassicalAdapter:
         return joblib.hash(detector)
 
 
+class ActionSurpriseAdapter(ClassicalAdapter):
+    def normalize(self, candidate):
+        if candidate["variant"] != "standard" or candidate["checkpoints"] != [1]:
+            raise ValueError("Action surprise has a single deterministic replay")
+        settings = candidate["settings"]
+        if set(settings) - {"strength"}:
+            raise ValueError("Only the smoothing strength is configurable")
+        return {"strength": ActionSurpriseDetector(**settings).strength}
+
+
 ADAPTERS = {
+    "relation_forecast": RelationForecastAdapter(),
+    "next_action_time": NextActionTimeAdapter(),
     "one_hop": OneHopAdapter(),
+    "action_surprise": ActionSurpriseAdapter("action_surprise", ActionSurpriseDetector, deterministic=True),
     "edgebank": ClassicalAdapter("edgebank", EdgeBankDetector, deterministic=True),
     "midas_r": ClassicalAdapter("midas_r", MidasRDetector),
     "iforest": ClassicalAdapter("iforest", IsolationForestDetector),

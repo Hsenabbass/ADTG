@@ -31,8 +31,13 @@ def assert_block(block, prefix, event, relation, config, pair=None):
         np.testing.assert_array_equal(group.rows, np.asarray(expected, dtype=np.float32).reshape(-1, 8))
         rolling = sum(edge.time >= event.time - config.window_seconds * NS for edge in edges)
         distinct = len({edge.computer if i == 1 else edge.user for edge in retained})
-        assert group.scalars == tuple(map(float, map(np.float32, (bool(retained), log1p(rolling),
-                                                                log1p(distinct)))))
+        values = [bool(retained), log1p(rolling), log1p(distinct)]
+        if config.action_recency:
+            for action in (2 * relation, 2 * relation + 1):
+                previous = max((edge.time for edge in retained if edge.action == action), default=None)
+                age = 0 if previous is None else log1p((event.time - previous) / (NS * 3600))
+                values.extend((age, previous is not None))
+        assert group.scalars == tuple(map(np.float32, values))
     for i, edges in enumerate((scopes[0], scopes[0] + scopes[1], scopes[0] + scopes[2])):
         previous = max((edge.time for edge in edges), default=None)
         expected = 0.0 if previous is None else float(np.float32(
@@ -41,7 +46,8 @@ def assert_block(block, prefix, event, relation, config, pair=None):
         assert block.elapsed[2 * i:2 * i + 2] == (expected, float(previous is not None))
 
 
-def test_one_hop_matches_scan_and_m4_with_ties_dense_pairs_and_window_boundaries():
+@pytest.mark.parametrize("action_recency", [False, True])
+def test_one_hop_matches_scan_and_m4_with_ties_dense_pairs_and_window_boundaries(action_recency):
     rows = [row(0, 0, 0, 0, split="warmup"), row(0, 0, 1, 2, split="warmup")]
     rng = Random(4)
     for i in range(100):
@@ -49,7 +55,7 @@ def test_one_hop_matches_scan_and_m4_with_ties_dense_pairs_and_window_boundaries
         rows.append(row(1 + i // 4, u, v, i % 4, raw=f"edge-{i:03}"))
     rows += [row(86400, 0, 0, 0), row(86400, 0, 0, 2), row(86430, 2, 1, 3)]
     warm, train, _ = partitions(rows)
-    config = OneHopConfig(latest=3, relations=("device", "session"))
+    config = OneHopConfig(latest=3, relations=("device", "session"), action_recency=action_recency)
     replay = OneHopReplay(warm, train, config=config)
     observed = compute_causal_features(pd.concat((warm, train)))
     for _ in range(2):
@@ -79,7 +85,7 @@ def test_masks_and_vocabularies_are_applied_before_projection(active):
         row(1, 0, 0, 2, role=2, department=3),
         row(2, 0, 0, 1, split="val", role=9, department=-1),
     ])
-    replay = OneHopReplay(warm, train, val, config=OneHopConfig(views=active))
+    replay = OneHopReplay(warm, train, val, config=OneHopConfig(views=active, action_recency=True))
     replay.commit()
     replay.commit()
     event, = replay.next_group()
@@ -90,6 +96,7 @@ def test_masks_and_vocabularies_are_applied_before_projection(active):
     session, device = example.relations
     assert session.groups[0].scalars[0] == device.groups[0].scalars[0] == 1
     for slot in example.relations:
+        assert all(group.scalars[3:] == (0.0,) * 4 for group in slot.groups)
         x = slot.groups[0].rows[0]
         if "S" not in active:
             assert np.all(x[:3] == 0) and slot.groups[0].scalars[2] == 0
@@ -237,6 +244,28 @@ def test_donor_rejects_size_and_visible_shortcuts_and_replaces_only_other_block(
     assert replay.build(event).visible() == plan.genuine.visible()
 
 
+def test_device_donor_limit_follows_target_relation(monkeypatch):
+    rows = [row(0, 1, 1, action, split="warmup") for action in (0, 2)]
+    rows += [row(1, 1, 1, action) for action in (0, 2)]
+    warm, train, _ = partitions(rows)
+    replay = OneHopReplay(warm, train, config=OneHopConfig(views=("C",)))
+    replay.commit()
+    calls = []
+    original = replay.candidates
+
+    def observe(family, event, rng, limit):
+        calls.append((family, event.relation, limit))
+        return original(family, event, rng, limit)
+
+    monkeypatch.setattr(replay, "candidates", observe)
+    for override in (None, 64):
+        sampler = OneHopSampler(replay, config=OneHopSampling(device_donor_attempts=override))
+        for target in replay.next_group():
+            sampler.plan(target, epoch=1)
+        assert sorted(calls) == [("donor", 0, 16), ("donor", 1, override or 16)]
+        calls.clear()
+
+
 def test_visible_mean_key_accounts_for_order_proportions_and_fixed_scalars():
     a = np.zeros(8, dtype=np.float32)
     b = np.ones(8, dtype=np.float32)
@@ -246,3 +275,29 @@ def test_visible_mean_key_accounts_for_order_proportions_and_fixed_scalars():
     assert original.visible() == reordered_doubled.visible()
     assert original.visible() != other_mix.visible()
     assert original.visible() != replace(original, scalars=(1.0, 1.0, 0.0)).visible()
+
+
+def test_familiar_destination_sampler_uses_strict_prior_relation_and_source():
+    warm, train, _ = partitions([
+        row(0, 0, 1, 0, split="warmup"), row(1, 0, 2, 2, split="warmup"),
+        row(2, 1, 3, 0, split="warmup"), row(3, 0, 1, 0, split="warmup"),
+        row(5, 0, 0, 0), row(5, 0, 4, 0), row(5, 1, 2, 2),
+    ])
+    replay = OneHopReplay(warm, train, config=OneHopConfig(views=("S",)))
+    replay._seek(len(warm))
+    for event in replay.next_group():
+        def alteration(probability):
+            sampler = OneHopSampler(replay, config=OneHopSampling(familiar_probability=probability))
+            return sampler.plan(event, include_swap=False).alteration
+
+        size, values = replay.candidates("familiar_destination", event, Random(7), 8)
+        default = OneHopSampler(replay).plan(event, include_swap=False).alteration
+        assert alteration(0).event == default.event
+        if event.user == 0:
+            assert size == 1 and list(values) == [1]
+            assert alteration(1).event == replace(event, computer=1)
+            assert alteration(1).destination_route == "familiar"
+        else:
+            assert size == 0 and list(values) == []
+            assert alteration(1).destination_route == "fallback_empty"
+            assert alteration(1).event == default.event

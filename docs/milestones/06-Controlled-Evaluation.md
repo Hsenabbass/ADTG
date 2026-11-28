@@ -1,6 +1,8 @@
 # Milestone 6 — Controlled evaluation
 
-**Updated:** 26 November 2026. **Status:** M5 is accepted. The project owner approved the 6.1 handoff and directed closure. Local verification is recorded. Independent sign-off is unrecorded. The current R-on detector has verified July results. The owner approved the three-period reference comparison with EdgeBank. The split and July reuse checks passed. [Execution plan](../../Plan/Milestones/06-Controlled-Evaluation.md) · [GitHub milestone](https://github.com/Hsenabbass/ADTG/milestone/6)
+**M6.2 model handoff.** At 50 alerts per day across 20 weeks, the original found 77 of 1,136 labels, context plus relation change found 221, and adding older timing found 226. The original remains the reference pending review. [Results, model specifications and reproduction commands](../evaluation/06-2-Validation-Tuning-and-Selection.md#tsc-model-handoff)
+
+**Updated:** 28 November 2026. **Status:** The owner approved the 6.1 handoff. The M6.2 development comparisons are locally verified and ready for team review. [Execution plan](../../Plan/Milestones/06-Controlled-Evaluation.md) · [GitHub milestone](https://github.com/Hsenabbass/ADTG/milestone/6)
 
 ## What M6 will deliver
 

@@ -1,8 +1,10 @@
 # Project plan
 
-Updated: 26 November 2026
+**M6.2 model handoff.** [Results, model specifications and reproduction commands](../docs/evaluation/06-2-Validation-Tuning-and-Selection.md#tsc-model-handoff)
 
-**Current work.** M5 is complete. The owner accepted the [M5 model handoff](../docs/models/05-6-Pilots-and-M6-Handoff.md#handoff-to-m6) on 26 November 2026. The [M6 shared experiment pipeline](../docs/evaluation/06-1-Comparison-Readiness.md) is locally verified and its handoff is owner-approved. 6.2 has a verified July R-on reference. A three-period comparison with EdgeBank is verified and ready to run. [M6 plan](Milestones/06-Controlled-Evaluation.md)
+Updated: 28 November 2026
+
+**Current work.** M5 is complete. The owner accepted the [M5 model handoff](../docs/models/05-6-Pilots-and-M6-Handoff.md#handoff-to-m6) on 26 November 2026. The [M6 shared experiment pipeline](../docs/evaluation/06-1-Comparison-Readiness.md) is locally verified and its handoff is owner-approved. M6.2 retains the original R-on reference. The contextual and relation-change candidates are ready for team review. [M6 plan](Milestones/06-Controlled-Evaluation.md)
 
 ## Vision and direction
 

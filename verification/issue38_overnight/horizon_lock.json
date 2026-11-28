@@ -1,0 +1,20 @@
+{
+  "200000": {
+    "stop": 855808,
+    "events": 200335,
+    "end_exclusive": "2010-06-16 00:00:00",
+    "membership": "fe91fc6deef5bc75feb63713bb5515348b486d8096db4d68cee477ccd6374ea2"
+  },
+  "350000": {
+    "stop": 1001436,
+    "events": 345963,
+    "end_exclusive": "2010-07-14 00:00:00",
+    "membership": "332f3ec8340040ab8a0730ae9d6268a35ad426feaf754a747ba1bcee11c5eace"
+  },
+  "500000": {
+    "stop": 1152686,
+    "events": 497213,
+    "end_exclusive": "2010-08-11 00:00:00",
+    "membership": "560e5532ee5a316cbe196e7b01bda17809b0db3e878087ecb1a24b609b165ea6"
+  }
+}

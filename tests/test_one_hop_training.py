@@ -16,7 +16,7 @@ from src.data.loaders import load_annotations
 from src.eval.one_hop_runs import fit_prepared, score_prepared
 from src.eval.reference_runs import RunLimits
 from src.eval.runner import evaluate_predictions
-from src.models.one_hop import OneHopConfig, OneHopReplay, OneHopSampler
+from src.models.one_hop import OneHopConfig, OneHopReplay, OneHopSampler, OneHopSampling
 from src.models.one_hop_training import OneHopDetector, OneHopScorer, OneHopTraining, _chunk_losses
 from tests.test_data_pipeline import source_root
 from tests.test_history_and_contrasts import donor_fixture, partitions, row
@@ -78,14 +78,26 @@ def test_group_projection_and_joint_head_against_a_hand_calculation():
     assert model([changed]).item() == 13
 
 
-def test_chunk_matches_separate_bce_likelihoods_and_gradients():
+@pytest.mark.parametrize("all_families", [False, True])
+def test_chunk_matches_separate_bce_likelihoods_and_gradients(all_families):
     warm, train, _ = partitions(donor_fixture())
-    replay = OneHopReplay(warm, train, config=OneHopConfig(views=("C",)))
-    sampler = OneHopSampler(replay)
+    views = ("S", "T", "C") if all_families else ("C",)
+    replay = OneHopReplay(warm, train, config=OneHopConfig(views=views))
+    sampler = OneHopSampler(replay, config=OneHopSampling(all_event_families=all_families))
     plans = []
     while group := replay.next_group():
         if group[0].split == "train":
-            plans.extend(sampler.plan(event, epoch=1) for event in group)
+            for event in group:
+                plan = sampler.plan(event, epoch=1)
+                plans.append(plan)
+                if all_families:
+                    original = OneHopSampler(replay).plan(event, epoch=1)
+                    same_family = dict(plan.exercises)[original.family]
+                    assert (same_family.event, same_family.search) == (
+                        original.alteration.event, original.alteration.search)
+                    if original.alteration.input is not None:
+                        assert plan.swap.donor_pair == original.swap.donor_pair
+                        assert plan.swap.search == original.swap.search
         replay.commit()
     # Mixed eligibility tests both the position mapping and the separate normalizations.
     assert all(plan.alteration.input is not None for plan in plans)
@@ -99,7 +111,12 @@ def test_chunk_matches_separate_bce_likelihoods_and_gradients():
         a, b = model([a, b])
         return bce(a, torch.ones_like(a)) + bce(b, torch.zeros_like(b))
 
-    expected_event = torch.stack([check_pair(p.genuine, p.alteration.input) for p in plans])
+    valid = [[alt.input for _, alt in p.exercises if alt.input is not None] for p in plans]
+    if all_families:
+        assert all({f for f, _ in p.exercises} == set(views) for p in plans)
+        assert len({len(alts) for alts in valid}) > 1
+    expected_event = torch.stack([torch.stack([check_pair(p.genuine, alt) for alt in alts]).mean()
+                                  for p, alts in zip(plans, valid, strict=True)])
     expected_cross = torch.stack([check_pair(p.genuine, p.swap.input) for p in plans
                                   if p.swap.input is not None])
     assert 0 < len(expected_cross) < len(expected_event)

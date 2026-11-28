@@ -1,5 +1,7 @@
 # Working documents
 
+**M6.2 model handoff.** [Results, model specifications and reproduction commands](evaluation/06-2-Validation-Tuning-and-Selection.md#tsc-model-handoff)
+
 Start with one main team report per milestone. Each explains the goal, issue summaries, methods, important formulas, findings, limits and handoff in simple language. Open its linked issue files for technical detail.
 
 | Milestone | Main team reference |

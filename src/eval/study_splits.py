@@ -12,9 +12,30 @@ PARTITION_FIELDS = ("events", "membership_sha256", "start_inclusive", "last_time
 # April and October use the quarter-position rule in the 6.2 record. July is the
 # previously registered split and retains its original identity for artifact reuse.
 DEVELOPMENT_WINDOWS = {
+    "overnight_1_200k": (455459, 655473, 732621),
+    "overnight_1_350k": (305473, 655473, 732621),
+    "overnight_1_500k": (155490, 655473, 732621),
+    "overnight_2_200k": (786856, 986865, 1062420),
+    "overnight_2_350k": (636866, 986865, 1062420),
+    "overnight_2_500k": (486874, 986865, 1062420),
+    "overnight_3_200k": (1088657, 1288657, 1356789),
+    "overnight_3_350k": (938659, 1288657, 1356789),
+    "overnight_3_500k": (788665, 1288657, 1356789),
+    "overnight_4_200k": (1413847, 1613857, 1686907),
+    "overnight_4_350k": (1263857, 1613857, 1686907),
+    "overnight_4_500k": (1113859, 1613857, 1686907),
     "train_100k_april": (456432, 556432, 576434),
     "train_100k": (912664, 1012664, 1032670),
     "train_100k_october": (1369256, 1469256, 1489265),
+    # Extend the fit backward while preserving each original validation block.
+    "train_200k_july": (812664, 1012664, 1032670),
+    "train_200k_october": (1269256, 1469256, 1489265),
+    # Matched presentations at 500K x 2/4 versus 200K x 5/10.
+    "train_500k_july": (512664, 1012664, 1032670),
+    "train_500k_october": (969256, 1469256, 1489265),
+    "train_200k_may_whole_days": (417215, 617225, 694177),
+    "train_200k_september_whole_days": (1088657, 1288657, 1356789),
+    "train_200k_december": (1546231, 1746231, 1818091),
 }
 
 

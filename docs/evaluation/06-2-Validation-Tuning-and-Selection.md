@@ -2,7 +2,37 @@
 
 **Milestone:** [M6 plan](../../Plan/Milestones/06-Controlled-Evaluation.md) · [Main report](../milestones/06-Controlled-Evaluation.md) · [Issue #38](https://github.com/Hsenabbass/ADTG/issues/38)
 
-**Updated:** 26 November 2026. **Status:** July R-on results are verified. The owner approved a three-period comparison with EdgeBank. Split and reuse checks passed. Execution of the three reference plans is next. **Planning and execution contributor:** Codex. **Review:** Pending.
+**Updated:** 28 November 2026. **Status:** Development comparisons verified locally. The original remains the reference pending team review.
+
+## T–S–C model handoff
+
+**Finding.** A familiar user and machine can interact at ordinary times while the *kind* of activity between them changes. Measuring that change produced the largest repeatable gain. Keep the original one-hop R-on detector as the reference, context plus relation change as the main event-recall candidate, and the addition of older timing as a challenger at 50 alerts per day. Independent review and the formal model freeze are pending.
+
+| Seed 42, pass 10, 200K training observations | Hits at 50/day | Hits at 100/day | Incidents at 50/day |
+|---|---:|---:|---:|
+| Original | 77 | 105 | 25 |
+| Five-slot review rule | 103 | 130 | 26 |
+| Original + relation change | 206 | 236 | 27 |
+| Context + relation change | 221 | 262 | 25 |
+| Older timing + context + relation change | 226 | 265 | 27 |
+
+These 20 complete weeks contained 1,136 labeled events from 37 incidents. Each May, July or September fit scored subsequent events in time order. On the three matched development fortnights plus the 20 weeks, adding timing moved top-50 hits from 298 to 299 and top-100 hits from 358 to 353. On the reserved November fortnight the original, original plus change and context plus change found the same four of 84 labels at 50. November had no all-three fit. Two hops, wider networks and 350K–500K training windows gave mixed results. Only 322 of the 1,136 labels appeared in *any* of the nine matched top-100 rankings. Of the 814 missed by all nine, 758 were device events. This limits what reordering those lists alone could recover. All results concern CERT r5.2 development data. [Coverage across nine rankings](../../verification/issue38_overnight/rank_coverage.csv) · [Timing comparison with matched gains, losses and incident coverage](../../verification/issue38_overnight/timing_joint_comparison.csv) · [All model and size comparisons](../../verification/issue38_overnight/all_models.csv) · [Dataset source and local-use scope](../data/02-2-Access-and-Selection.md)
+
+**What to inspect in code.**
+
+- **Relation change.** Estimate the pair's usual mix of event types over the 84 days ending 28 days before the event. Compare it with the preceding seven days using a fitted count distribution. Thin histories borrow information from both endpoints. Calibrate the count and neural scores on the fitting observations and rank by the stronger evidence. Swapping pair histories or using population averages erased most of the July and September gain. [Model and combination](../../src/models/relation_forecast.py)
+- **Context.** Compare the actor's role and department with those of distinct recent users of the same resource. Train the joint scorer to distinguish plausible attribute swaps. **Older timing** adds the actor's past rhythm for the current relation, including times of day and gaps. Both use strictly earlier events. [Peer context](../../src/models/peer_context.py) · [Timing](../../src/models/temporal_rhythm.py) · [Neural model and fit](../../src/models/one_hop_training.py)
+
+**Reproduce a comparison.** Install the [reference dependencies](../../requirements-reference.txt) and point the commands below at your own prepared CERT root. The example fits the original and contextual models on the July window, then evaluates context plus relation change at passes 5 and 10. Compare its top-50 hits with 26 and 29, respectively. For the timing challenger use arm `peer_exercise_timing`. Origins 1, 2 and 3 are May, July and September. [Exact fit plans](../../verification/issue38_overnight/plans) · [Split boundaries and membership hashes](../../verification/issue38_overnight/split_lock.json) · [Forward evaluation dates](../../verification/issue38_overnight/forward_gap_lock.json)
+
+```sh
+export ADTG_PREPARED_ROOT="/path/to/prepared_m4_41_v2"
+python -m tools.overnight_study team_review --origins 2 --arms base peer_exercise
+python -m tools.overnight_joint 2 200 --arm peer_exercise
+```
+
+Read `verification/issue38_overnight/joint_f2_200_peer_exercise_s42.json` locally. To replay the 20 weeks, repeat the fit and joint scoring for each of the three origins, run `python -m tools.overnight_shift_confidence ORIGIN 200 --arm peer_exercise` for each, then `python -m tools.overnight_forward --arm peer_exercise`. The latter checks the original fortnight's scores before measuring later weeks. The [calibration](../../tools/calibrate_joint_forecast.py) and [scoring](../../tools/apply_joint_forecast.py) commands also work directly with shared-runner artifacts. Keep event-level outputs and checkpoints local.
+
 
 ## Goal and inputs
 

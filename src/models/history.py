@@ -301,6 +301,7 @@ class _PrefixReplay:
         self._pairs = defaultdict(_Posting)
         self._users = defaultdict(_Posting)
         self._computers = defaultdict(_Posting)
+        self._destinations = defaultdict(_Arrivals)
         self._pair_arrivals = _Arrivals()
         self._user_arrivals = _Arrivals()
         self._computer_arrivals = _Arrivals()
@@ -344,6 +345,8 @@ class _PrefixReplay:
         self._observed[event.key] = event
         pair = self._pairs[(event.relation, *event.pair)]
         new_pair = not pair.events
+        if new_pair:
+            self._destinations[(event.relation, event.user)].add(event.computer, event.time)
         pair.append(event, new_pair)
         self._users[(event.relation, event.user)].append(event, new_pair)
         self._computers[(event.relation, event.computer)].append(event, new_pair)
@@ -425,6 +428,11 @@ class _PrefixReplay:
 
     def candidates(self, family, event, rng, limit):
         self._check_cutoff(event.time)
+        if family == "familiar_destination":
+            arrivals = self._destinations.get((event.relation, event.user))
+            if arrivals is None:
+                return 0, iter(())
+            return arrivals.candidates(event.time, limit, rng, event.computer)
         if family == "S":
             return self._computer_arrivals.candidates(event.time, limit, rng, event.computer)
         if family == "T":
