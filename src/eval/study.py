@@ -3,17 +3,21 @@
 import argparse
 from contextlib import contextmanager
 from datetime import datetime, timezone
-import fcntl
 from hashlib import sha256 as digest
 import json
 from math import isfinite
 import os
 from pathlib import Path
 import re
-import signal
 import subprocess
 import sys
 from time import perf_counter
+
+if sys.platform == "win32":
+    import msvcrt
+else:
+    import fcntl
+    import signal
 
 import numpy as np
 
@@ -48,11 +52,12 @@ def _write(path, value):
         handle.flush()
         os.fsync(handle.fileno())
     staging.replace(path)
-    descriptor = os.open(path.parent, os.O_RDONLY)
-    try:
-        os.fsync(descriptor)
-    finally:
-        os.close(descriptor)
+    if sys.platform != "win32":
+        descriptor = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
 
 
 def _identity(value):
@@ -133,7 +138,7 @@ def normalize_plan(plan):
             raise ValueError("A matched pair names two declared candidates with no reused arm")
         left, right = (candidates[name] for name in pair)
         variants = left["variant"], right["variant"]
-        if variants not in PAIR_VARIANTS or left["model"] != right["model"] or left["model"] != "one_hop":
+        if variants not in PAIR_VARIANTS or left["model"] != right["model"] or left["model"] not in ("one_hop", "rs_mem_ctdg"):
             raise ValueError("Unknown one-hop matched comparison")
         if any(left[k] != right[k] for k in ("seeds", "checkpoints")):
             raise ValueError("Match seeds and checkpoint opportunities")
@@ -152,12 +157,27 @@ def normalize_plan(plan):
 
 @contextmanager
 def _lock(output):
-    with (output / ".lock").open("a") as handle:
-        try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
-            raise RuntimeError("This study already has an active scheduler or worker") from exc
-        yield handle.fileno()
+    with (output / ".lock").open("a+") as handle:
+        if sys.platform == "win32":
+            handle.seek(0)
+            try:
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError as exc:
+                raise RuntimeError("This study already has an active scheduler or worker") from exc
+            try:
+                yield None
+            finally:
+                handle.seek(0)
+                try:
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+                except OSError:
+                    pass
+        else:
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise RuntimeError("This study already has an active scheduler or worker") from exc
+            yield handle.fileno()
 
 
 def _valid_artifacts(location, result):
@@ -174,19 +194,35 @@ def _launch(request, location, lock_descriptor, timeout):
     environment = {**os.environ, **{key: threads for key in (
         "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"
     )}}
+    popen_kwargs = {}
+    if sys.platform == "win32":
+        popen_kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+    else:
+        popen_kwargs["start_new_session"] = True
+        if lock_descriptor is not None:
+            popen_kwargs["pass_fds"] = (lock_descriptor,)
     with (location / "worker.log").open("w") as log:
         with subprocess.Popen(
             [sys.executable, "-B", "-m", "src.eval.study_worker", str(location)],
             cwd=cwd, env=environment, stdout=log, stderr=subprocess.STDOUT,
-            start_new_session=True, pass_fds=(lock_descriptor,),
+            **popen_kwargs,
         ) as child:
             try:
                 code = child.wait(timeout=timeout)
             except BaseException:
-                try:
-                    os.killpg(child.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
+                if sys.platform == "win32":
+                    try:
+                        subprocess.run(
+                            ["taskkill", "/F", "/T", "/PID", str(child.pid)],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+                        )
+                    except OSError:
+                        child.kill()
+                else:
+                    try:
+                        os.killpg(child.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
                 child.wait()
                 raise
     return code

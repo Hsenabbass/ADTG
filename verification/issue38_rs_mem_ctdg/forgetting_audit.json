@@ -1,0 +1,942 @@
+{
+  "rs_v2_cal_ep5_vs_rs_v1_default_ep5": {
+    "50": {
+      "retained_count": 9,
+      "lost_count": 7,
+      "newly_discovered_count": 4,
+      "retained_actions": {
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 3,
+        "Disconnect": 6
+      },
+      "lost_actions": {
+        "Logon": 2,
+        "Logoff": 1,
+        "Connect": 2,
+        "Disconnect": 2
+      },
+      "newly_discovered_actions": {
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 2,
+        "Disconnect": 2
+      }
+    },
+    "100": {
+      "retained_count": 15,
+      "lost_count": 6,
+      "newly_discovered_count": 4,
+      "retained_actions": {
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 6,
+        "Disconnect": 9
+      },
+      "lost_actions": {
+        "Logon": 3,
+        "Logoff": 1,
+        "Connect": 1,
+        "Disconnect": 1
+      },
+      "newly_discovered_actions": {
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 3,
+        "Disconnect": 1
+      }
+    },
+    "200": {
+      "retained_count": 23,
+      "lost_count": 11,
+      "newly_discovered_count": 4,
+      "retained_actions": {
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 11,
+        "Disconnect": 12
+      },
+      "lost_actions": {
+        "Logon": 3,
+        "Logoff": 4,
+        "Connect": 3,
+        "Disconnect": 1
+      },
+      "newly_discovered_actions": {
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 1,
+        "Disconnect": 3
+      }
+    },
+    "250": {
+      "retained_count": 30,
+      "lost_count": 10,
+      "newly_discovered_count": 2,
+      "retained_actions": {
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 13,
+        "Disconnect": 17
+      },
+      "lost_actions": {
+        "Logon": 4,
+        "Logoff": 5,
+        "Connect": 1,
+        "Disconnect": 0
+      },
+      "newly_discovered_actions": {
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 1,
+        "Disconnect": 1
+      }
+    }
+  },
+  "rs_v2_cal_ep5_vs_rs_v3_robust_z_ep5": {
+    "50": {
+      "retained_count": 2,
+      "lost_count": 14,
+      "newly_discovered_count": 13,
+      "retained_actions": {
+        "Logon": 1,
+        "Logoff": 0,
+        "Connect": 1,
+        "Disconnect": 0
+      },
+      "lost_actions": {
+        "Logon": 1,
+        "Logoff": 1,
+        "Connect": 4,
+        "Disconnect": 8
+      },
+      "newly_discovered_actions": {
+        "Logon": 6,
+        "Logoff": 6,
+        "Connect": 1,
+        "Disconnect": 0
+      }
+    },
+    "100": {
+      "retained_count": 6,
+      "lost_count": 15,
+      "newly_discovered_count": 18,
+      "retained_actions": {
+        "Logon": 2,
+        "Logoff": 0,
+        "Connect": 2,
+        "Disconnect": 2
+      },
+      "lost_actions": {
+        "Logon": 1,
+        "Logoff": 1,
+        "Connect": 5,
+        "Disconnect": 8
+      },
+      "newly_discovered_actions": {
+        "Logon": 7,
+        "Logoff": 6,
+        "Connect": 2,
+        "Disconnect": 3
+      }
+    },
+    "200": {
+      "retained_count": 14,
+      "lost_count": 20,
+      "newly_discovered_count": 18,
+      "retained_actions": {
+        "Logon": 2,
+        "Logoff": 2,
+        "Connect": 5,
+        "Disconnect": 5
+      },
+      "lost_actions": {
+        "Logon": 1,
+        "Logoff": 2,
+        "Connect": 9,
+        "Disconnect": 8
+      },
+      "newly_discovered_actions": {
+        "Logon": 7,
+        "Logoff": 5,
+        "Connect": 3,
+        "Disconnect": 3
+      }
+    },
+    "250": {
+      "retained_count": 16,
+      "lost_count": 24,
+      "newly_discovered_count": 18,
+      "retained_actions": {
+        "Logon": 2,
+        "Logoff": 3,
+        "Connect": 5,
+        "Disconnect": 6
+      },
+      "lost_actions": {
+        "Logon": 2,
+        "Logoff": 2,
+        "Connect": 9,
+        "Disconnect": 11
+      },
+      "newly_discovered_actions": {
+        "Logon": 7,
+        "Logoff": 4,
+        "Connect": 4,
+        "Disconnect": 3
+      }
+    }
+  },
+  "rs_v2_cal_ep5_vs_rs_v3_emp_tail_ep5": {
+    "50": {
+      "retained_count": 4,
+      "lost_count": 12,
+      "newly_discovered_count": 17,
+      "retained_actions": {
+        "Logon": 1,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 3
+      },
+      "lost_actions": {
+        "Logon": 1,
+        "Logoff": 1,
+        "Connect": 5,
+        "Disconnect": 5
+      },
+      "newly_discovered_actions": {
+        "Logon": 6,
+        "Logoff": 2,
+        "Connect": 6,
+        "Disconnect": 3
+      }
+    },
+    "100": {
+      "retained_count": 10,
+      "lost_count": 11,
+      "newly_discovered_count": 19,
+      "retained_actions": {
+        "Logon": 2,
+        "Logoff": 0,
+        "Connect": 3,
+        "Disconnect": 5
+      },
+      "lost_actions": {
+        "Logon": 1,
+        "Logoff": 1,
+        "Connect": 4,
+        "Disconnect": 5
+      },
+      "newly_discovered_actions": {
+        "Logon": 6,
+        "Logoff": 5,
+        "Connect": 6,
+        "Disconnect": 2
+      }
+    },
+    "200": {
+      "retained_count": 18,
+      "lost_count": 16,
+      "newly_discovered_count": 17,
+      "retained_actions": {
+        "Logon": 2,
+        "Logoff": 1,
+        "Connect": 8,
+        "Disconnect": 7
+      },
+      "lost_actions": {
+        "Logon": 1,
+        "Logoff": 3,
+        "Connect": 6,
+        "Disconnect": 6
+      },
+      "newly_discovered_actions": {
+        "Logon": 7,
+        "Logoff": 4,
+        "Connect": 4,
+        "Disconnect": 2
+      }
+    },
+    "250": {
+      "retained_count": 19,
+      "lost_count": 21,
+      "newly_discovered_count": 17,
+      "retained_actions": {
+        "Logon": 2,
+        "Logoff": 2,
+        "Connect": 8,
+        "Disconnect": 7
+      },
+      "lost_actions": {
+        "Logon": 2,
+        "Logoff": 3,
+        "Connect": 6,
+        "Disconnect": 10
+      },
+      "newly_discovered_actions": {
+        "Logon": 8,
+        "Logoff": 3,
+        "Connect": 4,
+        "Disconnect": 2
+      }
+    }
+  },
+  "rs_v2_cal_ep5_vs_rs_v3_robust_z_ep10": {
+    "50": {
+      "retained_count": 0,
+      "lost_count": 16,
+      "newly_discovered_count": 6,
+      "retained_actions": {
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "lost_actions": {
+        "Logon": 2,
+        "Logoff": 1,
+        "Connect": 5,
+        "Disconnect": 8
+      },
+      "newly_discovered_actions": {
+        "Logon": 5,
+        "Logoff": 1,
+        "Connect": 0,
+        "Disconnect": 0
+      }
+    },
+    "100": {
+      "retained_count": 3,
+      "lost_count": 18,
+      "newly_discovered_count": 9,
+      "retained_actions": {
+        "Logon": 1,
+        "Logoff": 0,
+        "Connect": 2,
+        "Disconnect": 0
+      },
+      "lost_actions": {
+        "Logon": 2,
+        "Logoff": 1,
+        "Connect": 5,
+        "Disconnect": 10
+      },
+      "newly_discovered_actions": {
+        "Logon": 5,
+        "Logoff": 4,
+        "Connect": 0,
+        "Disconnect": 0
+      }
+    },
+    "200": {
+      "retained_count": 6,
+      "lost_count": 28,
+      "newly_discovered_count": 9,
+      "retained_actions": {
+        "Logon": 1,
+        "Logoff": 2,
+        "Connect": 3,
+        "Disconnect": 0
+      },
+      "lost_actions": {
+        "Logon": 2,
+        "Logoff": 2,
+        "Connect": 11,
+        "Disconnect": 13
+      },
+      "newly_discovered_actions": {
+        "Logon": 5,
+        "Logoff": 4,
+        "Connect": 0,
+        "Disconnect": 0
+      }
+    },
+    "250": {
+      "retained_count": 7,
+      "lost_count": 33,
+      "newly_discovered_count": 10,
+      "retained_actions": {
+        "Logon": 1,
+        "Logoff": 3,
+        "Connect": 3,
+        "Disconnect": 0
+      },
+      "lost_actions": {
+        "Logon": 3,
+        "Logoff": 2,
+        "Connect": 11,
+        "Disconnect": 17
+      },
+      "newly_discovered_actions": {
+        "Logon": 5,
+        "Logoff": 3,
+        "Connect": 1,
+        "Disconnect": 1
+      }
+    }
+  },
+  "rs_v2_cal_ep5_vs_rs_v3_emp_tail_ep10": {
+    "50": {
+      "retained_count": 4,
+      "lost_count": 12,
+      "newly_discovered_count": 11,
+      "retained_actions": {
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 2,
+        "Disconnect": 2
+      },
+      "lost_actions": {
+        "Logon": 2,
+        "Logoff": 1,
+        "Connect": 3,
+        "Disconnect": 6
+      },
+      "newly_discovered_actions": {
+        "Logon": 5,
+        "Logoff": 1,
+        "Connect": 5,
+        "Disconnect": 0
+      }
+    },
+    "100": {
+      "retained_count": 12,
+      "lost_count": 9,
+      "newly_discovered_count": 13,
+      "retained_actions": {
+        "Logon": 1,
+        "Logoff": 1,
+        "Connect": 5,
+        "Disconnect": 5
+      },
+      "lost_actions": {
+        "Logon": 2,
+        "Logoff": 0,
+        "Connect": 2,
+        "Disconnect": 5
+      },
+      "newly_discovered_actions": {
+        "Logon": 4,
+        "Logoff": 5,
+        "Connect": 4,
+        "Disconnect": 0
+      }
+    },
+    "200": {
+      "retained_count": 21,
+      "lost_count": 13,
+      "newly_discovered_count": 10,
+      "retained_actions": {
+        "Logon": 1,
+        "Logoff": 3,
+        "Connect": 9,
+        "Disconnect": 8
+      },
+      "lost_actions": {
+        "Logon": 2,
+        "Logoff": 1,
+        "Connect": 5,
+        "Disconnect": 5
+      },
+      "newly_discovered_actions": {
+        "Logon": 5,
+        "Logoff": 4,
+        "Connect": 1,
+        "Disconnect": 0
+      }
+    },
+    "250": {
+      "retained_count": 22,
+      "lost_count": 18,
+      "newly_discovered_count": 11,
+      "retained_actions": {
+        "Logon": 1,
+        "Logoff": 4,
+        "Connect": 9,
+        "Disconnect": 8
+      },
+      "lost_actions": {
+        "Logon": 3,
+        "Logoff": 1,
+        "Connect": 5,
+        "Disconnect": 9
+      },
+      "newly_discovered_actions": {
+        "Logon": 5,
+        "Logoff": 3,
+        "Connect": 3,
+        "Disconnect": 0
+      }
+    }
+  },
+  "rs_v2_cal_ep5_vs_rs_v3_t05_cw075_ep5": {
+    "50": {
+      "retained_count": 3,
+      "lost_count": 13,
+      "newly_discovered_count": 12,
+      "retained_actions": {
+        "Logon": 1,
+        "Logoff": 1,
+        "Connect": 1,
+        "Disconnect": 0
+      },
+      "lost_actions": {
+        "Logon": 1,
+        "Logoff": 0,
+        "Connect": 4,
+        "Disconnect": 8
+      },
+      "newly_discovered_actions": {
+        "Logon": 7,
+        "Logoff": 5,
+        "Connect": 0,
+        "Disconnect": 0
+      }
+    },
+    "100": {
+      "retained_count": 4,
+      "lost_count": 17,
+      "newly_discovered_count": 15,
+      "retained_actions": {
+        "Logon": 2,
+        "Logoff": 1,
+        "Connect": 1,
+        "Disconnect": 0
+      },
+      "lost_actions": {
+        "Logon": 1,
+        "Logoff": 0,
+        "Connect": 6,
+        "Disconnect": 10
+      },
+      "newly_discovered_actions": {
+        "Logon": 7,
+        "Logoff": 6,
+        "Connect": 0,
+        "Disconnect": 2
+      }
+    },
+    "200": {
+      "retained_count": 9,
+      "lost_count": 25,
+      "newly_discovered_count": 15,
+      "retained_actions": {
+        "Logon": 2,
+        "Logoff": 2,
+        "Connect": 3,
+        "Disconnect": 2
+      },
+      "lost_actions": {
+        "Logon": 1,
+        "Logoff": 2,
+        "Connect": 11,
+        "Disconnect": 11
+      },
+      "newly_discovered_actions": {
+        "Logon": 7,
+        "Logoff": 5,
+        "Connect": 1,
+        "Disconnect": 2
+      }
+    },
+    "250": {
+      "retained_count": 11,
+      "lost_count": 29,
+      "newly_discovered_count": 16,
+      "retained_actions": {
+        "Logon": 2,
+        "Logoff": 3,
+        "Connect": 3,
+        "Disconnect": 3
+      },
+      "lost_actions": {
+        "Logon": 2,
+        "Logoff": 2,
+        "Connect": 11,
+        "Disconnect": 14
+      },
+      "newly_discovered_actions": {
+        "Logon": 8,
+        "Logoff": 4,
+        "Connect": 2,
+        "Disconnect": 2
+      }
+    }
+  },
+  "rs_v2_cal_ep5_vs_rs_v3_t05_cw075_emp_tail_ep5": {
+    "50": {
+      "retained_count": 10,
+      "lost_count": 6,
+      "newly_discovered_count": 26,
+      "retained_actions": {
+        "Logon": 2,
+        "Logoff": 0,
+        "Connect": 3,
+        "Disconnect": 5
+      },
+      "lost_actions": {
+        "Logon": 0,
+        "Logoff": 1,
+        "Connect": 2,
+        "Disconnect": 3
+      },
+      "newly_discovered_actions": {
+        "Logon": 10,
+        "Logoff": 5,
+        "Connect": 7,
+        "Disconnect": 4
+      }
+    },
+    "100": {
+      "retained_count": 15,
+      "lost_count": 6,
+      "newly_discovered_count": 24,
+      "retained_actions": {
+        "Logon": 3,
+        "Logoff": 0,
+        "Connect": 5,
+        "Disconnect": 7
+      },
+      "lost_actions": {
+        "Logon": 0,
+        "Logoff": 1,
+        "Connect": 2,
+        "Disconnect": 3
+      },
+      "newly_discovered_actions": {
+        "Logon": 9,
+        "Logoff": 6,
+        "Connect": 6,
+        "Disconnect": 3
+      }
+    },
+    "200": {
+      "retained_count": 21,
+      "lost_count": 13,
+      "newly_discovered_count": 20,
+      "retained_actions": {
+        "Logon": 3,
+        "Logoff": 1,
+        "Connect": 8,
+        "Disconnect": 9
+      },
+      "lost_actions": {
+        "Logon": 0,
+        "Logoff": 3,
+        "Connect": 6,
+        "Disconnect": 4
+      },
+      "newly_discovered_actions": {
+        "Logon": 9,
+        "Logoff": 6,
+        "Connect": 3,
+        "Disconnect": 2
+      }
+    },
+    "250": {
+      "retained_count": 23,
+      "lost_count": 17,
+      "newly_discovered_count": 20,
+      "retained_actions": {
+        "Logon": 3,
+        "Logoff": 3,
+        "Connect": 8,
+        "Disconnect": 9
+      },
+      "lost_actions": {
+        "Logon": 1,
+        "Logoff": 2,
+        "Connect": 6,
+        "Disconnect": 8
+      },
+      "newly_discovered_actions": {
+        "Logon": 9,
+        "Logoff": 5,
+        "Connect": 3,
+        "Disconnect": 3
+      }
+    }
+  },
+  "rs_v2_cal_ep5_vs_rs_v3_t05_cw075_ep10": {
+    "50": {
+      "retained_count": 0,
+      "lost_count": 16,
+      "newly_discovered_count": 8,
+      "retained_actions": {
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "lost_actions": {
+        "Logon": 2,
+        "Logoff": 1,
+        "Connect": 5,
+        "Disconnect": 8
+      },
+      "newly_discovered_actions": {
+        "Logon": 4,
+        "Logoff": 4,
+        "Connect": 0,
+        "Disconnect": 0
+      }
+    },
+    "100": {
+      "retained_count": 2,
+      "lost_count": 19,
+      "newly_discovered_count": 9,
+      "retained_actions": {
+        "Logon": 1,
+        "Logoff": 1,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "lost_actions": {
+        "Logon": 2,
+        "Logoff": 0,
+        "Connect": 7,
+        "Disconnect": 10
+      },
+      "newly_discovered_actions": {
+        "Logon": 4,
+        "Logoff": 5,
+        "Connect": 0,
+        "Disconnect": 0
+      }
+    },
+    "200": {
+      "retained_count": 3,
+      "lost_count": 31,
+      "newly_discovered_count": 8,
+      "retained_actions": {
+        "Logon": 1,
+        "Logoff": 2,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "lost_actions": {
+        "Logon": 2,
+        "Logoff": 2,
+        "Connect": 14,
+        "Disconnect": 13
+      },
+      "newly_discovered_actions": {
+        "Logon": 4,
+        "Logoff": 4,
+        "Connect": 0,
+        "Disconnect": 0
+      }
+    },
+    "250": {
+      "retained_count": 4,
+      "lost_count": 36,
+      "newly_discovered_count": 7,
+      "retained_actions": {
+        "Logon": 1,
+        "Logoff": 3,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "lost_actions": {
+        "Logon": 3,
+        "Logoff": 2,
+        "Connect": 14,
+        "Disconnect": 17
+      },
+      "newly_discovered_actions": {
+        "Logon": 4,
+        "Logoff": 3,
+        "Connect": 0,
+        "Disconnect": 0
+      }
+    }
+  },
+  "rs_v2_cal_ep5_vs_rs_v3_t05_cw075_emp_tail_ep10": {
+    "50": {
+      "retained_count": 7,
+      "lost_count": 9,
+      "newly_discovered_count": 10,
+      "retained_actions": {
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 3,
+        "Disconnect": 4
+      },
+      "lost_actions": {
+        "Logon": 2,
+        "Logoff": 1,
+        "Connect": 2,
+        "Disconnect": 4
+      },
+      "newly_discovered_actions": {
+        "Logon": 4,
+        "Logoff": 3,
+        "Connect": 2,
+        "Disconnect": 1
+      }
+    },
+    "100": {
+      "retained_count": 13,
+      "lost_count": 8,
+      "newly_discovered_count": 13,
+      "retained_actions": {
+        "Logon": 1,
+        "Logoff": 0,
+        "Connect": 5,
+        "Disconnect": 7
+      },
+      "lost_actions": {
+        "Logon": 2,
+        "Logoff": 1,
+        "Connect": 2,
+        "Disconnect": 3
+      },
+      "newly_discovered_actions": {
+        "Logon": 3,
+        "Logoff": 6,
+        "Connect": 3,
+        "Disconnect": 1
+      }
+    },
+    "200": {
+      "retained_count": 19,
+      "lost_count": 15,
+      "newly_discovered_count": 10,
+      "retained_actions": {
+        "Logon": 1,
+        "Logoff": 3,
+        "Connect": 8,
+        "Disconnect": 7
+      },
+      "lost_actions": {
+        "Logon": 2,
+        "Logoff": 1,
+        "Connect": 6,
+        "Disconnect": 6
+      },
+      "newly_discovered_actions": {
+        "Logon": 3,
+        "Logoff": 4,
+        "Connect": 2,
+        "Disconnect": 1
+      }
+    },
+    "250": {
+      "retained_count": 22,
+      "lost_count": 18,
+      "newly_discovered_count": 10,
+      "retained_actions": {
+        "Logon": 1,
+        "Logoff": 5,
+        "Connect": 8,
+        "Disconnect": 8
+      },
+      "lost_actions": {
+        "Logon": 3,
+        "Logoff": 0,
+        "Connect": 6,
+        "Disconnect": 9
+      },
+      "newly_discovered_actions": {
+        "Logon": 4,
+        "Logoff": 3,
+        "Connect": 2,
+        "Disconnect": 1
+      }
+    }
+  },
+  "rs_v2_cal_ep5_vs_rs_v3_cal_sharp_ep5": {
+    "50": {
+      "retained_count": 11,
+      "lost_count": 5,
+      "newly_discovered_count": 0,
+      "retained_actions": {
+        "Logon": 2,
+        "Logoff": 0,
+        "Connect": 3,
+        "Disconnect": 6
+      },
+      "lost_actions": {
+        "Logon": 0,
+        "Logoff": 1,
+        "Connect": 2,
+        "Disconnect": 2
+      },
+      "newly_discovered_actions": {
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      }
+    },
+    "100": {
+      "retained_count": 19,
+      "lost_count": 2,
+      "newly_discovered_count": 1,
+      "retained_actions": {
+        "Logon": 3,
+        "Logoff": 0,
+        "Connect": 7,
+        "Disconnect": 9
+      },
+      "lost_actions": {
+        "Logon": 0,
+        "Logoff": 1,
+        "Connect": 0,
+        "Disconnect": 1
+      },
+      "newly_discovered_actions": {
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 1,
+        "Disconnect": 0
+      }
+    },
+    "200": {
+      "retained_count": 30,
+      "lost_count": 4,
+      "newly_discovered_count": 1,
+      "retained_actions": {
+        "Logon": 3,
+        "Logoff": 2,
+        "Connect": 12,
+        "Disconnect": 13
+      },
+      "lost_actions": {
+        "Logon": 0,
+        "Logoff": 2,
+        "Connect": 2,
+        "Disconnect": 0
+      },
+      "newly_discovered_actions": {
+        "Logon": 1,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      }
+    },
+    "250": {
+      "retained_count": 38,
+      "lost_count": 2,
+      "newly_discovered_count": 0,
+      "retained_actions": {
+        "Logon": 4,
+        "Logoff": 3,
+        "Connect": 14,
+        "Disconnect": 17
+      },
+      "lost_actions": {
+        "Logon": 0,
+        "Logoff": 2,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "newly_discovered_actions": {
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      }
+    }
+  }
+}

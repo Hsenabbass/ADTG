@@ -1,0 +1,1115 @@
+[
+  {
+    "split": "overnight_4_200k",
+    "name": "rs_v3_robust_z",
+    "model": "rs_mem_ctdg",
+    "step": 5,
+    "ap": 0.0033940632385797516,
+    "session_ap": 0.012166310021181697,
+    "device_ap": 0.0031240614813686685,
+    "auroc": 0.6438081728867849,
+    "fit_seconds": 1333.6003665002063,
+    "score_seconds": 211.39826059993356,
+    "peak_rss_mib": 1446.498304,
+    "cross_audit": {
+      "accepted": 88729,
+      "by_relation": {
+        "DEVICE_EVENT": {
+          "acceptance_rate": 0.9781345054385043,
+          "accepted_swaps": 61420,
+          "bucket_hits": 61420,
+          "bucket_misses": 1373,
+          "empty_other_history": 0,
+          "mean_genuine_minus_swap_logit": 4.179343581812966,
+          "scored_pairs": 61420,
+          "search_targets": 62793,
+          "targets": 62793
+        },
+        "SESSION_EVENT": {
+          "acceptance_rate": 0.20883709192686228,
+          "accepted_swaps": 27309,
+          "bucket_hits": 27309,
+          "bucket_misses": 103458,
+          "empty_other_history": 6450,
+          "mean_genuine_minus_swap_logit": 1.133787672240049,
+          "scored_pairs": 27309,
+          "search_targets": 130767,
+          "targets": 137217
+        }
+      },
+      "device_cross_accepted": 61420,
+      "device_targets": 62793,
+      "targets": 200010
+    },
+    "expert_audit": null,
+    "budgets": {
+      "50": {
+        "budget": 50,
+        "alerts": 700,
+        "hits": 7,
+        "positives": 84,
+        "recall": 0.08333333333333333,
+        "incidents_reached": 4,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "100": {
+        "budget": 100,
+        "alerts": 1400,
+        "hits": 7,
+        "positives": 84,
+        "recall": 0.08333333333333333,
+        "incidents_reached": 4,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "200": {
+        "budget": 200,
+        "alerts": 2800,
+        "hits": 7,
+        "positives": 84,
+        "recall": 0.08333333333333333,
+        "incidents_reached": 4,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "250": {
+        "budget": 250,
+        "alerts": 3500,
+        "hits": 7,
+        "positives": 84,
+        "recall": 0.08333333333333333,
+        "incidents_reached": 4,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      }
+    },
+    "hit_sets": {
+      "50": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1711488
+      ],
+      "100": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1711488
+      ],
+      "200": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1711488
+      ],
+      "250": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1711488
+      ]
+    }
+  },
+  {
+    "split": "overnight_4_200k",
+    "name": "rs_v3_robust_z+RelationMix",
+    "model": "rs_mem_ctdg",
+    "step": 5,
+    "ap": 0.00391881668268048,
+    "session_ap": 0.011965620880728896,
+    "device_ap": 0.007120668811928556,
+    "auroc": 0.7280090009306357,
+    "fit_seconds": 1333.6003665002063,
+    "score_seconds": 211.39826059993356,
+    "peak_rss_mib": 1446.498304,
+    "cross_audit": {
+      "accepted": 88729,
+      "by_relation": {
+        "DEVICE_EVENT": {
+          "acceptance_rate": 0.9781345054385043,
+          "accepted_swaps": 61420,
+          "bucket_hits": 61420,
+          "bucket_misses": 1373,
+          "empty_other_history": 0,
+          "mean_genuine_minus_swap_logit": 4.179343581812966,
+          "scored_pairs": 61420,
+          "search_targets": 62793,
+          "targets": 62793
+        },
+        "SESSION_EVENT": {
+          "acceptance_rate": 0.20883709192686228,
+          "accepted_swaps": 27309,
+          "bucket_hits": 27309,
+          "bucket_misses": 103458,
+          "empty_other_history": 6450,
+          "mean_genuine_minus_swap_logit": 1.133787672240049,
+          "scored_pairs": 27309,
+          "search_targets": 130767,
+          "targets": 137217
+        }
+      },
+      "device_cross_accepted": 61420,
+      "device_targets": 62793,
+      "targets": 200010
+    },
+    "expert_audit": null,
+    "budgets": {
+      "50": {
+        "budget": 50,
+        "alerts": 700,
+        "hits": 7,
+        "positives": 84,
+        "recall": 0.08333333333333333,
+        "incidents_reached": 4,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "100": {
+        "budget": 100,
+        "alerts": 1400,
+        "hits": 7,
+        "positives": 84,
+        "recall": 0.08333333333333333,
+        "incidents_reached": 4,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "200": {
+        "budget": 200,
+        "alerts": 2800,
+        "hits": 7,
+        "positives": 84,
+        "recall": 0.08333333333333333,
+        "incidents_reached": 4,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "250": {
+        "budget": 250,
+        "alerts": 3500,
+        "hits": 7,
+        "positives": 84,
+        "recall": 0.08333333333333333,
+        "incidents_reached": 4,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      }
+    },
+    "hit_sets": {
+      "50": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1711488
+      ],
+      "100": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1711488
+      ],
+      "200": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1711488
+      ],
+      "250": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1711488
+      ]
+    }
+  },
+  {
+    "split": "overnight_4_200k",
+    "name": "rs_v3_emp_tail",
+    "model": "rs_mem_ctdg",
+    "step": 5,
+    "ap": 0.004005474474693297,
+    "session_ap": 0.0214095278293845,
+    "device_ap": 0.0027973645848596114,
+    "auroc": 0.515331341538068,
+    "fit_seconds": 1333.6003665002063,
+    "score_seconds": 211.39826059993356,
+    "peak_rss_mib": 1446.498304,
+    "cross_audit": {
+      "accepted": 88729,
+      "by_relation": {
+        "DEVICE_EVENT": {
+          "acceptance_rate": 0.9781345054385043,
+          "accepted_swaps": 61420,
+          "bucket_hits": 61420,
+          "bucket_misses": 1373,
+          "empty_other_history": 0,
+          "mean_genuine_minus_swap_logit": 4.179343581812966,
+          "scored_pairs": 61420,
+          "search_targets": 62793,
+          "targets": 62793
+        },
+        "SESSION_EVENT": {
+          "acceptance_rate": 0.20883709192686228,
+          "accepted_swaps": 27309,
+          "bucket_hits": 27309,
+          "bucket_misses": 103458,
+          "empty_other_history": 6450,
+          "mean_genuine_minus_swap_logit": 1.133787672240049,
+          "scored_pairs": 27309,
+          "search_targets": 130767,
+          "targets": 137217
+        }
+      },
+      "device_cross_accepted": 61420,
+      "device_targets": 62793,
+      "targets": 200010
+    },
+    "expert_audit": null,
+    "budgets": {
+      "50": {
+        "budget": 50,
+        "alerts": 700,
+        "hits": 7,
+        "positives": 84,
+        "recall": 0.08333333333333333,
+        "incidents_reached": 3,
+        "available_incidents": 8,
+        "Logon": 6,
+        "Logoff": 1,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "100": {
+        "budget": 100,
+        "alerts": 1400,
+        "hits": 8,
+        "positives": 84,
+        "recall": 0.09523809523809523,
+        "incidents_reached": 4,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 1,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "200": {
+        "budget": 200,
+        "alerts": 2800,
+        "hits": 9,
+        "positives": 84,
+        "recall": 0.10714285714285714,
+        "incidents_reached": 4,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 2,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "250": {
+        "budget": 250,
+        "alerts": 3500,
+        "hits": 9,
+        "positives": 84,
+        "recall": 0.10714285714285714,
+        "incidents_reached": 4,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 2,
+        "Connect": 0,
+        "Disconnect": 0
+      }
+    },
+    "hit_sets": {
+      "50": [
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1710940,
+        1711488
+      ],
+      "100": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1710940,
+        1711488
+      ],
+      "200": [
+        1654867,
+        1685979,
+        1693163,
+        1693230,
+        1699968,
+        1707057,
+        1710857,
+        1710940,
+        1711488
+      ],
+      "250": [
+        1654867,
+        1685979,
+        1693163,
+        1693230,
+        1699968,
+        1707057,
+        1710857,
+        1710940,
+        1711488
+      ]
+    }
+  },
+  {
+    "split": "overnight_4_200k",
+    "name": "rs_v3_emp_tail+RelationMix",
+    "model": "rs_mem_ctdg",
+    "step": 5,
+    "ap": 0.004875818399635528,
+    "session_ap": 0.021065089878133245,
+    "device_ap": 0.005215347273875456,
+    "auroc": 0.713657649420539,
+    "fit_seconds": 1333.6003665002063,
+    "score_seconds": 211.39826059993356,
+    "peak_rss_mib": 1446.498304,
+    "cross_audit": {
+      "accepted": 88729,
+      "by_relation": {
+        "DEVICE_EVENT": {
+          "acceptance_rate": 0.9781345054385043,
+          "accepted_swaps": 61420,
+          "bucket_hits": 61420,
+          "bucket_misses": 1373,
+          "empty_other_history": 0,
+          "mean_genuine_minus_swap_logit": 4.179343581812966,
+          "scored_pairs": 61420,
+          "search_targets": 62793,
+          "targets": 62793
+        },
+        "SESSION_EVENT": {
+          "acceptance_rate": 0.20883709192686228,
+          "accepted_swaps": 27309,
+          "bucket_hits": 27309,
+          "bucket_misses": 103458,
+          "empty_other_history": 6450,
+          "mean_genuine_minus_swap_logit": 1.133787672240049,
+          "scored_pairs": 27309,
+          "search_targets": 130767,
+          "targets": 137217
+        }
+      },
+      "device_cross_accepted": 61420,
+      "device_targets": 62793,
+      "targets": 200010
+    },
+    "expert_audit": null,
+    "budgets": {
+      "50": {
+        "budget": 50,
+        "alerts": 700,
+        "hits": 7,
+        "positives": 84,
+        "recall": 0.08333333333333333,
+        "incidents_reached": 3,
+        "available_incidents": 8,
+        "Logon": 6,
+        "Logoff": 1,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "100": {
+        "budget": 100,
+        "alerts": 1400,
+        "hits": 8,
+        "positives": 84,
+        "recall": 0.09523809523809523,
+        "incidents_reached": 4,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 1,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "200": {
+        "budget": 200,
+        "alerts": 2800,
+        "hits": 8,
+        "positives": 84,
+        "recall": 0.09523809523809523,
+        "incidents_reached": 4,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 1,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "250": {
+        "budget": 250,
+        "alerts": 3500,
+        "hits": 9,
+        "positives": 84,
+        "recall": 0.10714285714285714,
+        "incidents_reached": 4,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 2,
+        "Connect": 0,
+        "Disconnect": 0
+      }
+    },
+    "hit_sets": {
+      "50": [
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1710940,
+        1711488
+      ],
+      "100": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1710940,
+        1711488
+      ],
+      "200": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1710940,
+        1711488
+      ],
+      "250": [
+        1654867,
+        1685979,
+        1693163,
+        1693230,
+        1699968,
+        1707057,
+        1710857,
+        1710940,
+        1711488
+      ]
+    }
+  },
+  {
+    "split": "overnight_4_200k",
+    "name": "rs_v3_robust_z",
+    "model": "rs_mem_ctdg",
+    "step": 10,
+    "ap": 0.0014431914259726546,
+    "session_ap": 0.00404223133614289,
+    "device_ap": 0.00312527861653055,
+    "auroc": 0.5232443551660722,
+    "fit_seconds": 1333.6003665002063,
+    "score_seconds": 227.0089122997597,
+    "peak_rss_mib": 1446.498304,
+    "cross_audit": {
+      "accepted": 88729,
+      "by_relation": {
+        "DEVICE_EVENT": {
+          "acceptance_rate": 0.9781345054385043,
+          "accepted_swaps": 61420,
+          "bucket_hits": 61420,
+          "bucket_misses": 1373,
+          "empty_other_history": 0,
+          "mean_genuine_minus_swap_logit": 4.179343581812966,
+          "scored_pairs": 61420,
+          "search_targets": 62793,
+          "targets": 62793
+        },
+        "SESSION_EVENT": {
+          "acceptance_rate": 0.20883709192686228,
+          "accepted_swaps": 27309,
+          "bucket_hits": 27309,
+          "bucket_misses": 103458,
+          "empty_other_history": 6450,
+          "mean_genuine_minus_swap_logit": 1.133787672240049,
+          "scored_pairs": 27309,
+          "search_targets": 130767,
+          "targets": 137217
+        }
+      },
+      "device_cross_accepted": 61420,
+      "device_targets": 62793,
+      "targets": 200010
+    },
+    "expert_audit": {
+      "mean_raw_experts": {
+        "E_struct": -3.8997139776555465,
+        "E_temp": -1.9725376598025697,
+        "E_burst": -1.3886244695846257,
+        "E_cross": 2.019963560387783
+      },
+      "mean_cal_experts": {
+        "z_struct": 0.9368849513466123,
+        "z_temp": 0.26820949721698134,
+        "z_burst": 0.09939458934714557,
+        "z_cross": 0.8812057109122597
+      },
+      "all_dominance": {
+        "w_struct": 0.3139630390143737,
+        "w_cross": 0.2947296372347707,
+        "w_burst": 0.20061601642710472,
+        "w_temp": 0.19069130732375086
+      },
+      "positive_dominance": {
+        "w_temp": 0.40476190476190477,
+        "w_struct": 0.2857142857142857,
+        "w_cross": 0.21428571428571427,
+        "w_burst": 0.09523809523809523
+      }
+    },
+    "budgets": {
+      "50": {
+        "budget": 50,
+        "alerts": 700,
+        "hits": 0,
+        "positives": 84,
+        "recall": 0.0,
+        "incidents_reached": 0,
+        "available_incidents": 8,
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "100": {
+        "budget": 100,
+        "alerts": 1400,
+        "hits": 0,
+        "positives": 84,
+        "recall": 0.0,
+        "incidents_reached": 0,
+        "available_incidents": 8,
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "200": {
+        "budget": 200,
+        "alerts": 2800,
+        "hits": 8,
+        "positives": 84,
+        "recall": 0.09523809523809523,
+        "incidents_reached": 5,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 1
+      },
+      "250": {
+        "budget": 250,
+        "alerts": 3500,
+        "hits": 8,
+        "positives": 84,
+        "recall": 0.09523809523809523,
+        "incidents_reached": 5,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 1
+      }
+    },
+    "hit_sets": {
+      "50": [],
+      "100": [],
+      "200": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1711488,
+        1721702
+      ],
+      "250": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1711488,
+        1721702
+      ]
+    }
+  },
+  {
+    "split": "overnight_4_200k",
+    "name": "rs_v3_robust_z+RelationMix",
+    "model": "rs_mem_ctdg",
+    "step": 10,
+    "ap": 0.00234652213808151,
+    "session_ap": 0.003740443566687464,
+    "device_ap": 0.007131799168494664,
+    "auroc": 0.7172036584554059,
+    "fit_seconds": 1333.6003665002063,
+    "score_seconds": 227.0089122997597,
+    "peak_rss_mib": 1446.498304,
+    "cross_audit": {
+      "accepted": 88729,
+      "by_relation": {
+        "DEVICE_EVENT": {
+          "acceptance_rate": 0.9781345054385043,
+          "accepted_swaps": 61420,
+          "bucket_hits": 61420,
+          "bucket_misses": 1373,
+          "empty_other_history": 0,
+          "mean_genuine_minus_swap_logit": 4.179343581812966,
+          "scored_pairs": 61420,
+          "search_targets": 62793,
+          "targets": 62793
+        },
+        "SESSION_EVENT": {
+          "acceptance_rate": 0.20883709192686228,
+          "accepted_swaps": 27309,
+          "bucket_hits": 27309,
+          "bucket_misses": 103458,
+          "empty_other_history": 6450,
+          "mean_genuine_minus_swap_logit": 1.133787672240049,
+          "scored_pairs": 27309,
+          "search_targets": 130767,
+          "targets": 137217
+        }
+      },
+      "device_cross_accepted": 61420,
+      "device_targets": 62793,
+      "targets": 200010
+    },
+    "expert_audit": null,
+    "budgets": {
+      "50": {
+        "budget": 50,
+        "alerts": 700,
+        "hits": 0,
+        "positives": 84,
+        "recall": 0.0,
+        "incidents_reached": 0,
+        "available_incidents": 8,
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "100": {
+        "budget": 100,
+        "alerts": 1400,
+        "hits": 0,
+        "positives": 84,
+        "recall": 0.0,
+        "incidents_reached": 0,
+        "available_incidents": 8,
+        "Logon": 0,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "200": {
+        "budget": 200,
+        "alerts": 2800,
+        "hits": 8,
+        "positives": 84,
+        "recall": 0.09523809523809523,
+        "incidents_reached": 5,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 1
+      },
+      "250": {
+        "budget": 250,
+        "alerts": 3500,
+        "hits": 8,
+        "positives": 84,
+        "recall": 0.09523809523809523,
+        "incidents_reached": 5,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 1
+      }
+    },
+    "hit_sets": {
+      "50": [],
+      "100": [],
+      "200": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1711488,
+        1721702
+      ],
+      "250": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1711488,
+        1721702
+      ]
+    }
+  },
+  {
+    "split": "overnight_4_200k",
+    "name": "rs_v3_emp_tail",
+    "model": "rs_mem_ctdg",
+    "step": 10,
+    "ap": 0.003049611941733873,
+    "session_ap": 0.011278494977552183,
+    "device_ap": 0.0029885469977383007,
+    "auroc": 0.5804549542317818,
+    "fit_seconds": 1333.6003665002063,
+    "score_seconds": 227.0089122997597,
+    "peak_rss_mib": 1446.498304,
+    "cross_audit": {
+      "accepted": 88729,
+      "by_relation": {
+        "DEVICE_EVENT": {
+          "acceptance_rate": 0.9781345054385043,
+          "accepted_swaps": 61420,
+          "bucket_hits": 61420,
+          "bucket_misses": 1373,
+          "empty_other_history": 0,
+          "mean_genuine_minus_swap_logit": 4.179343581812966,
+          "scored_pairs": 61420,
+          "search_targets": 62793,
+          "targets": 62793
+        },
+        "SESSION_EVENT": {
+          "acceptance_rate": 0.20883709192686228,
+          "accepted_swaps": 27309,
+          "bucket_hits": 27309,
+          "bucket_misses": 103458,
+          "empty_other_history": 6450,
+          "mean_genuine_minus_swap_logit": 1.133787672240049,
+          "scored_pairs": 27309,
+          "search_targets": 130767,
+          "targets": 137217
+        }
+      },
+      "device_cross_accepted": 61420,
+      "device_targets": 62793,
+      "targets": 200010
+    },
+    "expert_audit": {
+      "mean_cal_experts": {
+        "z_struct": 0.9444738924596379,
+        "z_temp": 0.9888532378874597,
+        "z_burst": 0.992738932446678,
+        "z_cross": 1.7045502455894195
+      },
+      "all_dominance": {
+        "w_cross": 0.27069130732375085,
+        "w_burst": 0.25375770020533883,
+        "w_struct": 0.2474880219028063,
+        "w_temp": 0.22806297056810404
+      },
+      "positive_dominance": {
+        "w_temp": 0.34523809523809523,
+        "w_cross": 0.2976190476190476,
+        "w_struct": 0.20238095238095238,
+        "w_burst": 0.15476190476190477
+      }
+    },
+    "budgets": {
+      "50": {
+        "budget": 50,
+        "alerts": 700,
+        "hits": 5,
+        "positives": 84,
+        "recall": 0.05952380952380952,
+        "incidents_reached": 2,
+        "available_incidents": 8,
+        "Logon": 5,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "100": {
+        "budget": 100,
+        "alerts": 1400,
+        "hits": 7,
+        "positives": 84,
+        "recall": 0.08333333333333333,
+        "incidents_reached": 4,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "200": {
+        "budget": 200,
+        "alerts": 2800,
+        "hits": 8,
+        "positives": 84,
+        "recall": 0.09523809523809523,
+        "incidents_reached": 5,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 1,
+        "Disconnect": 0
+      },
+      "250": {
+        "budget": 250,
+        "alerts": 3500,
+        "hits": 8,
+        "positives": 84,
+        "recall": 0.09523809523809523,
+        "incidents_reached": 5,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 1,
+        "Disconnect": 0
+      }
+    },
+    "hit_sets": {
+      "50": [
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857
+      ],
+      "100": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1711488
+      ],
+      "200": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1706831,
+        1707057,
+        1710857,
+        1711488
+      ],
+      "250": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1706831,
+        1707057,
+        1710857,
+        1711488
+      ]
+    }
+  },
+  {
+    "split": "overnight_4_200k",
+    "name": "rs_v3_emp_tail+RelationMix",
+    "model": "rs_mem_ctdg",
+    "step": 10,
+    "ap": 0.003764320847683053,
+    "session_ap": 0.011189750791961682,
+    "device_ap": 0.0044329616038524325,
+    "auroc": 0.7257145532883548,
+    "fit_seconds": 1333.6003665002063,
+    "score_seconds": 227.0089122997597,
+    "peak_rss_mib": 1446.498304,
+    "cross_audit": {
+      "accepted": 88729,
+      "by_relation": {
+        "DEVICE_EVENT": {
+          "acceptance_rate": 0.9781345054385043,
+          "accepted_swaps": 61420,
+          "bucket_hits": 61420,
+          "bucket_misses": 1373,
+          "empty_other_history": 0,
+          "mean_genuine_minus_swap_logit": 4.179343581812966,
+          "scored_pairs": 61420,
+          "search_targets": 62793,
+          "targets": 62793
+        },
+        "SESSION_EVENT": {
+          "acceptance_rate": 0.20883709192686228,
+          "accepted_swaps": 27309,
+          "bucket_hits": 27309,
+          "bucket_misses": 103458,
+          "empty_other_history": 6450,
+          "mean_genuine_minus_swap_logit": 1.133787672240049,
+          "scored_pairs": 27309,
+          "search_targets": 130767,
+          "targets": 137217
+        }
+      },
+      "device_cross_accepted": 61420,
+      "device_targets": 62793,
+      "targets": 200010
+    },
+    "expert_audit": null,
+    "budgets": {
+      "50": {
+        "budget": 50,
+        "alerts": 700,
+        "hits": 5,
+        "positives": 84,
+        "recall": 0.05952380952380952,
+        "incidents_reached": 2,
+        "available_incidents": 8,
+        "Logon": 5,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "100": {
+        "budget": 100,
+        "alerts": 1400,
+        "hits": 7,
+        "positives": 84,
+        "recall": 0.08333333333333333,
+        "incidents_reached": 4,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "200": {
+        "budget": 200,
+        "alerts": 2800,
+        "hits": 8,
+        "positives": 84,
+        "recall": 0.09523809523809523,
+        "incidents_reached": 5,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 1,
+        "Disconnect": 0
+      },
+      "250": {
+        "budget": 250,
+        "alerts": 3500,
+        "hits": 8,
+        "positives": 84,
+        "recall": 0.09523809523809523,
+        "incidents_reached": 5,
+        "available_incidents": 8,
+        "Logon": 7,
+        "Logoff": 0,
+        "Connect": 1,
+        "Disconnect": 0
+      }
+    },
+    "hit_sets": {
+      "50": [
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857
+      ],
+      "100": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1707057,
+        1710857,
+        1711488
+      ],
+      "200": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1706831,
+        1707057,
+        1710857,
+        1711488
+      ],
+      "250": [
+        1654867,
+        1685979,
+        1693163,
+        1699968,
+        1706831,
+        1707057,
+        1710857,
+        1711488
+      ]
+    }
+  }
+]

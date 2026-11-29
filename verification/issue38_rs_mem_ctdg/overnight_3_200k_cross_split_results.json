@@ -1,0 +1,140 @@
+[
+  {
+    "split": "overnight_3_200k",
+    "name": "rs_v2_cal",
+    "model": "rs_mem_ctdg",
+    "step": 5,
+    "ap": 0.006728346218807326,
+    "auroc": 0.5955013893449779,
+    "fit_seconds": 400.1776024000719,
+    "score_seconds": 135.72918319981545,
+    "peak_rss_mib": 1362.169856,
+    "cross_audit": {
+      "accepted": 200000,
+      "cross_relation_bucket": 200000,
+      "device_cross_accepted": 63873,
+      "device_targets": 63873,
+      "fallback_offset": 0,
+      "same_relation_bucket": 0,
+      "targets": 200000
+    },
+    "expert_audit": null,
+    "budgets": {
+      "50": {
+        "budget": 50,
+        "alerts": 700,
+        "hits": 8,
+        "positives": 246,
+        "recall": 0.032520325203252036,
+        "incidents_reached": 4,
+        "available_incidents": 14,
+        "Logon": 3,
+        "Logoff": 0,
+        "Connect": 2,
+        "Disconnect": 3
+      },
+      "100": {
+        "budget": 100,
+        "alerts": 1400,
+        "hits": 12,
+        "positives": 246,
+        "recall": 0.04878048780487805,
+        "incidents_reached": 6,
+        "available_incidents": 14,
+        "Logon": 5,
+        "Logoff": 1,
+        "Connect": 2,
+        "Disconnect": 4
+      },
+      "200": {
+        "budget": 200,
+        "alerts": 2800,
+        "hits": 15,
+        "positives": 246,
+        "recall": 0.06097560975609756,
+        "incidents_reached": 7,
+        "available_incidents": 14,
+        "Logon": 6,
+        "Logoff": 2,
+        "Connect": 3,
+        "Disconnect": 4
+      },
+      "250": {
+        "budget": 250,
+        "alerts": 3500,
+        "hits": 18,
+        "positives": 246,
+        "recall": 0.07317073170731707,
+        "incidents_reached": 7,
+        "available_incidents": 14,
+        "Logon": 9,
+        "Logoff": 2,
+        "Connect": 3,
+        "Disconnect": 4
+      }
+    },
+    "hit_sets": {
+      "50": [
+        1343042,
+        1343117,
+        1343183,
+        1350865,
+        1359321,
+        1372897,
+        1372900,
+        1389896
+      ],
+      "100": [
+        1343042,
+        1343117,
+        1343183,
+        1343201,
+        1348180,
+        1350754,
+        1350865,
+        1359321,
+        1372897,
+        1372900,
+        1373012,
+        1389896
+      ],
+      "200": [
+        1343042,
+        1343113,
+        1343117,
+        1343119,
+        1343183,
+        1343201,
+        1348180,
+        1350754,
+        1350865,
+        1352345,
+        1359321,
+        1372897,
+        1372900,
+        1373012,
+        1389896
+      ],
+      "250": [
+        1342997,
+        1343042,
+        1343113,
+        1343117,
+        1343119,
+        1343183,
+        1343201,
+        1348180,
+        1350754,
+        1350865,
+        1352345,
+        1359321,
+        1367899,
+        1372811,
+        1372897,
+        1372900,
+        1373012,
+        1389896
+      ]
+    }
+  }
+]

@@ -16,6 +16,7 @@ from src.models.action_surprise import ActionSurpriseDetector
 from src.models.one_hop import OneHopConfig, OneHopSampling
 from src.models.one_hop_controls import TRAINING_CONTROLS
 from src.models.one_hop_training import OneHopDetector, OneHopTraining
+from src.models.rs_mem_ctdg import RSMemCTDGDetector, RSMemConfig, RSMemSampling, RSMemTraining
 
 
 class OneHopAdapter:
@@ -202,10 +203,98 @@ class ActionSurpriseAdapter(ClassicalAdapter):
         return {"strength": ActionSurpriseDetector(**settings).strength}
 
 
+class RSMemCTDGAdapter:
+    deterministic = False
+    checkpoint_suffix = ".pt"
+
+    def normalize(self, candidate):
+        variant = candidate["variant"]
+        if variant not in ("r_on", "r_off"):
+            raise ValueError("RS-Mem-CTDG supports r_on and r_off variants")
+        overrides = dict(candidate["settings"])
+        epochs = int(overrides.get("epochs", max(candidate["checkpoints"])))
+        if sorted(set(candidate["checkpoints"])) != candidate["checkpoints"] or any(
+            step < 1 or step > epochs for step in candidate["checkpoints"]
+        ):
+            raise ValueError("Checkpoints must lie within the declared epoch budget")
+        default_cross = 0.5 if variant == "r_on" else 0.0
+        cfg_fields = {"memory_dim", "edge_dim", "hidden_dim", "cross_rank", "role_embed_dim", "dept_embed_dim",
+                      "tau_lse", "lse_mode", "cal_mode", "cross_weight", "dropout", "lse_beta", "self_norm_strength"}
+        trn_fields = {"epochs", "lr", "weight_decay", "grad_clip", "balance_relations"}
+        samp_fields = {"ewma_halflife", "prior_alpha", "max_dwell_seconds", "max_donor_attempts", "peer_cap"}
+        unknown = set(overrides) - cfg_fields - trn_fields - samp_fields
+        if unknown:
+            raise ValueError(f"Unsupported RS-Mem-CTDG settings: {sorted(unknown)}")
+        cfg_kw = {k: overrides[k] for k in cfg_fields if k in overrides}
+        if "cross_weight" not in cfg_kw:
+            cfg_kw["cross_weight"] = default_cross
+        if (float(cfg_kw["cross_weight"]) == 0.0) != (variant == "r_off"):
+            raise ValueError("Only r_off uses cross_weight == 0.0")
+        trn_kw = {k: overrides[k] for k in trn_fields if k in overrides}
+        trn_kw["epochs"] = epochs
+        samp_kw = {k: overrides[k] for k in samp_fields if k in overrides}
+        RSMemConfig(**cfg_kw)
+        RSMemTraining(**trn_kw)
+        RSMemSampling(**samp_kw)
+        return {"config": cfg_kw, "training": trn_kw, "sampling": samp_kw}
+
+    def fit(self, job, frames, provenance, output, guard):
+        settings = job["settings"]
+        cfg = RSMemConfig(**settings["config"])
+        samp = RSMemSampling(**settings["sampling"])
+        trn_kw = dict(settings["training"])
+        trn_kw.setdefault("epochs", max(job["checkpoints"]))
+        trn = RSMemTraining(
+            batch_targets=int(job["batch_targets"]),
+            seed=int(job["seed"]),
+            threads=int(job["threads"]),
+            **trn_kw,
+        )
+        detector = RSMemCTDGDetector(config=cfg, sampling=samp, training=trn, preparation=provenance)
+        checkpoints = {}
+        wanted = set(job["checkpoints"])
+
+        def save_checkpoint(step, model_detector):
+            if step in wanted:
+                name = f"checkpoint_{step}{self.checkpoint_suffix}"
+                torch.save(model_detector.checkpoint(), output / name)
+                guard.check_artifacts()
+                checkpoints[str(step)] = name
+
+        started = perf_counter()
+        detector.fit(frames["train"], warmup=frames["warmup"], selection_hook=save_checkpoint)
+        fit_seconds = perf_counter() - started
+        detector.reset_state()
+        return {
+            "checkpoints": checkpoints,
+            "config": detector.get_config(),
+            "fit_seconds": fit_seconds,
+            "cross_audit": detector.last_cross_audit,
+        }
+
+    def restore(self, job, path, frames, provenance, guard):
+        payload = torch.load(path, map_location="cpu", weights_only=False)
+        if payload.get("preparation") != provenance:
+            raise ValueError("Checkpoint preparation does not match the active study preparation")
+        return RSMemCTDGDetector.restore(payload)
+
+    def bind(self, detector, job, frames):
+        """RS-Mem-CTDG binds vocabularies from the fitted checkpoint."""
+
+    def fitted_signature(self, detector):
+        weights = sha256()
+        for name, value in detector.model.state_dict().items():
+            weights.update(name.encode())
+            weights.update(value.detach().cpu().numpy().tobytes())
+        return joblib.hash((weights.hexdigest(), detector.get_config(),
+                            detector.src_vocab, detector.dst_vocab, detector.preparation))
+
+
 ADAPTERS = {
     "relation_forecast": RelationForecastAdapter(),
     "next_action_time": NextActionTimeAdapter(),
     "one_hop": OneHopAdapter(),
+    "rs_mem_ctdg": RSMemCTDGAdapter(),
     "action_surprise": ActionSurpriseAdapter("action_surprise", ActionSurpriseDetector, deterministic=True),
     "edgebank": ClassicalAdapter("edgebank", EdgeBankDetector, deterministic=True),
     "midas_r": ClassicalAdapter("midas_r", MidasRDetector),

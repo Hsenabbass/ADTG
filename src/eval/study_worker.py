@@ -121,7 +121,7 @@ def run_worker(output):
         "seconds": {}, "artifacts": {},
         "environment": {
             **collect_environment_metadata(batch_size=request["batch_targets"],
-                                           precision_mode="float32" if request["model"] in ("one_hop", "next_action_time") else "float64"),
+                                           precision_mode="float32" if request["model"] in ("one_hop", "next_action_time", "rs_mem_ctdg") else "float64"),
             "threads": request["threads"], "device": "cpu",
         },
     }

@@ -1,0 +1,110 @@
+[
+  {
+    "split": "overnight_4_200k",
+    "name": "rs_v2_cal",
+    "model": "rs_mem_ctdg",
+    "step": 5,
+    "ap": 0.004130030792457055,
+    "auroc": 0.5312735350972337,
+    "fit_seconds": 474.35538630001247,
+    "score_seconds": 129.42429979983717,
+    "peak_rss_mib": 1432.764416,
+    "cross_audit": {
+      "accepted": 200010,
+      "cross_relation_bucket": 200010,
+      "device_cross_accepted": 62793,
+      "device_targets": 62793,
+      "fallback_offset": 0,
+      "same_relation_bucket": 0,
+      "targets": 200010
+    },
+    "expert_audit": null,
+    "budgets": {
+      "50": {
+        "budget": 50,
+        "alerts": 700,
+        "hits": 3,
+        "positives": 84,
+        "recall": 0.03571428571428571,
+        "incidents_reached": 2,
+        "available_incidents": 8,
+        "Logon": 3,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "100": {
+        "budget": 100,
+        "alerts": 1400,
+        "hits": 4,
+        "positives": 84,
+        "recall": 0.047619047619047616,
+        "incidents_reached": 3,
+        "available_incidents": 8,
+        "Logon": 4,
+        "Logoff": 0,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "200": {
+        "budget": 200,
+        "alerts": 2800,
+        "hits": 7,
+        "positives": 84,
+        "recall": 0.08333333333333333,
+        "incidents_reached": 3,
+        "available_incidents": 8,
+        "Logon": 5,
+        "Logoff": 2,
+        "Connect": 0,
+        "Disconnect": 0
+      },
+      "250": {
+        "budget": 250,
+        "alerts": 3500,
+        "hits": 9,
+        "positives": 84,
+        "recall": 0.10714285714285714,
+        "incidents_reached": 3,
+        "available_incidents": 8,
+        "Logon": 6,
+        "Logoff": 3,
+        "Connect": 0,
+        "Disconnect": 0
+      }
+    },
+    "hit_sets": {
+      "50": [
+        1693163,
+        1699968,
+        1710857
+      ],
+      "100": [
+        1693163,
+        1699968,
+        1710857,
+        1711488
+      ],
+      "200": [
+        1685979,
+        1693163,
+        1693230,
+        1699968,
+        1700063,
+        1710857,
+        1711488
+      ],
+      "250": [
+        1685979,
+        1693163,
+        1693230,
+        1699968,
+        1700063,
+        1707057,
+        1710857,
+        1711488,
+        1711958
+      ]
+    }
+  }
+]
