@@ -67,6 +67,8 @@ desktop.ini
 # Raw CERT r5.2 logs, local extractions, model checkpoints & large predictions
 # =============================================================================
 /data/
+/Data/
+/baselines/file-context-v*/
 raw_data/
 outputs/
 checkpoints/

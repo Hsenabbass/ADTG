@@ -1,7 +1,0 @@
-pass,seed,period,relation,budget,labels,in_any_of_nine,outside_all_nine
-10,42,20 intervening weeks,session,50,176,100,76
-10,42,20 intervening weeks,session,100,176,120,56
-10,42,20 intervening weeks,device,50,960,174,786
-10,42,20 intervening weeks,device,100,960,202,758
-10,42,20 intervening weeks,all,50,1136,274,862
-10,42,20 intervening weeks,all,100,1136,322,814

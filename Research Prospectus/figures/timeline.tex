@@ -1,0 +1,9 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,
+ stage/.style={block,text width=21.5mm,minimum height=10mm}]
+ \node[stage] (a) at (0,0) {Audit\\observations};
+ \node[stage] (b) at (3.16,0) {Freeze\\evaluation};
+ \node[stage] (c) at (6.32,0) {Test\\evidence};
+ \node[stage] (d) at (9.48,0) {Compare\\models};
+ \node[stage,fill=pale,draw=accent] (e) at (12.64,0) {Check\\transfer};
+ \graph [use existing nodes,edges=wire] {a -> b -> c -> d -> e;};
+\end{tikzpicture}

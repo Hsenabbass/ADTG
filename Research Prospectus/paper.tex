@@ -1,0 +1,199 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[top=.76in,bottom=.80in,left=.83in,right=.83in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,ragged2e}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,graphs,shapes.geometric}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{fancyhdr}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=teal!60!black,citecolor=teal!60!black,urlcolor=teal!60!black]{hyperref}
+\definecolor{ink}{HTML}{202D34}
+\definecolor{accent}{HTML}{266A65}
+\definecolor{pale}{HTML}{E8F0EE}
+\definecolor{mist}{HTML}{F0F2F4}
+\definecolor{slate}{HTML}{5B6970}
+\color{ink}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\footnotesize Research Prospectus}
+\rhead{\footnotesize Heterogeneous temporal graphs}
+\cfoot{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parskip}{.43em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcommand{\hist}{\mathcal H_{t^-}}
+\newcommand{\question}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\tikzset{
+  wire/.style={draw=slate,line width=.75pt,-{Latex[length=2.1mm]}},
+  test/.style={wire,draw=accent,dashed},
+  actor/.style={circle,draw=ink,fill=pale,minimum size=7mm,inner sep=1.6pt},
+  object/.style={rectangle,rounded corners=1pt,draw=ink,fill=mist,minimum size=7mm,inner sep=2.2pt},
+  event/.style={diamond,aspect=1.23,draw=accent,fill=pale,minimum size=8mm,inner sep=1.5pt},
+  block/.style={draw=ink!60,rounded corners=2pt,fill=mist,align=center,minimum height=10mm,inner sep=4pt},
+  candidate/.style={block,draw=accent,dashed,fill=pale},
+}
+\begin{document}
+\begin{minipage}{\linewidth}
+{\small\color{accent}\bfseries RESEARCH PROSPECTUS\par}
+\vspace{.4em}
+{\LARGE\bfseries Heterogeneous Anomaly Detection on Temporal Graphs\par}
+\vspace{.3em}
+{\small 30 November 2026\par}
+\end{minipage}
+
+\section{Problem and research question}\label{sec:problem}
+We study how to prioritize \emph{observed interactions} in a time-stamped stream whose entities and relations carry different meanings. The main question is whether making those differences explicit improves event-level detection, and, more specifically, whether dependencies between relations reveal anomalies that cannot be recognized from a focal relation's history alone. The initial application is activity-level insider-threat screening. The problem admits different entity schemas and data sources.
+
+An event can be recorded as $e_i=(i,t_i,r_i,\mathbf v_i,\mathbf x_i)$, with a stable row key $i$, a timestamp $t_i$, an event or relation type $r_i$, a list of typed participants in declared roles $\mathbf v_i$, and available marks $\mathbf x_i$. A pairwise event may have a source and a destination. A file operation recorded with a user, a host and a file can retain all three participants. A schema specifies their admissible roles and the meaning of the marks. The event record is the observation. Graphs, sequences and windows are representations derived from such records.
+
+At arrival, a score uses the focal row and the admitted history $\hist$ strictly before its timestamp. Rows tied in time have no inferred order from their row keys. An optional review at a declared later deadline can use additional observations available by then. Arrival and review can therefore answer different questions about the same event. Labels, where available, are used through a declared training or evaluation interface. Statistical irregularity is evidence for investigation. A CERT annotation supplies a benchmark match to a simulated scenario.
+
+\paragraph{Type awareness and cross-relation learning.}
+\emph{Explicit heterogeneous learning} is the broader term. It includes type-aware representations, parameters or references. \emph{Cross-relation learning} uses the history or state of another relation to interpret the focal event. Separate models for each relation can be type-aware. Connecting their evidence, or conditioning a file event on session context, tests cross-relation information. A shared encoder can also use cross-relation history through typed inputs without separate networks for each type~\citep{hgt}.
+
+\begin{figure}[!htb]\centering
+\input{figures/encoding}
+\caption{Three comparisons on one stream of events. The source stream and focal event are shared. The middle panel uses the focal type only. In the right panel, session history is available when interpreting a file event.}\label{fig:heterogeneity}
+\end{figure}
+
+\clearpage
+\section{Related work and open challenges}
+\paragraph{The survey.}
+\citet{jiang} organize heterogeneous graph anomaly detection by scoring unit (node, edge or subgraph) and learning strategy, including reconstruction, attention and temporal modeling. Their case study runs DOMINANT, TADDY and StrGNN on a behavioral-profile proxy graph derived from UNSW-NB15 flows~\citep{dominant,taddy,strgnn}. The comparison illustrates alternative representations under one local pipeline. The models, training objectives and model-specific inputs differ, and the study provides no matched test of retaining relation identities. Its operational recommendations, particularly chronological evaluation and fixed-budget precision, are directly relevant to our evaluation.
+
+\paragraph{Continuous-time anomaly detection.}
+\citet{postuvan} distinguish structural, temporal and contextual changes and show how controlled perturbations can test what a temporal model captures. They compare several architectures on generated anomalies and on annotated LANL and DARPA-Theia events. The ordering depends on the dataset and type of anomaly. For this prospectus, the most useful distinction is between a diagnostic that checks whether a model can recognize a known change and an evaluation that asks whether this improves priorities on held-forward observations. A structurally valid and familiar interaction can be unusual in how its time or marks line up with another relation.
+
+\paragraph{Closest precedents.}
+Pair memory and stream statistics offer practical controls for recurrence and burst effects~\citep{edgebank,midas}. SedanSpot already uses weak connectivity between regions~\citep{sedanspot}. ReadGraph explicitly models relation evolution for anomalous edge detection~\citep{readgraph}. In insider-threat work, LAN learns neighbors among activities and uses anomaly supervision with a richer log view. Other graph-based work studies both CERT r5.2 and r6.2~\citep{lan,yum}. KAIROS links temporal event scoring to investigation on provenance graphs~\citep{kairos}. These precedents make the proposed contribution empirical. We must establish the incremental value of our structural references and evidence dependencies at matched information deadlines.
+
+\paragraph{Open challenges.}
+\begin{itemize}\setlength{\itemsep}{.25em}
+\item \textbf{Observability and alignment.} Some annotated rows may be indistinguishable from routine activity at arrival. Log gaps, timestamp ties, ambiguous entity keys and missing modalities can resemble behavioral change. A join can silently assume a shared identity or session that the data do not establish.
+\item \textbf{Signal and reference population.} A rare user--host pair, an ordinary event at an unusual time, and an ordinary file action following an unusual sequence require different comparisons. Relation frequencies, repeat rates and available opportunities differ. A dominant relation can control a shared loss or fill the review queue.
+\item \textbf{Structural bias.} A graph projection changes which connections exist. A shared host or a popular service can merge large regions. Time aggregation can hide ordering, and precomputed structure built on later events can leak future information. Graph predictors can exploit pair recurrence without learning sequence behavior~\citep{edgebank}.
+\item \textbf{Detection versus workload.} Strong forecast loss or global ranking can coexist with weak yield at a small review budget. Clusters of annotated rows from one scenario can inflate event counts while contributing a single investigation. CERT scenarios, their sparsity and changes between releases limit the strength of transfer claims~\citep{glasser,bilot}.
+\end{itemize}
+
+\clearpage
+\section{Proposed research direction}\label{sec:direction}
+The proposed system has three stages. \textbf{Preprocessing} translates available records into typed, time-indexed evidence and candidate history representations. \textbf{Training} fits a reference for expected activity, a detector, or both, using the supervision declared for the experiment. \textbf{Validation} is the model's interpretation and combination of supported evidence into an arrival priority and, if justified, a revised priority. Experimental evaluation is the separate chronological measurement of those priorities. Figure~\ref{fig:pipeline} gives the interfaces. Backbone, structural projection, objectives and evidence combination remain research questions.
+
+\begin{figure}[!htb]\centering
+\input{figures/pipeline}
+\caption{High-level study design. Solid arrows carry observations, fitted references or priorities. Dashed arrows indicate two candidate additions. Research evaluation reads eligible priorities and held-forward annotations.}\label{fig:pipeline}
+\end{figure}
+
+\subsection{Preprocessing and the structural reference}
+Keep a canonical stream with traceable event IDs, source-specific timestamp meanings and feature availability. Candidate inputs include short histories, marked event counts, sequences, temporal neighborhoods and graph summaries. Materialization may make those inputs cheaper to retrieve. A representation benefits detection only if it preserves or exposes distinctions that matter at the chosen deadline.
+
+The topology is a choice under study. A user--resource view can be bipartite. A schema admitting several entity classes and links between classes can be multipartite. A user--user communication relation or a file--file relation changes which type partitions are feasible. An event-incidence graph can be bipartite with event nodes on one side and participating entities on the other, even when the corresponding entity view has no such partition. A typed multigraph or hypergraph is another candidate when an observation has several participants. None of these views needs to be the universal representation. Figure~\ref{fig:views} shows how representations expose different evidence.
+
+\begin{figure}[!htb]\centering
+\input{figures/components}
+\caption{Three views of a small history. A file event with a user, host and file can match a typed event node or a multi-participant record. Pairwise projection requires an explicit rule for the edges it induces. The dashed focal interaction is classified using the graph before arrival.}\label{fig:views}
+\end{figure}
+
+\clearpage
+\paragraph{Connected components as a candidate.}
+In a declared historical projection, two history-supported endpoints can lie in the same component or in distinct components. An interaction between distinct components is a boundary event under that projection. For a common unweighted view, test different history lengths and relation sets before attributing a boundary to lasting separation. Forcing a binary answer for a new or inactive endpoint would conflate coverage with connectivity. A boundary is informative only relative to plausible available interactions. For example, a legitimate user may rotate between resource regions across shifts, leaving one region outside a short history window. If the projection is almost fully connected, the boundary flag has little variation. Alternatives include relation-specific components, weak connectivity within a region, typed paths and temporal motifs~\citep{sedanspot,motifs}. Compare their coverage and usefulness beyond pair familiarity, degree and activity.
+
+\subsection{Training and evidence validation}
+A candidate learner may model expected times, endpoints, marks or episodes, or directly learn an anomaly score. Conditional forecasts and reconstruction expose different departures. Contrastive training can target defined perturbations, and limited labels could support a supervision-matched comparison. Counts or a lightweight sequence model may be enough for some departures. Local graph encoders can preserve endpoint context. Stateful temporal GNNs can carry longer histories at the cost of compressing them~\citep{graphmixer,rossi,strgnn,taddy,rasmussen}.
+
+The \emph{validator graph} is a second graph whose vertices represent evidence questions, such as whether timing is unusual or whether structure and activity jointly look unusual. Links express a candidate dependency. A state needs a defined reference, support and deadline. For instance, destination novelty and a component crossing may arise from the same unfamiliar interaction. Timing and action may also be ordinary individually and unusual together. A dependency model could discount redundancy or expose interactions. An additive rule, flat learned combiner, sparse conditional model or explicit graph are competing ways of doing this. A later review might relate evidence across several events. Any gain due to later observations must be distinguished from a gain due to how they are combined~\citep{chowliu,kairos}.
+
+\begin{figure}[!htb]\centering
+\input{figures/validator}
+\caption{An illustrative validator comparison on identical evidence. The dashed arrows represent dependencies to test. They could account for redundancy or change how a signal is interpreted. The comparison also admits a flat learned model that can use interactions.}\label{fig:validator}
+\end{figure}
+
+\paragraph{The central heterogeneity comparison.}
+Use the same focal rows, deadlines and focal-event fields for three comparisons. First compare typed and type-collapsed histories with the same source rows to isolate what explicit types contribute. Then compare typed within-relation and cross-relation histories to measure access to other relations. Finally compare matched typed inputs with a flat combiner and an explicit interaction mechanism to isolate the contribution of dependency modeling. For the last contrast, control fitted capacity where practical. Report gains separately for a fixed target population and for any expanded target population. A gain driven by new observable rows answers a different question from a gain on existing targets. The effect may be positive, negligible or harmful when other relations are noisy or sparse.
+
+\clearpage
+\section{CERT as a study environment}\label{sec:cert}
+CERT is a collection of simulated organizations and injected insider scenarios, published by Carnegie Mellon University with release-specific documentation and an answer archive~\citep{cert,glasser}. Use complete releases as the source of candidate evidence. Define the eligible target rows separately. A log may supply context even when its rows are outside the primary scoring population.
+
+\begin{table}[!htb]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{.58in}>{\RaggedRight\arraybackslash}p{.77in}>{\RaggedRight\arraybackslash}p{1.15in}>{\RaggedRight\arraybackslash}p{.87in}Y@{}}
+\toprule
+Release & Simulated users & Answer-key case files & Official archive & Proposed role \\
+\midrule
+r5.2 & 2,000 & 99 across 4 scenario families & 11.14 GB & First development environment. More case instances support chronological comparisons and error analysis. \\
+r6.2 & 4,000 & 5 across 5 scenario families & 23.81 GB & Later stress test of schema transfer, operational yield and case coverage under sparse labels. \\
+\bottomrule
+\end{tabularx}
+\caption{The answer-key counts use file groups in the official archive. They describe scenario instances, not independent positive event rows. User counts are release-level figures from dataset documentation and CERT studies. File sizes are decimal and refer to the compressed catalog entries~\citep{cert,lan,yum}.}
+\end{table}
+
+\paragraph{Observation sources.}
+Both releases supply logon, removable-device activity, file operations, email and HTTP activity, with directory and psychometric material available separately~\citep{cert,lan,yum}. Audit action vocabularies and entity keys per release before merging them. For example, email receipt and a user viewing email convey different observations. Preserve every source initially in the corpus inventory. Candidate views include user--host and device context, file activity conditioned on logon and device context, and email or web activity conditioned on earlier user activity. Compare these with a full-stream view on common targets before expanding what the system scores. Logon can provide user--host context. File operations add object and host context. Email can express sender--recipient relationships if addresses can be resolved as of the event. HTTP can attach a destination or domain at a declared identity resolution. Device records express activity at a host. A persistent physical device identity requires a reliable key. Directory or role attributes are optional context with explicit availability rules. Text, metadata and source identity are separate feature choices.
+
+\paragraph{Choosing and checking a release.}
+Start development on r5.2 if the raw audit confirms usable joins, meaningful representation coverage and chronological label support. Use r6.2 after the comparison, hyperparameters and transfer rules are frozen. Five case files leave modest evidence for any aggregate recall claim. Report the eligible positive rows and unique cases in each view, per-case outcomes, and what labels fall outside the view. Reconcile answer rows to source records with a documented match key. Record duplicate or ambiguous matches and keep the annotation data outside feature construction. Both releases share a generator family, so cross-release evidence concerns changes within CERT. Favor transferable behavior features over raw identities and audit metadata or content for generator fingerprints. Freeze source combinations before inspecting test outcomes. Where case counts permit, check held-out actors or scenario families alongside future periods. An independently generated benchmark with verifiable event labels would give a stronger later test of generality.
+
+\clearpage
+\section{Questions to resolve and candidate answers}\label{sec:questions}
+The candidates below define comparisons. Each row states the distinction a useful experiment must show. Before testing them, specify a minimum worthwhile gain on the review budget and a reporting rule for groups with very few labeled cases. Smaller or uncertain effects can remain open questions.
+
+\begin{table}[!htb]\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{1.40in}>{\RaggedRight\arraybackslash}p{2.28in}Y@{}}
+\toprule
+Question & Candidate answers & What would distinguish them \\
+\midrule
+\textbf{What does preprocessing add?} &
+Canonical fields alone, source-specific marks, past-only joins, explicit time gaps, or window and episode summaries. &
+Hold scoring rows fixed. Check coverage, availability and incremental performance. An input that appears only after an event belongs at review. \\[2pt]
+\textbf{Which relational structure carries signal?} &
+Pair history, typed temporal neighborhoods, relation-specific projections, components and local paths, or incidence views. &
+Keep training targets and scorer comparable. Compare against component-size, degree, activity and pair-history controls. Measure the fraction of events the structure can distinguish. \\[2pt]
+\textbf{Which objective learns the needed distinctions?} &
+Conditional time or mark prediction, reconstruction, contrastive probes, or limited-label classification with documented access. &
+Use the same eligible held-forward stream. Record what each objective observes. Measure whether learning the target improves case or event yield. \\[2pt]
+\textbf{How much model capacity is needed?} &
+Explicit empirical statistics, shallow sequence or tabular models, local graph models, or recurrent temporal memory. Adopt an existing backbone, adapt its inputs, or build a custom model where a demonstrated gap requires it. &
+Test matched order and relation cues, unfamiliar entities, long gaps and changing neighborhoods. Compare repeatability, cost, and detection at equal data access. \\[2pt]
+\textbf{When does a validator help?} &
+Independent scores, a flat combiner, a sparse dependency model, or a validator graph with evidence links. &
+Give the alternatives the same underlying evidence. Test repeated signals, unsupported states and the marginal contribution of each dependency. \\[2pt]
+\textbf{What makes later review worthwhile?} &
+Arrival only, a same-deadline flat update, or event- and episode-linked review. Release at an agreed delay or on eligible new evidence. &
+At a common deadline, compare rankings with equal observations. Also measure what waiting buys at a fixed workload and how much it delays first alerts. \\[2pt]
+\textbf{How generic is the system?} &
+A shared typed interface with source adapters, pooled parameters with type-specific effects, or modules specialized to supported relations. &
+Try new source combinations, unseen entities and release transfer. Measure the cost of suppressing a modality, and document when the method must abstain. \\
+\bottomrule
+\end{tabularx}
+\caption{Competing hypotheses. Type-aware design, cross-relation context, structural representation and additional observation time are separate experimental factors.}\label{tab:questions}
+\end{table}
+
+\clearpage
+\section{Roadmap and decision criteria}\label{sec:roadmap}
+\begin{figure}[!htb]\centering
+\input{figures/timeline}
+\caption{Sequence of research decisions. Each phase produces evidence needed by the next. The repository can supply references, tests and baseline implementations when their contracts fit the new study.}\label{fig:roadmap}
+\end{figure}
+
+\begin{enumerate}\setlength{\itemsep}{.45em}
+\item \textbf{Establish what can be observed.} Acquire the full target releases and their documentation. Inventory schemas, event and case coverage, identities, timestamps and attainable deadlines. Verify representative joins and audit which source combinations cover the events of interest. Keep raw releases and answer files separate.
+\item \textbf{Freeze comparable evaluations.} Define a shared target population, observation rules, chronological development and locked evaluation periods, label accounting and review budgets. Establish simple causal controls for pair familiarity, timing and frequency. Declare any eligible metadata and the scope of later review. Record planned comparisons before inspecting their test outcomes.
+\item \textbf{Find which evidence distinguishes cases.} Compare collapsed and typed histories, then within- and across-relation inputs. Use controlled probes for temporal order, graph position and coverage. Compare structural projections with a fixed scorer and eligible stream. Select a small set of informative representations on development evidence.
+\item \textbf{Compare learning and validation.} Use the retained representations across simple and learned objectives, and add capacity where a measured capability is missing. Assess the component reference and validator independently. Compare an optional reviewer at equal information and budget, and document any gains that require waiting.
+\item \textbf{Check transfer once the design is frozen.} Replay the locked events at observed prevalence. Where metadata are portable, apply the same input mapping on r6.2. Register any allowed observation-only adaptation in advance and assess it separately from frozen transfer. Use repeated seeds or temporal blocks where data support them, then inspect source-specific and scenario-specific failures. Keep a record of decisions and their evidence.
+\end{enumerate}
+
+\paragraph{Evidence for a decision.}
+Report average precision on eligible arrival rows alongside hits, precision and recall at fixed review budgets. Give counts and denominators, case coverage, time to first alert and unresolved evidence. Use chronological periods for development and evaluation. Keep multiple observations of the same case together in case-level summaries. Estimate variability using period or case units when support permits. Record computational cost and whether a result survives changes in relation mix or a later cutoff. A finding should identify which observations and deadlines made it possible.
+
+\clearpage
+\footnotesize
+\setlength{\bibsep}{2pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

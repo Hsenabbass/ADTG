@@ -1,15 +1,22 @@
-# Cross-relation anomaly detection in temporal graphs
+# ADTG
 
-This repository studies event-level anomaly detection in heterogeneous temporal graphs. We ask whether teaching a model how different types of activity fit together improves its ability to rank unusual events. Cybersecurity is the initial evaluation domain. The [M3 study protocol](docs/milestones/03-Study-Design.md) is agreed, and M4 delivered the prepared data, evaluator and baseline implementations. [M5](docs/milestones/05-Model-Development.md) delivered the accepted proposed model and [local CPU and Apple GPU pilots](docs/models/05-6-Pilots-and-M6-Handoff.md). M6 will test matched learned comparisons and tune all three classical baselines fairly before frozen testing. Reproduction on another machine is assigned to M8.
+Research on anomaly detection in heterogeneous temporal graphs. ADTG is the main repository for the prospectus, code, and experiment records.
 
-## Where work belongs now
+- [Research prospectus](Research%20Prospectus/paper.pdf)
+- [Editable LaTeX source](Research%20Prospectus/paper.tex)
+- [Reading library](Reading%20Library/README.md)
+- [Research records and experiments](docs/README.md)
 
-| Folder | Purpose |
-|---|---|
-| [`Plan/`](Plan/README.md) | Current direction, milestones, owners, decisions, and links to evidence. |
-| [`docs/`](docs/README.md) | Research findings, the approved hypothesis, and data feasibility evidence. |
-| [`Related Papers/`](Related%20Papers/) | Local reading copies of background papers. |
-| [`Guidelines/`](Guidelines/) | Course requirements and proposal instructions. |
-| [`LaTeX/`](LaTeX/) | Earlier topic exploration and proposal sources. |
+## Run the experiments
 
-Implementation lives in `src/data`, `src/models` and `src/eval`, with checks in `tests`. Use the [milestone report index](docs/README.md) for team reports, [START_HERE](START_HERE.md) for local setup and runs, and the [M5 plan](Plan/Milestones/05-Model-Development.md) for current model work. Follow the [documentation standard](docs/DOCUMENTATION.md): one detailed file per issue and one simple report per milestone, outside `Plan/`. The [project plan](Plan/README.md) is the current source of direction; earlier proposals are background.
+Use Python 3.13 from the repository root. Install the dependencies with `python3.13 -m pip install -r requirements-tgn.txt` in a virtual environment. For the classical baselines and file-context pilots alone, use `requirements.txt`.
+
+Extract the CERT r5.2 observation files under `Data/CERT/r5.2` and the answer archive under `Data/CERT/answers`. The study records give reproduction commands and list any saved runs they depend on.
+
+## Local storage
+
+- `Data/` holds datasets and their supporting files, including CERT archives, answer keys, prepared event tables, and download logs. Keep observation files separate from answer keys. Record source release names and verified checksums. [Official CERT collection](https://doi.org/10.1184/R1/12841247.v1)
+- `baselines/` holds the saved baseline bundles used as experiment references.
+- `runs/` holds local experiment outputs, including scores, metrics, and reviews.
+
+Git ignores the datasets, generated baseline bundles, and run outputs.

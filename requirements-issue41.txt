@@ -1,6 +1,0 @@
-# Install from the repository root. Existing project requirements remain in place.
-numpy>=1.24,<3
-pandas>=2.0,<4
-pyarrow>=14,<27
-pytest>=7.4,<10
-# For baseline/evaluator integration, install requirements.txt instead.

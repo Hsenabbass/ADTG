@@ -1,13 +1,33 @@
-# Repository instructions
+# ADTG documentation rules
 
-Read `Plan/README.md` and the active milestone plan before changing project work. Preserve approved protocol decisions; M4 and later work follows `docs/milestones/03-Study-Design.md`.
+Apply these rules whenever you create or edit project text in this directory. This includes README files, research notes, protocols, experiment reports, figure captions, and instructions. Follow any explicit format or editing direction the user gives for the task.
 
-For milestone documentation, follow [the documentation standard](docs/DOCUMENTATION.md). Every milestone needs detailed issue files and one plain-language milestone report outside `Plan/`. Keep both current as work progresses, link them from the plan and documentation index, and distinguish verified implementation from independent review and acceptance. Do not mark a milestone complete merely because its report exists.
+## Format and organization
 
-Apply this format automatically to every milestone. M1–M4 have main team reports linked in `docs/README.md`. Keep every main milestone report in `docs/milestones/`, including M3; do not create duplicate reports elsewhere. Keep one detailed report per issue; fold related source/code notes into that report rather than creating parallel prose files.
+- Write project documentation in Markdown (`.md`). The main prospectus uses LaTeX. Use LaTeX for another document only when the user explicitly requests it. Existing source papers and figures may retain their original formats.
+- Give each topic one authoritative home. Update that file in place and link to it from elsewhere. Keep the root README as the entry point and use folder READMEs only when they help someone navigate, build, or reproduce work.
+- Add a file or folder when it serves a distinct purpose or when separating it makes the material easier to find, read, or maintain. Keep closely related material together. Group items by purpose and avoid nesting folders that contain a single item without a clear reason.
+- Use stable, descriptive filenames and relative links within the repository. Record a decision and its rationale where the decision is used. Keep older versions in Git history when practical.
 
-For all documentation, apply the [readability and explanation requirements](docs/DOCUMENTATION.md#readability-and-explanation-requirements): give goals and a reading route early, order explanations by dependencies, define concepts before use, explain formulas with meaningful examples, and remove repetition. Keep exact technical specifications accessible in the same canonical record. A readability-only revision preserves design choices, settings, budgets, mathematical meaning, evidence and acceptance status; substantive improvements remain separate decisions unless authorized.
+## Structure and language
 
-Mathematical rigor is a project-wide requirement, including task/model definitions, algorithm correctness, probability/statistics and taxonomy logic. Follow the mathematical specification and evidence requirements in `docs/DOCUMENTATION.md`. State assumptions, specify core procedures in pseudocode, and develop derivations/proofs alongside design and implementation. Distinguish proved conditional claims, applicable cited results, implementation checks, empirical findings and unresolved hypotheses. Keep arguments with the relevant issue record; 5.5 coordinates review from 5.1 onward. Preserve M3's approved decisions and M4's completion; stronger documentation does not establish new guarantees or reopen milestones.
+- Lead with the purpose and the main point or current status. Put background and supporting detail where the reader needs them.
+- Use one title and meaningful headings in order. Put one idea in each paragraph. Use numbered lists for ordered steps, bullets for short sets, tables for comparisons, and diagrams when relationships are easier to see than describe.
+- Use plain, direct language and active voice. Define unfamiliar terms and abbreviations on first use. Keep one term for each concept throughout the project. Keep exact technical details when they affect interpretation or reproduction.
+- Cut repetition, filler, and process narration. Include an example when it makes an ambiguous definition or procedure concrete. Move bulky logs and raw outputs into linked artifacts when readers need them.
 
-Before documentation commits, run `python3 tools/check_docs.py --self-test`. Follow the required formula checks in `docs/DOCUMENTATION.md`; local MathJax success is insufficient. Use `\mathrm` rather than `\operatorname`, escape pipes in tables, and verify changed equations visually on GitHub before reporting publication complete.
+## Research records
+
+- Preserve the [approved M3 protocol](https://github.com/Hsenabbass/ADTG/blob/8a47dd4c251161e695247ebab30047881fc96395/docs/milestones/03-Study-Design.md) and milestone acceptance decisions when working on the earlier study. For milestone work, read the [archived plan](https://github.com/Hsenabbass/ADTG/blob/8a47dd4c251161e695247ebab30047881fc96395/Plan/README.md) and follow its linked milestone documentation standard. The prospectus experiments have their own recorded settings.
+- Distinguish a question, a candidate, an accepted decision, and an observed result. State assumptions, scope, and unresolved limitations wherever they affect the claim.
+- Cite the primary source for external claims when available. Link internal claims to the relevant decision, protocol, or evidence. Keep citations near the claims they support.
+- For experiments, record the question, evaluated population, compared methods, relevant settings, metrics with denominators, and the result. Link run evidence and reproduction commands where useful. Use only the detail the reader needs to interpret or verify the result.
+- Keep raw CERT identifiers, answer keys, and per-event evidence in ignored local storage.
+- Define notation before using it. Where a formula drives a decision, explain what it measures and give a small example if the interpretation is unclear.
+
+## Editing and final checks
+
+- Read the relevant text and nearby guidance before editing. Preserve meaning, decisions, evidence, and uncertainty in a wording-only pass. Update affected summaries and links when a substantive decision changes.
+- Verify facts, figures, terminology, links, and any commands touched by the edit. Check heading order, table rendering, and figure captions in the intended format.
+- Run `python3 tools/check_docs.py --self-test` before committing documentation. Use fenced `math` blocks, GitHub's dollar-plus-backtick syntax for Markdown-sensitive inline math, and `\mathrm` for named functions. Use `\lt` for less-than comparisons and escape literal table pipes. Visually check changed equations on GitHub after publishing.
+- Read the finished document from the beginning. A new reader should quickly understand what the document is for, what the key point is, and where to find supporting detail.

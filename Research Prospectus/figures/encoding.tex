@@ -1,0 +1,27 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+ history/.style={block,text width=16.3mm,minimum height=8mm,inner sep=1.3pt,font=\footnotesize},
+ focal/.style={block,fill=pale,text width=27mm,minimum height=7mm,font=\footnotesize},
+ title/.style={font=\small\bfseries,align=center}]
+ \foreach \dx/\name in {0/{Types collapsed},5.65/{Within relation},11.30/{Across relations}} {
+   \begin{scope}[xshift=\dx cm]
+     \fill[mist!55,rounded corners=3pt] (-2.53,-.55) rectangle (2.53,2.73);
+     \node[title] at (0,2.36) {\name};
+     \node[focal] (focus) at (0,.10) {Focal file event};
+     \ifdim\dx pt=0pt
+       \node[history,text width=25mm] (all) at (0,1.48) {Pooled history};
+       \draw[wire] (all)--(focus);
+       \node[font=\scriptsize,text=slate] at (0,.71) {edge types collapsed};
+     \else
+       \node[history] (file) at (-1.07,1.49) {File\\history};
+       \node[history] (session) at (1.07,1.49) {Session\\history};
+       \draw[wire] (file)--(focus);
+       \ifdim\dx pt>6pt
+         \draw[test] (session)--(focus);
+         \node[font=\scriptsize,fill=mist!55,inner sep=1.6pt] at (.76,.89) {context};
+       \else
+         \node[font=\scriptsize,text=slate] at (1.04,.87) {other stream};
+       \fi
+     \fi
+   \end{scope}
+ }
+\end{tikzpicture}

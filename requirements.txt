@@ -1,11 +1,4 @@
-# Core Numerical & Data Processing
--r requirements-issue41.txt
-scipy>=1.10.0
-
-# Machine Learning & Baselines (Isolation Forest, Encoders, Preprocessing)
-scikit-learn>=1.3,<2
-
-# Benchmarking & Resource Monitoring (RAM Tracking)
-psutil>=5.9,<8
-
-# Testing & Verification
+numpy==2.4.6
+pandas==3.0.3
+scikit-learn==1.8.0
+threadpoolctl==3.6.0

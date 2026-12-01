@@ -1,0 +1,23 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,
+ state/.style={block,text width=22mm,minimum height=8mm,inner sep=2pt},
+ fusion/.style={block,fill=pale,draw=accent,text width=32mm,minimum height=9mm},
+ title/.style={font=\small\bfseries}]
+ \node[title] at (3.8,2.34) {Independent evidence};
+ \node[title] at (12.1,2.34) {Candidate dependencies};
+ \draw[slate!42,line width=.45pt] (7.9,-.72)--(7.9,2.43);
+ \foreach \shift in {0,8.35} {
+  \begin{scope}[xshift=\shift cm]
+   \node[state] (time) at (1.02,1.49) {Timing};
+   \node[state] (pair) at (3.80,1.49) {Pair history};
+   \node[state] (region) at (6.55,1.49) {Region context};
+   \node[fusion] (priority) at (3.80,-.16) {Review priority};
+   \draw[wire] (time)--(priority);
+   \draw[wire] (pair)--(priority);
+   \draw[wire] (region)--(priority);
+   \ifdim\shift pt>0pt
+    \draw[test] (pair.north) .. controls +(0.52,.39) and +(-0.52,.39) .. (region.north);
+    \draw[test] (time.north) .. controls +(.52,.39) and +(-.52,.39) .. (pair.north);
+   \fi
+  \end{scope}
+ }
+\end{tikzpicture}
