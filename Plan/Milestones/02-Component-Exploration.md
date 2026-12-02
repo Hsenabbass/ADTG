@@ -1,0 +1,11 @@
+# M2 — Component exploration
+
+Planned after M1. Investigate which components could address the failures seen in M1 using reasoning, controlled examples, or bounded development experiments. [Team report](../../docs/milestones/02-Component-Exploration.md) · [Research plan](../README.md)
+
+| Issue | Expected handoff |
+| --- | --- |
+| [2.1 — Preprocessing](../../docs/exploration/02-1-Preprocessing.md) | Evidence representations with known causal availability, support, and cost. |
+| [2.2 — Self-supervised training](../../docs/exploration/02-2-Self-Supervised-Training.md) | Objectives and example-generation policies with known coverage and failure modes. |
+| [2.3 — Validator](../../docs/exploration/02-3-Validator.md) | Evidence-combination candidates and a fair comparison against a simple combiner. |
+
+An issue is ready for review when it explains what each retained idea could improve, what evidence supports it, and which uncertainty remains. The milestone ends when the project owner accepts the shortlist for M3.

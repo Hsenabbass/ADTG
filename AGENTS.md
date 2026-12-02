@@ -18,7 +18,8 @@ Apply these rules whenever you create or edit project text in this directory. Th
 
 ## Research records
 
-- Preserve the [approved M3 protocol](https://github.com/Hsenabbass/ADTG/blob/8a47dd4c251161e695247ebab30047881fc96395/docs/milestones/03-Study-Design.md) and milestone acceptance decisions when working on the earlier study. For milestone work, read the [archived plan](https://github.com/Hsenabbass/ADTG/blob/8a47dd4c251161e695247ebab30047881fc96395/Plan/README.md) and follow its linked milestone documentation standard. The prospectus experiments have their own recorded settings.
+- For current milestone work, read the [research plan](Plan/README.md) and the relevant execution plan. Follow the [milestone documentation standard](https://github.com/Hsenabbass/ADTG/blob/8a47dd4c251161e695247ebab30047881fc96395/docs/DOCUMENTATION.md) for issue records and main reports.
+- Preserve the [approved M3 protocol](https://github.com/Hsenabbass/ADTG/blob/8a47dd4c251161e695247ebab30047881fc96395/docs/milestones/03-Study-Design.md) and acceptance decisions when working on the earlier study. Its [archived plan](https://github.com/Hsenabbass/ADTG/blob/8a47dd4c251161e695247ebab30047881fc96395/Plan/README.md) records that study's milestones and settings.
 - Distinguish a question, a candidate, an accepted decision, and an observed result. State assumptions, scope, and unresolved limitations wherever they affect the claim.
 - Cite the primary source for external claims when available. Link internal claims to the relevant decision, protocol, or evidence. Keep citations near the claims they support.
 - For experiments, record the question, evaluated population, compared methods, relevant settings, metrics with denominators, and the result. Link run evidence and reproduction commands where useful. Use only the detail the reader needs to interpret or verify the result.

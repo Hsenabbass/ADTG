@@ -5,6 +5,7 @@ Research on anomaly detection in heterogeneous temporal graphs. ADTG is the main
 - [Research prospectus](Research%20Prospectus/paper.pdf)
 - [Editable LaTeX source](Research%20Prospectus/paper.tex)
 - [Reading library](Reading%20Library/README.md)
+- [Four-milestone research plan](Plan/README.md)
 - [Research records and experiments](docs/README.md)
 
 ## Run the experiments
