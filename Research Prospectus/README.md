@@ -6,7 +6,6 @@ Start with [the prospectus](paper.pdf). Sections 1–2 define the problem and re
 - [Five editable TikZ figures](figures/)
 - [Reading library](../Reading%20Library/README.md)
 - [CERT data and storage](../README.md#local-storage)
-- [Earlier repository reading notes](notes/repository-review.md), retained as background
 
 Build from this directory with TeX Live, including TikZ, BibTeX and the packages listed in the manuscript.
 

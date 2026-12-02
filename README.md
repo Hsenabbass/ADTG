@@ -9,9 +9,9 @@ Research on anomaly detection in heterogeneous temporal graphs. ADTG is the main
 
 ## Run the experiments
 
-Use Python 3.13 from the repository root. Install the dependencies with `python3.13 -m pip install -r requirements-tgn.txt` in a virtual environment. For the classical baselines and file-context pilots alone, use `requirements.txt`.
+Use Python 3.13 from the repository root. Install the dependencies with `python3.13 -m pip install -r requirements-tgn.txt` in a virtual environment.
 
-Extract the CERT r5.2 observation files under `Data/CERT/r5.2` and the answer archive under `Data/CERT/answers`. The study records give reproduction commands and list any saved runs they depend on.
+Extract the CERT r5.2 observations under `Data/CERT/r5.2` and the answer archive under `Data/CERT/answers`. The experiment report gives the commands to fit and compare the three models. [Three-relation comparison](docs/Three-Relation-Study.md)
 
 ## Local storage
 
