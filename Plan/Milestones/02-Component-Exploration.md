@@ -4,7 +4,7 @@ Planned after M1. Investigate which components could address the failures seen i
 
 | Issue | Expected handoff |
 | --- | --- |
-| [2.1 — Preprocessing](../../docs/exploration/02-1-Preprocessing.md) | Evidence representations with known causal availability, support, and cost. |
+| [2.1 — Preprocessing](../../docs/exploration/02-1-Preprocessing.md) | Fixed structural, temporal and context history. Automatic window selection and graph-based peer groups are later candidates. |
 | [2.2 — Self-supervised training](../../docs/exploration/02-2-Self-Supervised-Training.md) | Objectives and example-generation policies with known coverage and failure modes. |
 | [2.3 — Validator](../../docs/exploration/02-3-Validator.md) | Evidence-combination candidates and a fair comparison against a simple combiner. |
 
