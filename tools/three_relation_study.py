@@ -118,6 +118,10 @@ def cross_alternative(index, source, query, eligible, rng):
     safe = np.maximum(candidates, 0)
     users, hosts = layer.user[safe], layer.computer[safe]
     distinct = (candidates >= 0) & ((users != query.user[:, None]) | (hosts != query.computer[:, None]))
+    node_types = getattr(index, 'node_types', None)
+    if node_types is not None:
+        distinct &= ((node_types[users] == node_types[query.user[:, None]]) &
+                     (node_types[hosts] == node_types[query.computer[:, None]]))
     for other in choices:
         layer_r = index.relations[index.names[other]]
         rows = np.flatnonzero(eligible & (requested == other))
@@ -247,14 +251,25 @@ def fit_forest(output):
                     "score_replay_seconds": time.perf_counter() - begin, "checkpoint": checkpoint.name}
 
 
-def fit_tgn(method, output):
-    genuine, plan, training, scoring, shape, (first, fit_stop, val_stop) = WORK
+def fit_tgn(method, output, work=None, *, n_actions=len(ACTIONS), validation_metric=None):
+    genuine, plan, training, scoring, shape, (first, fit_stop, val_stop) = WORK if work is None else work
     weight = R_WEIGHTS[method]
     torch.manual_seed(SEED)
-    model = model_code.RelationTGN(genuine, len(ACTIONS))
+    model = model_code.RelationTGN(genuine, n_actions)
     initial = digest(*(v.detach().numpy() for v in model.state_dict().values()))
     optimizer = torch.optim.Adam(model.parameters(), lr=tgn.LEARNING_RATE)
     trace = []
+    selected_epoch = EPOCHS
+    best_metric = -np.inf
+    selected_scores = None
+
+    def validation_scores(network):
+        network.eval()
+        state = torch.zeros(shape)
+        for prefix in scoring[:2]:
+            model_code.replay_path(network, state, prefix)
+        return model_code.replay_path(network, state, scoring[2], genuine, fit_stop, val_stop)
+
     started = time.perf_counter()
     for epoch in range(1, EPOCHS + 1):
         begin = time.perf_counter()
@@ -293,31 +308,33 @@ def fit_tgn(method, output):
                       "optimizer_steps": steps, "ordinary_ordered": ordinary_ordered,
                       "cross_ordered": cross_ordered, "ordinary_loss_sum": ordinary_loss,
                       "cross_loss_sum": r_loss, "seconds": time.perf_counter() - begin})
-        save_training_state(output / "checkpoint.pt", model, optimizer, epoch, trace)
+        if validation_metric is None:
+            save_training_state(output / "checkpoint.pt", model, optimizer, epoch, trace)
+        else:
+            scores = validation_scores(model)
+            value = float(validation_metric(scores))
+            if not np.isfinite(value):
+                raise ValueError("The validation checkpoint metric must be finite")
+            trace[-1]["selection_metric"] = value
+            if value > best_metric:
+                best_metric, selected_epoch, selected_scores = value, epoch, scores
+                save_training_state(output / "checkpoint.pt", model, optimizer, epoch, trace)
         dump(output / "trace.json", trace)
         print(f"{method} epoch {epoch}/{EPOCHS} completed in {trace[-1]['seconds']:.1f}s", flush=True)
 
     fit_seconds = time.perf_counter() - started
     begin = time.perf_counter()
-
-    def validation_scores(network):
-        network.eval()
-        state = torch.zeros(shape)
-        for prefix in scoring[:2]:
-            model_code.replay_path(network, state, prefix)
-        return model_code.replay_path(network, state, scoring[2], genuine, fit_stop, val_stop)
-
-    scores = validation_scores(model)
-    restored = model_code.RelationTGN(genuine, len(ACTIONS))
+    scores = validation_scores(model) if selected_scores is None else selected_scores
+    restored = model_code.RelationTGN(genuine, n_actions)
     checkpoint = output / "checkpoint.pt"
     saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    if saved["epoch"] != EPOCHS or len(saved["trace"]) != EPOCHS:
+    if saved["epoch"] != selected_epoch or len(saved["trace"]) != selected_epoch:
         raise ValueError("Wrong epoch in the restored checkpoint")
     restored.load_state_dict(saved["model"])
     np.testing.assert_array_equal(scores, validation_scores(restored))
     return scores, {"trace": trace, "training_seconds": fit_seconds,
                     "score_replay_seconds": time.perf_counter() - begin, "checkpoint": checkpoint.name,
-                    "initialization_sha256": initial, "r_weight": weight}
+                    "initialization_sha256": initial, "r_weight": weight, "selected_epoch": selected_epoch}
 
 
 def fit_method(method, output):

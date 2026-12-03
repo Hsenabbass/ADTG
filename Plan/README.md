@@ -1,12 +1,12 @@
 # ADTG research plan
 
-Updated December 2, 2026. Start with M1 to establish reproducible competitors and define the target our model should beat. The four milestones then move from component exploration to model development and held-forward benchmarking.
+Updated December 3, 2026. M1 is active. The five retained model families completed the CERT r5.2, SPEDIA v2, and THEIA E3 development comparisons. Native reproduction of the shortlisted competitors and review are pending. [CERT results](../docs/milestones/01-Competitor-Reproduction.md#cert-results) · [SPEDIA results](../docs/milestones/01-Competitor-Reproduction.md#spedia-results) · [THEIA results](../docs/milestones/01-Competitor-Reproduction.md#theia-results)
 
 The research question is whether explicitly learning dependencies between relation types improves anomaly ranking for observed events. R-on uses an auxiliary objective that teaches the model to recognize mismatched history from another relation. R-off uses the same ordinary training objective and typed evidence. The current CERT r5.2 development comparison covers file, logon, and device events with a shared default of 50 alerts per source day. [Prospectus](../Research%20Prospectus/paper.pdf) · [Current study](../docs/Three-Relation-Study.md)
 
 | Milestone | Plan | Team report | Status |
 | --- | --- | --- | --- |
-| M1 — Competitor reproduction and R hypothesis | [Plan](Milestones/01-Competitor-Reproduction.md) | [Report](../docs/milestones/01-Competitor-Reproduction.md) | Ready to start |
+| M1 — Competitor reproduction and R hypothesis | [Plan](Milestones/01-Competitor-Reproduction.md) | [Report](../docs/milestones/01-Competitor-Reproduction.md) | Active |
 | M2 — Component exploration | [Plan](Milestones/02-Component-Exploration.md) | [Report](../docs/milestones/02-Component-Exploration.md) | Planned |
 | M3 — Model development and refinement | [Plan](Milestones/03-Model-Development.md) | [Report](../docs/milestones/03-Model-Development.md) | Planned |
 | M4 — Benchmarking and paper | [Plan](Milestones/04-Benchmarking-and-Paper.md) | [Report](../docs/milestones/04-Benchmarking-and-Paper.md) | Planned |

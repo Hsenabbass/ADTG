@@ -1,6 +1,6 @@
 # M1 — Competitor reproduction and R hypothesis
 
-Ready to start. Use the completed paper review and current CERT comparison to shortlist runnable, relevant methods. The team report is the working record for reproductions, adapters, the R comparison, and the benchmark protocol. [Team report](../../docs/milestones/01-Competitor-Reproduction.md) · [Research plan](../README.md)
+Active. MIDAS-R, Isolation Forest, GraphMixer, DyGFormer, and ADTG TGN completed development runs on CERT r5.2, SPEDIA v2, and THEIA E3. The three graph encoders have matched R-off and R-on fits. GraphMixer and DyGFormer use the strict swap policy for R-on. Native reproduction and review are pending. [M1 report](../../docs/milestones/01-Competitor-Reproduction.md) · [CERT results](../../docs/milestones/01-Competitor-Reproduction.md#cert-results) · [SPEDIA results](../../docs/milestones/01-Competitor-Reproduction.md#spedia-results) · [THEIA results](../../docs/milestones/01-Competitor-Reproduction.md#theia-results) · [Research plan](../README.md)
 
 ## Work and acceptance
 

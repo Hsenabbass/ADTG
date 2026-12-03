@@ -11,14 +11,10 @@ Use the [research plan](../Plan/README.md) for status, sequence, and acceptance 
 | [M3 — Model development and refinement](milestones/03-Model-Development.md) | — |
 | [M4 — Benchmarking and paper](milestones/04-Benchmarking-and-Paper.md) | [Cross-relation benchmark](benchmarking/04-1-Cross-Relation-Benchmark.md) · [Final model benchmark](benchmarking/04-2-Model-Benchmark.md) · [Results and paper](benchmarking/04-3-Results-and-Paper.md) |
 
-## Current experiment
+## Current development comparisons
 
-The current CERT r5.2 comparison trains and validates on observed file, logon, and device events. The default review budget is 50 alerts per day across the three relations. The report also records results at 25 and 100 alerts per day on the same split. [Three-relation comparison](Three-Relation-Study.md#validation-results)
+M1 compares MIDAS-R, Isolation Forest, GraphMixer, DyGFormer, and ADTG TGN. The CERT folds report event ranking and case recall at 50 alerts per day. SPEDIA reports full-test and seen-agent AUROC. THEIA reports full-test AUROC, average precision, and event hits at 50 alerts per day. [CERT results](milestones/01-Competitor-Reproduction.md#cert-results) · [SPEDIA results](milestones/01-Competitor-Reproduction.md#spedia-results) · [THEIA results](milestones/01-Competitor-Reproduction.md#theia-results)
 
-| Experiment | Training objective |
-| --- | --- |
-| Isolation Forest | Fit random isolation trees to observed event features without labels. |
-| R-off TGN | Distinguish genuine events from endpoint or mark substitutions. |
-| R-on TGN | Use the R-off objective and learn to detect replacements of other-relation history. |
+The earlier CERT study records the ADTG TGN and Isolation Forest results at 25, 50, and 100 alerts per day on its separate three-relation split. [Three-relation study](Three-Relation-Study.md#validation-results)
 
 The [research prospectus](../Research%20Prospectus/paper.pdf) gives the research question and roadmap. The [reading library](../Reading%20Library/README.md) indexes the source papers.

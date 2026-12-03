@@ -204,35 +204,37 @@ def observed_edges(index, actions, stop_time):
             *(np.concatenate(values)[order] for values in (relation, code, user, host, file)))
 
 
-def make_block(events, n_nodes, n_relations, n_actions, last, fit, plan):
+def make_block(events, n_nodes, n_relations, n_actions, last, fit, plan, *, time_scale=1):
     time, relation, action, source, host, target = events
     edges = np.column_stack((source, host))
     virtual = edges * n_relations + relation[:, None]
+    all_nodes = edges.ravel()
+    ordinary = donors = None
+    if plan is not None:
+        rows = target[target >= 0] - fit
+        ordinary, donors = plan.ordinary.endpoints[rows], plan.r_endpoints[rows]
+        dependencies = np.column_stack((ordinary, donors))
+        all_nodes = np.r_[all_nodes, dependencies.ravel()]
+    nodes = np.unique(all_nodes).astype(np.int64, copy=False)
+    local = np.searchsorted(nodes, edges)
+    if ordinary is not None:
+        extra = np.zeros((len(time), dependencies.shape[1]), dtype=np.int64)
+        extra[target >= 0] = np.searchsorted(nodes, dependencies)
     groups = np.r_[0, np.flatnonzero(np.diff(time)) + 1, len(time)]
     waves = np.empty(len(time), dtype=np.int64)
     elapsed = np.empty((len(time), 2), dtype=np.float32)
-    levels = np.zeros(n_nodes, dtype=np.int64)
+    levels = np.zeros(len(nodes), dtype=np.int64)
     for lo, hi in zip(groups[:-1], groups[1:], strict=True):
-        touched = edges[lo:hi].ravel()
-        focal = target[lo:hi]
+        touched = local[lo:hi].ravel()
         if plan is not None:
-            rows = focal[focal >= 0] - fit
-            if len(rows):
-                touched = np.r_[touched, plan.ordinary.endpoints[rows].ravel(),
-                                plan.r_endpoints[rows].ravel()]
+            touched = np.r_[touched, extra[lo:hi][target[lo:hi] >= 0].ravel()]
         level = int(levels[touched].max()) + 1
         waves[lo:hi] = level
         levels[touched] = level
         v = virtual[lo:hi]
-        elapsed[lo:hi] = np.where(last[v] >= 0, (time[lo] - last[v]) / replay.HOUR, 0)
+        elapsed[lo:hi] = np.where(last[v] >= 0, (time[lo] - last[v]) / (replay.HOUR * time_scale), 0)
         last[v] = time[lo]
 
-    all_nodes = edges.ravel()
-    if plan is not None:
-        rows = target[target >= 0] - fit
-        all_nodes = np.r_[all_nodes, plan.ordinary.endpoints[rows].ravel(), plan.r_endpoints[rows].ravel()]
-    nodes = np.unique(all_nodes)
-    local = np.searchsorted(nodes, edges)
     virtual = local * n_relations + relation[:, None]
     order = np.argsort(waves, kind="stable")
     bounds = np.r_[0, np.flatnonzero(np.diff(waves[order])) + 1, len(order)]

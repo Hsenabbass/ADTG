@@ -112,9 +112,10 @@ class ScopedHistory:
 
 
 class RelationEvidence:
-    def __init__(self, relation, frame, actions, hosts, origin, span):
+    def __init__(self, relation, frame, actions, hosts, origin, span, *, time_scale=1, compact_pairs=False):
         self.relation = relation
         self.hosts = hosts
+        self.time_scale = time_scale
         self.fields = self.describe_fields(relation, actions)
         self.time = frame["time"].to_numpy(dtype=np.int64)
         self.start = int(self.time[0])
@@ -124,11 +125,16 @@ class RelationEvidence:
         if not set(self.action).issubset(actions):
             raise ValueError(f"Unknown action in {relation}")
         order = np.lexsort((self.id, self.time))
-        keys = (self.user, self.computer, self.user * hosts + self.computer)
+        raw_pairs = self.user * hosts + self.computer
+        self.pair_keys = None
+        if compact_pairs:
+            self.pair_keys, raw_pairs = np.unique(raw_pairs, return_inverse=True)
+        keys = (self.user, self.computer, raw_pairs)
         self.scopes = [ScopedHistory(key, self.time, order, origin, span) for key in keys]
         self.action_indices = {
-            action: [GroupedTimeCounts(key[self.action == action], self.time[self.action == action], origin, span)
-                     for key in keys]
+            action: ([scope.index for scope in self.scopes] if len(actions) == 1 else [
+                GroupedTimeCounts(key[self.action == action], self.time[self.action == action], origin, span)
+                for key in keys])
             for action in actions
         }
         _, first = np.unique(keys[2], return_index=True)
@@ -155,7 +161,13 @@ class RelationEvidence:
         return tuple(fields)
 
     def keys(self, query):
-        return query.user, query.computer, query.user * self.hosts + query.computer
+        source, target = query.user.astype(np.int64, copy=False), query.computer.astype(np.int64, copy=False)
+        raw_pairs = source * self.hosts + target
+        if self.pair_keys is not None:
+            ranks = np.searchsorted(self.pair_keys, raw_pairs)
+            safe = np.minimum(ranks, len(self.pair_keys) - 1)
+            raw_pairs = np.where(self.pair_keys[safe] == raw_pairs, ranks, len(self.pair_keys))
+        return source, target, raw_pairs
 
     def activity(self, query):
         """Raw prefix volumes for the two endpoints and exact pair."""
@@ -178,7 +190,8 @@ class RelationEvidence:
         keys = self.keys(query)
         columns = []
         support = {}
-        for window in WINDOWS:
+        for window_seconds in WINDOWS:
+            window = window_seconds * self.time_scale
             coverage, available = window_support(times, self.start, window)
             columns.extend((coverage, available / REFERENCE_WINDOWS))
             support[window] = available
@@ -187,7 +200,7 @@ class RelationEvidence:
                 begin = index.first(key)
                 prefix = index.before(key, times, begin)
                 columns.append(np.log1p(prefix))
-                for window in WINDOWS:
+                for window in (duration * self.time_scale for duration in WINDOWS):
                     _, relative = rolling_pair(index, key, times, begin, prefix, window, support[window])
                     columns.append(relative)
         for scoped, key in zip(self.scopes, keys, strict=True):
@@ -195,7 +208,7 @@ class RelationEvidence:
             known = stop > begin
             latest = scoped.rows[np.maximum(stop - 1, 0)]
             gap = np.where(known, times - scoped.times[latest], 0)
-            columns.extend((known, np.log1p(gap), np.log1p(stop - begin)))
+            columns.extend((known, np.log1p(gap / self.time_scale), np.log1p(stop - begin)))
         for index, key in zip(self.partners, keys[:2], strict=True):
             distinct = index.before(key, times, index.first(key))
             columns.append(np.log1p(distinct))
