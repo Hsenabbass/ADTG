@@ -1,16 +1,18 @@
 # M2 — Component exploration
 
-Updated December 3, 2026. M2 selected the following components for M3. The training and validator choices answer separate questions. Compare each improved Temporal Graph Network (TGN) against the standalone preprocessing neighbor on fresh data at the same budget of 50 alerts per source day.
+Updated December 4, 2026. M2 selected the following components for M3. The training and validator choices answer separate questions. Compare each improved Temporal Graph Network (TGN) against the standalone preprocessing neighbor on fresh data at the same budget of 50 alerts per source day.
 
 ## M3 shortlist
 
 | Issue | Keep for M3 | Drop from active experiments |
 | --- | --- | --- |
 | [2.1 — Preprocessing](../exploration/02-1-Preprocessing.md) | Fixed structural, temporal and context history with availability and support. Automatic windows and graph-based peer groups are later candidates. Temporal and context evidence feed the leading CERT validator. | The learned four-family correction to the frozen TGN score. It lowered mean case recall from 30.56% to 12.04% on the three standard CERT weeks. |
-| [2.2 — Self-supervised training](../exploration/02-2-Self-Supervised-Training.md#m3-training-handoff) | Default TGN R, paired R for case reach, anchored conditional R for event yield, and Isolation Graph as a proposal. | — |
+| [2.2 — Self-supervised training](../exploration/02-2-Self-Supervised-Training.md#m3-training-handoff) | Use default TGN R as the reference, paired R for case reach and anchored conditional R for event yield. Isolation Graph has single-seed CERT results and awaits replication. | — |
 | [2.3 — Validator](../exploration/02-3-Validator.md#m3-handoff) | Standalone 32-neighbor validator as the CERT default and baseline for new datasets. | All other tested validator and review policies. |
 
 On the three CERT development weeks and three initializations, mean case recall was 24.23% for binary R-on, 34.35% for paired R and 31.22% for anchored conditional R. Transfer varied across datasets. The historical experiments below document why each comparison was run. [Training results](../exploration/02-2-Self-Supervised-Training.md#m3-training-handoff) · [CERT validator results](#cert-validator-comparison)
+
+At seed 42, Isolation Graph with cross-relation questions reached the same 15 of 24 cases as the 32-neighbor validator, with 75 versus 101 labeled event hits. Isolation Graph with same-relation questions alone reached six cases. The next comparison covers additional seeds and the separate March period. [Isolation Graph evidence](../exploration/02-2-Self-Supervised-Training.md#isolation-graph)
 
 ## CERT preprocessing comparison
 
