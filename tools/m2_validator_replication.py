@@ -23,7 +23,7 @@ from m2_validator_study import load_cache
 from m2_validator_transitions import study as score_graph
 from prepare_m1_splits import PAIRS,timestamp
 from run_m1_baselines import load_fold,midas,read_export
-from run_m2_preprocessing import ROOT,read_manifest,require_run_path
+from m2_study_inputs import ROOT,read_manifest,require_run_path
 import three_relation_study as upstream
 
 SEEDS=(42,43,44)

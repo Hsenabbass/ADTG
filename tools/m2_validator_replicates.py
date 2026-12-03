@@ -14,7 +14,7 @@ from m2_validator_review import calibrated
 from m2_validator_study import evaluate, freeze, load_cache
 from prepare_m1_splits import DAILY_BUDGET, PAIRS
 from run_m1_baselines import score_metrics
-from run_m2_preprocessing import ROOT, read_manifest, require_run_path
+from m2_study_inputs import ROOT, read_manifest, require_run_path
 
 
 def load_upstream(backbone,pair,meta,reference_rows):

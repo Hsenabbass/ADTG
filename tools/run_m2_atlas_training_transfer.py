@@ -17,7 +17,7 @@ from m1_theia_tgn import GenuineExamples, fit_tgn, replay
 from matched_r_training import HIDDEN, RelationTGN
 from m2_training_objectives import OBJECTIVES, ObjectiveTGN, anchored_penalty
 from run_m1_atlas import DATA, RUN, atlas_metrics, atomic_dump, read_export
-from run_m2_preprocessing import ROOT, require_run_path
+from m2_study_inputs import ROOT, require_run_path
 from run_m2_training_objectives import read
 from typed_evidence import RelationEvidence
 

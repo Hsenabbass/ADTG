@@ -22,7 +22,7 @@ from m2_validator_transitions import study as transitions
 from prepare_m1_splits import PAIRS, read_observations, timestamp
 from run_m1_baselines import load_fold, read_export
 from run_m1_tgn import prepare_adtg_observations
-from run_m2_preprocessing import FEATURE_BATCH, ROOT, cert_marks, focal_marks, read_manifest, require_run_path
+from m2_study_inputs import FEATURE_BATCH, ROOT, cert_marks, focal_marks, read_manifest, require_run_path
 
 
 def study(pair, record, digest, history, directory, output, support_ablation=False):

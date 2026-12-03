@@ -24,7 +24,7 @@ import matched_r_training as tgn
 from prepare_m1_splits import SOURCE_HASHES, read_answers, read_observations, timestamp
 from run_m1_tgn import prepare_adtg_observations
 from run_m2_forest_hybrids import assert_matched_tapes, assert_same_ordinary
-from run_m2_preprocessing import ROOT, require_run_path
+from m2_study_inputs import ROOT, require_run_path
 import run_m1_spedia as spedia
 import run_m1_theia as theia
 import three_relation_study as study

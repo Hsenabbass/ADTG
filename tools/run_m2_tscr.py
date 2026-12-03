@@ -16,13 +16,14 @@ from file_context import DAY, sha256
 from file_context_baselines import dump
 from file_context_order import ACTIONS
 from m2_preprocessing import Settings, TypedPreprocessing
+from m2_anchored_neighbor_graph import fit_anchored_validators
 from m2_tscr_graph import MIN_ROWS, RelationValidator, core_inputs
 from m2_shared_neighbor_graph import fit_shared_validators
 from prepare_m1_splits import PAIRS, timestamp
 from run_m1_baselines import load_fold
 from run_m1_tgn import prepare_adtg_observations
 from typed_evidence import SCOPES
-from run_m2_preprocessing import FEATURE_BATCH, ROOT, cert_marks, focal_marks, read_manifest, require_run_path
+from m2_study_inputs import FEATURE_BATCH, ROOT, cert_marks, focal_marks, read_manifest, require_run_path
 
 
 class CompatibilityTGN(tgn.RelationTGN):
@@ -118,7 +119,7 @@ def original_validators(prep, query, events, fields, times, boundaries, r_scores
     return models, arrays
 
 
-def run(stage, pair, use_r, *, shared_neighbors=False):
+def run(stage, pair, use_r, *, shared_neighbors=False, anchored=False):
     data = ROOT / "local_data/m1-development-v1"
     records, manifest_hash = read_manifest(data)
     record = records[pair]
@@ -155,8 +156,9 @@ def run(stage, pair, use_r, *, shared_neighbors=False):
     prep = TypedPreprocessing(index, events, Settings(timestamp(record["warmup"]["start_inclusive"])),
                               cert_marks(index, events, fields))
     boundaries = (fit_end, graph_start, calibration, validation)
-    if shared_neighbors:
-        models, arrays = fit_shared_validators(
+    if shared_neighbors or anchored:
+        fit_validator = fit_anchored_validators if anchored else fit_shared_validators
+        models, arrays = fit_validator(
             prep, query, events[1], fields, lambda batch, q: focal_marks(batch), boundaries, use_r, r_scores)
     else:
         models, arrays = original_validators(prep, query, events, fields, times, boundaries, r_scores)
@@ -165,16 +167,20 @@ def run(stage, pair, use_r, *, shared_neighbors=False):
     arrays["ordinary"] = ordinary[validation-fit_end:][permutation]
     joblib.dump(models, stage / "validator.joblib")
     np.savez_compressed(stage / "scores.npz", **arrays)
-    dump(stage / "contract.json", {"candidate": "tscr-shared32-v1" if shared_neighbors else "tscr-v1", "use_r": use_r, "pair": pair,
+    candidate = "tscr-shared32-v1" if shared_neighbors else "tscr-v1"
+    graph_details = models.contract(index.names) if anchored else {
+        "core_edges": {n: m.graph.edges for n, m in models.items()},
+        "r_parent": {n: m.graph.parent for n, m in models.items()},
+        "trained_relations": list(models),
+    }
+    dump(stage / "contract.json", {"candidate": "anchored32-v1" if anchored else candidate, "use_r": use_r, "pair": pair,
          "manifest_sha256": manifest_hash, "relation_order": list(index.names), "accepted_swap_counts": counts.tolist(),
          "row_boundaries": list(map(int, (first, fit_end, graph_start, calibration, validation, len(times)))),
          "r_weight": fit["r_weight"], "initialization_sha256": fit["initialization_sha256"],
-         "core_edges": {n: m.graph.edges for n, m in models.items()},
-         "r_parent": {n: m.graph.parent for n, m in models.items()},
-         "trained_relations": list(models),
+         **graph_details,
          "source_sha256": {f: sha256(Path(__file__).with_name(f)) for f in
                            ("run_m2_tscr.py", "m2_tscr_graph.py", "m2_shared_neighbor_graph.py", "m2_preprocessing.py", "m2_validator_arrival.py",
-                            "matched_r_training.py", "three_relation_study.py", "typed_evidence.py")},
+                            "m2_anchored_neighbor_graph.py", "matched_r_training.py", "three_relation_study.py", "typed_evidence.py")},
          "files": {f: sha256(stage / f) for f in
          ("scores.npz", "validator.joblib", "checkpoint.pt")}})
 
@@ -183,7 +189,9 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--pair", required=True, choices=PAIRS)
     cli.add_argument("--use-r", action=argparse.BooleanOptionalAction, required=True)
-    cli.add_argument("--shared-neighbors", action="store_true", help="Use one joint T/C bank for every cue")
+    validators = cli.add_mutually_exclusive_group()
+    validators.add_argument("--shared-neighbors", action="store_true", help="Use one joint T/C bank for every cue")
+    validators.add_argument("--anchored", action="store_true", help="Export N-only, N-R and N-R-S together")
     cli.add_argument("--output", required=True, type=Path)
     args = cli.parse_args()
     require_run_path(args.output)
@@ -194,5 +202,5 @@ if __name__ == "__main__":
     with TemporaryDirectory(dir=args.output.parent) as temp, threadpool_limits(1):
         stage = Path(temp) / "candidate"
         stage.mkdir()
-        run(stage, args.pair, args.use_r, shared_neighbors=args.shared_neighbors)
+        run(stage, args.pair, args.use_r, shared_neighbors=args.shared_neighbors, anchored=args.anchored)
         stage.rename(args.output)

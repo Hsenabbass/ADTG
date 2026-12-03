@@ -12,7 +12,7 @@ from file_context_baselines import dump
 from m2_validator_review import calibrated
 from m2_validator_study import evaluate, freeze, load_cache
 from prepare_m1_splits import PAIRS
-from run_m2_preprocessing import ROOT, require_run_path
+from m2_study_inputs import ROOT, require_run_path
 
 
 def event_links(times, source, target, relation, width=3600):

@@ -18,7 +18,7 @@ from file_context import sha256, DAY
 from file_context_baselines import dump
 from prepare_m1_splits import PAIRS, DAILY_BUDGET
 from run_m1_baselines import read_export, score_metrics
-from run_m2_preprocessing import ROOT, read_manifest, require_run_path
+from m2_study_inputs import ROOT, read_manifest, require_run_path
 
 PIN = "7c8cd30df9524963f46d52ec61de1ef503397544"
 REF_FILES = ("validator_contract.py", "validator_calibration.py", "validator_models.py")

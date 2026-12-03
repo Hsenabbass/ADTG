@@ -17,7 +17,7 @@ from m2_tgn_forest_head import TGNForestCandidate
 from matched_r_training import RelationTGN
 from prepare_m1_splits import PAIRS, timestamp
 from run_m1_baselines import load_fold
-from run_m2_preprocessing import ROOT, read_manifest, require_run_path
+from m2_study_inputs import ROOT, read_manifest, require_run_path
 from run_m2_score_fusion import calibration_start
 import three_relation_study as study
 

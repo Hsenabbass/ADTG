@@ -12,7 +12,7 @@ from m2_validator_longitudinal import evaluate_long
 from m2_validator_study import evaluate,freeze,load_cache
 from prepare_m1_splits import PAIRS
 from run_m1_baselines import read_export
-from run_m2_preprocessing import ROOT,read_manifest
+from m2_study_inputs import ROOT,read_manifest
 
 
 def fixed_periods():

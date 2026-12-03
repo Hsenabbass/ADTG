@@ -13,7 +13,7 @@ from m2_validator_graph_review import load_long, review
 from m2_validator_longitudinal import evaluate_long
 from m2_validator_periods import later_periods
 from m2_validator_transitions import study
-from run_m2_preprocessing import ROOT, require_run_path
+from m2_study_inputs import ROOT, require_run_path
 
 
 def run(out):

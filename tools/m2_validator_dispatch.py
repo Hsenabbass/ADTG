@@ -18,7 +18,7 @@ from m2_validator_queue import daily_rank
 from m2_validator_study import evaluate,freeze
 from prepare_m1_splits import PAIRS
 from run_m1_baselines import read_export
-from run_m2_preprocessing import ROOT,read_manifest,require_run_path
+from m2_study_inputs import ROOT,read_manifest,require_run_path
 
 
 def dispatch(time,keys,base,second):

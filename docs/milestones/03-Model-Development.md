@@ -1,8 +1,8 @@
 # M3 — Model development and refinement
 
-Updated December 3, 2026. The first combination experiments compare a preprocessing-only review queue, bounded promotions from other models, and a temporary TGN fallback after an observer restart. The goal is stronger coverage on a shared review queue across event types, with a reproducible account of which components contribute. [Execution plan](../../Plan/Milestones/03-Model-Development.md) · [M2 report](02-Component-Exploration.md)
+Updated December 4, 2026. Development is underway and the model freeze is pending. The first combination experiments compare a preprocessing-only review queue, bounded promotions from other models, and a temporary TGN fallback after an observer restart. The goal is stronger coverage on a shared review queue across event types, with a reproducible account of which components contribute. [Execution plan](../../Plan/Milestones/03-Model-Development.md) · [M2 report](02-Component-Exploration.md)
 
-Use the standalone 32-neighbor validator as the CERT default and baseline for new datasets. M2.3 retired the other tested validators and review policies. [M2.3 validator decision](../exploration/02-3-Validator.md#m3-handoff)
+Use the standalone 32-neighbor validator as the CERT default and baseline for new datasets. The four-cue and joint-neighbor candidates remain under M2.3 evaluation. [M2.3 validator decision](../exploration/02-3-Validator.md#m3-handoff)
 
 ## Assemble and refine the model
 

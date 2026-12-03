@@ -13,7 +13,7 @@ from file_context import DAY, sha256
 from file_context_baselines import dump
 from m2_validator_review import calibrated, review
 from m2_validator_study import load_reference, make_bundle
-from run_m2_preprocessing import ROOT, require_run_path
+from m2_study_inputs import ROOT, require_run_path
 
 
 def forest_design(x,cols):

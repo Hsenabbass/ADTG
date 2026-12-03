@@ -16,7 +16,7 @@ from m2_preprocessing import Settings, TypedPreprocessing
 from prepare_m1_splits import PAIRS, timestamp
 from run_m1_baselines import load_fold
 from run_m1_tgn import prepare_adtg_observations
-from run_m2_preprocessing import ROOT, read_manifest, require_run_path
+from m2_study_inputs import ROOT, read_manifest, require_run_path
 from three_relation_study import SEED, examples, make_plan
 
 

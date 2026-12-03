@@ -14,7 +14,7 @@ from file_context_baselines import dump
 from m2_validator_longitudinal import DATA, STUDY
 from prepare_m1_splits import PAIRS
 from run_m1_baselines import read_export
-from run_m2_preprocessing import ROOT, read_manifest, require_run_path
+from m2_study_inputs import ROOT, read_manifest, require_run_path
 
 
 def average_precision(scores, y):

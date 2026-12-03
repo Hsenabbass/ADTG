@@ -13,7 +13,7 @@ from m2_validator_graph_review import load_long, load_short
 from m2_validator_neighbors import fit_coordinates, transform_coordinates
 from m2_validator_periods import fixed_periods, later_periods
 from m2_validator_transitions import fit_profile
-from run_m2_preprocessing import ROOT, require_run_path
+from m2_study_inputs import ROOT, require_run_path
 
 
 class RoleHistory:

@@ -4,11 +4,9 @@ import unittest
 
 import numpy as np
 import pandas as pd
-import torch
 
 import matched_r_training as tgn
 from m2_preprocessing import FAMILIES, HISTORY_FAMILIES, Mark, Settings, TypedPreprocessing, WindowPartners
-from run_m2_preprocessing import Correction
 from typed_evidence import EvidenceIndex, Query
 
 
@@ -82,20 +80,6 @@ class PreprocessingChecks(unittest.TestCase):
             self.assertEqual(tuple(columns), tuple(suffix[family]))
             for name, values in columns.items():
                 np.testing.assert_array_equal(values, suffix[family][name], err_msg=f"{family}/{name}")
-
-    def test_masked_correction_recovers_original_scores_after_weight_change(self):
-        head = Correction((1, 1, 1, 1), 2).eval()
-        with torch.no_grad():
-            head.combiner[-1].weight.fill_(0.5)
-            base = torch.tensor([-2.5, 3.25])
-            relation = torch.eye(2)
-            fields = tuple(torch.tensor([[0.5], [float("nan")]]) for _ in FAMILIES)
-            masked = head(base, relation, fields, torch.zeros((2, len(FAMILIES)), dtype=torch.bool))
-            enabled = head(base, relation, fields, torch.ones((2, len(FAMILIES)), dtype=torch.bool))
-        self.assertTrue(torch.equal(masked, base))
-        self.assertEqual(enabled[1], base[1])
-        self.assertLessEqual(float((enabled - base).abs().max()), 1 + 1e-6)
-
 
 if __name__ == "__main__":
     unittest.main()

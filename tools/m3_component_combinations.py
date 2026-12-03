@@ -14,7 +14,7 @@ from m2_validator_replicates import load_upstream
 from m2_validator_review import calibrated
 from m2_validator_review_ties import observe
 from prepare_m1_splits import PAIRS, read_answers, read_observations
-from run_m2_preprocessing import ROOT, require_run_path
+from m2_study_inputs import ROOT, require_run_path
 
 RUNS = ROOT/"runs"
 TAIL = np.log(100)
@@ -195,7 +195,7 @@ def forward_scores(dataset, out):
     from m2_validator_replication import fit_upstream
     from prepare_m1_splits import timestamp
     from run_m1_tgn import prepare_adtg_observations
-    from run_m2_preprocessing import cert_marks
+    from m2_study_inputs import cert_marks
     import torch
 
     torch.set_num_threads(1)

@@ -20,8 +20,8 @@ from m2_relation_examples import previous_relation_plan
 from m2_training_confidence import contrast_confidence, weighted_penalty, within_relation_penalty
 from m2_training_objectives import OBJECTIVES, ObjectiveTGN, anchored_penalty
 import run_m1_spedia as spedia
-from run_m2_preprocessing import ROOT, require_run_path
-from run_m2_preprocessing_spedia import action_marks
+from m2_study_inputs import ROOT, require_run_path
+from m2_study_inputs import action_marks
 from run_m2_training_objectives import epoch_budget, read
 import three_relation_study as study
 

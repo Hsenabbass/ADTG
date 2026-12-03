@@ -15,7 +15,7 @@ from m2_validator_replication import DATA, boundaries, evaluate as evaluate_repl
 from m2_validator_study import evaluate, freeze
 from prepare_m1_splits import PAIRS, read_observations
 from run_m1_baselines import load_fold
-from run_m2_preprocessing import ROOT, read_manifest, require_run_path
+from m2_study_inputs import ROOT, read_manifest, require_run_path
 
 RUNS = ROOT / "runs"
 DIRECTORY = CERT / "r5.2/LDAP/2009-12.csv"

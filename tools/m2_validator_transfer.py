@@ -19,8 +19,8 @@ from m2_validator_review import calibrated
 from m2_validator_forest_ablation import forest_scores
 from m2_validator_neighbors import fit_score
 from m2_validator_transitions import study as fit_transitions
-from run_m2_preprocessing import ROOT, FEATURE_BATCH, require_run_path
-from run_m2_preprocessing_spedia import action_marks
+from m2_study_inputs import ROOT, FEATURE_BATCH, require_run_path
+from m2_study_inputs import action_marks
 import run_m1_spedia as spedia
 
 

@@ -15,7 +15,7 @@ import matched_r_training as tgn
 from m2_tgn_forest_head import prepare_observations
 from prepare_m1_splits import timestamp
 from run_m1_baselines import load_fold
-from run_m2_preprocessing import read_manifest, require_run_path
+from m2_study_inputs import read_manifest, require_run_path
 from run_m2_training_objectives import DATA, frozen_group, read
 import three_relation_study as study
 

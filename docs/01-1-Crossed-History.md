@@ -9,7 +9,7 @@ GraphMixer mixes a short window of recent interactions. DyGFormer uses a short h
 | R implementation | What it tells us | Recommendation |
 | --- | --- | --- |
 | Native history swap | The strict CERT swap used logon as the replacement history for over 99.5% of accepted swaps in both encoders. In the October pilot, relaxing positions increased GraphMixer case reach from 1 to 4 of 9 and decreased DyGFormer case reach from 4 to 0. The relaxation changed the admitted donors as well as the history layout. The inherited CERT trainer also saturated the ordinary classification outputs. | Retain the strict and relaxed runs as diagnostics of visibility and swap sensitivity. Check DyGFormer's neighbor co-occurrence and GraphMixer's token order on the same eligible rows to isolate these effects. |
-| Guarded reranking | The donor-based reranker and the genuine-history predictor both fell back to the saved R-off ranking in all eight encoder–dataset comparisons. These runs measure proposed score changes and evidence for activating them. | Keep the guarded runs as score-policy diagnostics. |
+| Guarded reranking | The donor-based reranker and the genuine-history predictor both fell back to the saved R-off ranking in all eight encoder–dataset comparisons. These runs measure proposed score changes and evidence for activating them. | Keep the result as a score-policy diagnostic. The guarded and predictive runners are retired from the active tree. |
 | Crossed-history training | Both arms learn a new scoring head from the same frozen embeddings and ordinary examples. The added R loss directly trains the score used to rank anomalies. On CERT, both R-on heads stayed close to chance on the crossed-pair diagnostic even though each reached 8 of 9 cases. | Use this implementation for the matched encoder comparison and the TGN memory test. |
 
 The relaxed CERT results are in the ignored `runs/m1-relaxed-r-pilot-v1/results.json` and the guarded results are in `runs/m1-guarded-r-v1/comparison.json` and `runs/m1-predictive-r-v1/comparison.json`. [Native trainer limitation](milestones/01-Competitor-Reproduction.md#cert-results)
@@ -74,20 +74,14 @@ If shared and relation-specific memory give similar R gains on the common pairs,
 
 ## Handoff and reproduction
 
-The next contributor can start by verifying the split contracts and reproducing one frozen-encoder pair. Use the [M1 environment and pinned competitor sources](milestones/01-Competitor-Reproduction.md#development-benchmark-setup). This pilot's runner depends on the following local inputs, which Git ignores.
+Start with the [M1 environment and dataset layouts](milestones/01-Competitor-Reproduction.md#development-benchmark-setup). The [tracked sample manifest](../manifests/m1-native-development-v1.json) records boundaries, source and row hashes, feature schema hashes, R pair counts, frozen encoder checkpoints, and the earlier aggregate R-off reference. The scripts rebuild the samples from the prepared datasets and check them against that manifest.
 
-- The capped sample loader `runs/m1-fixed-preprocessing-comparison-v1/runner.py` and each dataset's `fixed/sample.json` under the same run directory.
-- `runs/m1-canonical-results-v2/results.json` gives the CERT and SPEDIA encoder directories. Each required encoder directory holds `fit.json` and `checkpoint.pt`. For THEIA and ATLAS, use `contract.json` and each `graphmixer-off` and `dygformer-off` directory's `result.json` and selected `epoch-*.pt` checkpoint in the [original run directories](milestones/01-Competitor-Reproduction.md#verification-and-handoff). Use `runs/m1-guarded-r-v1/comparison.json` for the already measured archived R-off comparison.
-- The prepared observations and separate evaluation labels used by the original benchmark. Raw CERT identifiers, answer keys, and per-event evidence stay in authorized local storage.
+The crossed-history runner also needs the pinned GraphMixer and DyGFormer sources and the frozen R-off checkpoints identified by the manifest. The manifest includes the THEIA and ATLAS encoder relation orders. Preserve the listed checkpoint paths under the input root. Follow the [original benchmark commands](milestones/01-Competitor-Reproduction.md#verification-and-handoff) to regenerate these inputs or obtain the verified artifacts through the project workspace. TGN validator pilots build their own TGN checkpoints. Keep all raw data, checkpoints and scores in authorized local storage.
 
-Make the source and run inputs available on the other machine through the project's authorized workspace or regenerate them there. The pilot entry point and its helper can be reviewed in the workspace. [Crossed-history runner](../tools/run_m1_crossed_history.py) · [Shared helper](../tools/run_m1_guarded_r.py)
-
-From the repository root, create a new output parent and run one dataset. The command fits both graph encoders' scoring-head pairs. Substitute `spedia`, `theia`, or `atlas` for `cert` to check the other samples and give each a fresh output path.
+From the repository root, run the pilot for one dataset. Substitute `spedia`, `theia`, or `atlas` and use a fresh output path for each.
 
 ```sh
-mkdir -p runs/m1-crossed-history-review
-PYTHONPATH=tools local_outputs/m1-competitors/.venv-smoke/bin/python -B \
-  tools/run_m1_crossed_history.py cert --output runs/m1-crossed-history-review/cert
+.venv/bin/python -B tools/run_m1_crossed_history.py cert --output runs/m1-crossed-history-review/cert
 ```
 
-The recorded run checked the sample, matched head initialization and schedules, checkpoint score replay, and aggregate score hashes. Independent reproduction, the TGN memory experiment, and project-owner review remain pending.
+The command fits both graph encoders' scoring-head pairs. Pass `--runs` if their prepared inputs live outside the default `runs/` tree. The recorded pilot checked the sample, matched head initialization and schedules, checkpoint score replay, and aggregate score hashes. Independent reproduction, the TGN memory experiment, and project-owner review remain pending. [Crossed-history runner](../tools/run_m1_crossed_history.py) · [Archived guarded runner](https://github.com/Hsenabbass/ADTG/blob/7b2ba732db8c4d78c4ddf6a2edd51ce4fcf54bb2/tools/run_m1_guarded_r.py) · [Archived predictive runner](https://github.com/Hsenabbass/ADTG/blob/7b2ba732db8c4d78c4ddf6a2edd51ce4fcf54bb2/tools/run_m1_predictive_r.py)

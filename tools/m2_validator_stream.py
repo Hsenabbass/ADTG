@@ -12,7 +12,7 @@ from file_context import DAY,sha256
 from file_context_baselines import dump
 from m2_validator_arrival import NeighborValidator
 from m2_validator_periods import experiment, fixed_periods
-from run_m2_preprocessing import ROOT, require_run_path
+from m2_study_inputs import ROOT, require_run_path
 
 
 def servings(time,width):

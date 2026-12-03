@@ -20,7 +20,7 @@ from m2_preprocessing import PRIOR_STRENGTH, Settings, TypedPreprocessing
 from m2_training_confidence import mark_confidence
 from prepare_m1_splits import timestamp
 from run_m1_baselines import load_fold
-from run_m2_preprocessing import ROOT, cert_marks, focal_marks, read_manifest, require_run_path
+from m2_study_inputs import ROOT, cert_marks, focal_marks, read_manifest, require_run_path
 from run_m2_training_objectives import read
 import three_relation_study as study
 

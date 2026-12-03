@@ -15,7 +15,7 @@ from m2_validator_queue import daily_rank
 from m2_validator_replication import compare_frozen_periods
 from m2_validator_review import calibrated
 from m2_validator_transitions import conditional, predecessor
-from run_m2_preprocessing import require_run_path
+from m2_study_inputs import require_run_path
 
 
 def supported_rank(base, extra, eligible, quota=10):

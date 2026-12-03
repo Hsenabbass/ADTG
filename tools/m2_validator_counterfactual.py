@@ -22,7 +22,7 @@ from m2_validator_study import evaluate,freeze,load_cache
 from prepare_m1_splits import PAIRS,timestamp
 from probe_m2_frozen_objectives import observation_memory
 from run_m1_baselines import load_fold
-from run_m2_preprocessing import ROOT,FEATURE_BATCH,cert_marks,focal_marks,read_manifest,require_run_path
+from m2_study_inputs import ROOT,FEATURE_BATCH,cert_marks,focal_marks,read_manifest,require_run_path
 from structural_negatives import most_recent_different,compare_to_oracle
 from typed_evidence import Query
 

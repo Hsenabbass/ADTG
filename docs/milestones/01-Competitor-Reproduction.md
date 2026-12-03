@@ -4,6 +4,10 @@ Updated December 4, 2026. Active. M1 asks when explicit cross-relation training 
 
 **Recommended next step.** Use crossed-history R as the common diagnostic for GraphMixer, DyGFormer, and ADTG TGN. Compare TGN with shared and relation-specific memory to test what the design adds. Keep the original benchmark and swap experiments as evidence for this recommendation. [Crossed-history comparison and handoff](../01-1-Crossed-History.md) · [CERT results](#cert-results) · [SPEDIA results](#spedia-results) · [THEIA results](#theia-results) · [ATLAS results](#atlasv2-edr-results)
 
+## Course project backup
+
+The four development tables are ready to report with their evaluation populations and limits. Use paired R-on and R-off rows to describe within-model effects, together with queue hits where available. The evidence supports dataset-specific conclusions and motivates the matched TGN memory test. Independent reproduction and the common final benchmark are pending. [CERT](#cert-results) · [SPEDIA](#spedia-results) · [THEIA](#theia-results) · [ATLAS](#atlasv2-edr-results)
+
 ## Benchmark goal and evidence required
 
 R is the training intervention that asks a model to distinguish genuine other-relation history from a matched alternative. Both R-on and R-off receive typed history and score genuine observed events. This comparison tests the effect of the training intervention under identical evidence, ordinary training, and scoring.
@@ -42,7 +46,7 @@ For native reproduction, select GraphMixer, DyGFormer, and Wikipedia in the pape
 
 ## Development benchmark setup
 
-Run the development commands from the repository root. The completed comparisons used Python 3.13 on macOS CPU. The core versions were NumPy 2.4.6, pandas 2.3.3, scikit-learn 1.8.0, and PyTorch 2.10.0. The graph encoders load the trainer and TGB fork from `local_outputs/m1-competitors/sources/`. Extract each [pinned revision](#reproduce-the-shortlisted-methods) there using the archive's repository-and-revision folder name. The graph imports use PyTorch Geometric 2.3.0. ATLAS uses DuckDB 2.0.1 to read the Parquet export. The paths in the commands refer to the local environment at `local_outputs/m1-competitors/.venv-smoke/`.
+Run the development commands from the repository root. The completed comparisons used Python 3.13 on macOS CPU. The core versions were NumPy 2.4.6, pandas 2.3.3, scikit-learn 1.8.0, and PyTorch 2.10.0. The graph encoders load the trainer and TGB fork from `local_outputs/m1-competitors/sources/`. Extract each [pinned revision](#reproduce-the-shortlisted-methods) there using the archive's repository-and-revision folder name. The graph imports use PyTorch Geometric 2.3.0. ATLAS uses DuckDB 2.0.1 to read the Parquet export. The historical commands use the environment path `local_outputs/m1-competitors/.venv-smoke/`. Use your virtual environment's Python executable for a fresh checkout. [Environment setup](../../README.md#run-the-experiments)
 
 The [CERT split commands](#materialize-the-frozen-data) specify the local answer-key and observation layout. The split sections for [SPEDIA](#spedia-v2-development-split), [THEIA](#theia-e3-development-split), and [ATLAS](#atlasv2-edr-development-split) identify the prepared inputs. Keep datasets, answer keys, and per-event evidence in ignored local storage. The tables report area under the receiver operating characteristic curve (AUROC) over the full ranking, or the named subset, and average precision (AP) where recorded. CERT, SPEDIA, and THEIA rank events. ATLAS ranks nodes for these metrics and keeps an event queue for the alert budget.
 
@@ -85,6 +89,10 @@ python3.13 -B tools/prepare_m1_splits.py --data Data/CERT --output local_data/m1
 Use a fresh destination when rematerializing. The [materializer](../../tools/prepare_m1_splits.py) checks source and answer archive digests and writes `manifest.json` with exact boundaries, per-relation and per-action counts, and export digests. Each pair has `observations/{warmup,train,validation}.csv.gz` and a separate `evaluation/labels.csv.gz`. The scorer reads the observation files. The evaluator joins the label file on relation and raw event ID after scoring. Keep the exports in ignored local storage.
 
 ## Compare on the shared task
+
+<details>
+
+<summary>Initial baseline and fixed CERT runner details</summary>
 
 ### Initial baseline runs
 
@@ -132,6 +140,8 @@ OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREAD
 ```
 
 The ignored `runs/m1-isolation-forest-v1/` directory holds the contract, frozen scores, forest checkpoints, and updated `results.json` for Isolation Forest and the models evaluated earlier.
+
+</details>
 
 ### Matched R comparison
 

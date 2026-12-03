@@ -112,6 +112,28 @@ With two threads, the complete comparison took 26.7 minutes in August, 21.0 minu
 
 The evidence covers three previously used development weeks and one initialization. Before advancing Isolation Graph as a detector, compare it with the direct trees, existing TGN and standalone validator at the same budget across seeds 42, 43 and 44, and confirm case reach on the separate March period. The standalone validator remains the CERT default. [M2.3 handoff](02-3-Validator.md#m3-handoff)
 
+### AUROC on the four native development samples
+
+On December 4, 2026, the Isolation Graph R-on model ran on the same shortened October CERT, SPEDIA v2, THEIA E3 and ATLASv2 EDR samples as the recent validator comparisons. The sample hashes, fit cutoffs, evaluation order and daily alert budgets matched the saved contracts. This comparison used seed 42. The separate March CERT confirmation and multi-seed comparison remain open. [Sample definitions](../01-1-Crossed-History.md) · [Native validator comparison](02-3-Validator.md)
+
+For each sample, the trees and TGN trained on the earlier unlabeled fit rows. On the subsequent pre-evaluation rows, the run selected the epoch (1, 3 or 5) and the weight on cross-relation surprise (0, 0.25, 0.5, 0.75 or 1) that maximized AUROC. All candidates used cross-relation questions during training. A scoring weight of zero uses only ordinary branch surprise. The default uses epoch 5 and weight 0.5. ATLAS ranks nodes by their maximum incident event score. The other datasets rank events.
+
+| Dataset | Positive / evaluated units | Selected epoch | Cross-relation score weight | Tuned AUROC | Default AUROC | Standalone 32-neighbor AUROC |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CERT | 81 / 49,086 events | 3 | 1 | 95.53% | 97.41% | 95.68% |
+| SPEDIA | 10,244 / 10,836 events | 1 | 0 | 94.48% | 81.07% | 73.29% |
+| THEIA | 104 / 150,002 events | 3 | 0 | 63.77% | 70.88% | 61.44% |
+| ATLAS | 37 / 35,756 nodes | 1 | 0 | 99.13% | 95.75% | 91.43% |
+
+Tuning improved later AUROC on SPEDIA and ATLAS. The ATLAS tuning window contained one positive among 14,266 nodes. The evaluation window covered 167,583 events and its 37 positive nodes were distinct from that tuning positive. At 50 alerts per source day, tuned ATLAS reached 22 of those nodes and all four scenarios. On CERT, tuning lowered AUROC but increased case reach from 7/9 to 8/9. On THEIA, both scores missed all 104 positives in the 50-alert queue. These are single-seed results on previously examined development samples.
+
+The local evidence directory `runs/m2-isolation-graph-native-auroc-v1/` contains the selection grids, checkpoints, frozen scores and verified comparison. The tracked runner uses the same frozen sample manifest as the validators. Use a fresh run directory to refit, or replay the saved scores to reconstruct the selected and default results. The commands also accept `spedia`, `theia` and `atlas`. [Native Isolation Graph runner](../../tools/run_m2_isolation_native.py)
+
+```sh
+python -B tools/run_m2_isolation_native.py cert --output runs/m2-isolation-graph-native-repeat/cert
+python -B tools/run_m2_isolation_native.py cert --replay runs/m2-isolation-graph-native-auroc-v1/cert
+```
+
 ### Reproduction commands and local artifacts
 
 From the repository root, use the [project Python environment and CERT layout](../../README.md#run-the-experiments). To repeat the recorded comparison in a fresh output directory, run the synthetic checks and the three development folds.

@@ -16,7 +16,7 @@ from m2_validator_longitudinal import evaluate_long
 from m2_validator_review import calibrated
 from m2_validator_study import load_reference, load_cache, freeze, evaluate
 from prepare_m1_splits import PAIRS
-from run_m2_preprocessing import ROOT, require_run_path
+from m2_study_inputs import ROOT, require_run_path
 
 
 def family_inputs(x,cal,test,names,seed):

@@ -6,7 +6,6 @@ from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from dataclasses import dataclass, replace
 from pathlib import Path
-import sys
 from time import perf_counter
 
 import numpy as np
@@ -19,13 +18,13 @@ from file_context import DAY, HOUR, sha256
 from file_context_baselines import dump, selected_queue
 from file_context_matched_r import digest
 from file_context_order import ACTIONS
-from m1_theia_graph import MillisecondHistory, make_model as provenance_model
-from m1_cert_learned import history, inputs, make_model
-from prepare_m1_splits import MARKS
+from prepare_m1_splits import DAILY_BUDGET, MARKS
 from run_m1_baselines import load_fold
-from run_m1_guarded_r import BUDGET, MODELS, ROOT, read, state_for
+from m1_native_samples import CERT, ROOT, SPEDIA, native_contract, new_sample, read, require_sample
+from m2_study_inputs import require_run_path
 import run_m1_spedia as spedia
 
+MODELS = ("GraphMixer", "DyGFormer")
 SEED = 42
 EPOCHS = 8
 BATCH = 1024
@@ -162,55 +161,49 @@ def crossed_pairs(sample, mark, rows, rng):
     return pair, vector, cut
 
 
-def encoder_inputs(sample, name, original, checkpoints):
+def encoder_inputs(sample, name, original, contract, runs):
+    from m1_theia_graph import MillisecondHistory, make_model as provenance_model
+    from m1_cert_learned import history, inputs, make_model
+
+    encoder_input = contract["encoder_inputs"][name]
+    checkpoint = runs / encoder_input["path"]
+    if sha256(checkpoint) != encoder_input["sha256"]:
+        raise ValueError(f"Frozen checkpoint changed at {checkpoint}")
+    saved = torch.load(checkpoint, weights_only=True, map_location="cpu")
+    if "model" in saved:
+        if saved["epoch"] != encoder_input["epoch"]:
+            raise ValueError(f"Unexpected checkpoint epoch at {checkpoint}")
+        saved = saved["model"]
     if sample.native is None:
         frame, actions, mark_columns = original
         src, dst, time, nodes, marks = inputs(frame, sample.events[0], action_schema=actions, mark_columns=mark_columns)
         network = make_model(name, nodes, marks, history(src, dst, time, len(src)))
-        checkpoint, selected, expected = checkpoints[name]
     else:
-        root = ROOT / f"runs/m1-{sample.dataset}-v1"
-        contract = read(root / "contract.json")
-        all_types = contract["syscalls" if sample.dataset == "theia" else "operations"]
-        name_path = root / f"{name.lower()}-off"
-        selected = read(name_path / "result.json")["selected_epoch"]
-        checkpoint = name_path / f"epoch-{selected}.pt"
-        expected = None
+        all_types = contract["encoder_relation_order"]
         lookup = np.array([all_types.index(value)+1 for value in sample.index.names])
         codes = np.r_[0, lookup[sample.events[1]]]
         src, dst, time = sample.native.source+1, sample.native.target+1, sample.native.time
         supported = replace(sample.native, source=src, target=dst)
         network = provenance_model(name, MillisecondHistory(supported), codes, len(all_types))
-    network.load_state_dict(state_for(checkpoint, selected, expected))
+    network.load_state_dict(saved)
     network.requires_grad_(False).eval()
     return network[0], src, dst, time, checkpoint
 
 
-def bipartite_inputs(sample, canonical, cert, spedia_path):
+def bipartite_inputs(sample):
     if sample.dataset == "cert":
-        record = read(cert / "manifest.json")["pairs"]["october"]
-        frame, clock, _, stop = load_fold(cert, record)
+        record = read(CERT / "manifest.json")["pairs"]["october"]
+        frame, clock, _, stop = load_fold(CERT, record)
         begin = len(frame)-sample.end
         assert begin+sample.test == stop and np.array_equal(clock[begin:], sample.events[0])
-        original = frame.iloc[begin:], ACTIONS, MARKS
-        models = canonical["cert"]["models"]
-        records = {name:models[f"{name} R-off"]["folds"]["october"] for name in MODELS}
-    else:
-        frame, actions, _ = spedia.load_observations(spedia_path)
-        original = frame, actions, ()
-        models = canonical["spedia"]["models"]
-        records = {name:models[f"{name} R-off"] for name in MODELS}
-    checkpoints = {}
-    for name, row in records.items():
-        directory = (ROOT / row["score_file"]).parent
-        fit = read(directory / "fit.json")
-        checkpoints[name]=(directory/"checkpoint.pt", fit.get("selected_epoch", 10), fit["checkpoint_sha256"])
-    return original, checkpoints
+        return frame.iloc[begin:], ACTIONS, MARKS
+    frame, actions, _ = spedia.load_observations(SPEDIA)
+    return frame, actions, ()
 
 
 @torch.inference_mode()
-def cache_embeddings(sample, name, original, checkpoints):
-    model, src, dst, time, checkpoint = encoder_inputs(sample, name, original, checkpoints)
+def cache_embeddings(sample, name, original, contract, runs):
+    model, src, dst, time, checkpoint = encoder_inputs(sample, name, original, contract, runs)
     matrix = np.empty((sample.end, 120 if name=="GraphMixer" else 100), dtype=np.float32)
     options = {"num_neighbors":20, "time_gap":2000} if name=="GraphMixer" else {}
     for lo in range(sample.first, sample.end, ENCODE_BATCH):
@@ -332,10 +325,10 @@ def fit_head(net, task, output, use_r, sample):
             "test_cross_win_fraction":float((pairs>0).mean()) if len(pairs) else None}
 
 
-def score_model(sample, name, original, checkpoints, context, output, spedia_frame, prior):
+def score_model(sample, name, original, context, output, spedia_frame, contract, runs):
     output.mkdir()
     start = perf_counter()
-    native, checkpoint = cache_embeddings(sample,name,original,checkpoints)
+    native, checkpoint = cache_embeddings(sample, name, original, contract, runs)
     print(sample.dataset,name,"cached frozen encoder outputs",flush=True)
     # Fixed training-prefix normalization is shared by all arms.
     fit = native[sample.first:sample.stop]
@@ -369,27 +362,23 @@ def score_model(sample, name, original, checkpoints, context, output, spedia_fra
         result[arm]=sample.gold(values)
         if spedia_frame is not None:
             day, keys, flags=spedia_frame
-            queue=selected_queue(values,day,keys,BUDGET)
+            queue=selected_queue(values,day,keys,DAILY_BUDGET)
             result[arm].update(event_hits=int(flags[queue].sum()),alerts=len(queue))
-    old = prior[sample.dataset][name]["metrics"]["r_off"]
+    old = contract["guarded_r_off"][name]
     dump(output/"results.json",{"metrics":result,"old_r_off":old,"fits":fits,
-                                 "frozen_checkpoint":str(checkpoint.relative_to(ROOT)),
+                                 "frozen_checkpoint":str(checkpoint.relative_to(runs)),
                                  "checkpoint_sha256":sha256(checkpoint),"seconds":perf_counter()-start,
                                  "embedding_sha256":digest(native)})
     print(sample.dataset,name,"matched scores saved",flush=True)
 
 
-def run(ds, samples, old, output):
-    sys.path.insert(0,str(samples))
-    from runner import CERT, SPEDIA, new_sample
-
-    sample=new_sample(ds)
-    assert sample.contract()==read(samples/ds/"fixed/sample.json")
-    output.mkdir()
-    previous=read(old/"comparison.json")
-    source=read(ROOT/"runs/m1-canonical-results-v2/results.json")
-    original,checkpoint_maps = (bipartite_inputs(sample,source,CERT,SPEDIA) if sample.native is None
-                                else (None,None))
+def run(ds, runs, output):
+    contract = native_contract(ds)
+    sample = new_sample(ds)
+    require_sample(sample, contract["sample"])
+    original = bipartite_inputs(sample) if sample.native is None else None
+    require_run_path(output)
+    output.mkdir(parents=True)
     labels=sample.events[1]
     clock_dims=2 if sample.native is not None else 4
     raw_mark=sample.fields[:,clock_dims:].astype(np.float32,copy=False)
@@ -420,8 +409,8 @@ def run(ds, samples, old, output):
         spedia_frame=frame.time.to_numpy()//DAY,frame.id.to_numpy(),spedia.labels_for(SPEDIA,frame.id)
     print(ds,f"prepared {len(left):,} ordinary and {len(pair):,} crossed pairs",flush=True)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        jobs=[pool.submit(score_model,sample,name,original,checkpoint_maps,context,output/name.lower(),
-                          spedia_frame,previous) for name in MODELS]
+        jobs=[pool.submit(score_model,sample, name, original, context, output / name.lower(),
+                          spedia_frame, contract, runs) for name in MODELS]
         for job in jobs:
             job.result()
 
@@ -429,11 +418,10 @@ def run(ds, samples, old, output):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset",choices=("cert","spedia","theia","atlas"))
-    parser.add_argument("--samples",type=Path,default=ROOT/"runs/m1-fixed-preprocessing-comparison-v1")
-    parser.add_argument("--previous",type=Path,default=ROOT/"runs/m1-guarded-r-v1")
+    parser.add_argument("--runs", type=Path, default=ROOT / "runs", help="Prepared encoder inputs")
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
     with threadpool_limits(1):
-        run(args.dataset,args.samples.resolve(),args.previous.resolve(),args.output.resolve())
+        run(args.dataset, args.runs.resolve(), args.output.resolve())

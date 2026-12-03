@@ -26,7 +26,7 @@ from run_m2_adaptive_sampler import cert_metrics, cert_observations
 from probe_m2_training_confidence import measure, measure_joint
 from run_m1_baselines import load_fold
 from run_m2_forest_hybrids import evaluate as evaluate_scores, freeze_scores
-from run_m2_preprocessing import ROOT, read_manifest, require_run_path
+from m2_study_inputs import ROOT, read_manifest, require_run_path
 from run_m2_score_fusion import calibration_start
 import three_relation_study as study
 

@@ -18,7 +18,7 @@ from m2_validator_graph_review import available_review
 from m2_validator_neighbors import transform_coordinates
 from m2_validator_review import calibrated
 from m2_validator_transitions import conditional, predecessor
-from run_m2_preprocessing import ROOT, FEATURE_BATCH, require_run_path
+from m2_study_inputs import ROOT, FEATURE_BATCH, require_run_path
 
 
 def score(features, training, first, cut, stop, time, relation, source, target, groups, ticks, tie, digest, *, seed=42):
@@ -70,7 +70,7 @@ def score(features, training, first, cut, stop, time, relation, source, target, 
 def spedia_subset(seed):
     import run_m1_spedia as spedia
     from m2_preprocessing import Mark, Settings, TypedPreprocessing, FAMILIES
-    from run_m2_preprocessing_spedia import action_marks
+    from m2_study_inputs import action_marks
     path = ROOT/"Data/SPEDIA/v2/logs_SPEDIA_annotated_en.csv"
     assert sha256(path) == spedia.SOURCE_SHA256
     obs, actions, _ = spedia.load_observations(path)

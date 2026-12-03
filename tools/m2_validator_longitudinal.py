@@ -17,7 +17,7 @@ from file_context import DATE_FORMAT, DAY, sha256
 from file_context_baselines import dump, selected_queue
 from m2_preprocessing import FAMILIES, Settings, TypedPreprocessing
 from run_m1_tgn import prepare_adtg_observations
-from run_m2_preprocessing import ROOT, FEATURE_BATCH, cert_marks, focal_marks, require_run_path
+from m2_study_inputs import ROOT, FEATURE_BATCH, cert_marks, focal_marks, require_run_path
 
 STUDY = ROOT/"runs/three-relation-study-2026-12-02"
 DATA = ROOT/"Data/CERT"

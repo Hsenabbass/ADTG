@@ -14,7 +14,7 @@ from file_context import sha256
 from file_context_baselines import dump
 from m2_validator_longitudinal import DATA, STUDY, evaluate_long
 from m2_validator_study import PIN, REF_FILES, load_reference
-from run_m2_preprocessing import ROOT, require_run_path
+from m2_study_inputs import ROOT, require_run_path
 
 
 def reproduce(stage, workspace):

@@ -14,7 +14,7 @@ from file_context import DAY, sha256
 from file_context_baselines import dump
 from prepare_m1_splits import PAIRS
 from run_m1_baselines import read_export
-from run_m2_preprocessing import ROOT, require_run_path, read_manifest
+from m2_study_inputs import ROOT, require_run_path, read_manifest
 from m2_validator_study import evaluate, freeze, load_cache
 
 

@@ -15,7 +15,7 @@ from m2_validator_study import evaluate,freeze,load_cache
 from prepare_m1_splits import PAIRS,timestamp
 from run_m1_baselines import load_fold
 from run_m1_tgn import prepare_adtg_observations
-from run_m2_preprocessing import ROOT,FEATURE_BATCH,cert_marks,focal_marks,read_manifest,require_run_path
+from m2_study_inputs import ROOT,FEATURE_BATCH,cert_marks,focal_marks,read_manifest,require_run_path
 
 
 def outage(time,relation,groups,mode,phase):

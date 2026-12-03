@@ -18,7 +18,7 @@ from file_context_baselines import dump
 from file_context_order import ACTIONS
 from file_context_tgn import BLOCK_EDGES
 from m2_validator_longitudinal import DATA,STUDY
-from run_m2_preprocessing import require_run_path
+from m2_study_inputs import require_run_path
 from typed_evidence import EvidenceIndex,Query
 
 

@@ -1,0 +1,373 @@
+{
+  "cert": {
+    "sample": {
+      "actions": 6,
+      "fold": "october",
+      "first_source_time": 1283689111,
+      "last_source_time": 1287273346,
+      "original_manifest": "a291666fb0bb53c2507e093404eadba9a4b6500214536af36bdadb7b418bfdb8",
+      "warmup": 38000,
+      "fit": 200009,
+      "validation": 0,
+      "evaluation": 49086,
+      "total": 287095,
+      "time_scale": 1,
+      "seed": 42,
+      "epochs": 10,
+      "R_weight": 0.5,
+      "relations": [
+        "file",
+        "logon",
+        "device"
+      ],
+      "relations_fit": [49762, 102873, 47374],
+      "relations_evaluation": [12467, 25039, 11580],
+      "split_sha256": "0cb5a871f826bb0cb41adabc20844ccb41068ec94a9412936cd037a4f4fb6541"
+    },
+    "fit_boundaries": [38000, 189119, 208892, 227974, 238009, 287095],
+    "accepted_r_by_relation": [
+      [0, 6826, 900],
+      [695, 0, 951],
+      [2172, 6357, 0]
+    ],
+    "columns_sha256": "187d36d1b926dcba9f23cc5e0fab63889cab2227ddadf6743659c91de4b69113",
+    "guarded_r_off": {
+      "GraphMixer": {
+        "events": 49086,
+        "positives": 81,
+        "cases": 9,
+        "average_precision": 0.0019815206044261962,
+        "queue_rows": 350,
+        "event_hits": 0,
+        "case_hits": 0,
+        "queue_precision": 0.0,
+        "event_recall": 0.0,
+        "case_recall": 0.0,
+        "auroc": 0.5844428824975028,
+        "hits_by_relation": {
+          "file": 0,
+          "logon": 0,
+          "device": 0
+        }
+      },
+      "DyGFormer": {
+        "events": 49086,
+        "positives": 81,
+        "cases": 9,
+        "average_precision": 0.009827659280902056,
+        "queue_rows": 350,
+        "event_hits": 4,
+        "case_hits": 2,
+        "queue_precision": 0.011428571428571429,
+        "event_recall": 0.04938271604938271,
+        "case_recall": 0.2222222222222222,
+        "auroc": 0.692710368430533,
+        "hits_by_relation": {
+          "file": 3,
+          "logon": 1,
+          "device": 0
+        }
+      }
+    },
+    "encoder_inputs": {
+      "GraphMixer": {
+        "path": "m1-baselines-v1/graphmixer/october/checkpoint.pt",
+        "epoch": 10,
+        "sha256": "75c3c6b827f830f5de71d53f5b796be3c251f9ffad563946fbaeca0dfafb735c"
+      },
+      "DyGFormer": {
+        "path": "m1-baselines-v1/dygformer/october/checkpoint.pt",
+        "epoch": 10,
+        "sha256": "01b3f94edf5e8fcb6a1b0ec4b97f1d7b9f9cd36b443c87d7d55f64b414250cf9"
+      }
+    }
+  },
+  "spedia": {
+    "sample": {
+      "actions": 18,
+      "source_sha256": "04d26536dd8fc85cb8f97ce3ef491725a19544400e86a6ebf56a4857c2e15c6c",
+      "warmup": 0,
+      "fit": 50575,
+      "validation": 10839,
+      "evaluation": 10836,
+      "total": 72250,
+      "time_scale": 1,
+      "seed": 42,
+      "epochs": 10,
+      "R_weight": 0.5,
+      "relations": [
+        "command",
+        "device",
+        "email",
+        "file",
+        "http",
+        "session"
+      ],
+      "relations_fit": [7717, 2908, 10931, 8696, 16021, 4302],
+      "relations_evaluation": [577, 859, 4371, 2019, 2917, 93],
+      "split_sha256": "db2ba29e003a88fbeafa3efd252e957bc331b3340864005c9c3b2aba47b6c00a"
+    },
+    "fit_boundaries": [0, 38567, 50575, 55993, 61414, 72250],
+    "accepted_r_by_relation": [
+      [0, 7, 8, 1, 18, 66],
+      [1, 0, 2, 16, 7, 51],
+      [3, 47, 0, 47, 22, 96],
+      [0, 31, 22, 0, 45, 92],
+      [0, 108, 44, 153, 0, 197],
+      [4, 21, 14, 19, 20, 0]
+    ],
+    "columns_sha256": "2bbd1e06f9a30d0f0068e96c4b3fee66608b9eae780e279fadf8b0d1caaa028a",
+    "guarded_r_off": {
+      "GraphMixer": {
+        "auroc": 0.3489735586816805,
+        "average_precision": 0.916620816989008,
+        "seen_auroc": 0.19749579275923076,
+        "seen_average_precision": 0.6062498346796361,
+        "positives": 10244,
+        "seen_positives": 1879,
+        "seen_events": 2471,
+        "events": 10836,
+        "event_hits": 27,
+        "alerts": 50
+      },
+      "DyGFormer": {
+        "auroc": 0.170239896524795,
+        "average_precision": 0.8724942850357901,
+        "seen_auroc": 0.3137765559598982,
+        "seen_average_precision": 0.6381696872224611,
+        "positives": 10244,
+        "seen_positives": 1879,
+        "seen_events": 2471,
+        "events": 10836,
+        "event_hits": 20,
+        "alerts": 50
+      }
+    },
+    "encoder_inputs": {
+      "GraphMixer": {
+        "path": "m1-spedia-competitors-verified-v2/graphmixer-off/checkpoint.pt",
+        "epoch": 9,
+        "sha256": "c20572f37227591e43eec8fc4992789d0dfcaa7256d25ed3dcf50924d5a963bc"
+      },
+      "DyGFormer": {
+        "path": "m1-spedia-dygformer-v2/dygformer-off/checkpoint.pt",
+        "epoch": 7,
+        "sha256": "102487c5e8e00809bfc39dd995730530466feace0dcc77561f9e0666db5beb46"
+      }
+    }
+  },
+  "theia": {
+    "sample": {
+      "edge_sha256": "29b2e69de82d3087283bf90cd97086211532e932f0f13286ca2e240111643fd1",
+      "node_sha256": "52c65fcd1351bae800a1bcd7ce49fb51b00e54c1096c521bc875b455365c70ad",
+      "fitting_labeled_events": 70,
+      "actions": 8,
+      "source_rows": [6928170, 6957173, 7071174, 7221176],
+      "warmup": 29003,
+      "fit": 114001,
+      "validation": 0,
+      "evaluation": 150002,
+      "total": 293006,
+      "time_scale": 1000,
+      "seed": 42,
+      "epochs": 10,
+      "R_weight": 0.5,
+      "relations": [2, 3, 6, 8, 9, 14, 15, 16],
+      "relations_fit": [3040, 1004, 5793, 4890, 4284, 68060, 23844, 3086],
+      "relations_evaluation": [6450, 3530, 9928, 8870, 7918, 96931, 11624, 4751],
+      "split_sha256": "8dfa227d575b655c1e26bdff307f7dd84ac55c5ae41c3e624dff6fbbd0b22178"
+    },
+    "fit_boundaries": [29003, 107808, 123004, 133004, 143004, 293006],
+    "accepted_r_by_relation": [
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 10, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 5],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0]
+    ],
+    "columns_sha256": "5d50288f7624d7a90bf953ca706e4d8c6db9be41d7c5d0c8cfed91c28f6d6521",
+    "guarded_r_off": {
+      "GraphMixer": {
+        "auroc": 0.6535270907293882,
+        "average_precision": 0.0012063045933650874,
+        "alerts": 50,
+        "positives": 104,
+        "hits_at_50_per_day": 0,
+        "hits_each_day": [0]
+      },
+      "DyGFormer": {
+        "auroc": 0.7843772226652586,
+        "average_precision": 0.0015013896103872257,
+        "alerts": 50,
+        "positives": 104,
+        "hits_at_50_per_day": 0,
+        "hits_each_day": [0]
+      }
+    },
+    "encoder_inputs": {
+      "GraphMixer": {
+        "path": "m1-theia-v1/graphmixer-off/epoch-10.pt",
+        "epoch": 10,
+        "sha256": "31748bbd93ceb27f2f649165c6808d11df15ca023fe7e95b66fb192b41695be0"
+      },
+      "DyGFormer": {
+        "path": "m1-theia-v1/dygformer-off/epoch-10.pt",
+        "epoch": 10,
+        "sha256": "aca2739240e2e7d0f2e595d161a1cf029822a296a3da133d88cf21d03cbb4e20"
+      }
+    },
+    "encoder_relation_order": [2, 3, 6, 8, 9, 14, 15, 16]
+  },
+  "atlas": {
+    "sample": {
+      "dataset_sha256": {
+        "event_table/part-2022-07-15.parquet": "73066c7c863a3e734bf4a50179885c0bb3b4f0520a7c2d8524c3a5f2e1af6305",
+        "event_table/part-2022-07-16.parquet": "afdf1c937f0ed5e2d4cf33079a6a286744c4040381d590b09cd77a9358ab0e62",
+        "event_table/part-2022-07-17.parquet": "f5f9c023efe923cbf923a222e70d49fd8ba8e47c9679338ddf5cddce0f910642",
+        "event_table/part-2022-07-18.parquet": "cbe1c7ffbf416efbf9f15f4d05a263ec46477f5f618d60177d6646f66fa5faa1",
+        "event_table/part-2022-07-19.parquet": "7463ef6534bcf2f134883ca234bc699b3d4dd21910dcf2bc680676b525440879",
+        "event_table/part-2022-07-20.parquet": "0efd4afc63316b059c6d70f35a44a7f25899d59ee384327b835e2ff381a5229b",
+        "file_node_table/part-00000.parquet": "02d318e3ec1631bda02cc13429b1e4a381fe40b606e7c178c53ef44b4c5df8c8",
+        "ground_truth/atlasv2_edr_m1.csv": "d2e12cebd15b67d27d527873592b404bbefad200ca7bb6eedd8f99bdbeb10e8d",
+        "ground_truth/atlasv2_edr_m2.csv": "d95fbcf6a835de5cd7dc289ba4ff37293924040a3467319ff4b02b92c5bb1817",
+        "ground_truth/atlasv2_edr_m3.csv": "293b6b40e0064c9789aa93f475dccb2928ce10c8639b03cadb068608588a8ba9",
+        "ground_truth/atlasv2_edr_m4.csv": "008f160b82603ae0960afcf43ace12f700e50585c05082af858a60b9887e929f",
+        "ground_truth/atlasv2_edr_m5.csv": "1db2e439248718f1f69a6ac552d320fc2807550b620357b4619250fd46cf253f",
+        "ground_truth/atlasv2_edr_m6.csv": "b45e3bb77c4742c2e9dc9ca5ae507892f1b97c16be23c951206ee0a7a224ef37",
+        "ground_truth/atlasv2_edr_s1.csv": "cba9032e4108a68a0dff02bb0e21e54b9b88f8ad95d5f61915facffe4088c9ba",
+        "ground_truth/atlasv2_edr_s2.csv": "c98cd337d334d0c7bc5895cbff356f9babca39019f409ffab9850e728d885f33",
+        "ground_truth/atlasv2_edr_s3.csv": "677cf00e48b5b9fa607399b759fbf077cfdf2a1683853b06b871c3cf45ac694b",
+        "ground_truth/atlasv2_edr_s4.csv": "611b7771522e9fe6e90a50967ec6da5a549f0521b4331daf6e7f705386d6dd8b",
+        "manifest.json": "147ec0fc2d36bbcc9cc426d659df5c51a7369a4c670a152560e06c0368072305",
+        "netflow_node_table/part-00000.parquet": "64c7fa832eff0ef53e7c60e2b81a335ed94a197dd0e3393ebaa69e231447f027",
+        "subject_node_table/part-00000.parquet": "aa35c322d9ebcbb25d195ffe1ea492f7b8602135d7b565f03d055be3fe199bcf"
+      },
+      "original_test_start": 1950559,
+      "labeled_processes_also_in_prefix": 2,
+      "actions": 20,
+      "source_rows": [2408552, 2436554, 2535557, 2703140],
+      "warmup": 28002,
+      "fit": 99003,
+      "validation": 0,
+      "evaluation": 167583,
+      "total": 294588,
+      "time_scale": 1000,
+      "seed": 42,
+      "epochs": 10,
+      "R_weight": 0.5,
+      "relations": [
+        "FILE_CLOSED",
+        "FILE_CREATED",
+        "FILE_DELETED",
+        "FILE_OPENED",
+        "FILE_READ",
+        "FILE_RESTORED",
+        "FILE_TRUNCATED",
+        "FILE_WRITTEN",
+        "MODULE_LOADED",
+        "NETFLOW_CONNECTED",
+        "NETFLOW_CREATED",
+        "NETFLOW_DISCONNECTED",
+        "NETFLOW_PACKET_RECEIVED",
+        "NETFLOW_PACKET_SENT",
+        "PROCESS_EXECUTED",
+        "REGISTRY_KEY_CREATED",
+        "REGISTRY_KEY_DELETED",
+        "REGISTRY_KEY_OPENED",
+        "REGISTRY_VALUE_DELETED",
+        "REGISTRY_VALUE_WRITTEN"
+      ],
+      "relations_fit": [13416, 9064, 3281, 20383, 10463, 0, 268, 14643, 13010, 108, 1829, 1929, 1829, 1829, 990, 441, 149, 310, 67, 4994],
+      "relations_evaluation": [17389, 14410, 4984, 29705, 14913, 2, 650, 21576, 35384, 196, 2158, 1888, 2158, 2158, 2680, 633, 434, 584, 582, 15099],
+      "split_sha256": "d1b8551d1150b0ab65e9e6120a716c2fae3e15d0b5f7fdc1ddb81f82e85c17fb"
+    },
+    "fit_boundaries": [28002, 87685, 107002, 117004, 127005, 294588],
+    "accepted_r_by_relation": [
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 5, 0, 64, 0, 0, 0, 46, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 163, 0, 0, 0, 0, 1, 151, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 9, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 62, 0, 17, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ],
+    "columns_sha256": "2e54d671b8160c18b471332f5cd61a67e4c22f2ea9ad0619edcc0cdba83b578e",
+    "guarded_r_off": {
+      "GraphMixer": {
+        "node_auroc": 0.880462968077403,
+        "node_average_precision": 0.006932963596319187,
+        "case_recall": 0.0,
+        "alerts": 100,
+        "alert_events_with_labeled_endpoint": 0,
+        "cases_total": 4,
+        "labeled_nodes_hit": 0,
+        "positive_nodes": 37,
+        "test_nodes": 35756,
+        "cases_hit_count": 0
+      },
+      "DyGFormer": {
+        "node_auroc": 0.7073292811835323,
+        "node_average_precision": 0.02927595674227476,
+        "case_recall": 0.5,
+        "alerts": 100,
+        "alert_events_with_labeled_endpoint": 7,
+        "cases_total": 4,
+        "labeled_nodes_hit": 4,
+        "positive_nodes": 37,
+        "test_nodes": 35756,
+        "cases_hit_count": 2
+      }
+    },
+    "encoder_inputs": {
+      "GraphMixer": {
+        "path": "m1-atlas-v1/graphmixer-off/epoch-10.pt",
+        "epoch": 10,
+        "sha256": "f6505f13895cfdbf20ff95df965a9057baa081d60829a025d18e175f28e6bff3"
+      },
+      "DyGFormer": {
+        "path": "m1-atlas-v1/dygformer-off/epoch-10.pt",
+        "epoch": 10,
+        "sha256": "a685afd5317d832bab44e2bb2fc957332a073a8822c127edfdea062453d51569"
+      }
+    },
+    "encoder_relation_order": [
+      "FILE_CLOSED",
+      "FILE_CREATED",
+      "FILE_DELETED",
+      "FILE_OPENED",
+      "FILE_READ",
+      "FILE_RESTORED",
+      "FILE_TRUNCATED",
+      "FILE_WRITTEN",
+      "MODULE_LOADED",
+      "NETFLOW_CONNECTED",
+      "NETFLOW_CREATED",
+      "NETFLOW_DISCONNECTED",
+      "NETFLOW_PACKET_RECEIVED",
+      "NETFLOW_PACKET_SENT",
+      "PROCESS_EXECUTED",
+      "REGISTRY_KEY_CREATED",
+      "REGISTRY_KEY_DELETED",
+      "REGISTRY_KEY_LOADED",
+      "REGISTRY_KEY_OPENED",
+      "REGISTRY_VALUE_DELETED",
+      "REGISTRY_VALUE_WRITTEN"
+    ]
+  }
+}

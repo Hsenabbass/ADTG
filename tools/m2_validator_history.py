@@ -16,7 +16,7 @@ from m2_validator_neighbors import coordinates
 from m2_validator_review import calibrated
 from m2_validator_study import evaluate,freeze,load_cache
 from prepare_m1_splits import PAIRS
-from run_m2_preprocessing import ROOT,require_run_path
+from m2_study_inputs import ROOT,require_run_path
 
 DESIGNS=((4,8192),(14,8192),(28,8192),(4,0),(28,0))
 

@@ -14,7 +14,7 @@ from m2_tgn_forest_head import prepare_observations
 from m2_training_confidence import contrast_confidence, joint_mark_confidence
 from prepare_m1_splits import timestamp
 from run_m1_baselines import load_fold
-from run_m2_preprocessing import ROOT, cert_marks, focal_marks, read_manifest, require_run_path
+from m2_study_inputs import ROOT, cert_marks, focal_marks, read_manifest, require_run_path
 import three_relation_study as study
 
 

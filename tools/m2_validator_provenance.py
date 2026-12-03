@@ -20,7 +20,7 @@ from m2_validator_neighbors import fit_coordinates, transform_coordinates
 from m2_validator_review import calibrated
 from m2_validator_transitions import conditional,fit_profile,predecessor
 from run_m1_theia import END, VALIDATION, TEST, metrics
-from run_m2_preprocessing import FEATURE_BATCH, ROOT, require_run_path
+from m2_study_inputs import FEATURE_BATCH, ROOT, require_run_path
 from typed_evidence import Query
 
 

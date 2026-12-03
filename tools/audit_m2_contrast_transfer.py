@@ -9,7 +9,7 @@ import pandas as pd
 from file_context import DAY, sha256
 from file_context_baselines import dump
 from run_m1_baselines import read_export
-from run_m2_preprocessing import read_manifest, require_run_path
+from m2_study_inputs import read_manifest, require_run_path
 from run_m2_training_objectives import DATA, read
 
 

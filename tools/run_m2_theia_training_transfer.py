@@ -18,7 +18,7 @@ from m2_training_objectives import OBJECTIVES, ObjectiveTGN, anchored_penalty
 from review_m2_training_queues import ap, auc
 from run_m1_theia import DATA, DAY, metrics
 from run_m2_adaptive_sampler import ARMS, tapes
-from run_m2_preprocessing import ROOT, require_run_path
+from m2_study_inputs import ROOT, require_run_path
 from run_m2_training_objectives import read
 import three_relation_study as study
 

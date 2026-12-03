@@ -28,7 +28,7 @@ from m2_validator_transitions import conditional, predecessor, study as profile_
 from prepare_m1_splits import PAIRS, SOURCE_HASHES, intervals, read_answers, read_observations
 from run_m1_baselines import midas
 from run_m1_tgn import prepare_adtg_observations
-from run_m2_preprocessing import FEATURE_BATCH, ROOT, cert_marks, focal_marks, require_run_path
+from m2_study_inputs import FEATURE_BATCH, ROOT, cert_marks, focal_marks, require_run_path
 
 
 def contract(period="early56"):

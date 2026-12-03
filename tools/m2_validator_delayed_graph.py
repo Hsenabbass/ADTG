@@ -16,7 +16,7 @@ from m2_validator_periods import experiment
 from m2_validator_replication import compare_frozen_periods
 from m2_validator_review import calibrated
 from m2_validator_transitions import conditional, predecessor
-from run_m2_preprocessing import require_run_path
+from m2_study_inputs import require_run_path
 
 
 def visible_successor(time, key, state, deadline):

@@ -20,7 +20,7 @@ from m2_preprocessing import FAMILIES, Settings, TypedPreprocessing
 from prepare_m1_splits import PAIRS, timestamp
 from run_m1_baselines import load_fold,frozen
 from run_m1_tgn import prepare_adtg_observations
-from run_m2_preprocessing import (ROOT,R_ON_FOLDER,FEATURE_BATCH,read_manifest,require_run_path,
+from m2_study_inputs import (ROOT,R_ON_FOLDER,FEATURE_BATCH,read_manifest,require_run_path,
                                   frozen_replay,cert_marks,focal_marks)
 from m2_validator_study import evaluate,freeze
 from typed_evidence import Query

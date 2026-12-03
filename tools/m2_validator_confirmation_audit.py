@@ -14,7 +14,7 @@ from m2_validator_graph_audit import open_archive, open_fold, read_json
 from m2_validator_longitudinal import DATA as CERT
 from m2_validator_review_ties import observe
 from prepare_m1_splits import PAIRS, read_answers, read_observations
-from run_m2_preprocessing import ROOT, require_run_path
+from m2_study_inputs import ROOT, require_run_path
 
 RUNS = ROOT / "runs"
 SEEDS = (42, 43, 44)

@@ -24,7 +24,7 @@ from m2_validator_study import evaluate, freeze, load_cache
 from prepare_m1_splits import PAIRS
 from probe_m2_frozen_objectives import observation_memory
 from run_m1_baselines import load_fold
-from run_m2_preprocessing import ROOT, read_manifest, require_run_path
+from m2_study_inputs import ROOT, read_manifest, require_run_path
 
 
 def prior_memory(folder, obs, time, first, ref, meta):

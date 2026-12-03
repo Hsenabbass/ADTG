@@ -14,7 +14,7 @@ from file_context_baselines import dump
 from m2_preprocessing import History, PRIOR_STRENGTH
 from m2_training_objectives import OBJECTIVES
 from run_m1_baselines import read_export
-from run_m2_preprocessing import require_run_path
+from m2_study_inputs import require_run_path
 from prepare_m1_splits import read_answers
 from run_m2_training_objectives import DATA, ROOT, frozen_group, observations, read
 

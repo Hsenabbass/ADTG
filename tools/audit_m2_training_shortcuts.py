@@ -19,7 +19,7 @@ from m2_relation_examples import previous_clock_plan
 from m2_preprocessing_groups import GroupSnapshots
 from prepare_m1_splits import timestamp
 from run_m1_baselines import load_fold
-from run_m2_preprocessing import ROOT, read_manifest, require_run_path
+from m2_study_inputs import ROOT, read_manifest, require_run_path
 import three_relation_study as study
 from typed_evidence import SCOPES, Query
 

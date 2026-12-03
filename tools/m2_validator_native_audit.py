@@ -10,7 +10,7 @@ import pandas as pd
 from file_context import sha256
 from file_context_baselines import dump
 from run_m1_theia import TEST
-from run_m2_preprocessing import ROOT, require_run_path
+from m2_study_inputs import ROOT, require_run_path
 
 DAY_MS = 86_400_000
 

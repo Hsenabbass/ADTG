@@ -14,7 +14,7 @@ from file_context import sha256
 from file_context_baselines import dump
 from m2_validator_native_audit import DAY_MS, measure, population
 from run_m1_theia import TEST
-from run_m2_preprocessing import ROOT, require_run_path
+from m2_study_inputs import ROOT, require_run_path
 
 METHODS=("baseline","tgn","temporal","context","neighbor","emission")
 POLICIES=("global","one_each","equal","sqrt")
@@ -139,7 +139,7 @@ def cert(dataset,out):
     from m2_validator_study import evaluate as evaluate_standard,freeze as freeze_fold
     from prepare_m1_splits import PAIRS
     from run_m1_baselines import read_export
-    from run_m2_preprocessing import read_manifest
+    from m2_study_inputs import read_manifest
     parent=ROOT/"runs"/("m2-validator-replication-v1" if dataset=="replication" else f"m2-validator-finalists-{dataset}-v1")
     fields=("tgn","relation_tgn","temporal","neighbor")
     cache=ROOT/"runs/m2-validator-archive-cache-v1"

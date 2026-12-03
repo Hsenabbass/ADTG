@@ -12,7 +12,7 @@ from m2_preprocessing import RECENT
 from m2_validator_periods import experiment
 from m2_validator_review import calibrated
 from m2_validator_study import PIN, load_reference
-from run_m2_preprocessing import ROOT, require_run_path
+from m2_study_inputs import ROOT, require_run_path
 
 
 def score(block):

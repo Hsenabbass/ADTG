@@ -12,7 +12,7 @@ from file_context_baselines import dump
 from m2_validator_longitudinal import evaluate_long
 from m2_validator_periods import fixed_periods
 from m2_validator_study import evaluate, freeze
-from run_m2_preprocessing import ROOT, require_run_path
+from m2_study_inputs import ROOT, require_run_path
 
 
 def occurrence(keys):

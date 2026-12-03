@@ -17,7 +17,7 @@ from m2_validator_periods import experiment
 from m2_validator_replication import compare_frozen_periods
 from m2_validator_review import calibrated
 from m2_validator_transitions import conditional,fit_profile,predecessor
-from run_m2_preprocessing import require_run_path
+from m2_study_inputs import require_run_path
 
 
 def mark_codes(x,names,r,cut):
@@ -147,7 +147,7 @@ def compare_later_profiles(out, seed, early_only=False, centroid_only=False):
     from m2_validator_longitudinal import DATA as CERT
     from prepare_m1_splits import PAIRS, read_observations
     from run_m1_tgn import prepare_adtg_observations
-    from run_m2_preprocessing import ROOT, cert_marks
+    from m2_study_inputs import ROOT, cert_marks
 
     if seed!=42 and not centroid_only:
         raise ValueError("The common mixture replay in both locked populations uses seed 42")

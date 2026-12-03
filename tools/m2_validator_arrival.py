@@ -11,7 +11,11 @@ from m2_preprocessing import HISTORY_FAMILIES
 
 def neighbor_inputs(preprocessing, query, relation, marks):
     """Build the default validator inputs directly from M2.1 history."""
-    schema, blocks = preprocessing.summarize_history(query, relation, marks)
+    return neighbor_features(*preprocessing.summarize_history(query, relation, marks))
+
+
+def neighbor_features(schema, blocks):
+    """Select the broad temporal and context fields in their original order."""
     names = []
     values = []
     for family, fields, block in zip(HISTORY_FAMILIES, schema, blocks, strict=True):

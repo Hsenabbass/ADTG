@@ -16,7 +16,7 @@ from m2_validator_longitudinal import DATA as CERT, STUDY
 from m2_validator_replication import DATA, boundaries
 from prepare_m1_splits import PAIRS, read_answers, read_observations
 from run_m1_baselines import read_export
-from run_m2_preprocessing import ROOT, read_manifest, require_run_path
+from m2_study_inputs import ROOT, read_manifest, require_run_path
 
 
 def read_json(path):

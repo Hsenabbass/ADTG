@@ -19,7 +19,7 @@ from m2_preprocessing import FAMILIES, Settings, TypedPreprocessing
 from prepare_m1_splits import PAIRS, timestamp
 from run_m1_baselines import frozen, load_fold
 from run_m1_tgn import prepare_adtg_observations
-from run_m2_preprocessing import FEATURE_BATCH, ROOT, R_ON_FOLDER, cert_marks, focal_marks, read_manifest, require_run_path
+from m2_study_inputs import FEATURE_BATCH, ROOT, R_ON_FOLDER, cert_marks, focal_marks, read_manifest, require_run_path
 
 
 def prepare_fold(data, baseline, folder, pair, record, manifest_sha, reference_days=7, families=FAMILIES):

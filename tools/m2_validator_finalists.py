@@ -15,7 +15,7 @@ from m2_validator_forest_ablation import forest_scores
 from m2_validator_neighbors import coordinates
 from m2_validator_periods import experiment
 from m2_validator_review import calibrated
-from run_m2_preprocessing import require_run_path
+from m2_study_inputs import require_run_path
 
 
 def local_distance(features, relations, cut, cap, seed):
