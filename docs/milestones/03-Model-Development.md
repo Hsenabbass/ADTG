@@ -2,6 +2,8 @@
 
 Updated December 2, 2026. Planned after M2. Build one detector from the supported preprocessing, training, and validator candidates. The goal is stronger coverage on a shared review queue across event types, with a reproducible account of which components contribute. [Execution plan](../../Plan/Milestones/03-Model-Development.md) · [M2 report](02-Component-Exploration.md)
 
+Use the standalone 32-neighbor validator as the CERT default and baseline for new datasets. M2.3 retired the other tested validators and review policies. [M2.3 validator decision](../exploration/02-3-Validator.md#m3-handoff)
+
 ## Assemble and refine the model
 
 Start from a reproducible base. For each proposed addition, name the failure it addresses and the result that would justify retaining it. Add components in stages and compare promising combinations on the same development populations. Use ablations to test what happens when each retained component is removed. Keep R-on and R-off as paired versions of the chosen architecture, including the same evidence interface and validator settings.

@@ -14,6 +14,7 @@ The research question is whether explicitly learning dependencies between relati
 ## Working agreements
 
 - Use the [M2.1 preprocessing design](../docs/exploration/02-1-Preprocessing.md#evidence-at-arrival) for all future tests unless the experiment explicitly specifies an alternative.
+- Use the [standalone 32-neighbor validator](../docs/exploration/02-3-Validator.md#m3-handoff) as the CERT default and as the baseline on new datasets.
 - Use earlier observations for arrival scoring. Keep annotations in evaluation and record any prior exposure when selecting held-forward data.
 - Document candidate decisions and their evidence in the linked report or issue. Keep implementation checks, independent reproduction, and project acceptance distinct. The project owner assigns contributors and reviewers.
 - Keep run artifacts and per-event evidence in local storage. Record versions, settings, data boundaries, and reproduction steps with each result.

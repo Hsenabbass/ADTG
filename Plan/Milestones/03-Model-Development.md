@@ -2,6 +2,8 @@
 
 Planned after M2. Build and refine one detector from the most useful components. Use the shared reference models and development protocol established in M1. [Team report](../../docs/milestones/03-Model-Development.md) · [Research plan](../README.md)
 
+Use the standalone 32-neighbor validator as the CERT default and baseline for new datasets. [M2.3 selection](../../docs/exploration/02-3-Validator.md#m3-handoff)
+
 ## Work and acceptance
 
 1. Select a base design and stage the component additions. Keep working R-on and R-off variants.
