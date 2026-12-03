@@ -12,7 +12,7 @@ Research on anomaly detection in heterogeneous temporal graphs. ADTG is the main
 
 Use Python 3.13 from the repository root. Install the dependencies with `python3.13 -m pip install -r requirements-tgn.txt` in a virtual environment.
 
-Extract the CERT r5.2 observations under `Data/CERT/r5.2` and the answer archive under `Data/CERT/answers`. The M1 report documents the five-model comparisons on the fixed CERT folds, SPEDIA v2, and THEIA E3. The earlier three-relation study gives the commands for the original ADTG runs. [M1 report](docs/milestones/01-Competitor-Reproduction.md) · [Three-relation study](docs/Three-Relation-Study.md)
+Extract the CERT r5.2 observations under `Data/CERT/r5.2` and the answer archive under `Data/CERT/answers`. The M1 report documents the five-model comparisons on CERT r5.2, SPEDIA v2, THEIA E3, and ATLASv2 EDR. It gives the setup and commands for those benchmarks. The earlier three-relation study gives the commands for the original ADTG runs. [M1 report](docs/milestones/01-Competitor-Reproduction.md) · [Three-relation study](docs/Three-Relation-Study.md)
 
 ## Local storage
 

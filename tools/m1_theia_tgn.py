@@ -1,4 +1,4 @@
-"""Run the ADTG relation-memory model on THEIA's shared node namespace."""
+"""Run the ADTG relation-memory model on a shared node namespace."""
 
 from types import SimpleNamespace
 from time import perf_counter
@@ -12,18 +12,19 @@ from file_context_matched_r import digest
 from file_context_tgn import BLOCK_EDGES, LEARNING_RATE
 from matched_r_training import Examples, HIDDEN, R_WEIGHT, RelationTGN, TrainingPlan, make_block, penalty
 from m1_theia_evidence import BATCH, MILLISECONDS, evidence_arrays, focal, query_at, relation_history
-from run_m1_theia import CHECKPOINTS, END, EPOCHS, FIT, SEED, TEST, VALIDATION
+from run_m1_theia import SEED, THEIA_SPLIT
 from three_relation_study import cross_alternative
 from typed_evidence import Query
 
 
 class GenuineExamples:
-    def __init__(self, data, location):
-        self.clock_marks = torch.from_numpy(focal(data.time[FIT:], data.relation[FIT:], len(data.relation_names)))
+    def __init__(self, data, location, first):
+        self.first = first
+        self.clock_marks = torch.from_numpy(focal(data.time[first:], data.relation[first:], len(data.relation_names)))
         self.histories = tuple(torch.from_numpy(m) for m in evidence_arrays(location, len(data.relation_names)))
 
     def read(self, rows):
-        local = rows - FIT
+        local = rows - self.first
         return self.clock_marks[local], tuple(h[local] for h in self.histories)
 
 
@@ -50,7 +51,8 @@ def typed_structural(layer, query, types, anchor_side):
     return np.where(candidate >= first, order[np.maximum(candidate, 0)], -1)
 
 
-def prepare_plan(data, genuine):
+def prepare_plan(data, genuine, split):
+    FIT, VALIDATION, _, _ = split.boundaries
     rng = np.random.default_rng(SEED)
     n = len(data.relation_names)
     layers = {name: relation_history(data, rel, VALIDATION) for rel, name in enumerate(data.relation_names)}
@@ -116,7 +118,7 @@ def blocks(data, start, stop, first_target, last, plan=None):
         rows[rows < first_target] = -1
         ev = (data.time[section], data.relation[section], data.relation[section],
               data.source[section], data.target[section], rows)
-        yield make_block(ev, data.nodes, n, n, last, FIT, plan, time_scale=MILLISECONDS), hi
+        yield make_block(ev, data.nodes, n, n, last, first_target, plan, time_scale=MILLISECONDS), hi
         lo = hi
 
 
@@ -137,15 +139,18 @@ def replay(model, data, state, last, start, stop, genuine=None):
     return scores
 
 
-def fit_tgn(data, labels, arm, output):
+def fit_tgn(data, labels, arm, output, *, split=THEIA_SPLIT):
+    FIT, VALIDATION, TEST, END = split.boundaries
+    if labels is None and len(split.checkpoints) != 1:
+        raise ValueError('Unlabeled validation requires a single fixed checkpoint')
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
     torch.manual_seed(SEED)
     n = len(data.relation_names)
     shape = data.nodes, n, HIDDEN
-    genuine = GenuineExamples(data, output.parent / 'evidence')
+    genuine = GenuineExamples(data, output.parent / 'evidence', FIT)
     weight = R_WEIGHT if arm.endswith('-on') else 0.0
-    plan = prepare_plan(data, genuine)
+    plan = prepare_plan(data, genuine, split)
     swaps = int((plan.r_relation >= 0).sum())
     accepted = swaps if weight else 0
     total_ordinary = int(plan.ordinary_valid.sum())
@@ -161,7 +166,7 @@ def fit_tgn(data, labels, arm, output):
     state = torch.zeros(shape)
     baseline_last = np.full(data.nodes * n, -1, dtype=np.int64)
     trace = []
-    for epoch in range(1, EPOCHS + 1):
+    for epoch in range(1, split.epochs + 1):
         started = perf_counter()
         model.train()
         state.zero_()
@@ -193,12 +198,12 @@ def fit_tgn(data, labels, arm, output):
         trace.append({'epoch': epoch, 'targets': count, 'ordinary': ordinary_count, 'r_swaps': cross_count,
                       'optimizer_steps': steps, 'fit_seconds': perf_counter() - started})
         print(f'{arm}: epoch {epoch} fit in {trace[-1]["fit_seconds"]:.1f}s', flush=True)
-        if epoch in CHECKPOINTS:
+        if epoch in split.checkpoints:
             torch.save(model.state_dict(), output / f'epoch-{epoch}.pt')
     audit = plan.audit
     del training, plan
-    best, selected_epoch, selected_scores = -np.inf, None, None
-    for epoch in CHECKPOINTS:
+    best = -np.inf
+    for epoch in split.checkpoints:
         print(f'{arm}: scoring full validation for epoch {epoch}', flush=True)
         model.load_state_dict(torch.load(output / f'epoch-{epoch}.pt', weights_only=True))
         model.eval()
@@ -206,12 +211,15 @@ def fit_tgn(data, labels, arm, output):
         baseline_last.fill(-1)
         replay(model, data, state, baseline_last, 0, VALIDATION)
         scores = replay(model, data, state, baseline_last, VALIDATION, TEST, genuine)
-        value = float(roc_auc_score(labels, scores))
-        trace[epoch - 1]['validation_auroc'] = value
-        if value > best:
-            best, selected_epoch, selected_scores = value, epoch, scores
-            torch.save(state, output / 'test-boundary-state.pt')
-            np.save(output / 'test-boundary-last.npy', baseline_last)
+        if labels is not None:
+            value = float(roc_auc_score(labels, scores))
+            trace[epoch - 1]['validation_auroc'] = value
+            if value <= best:
+                continue
+            best = value
+        selected_epoch, selected_scores = epoch, scores
+        torch.save(state, output / 'test-boundary-state.pt')
+        np.save(output / 'test-boundary-last.npy', baseline_last)
     del state
     state = torch.load(output / 'test-boundary-state.pt', weights_only=True, mmap=True)
     baseline_last = np.load(output / 'test-boundary-last.npy', allow_pickle=False)

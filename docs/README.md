@@ -13,7 +13,7 @@ Use the [research plan](../Plan/README.md) for status, sequence, and acceptance 
 
 ## Current development comparisons
 
-M1 compares MIDAS-R, Isolation Forest, GraphMixer, DyGFormer, and ADTG TGN. The CERT folds report event ranking and case recall at 50 alerts per day. SPEDIA reports full-test and seen-agent AUROC. THEIA reports full-test AUROC, average precision, and event hits at 50 alerts per day. [CERT results](milestones/01-Competitor-Reproduction.md#cert-results) · [SPEDIA results](milestones/01-Competitor-Reproduction.md#spedia-results) · [THEIA results](milestones/01-Competitor-Reproduction.md#theia-results)
+M1 compares MIDAS-R, Isolation Forest, GraphMixer, DyGFormer, and ADTG TGN. The CERT folds report event ranking and case recall at 50 alerts per day. SPEDIA reports full-test and seen-agent AUROC. THEIA reports event ranking and labeled event hits. ATLAS reports node ranking and scenarios found from event alerts. [CERT results](milestones/01-Competitor-Reproduction.md#cert-results) · [SPEDIA results](milestones/01-Competitor-Reproduction.md#spedia-results) · [THEIA results](milestones/01-Competitor-Reproduction.md#theia-results) · [ATLAS results](milestones/01-Competitor-Reproduction.md#atlasv2-edr-results)
 
 The earlier CERT study records the ADTG TGN and Isolation Forest results at 25, 50, and 100 alerts per day on its separate three-relation split. [Three-relation study](Three-Relation-Study.md#validation-results)
 

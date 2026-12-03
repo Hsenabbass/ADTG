@@ -1,6 +1,6 @@
 # M1 — Competitor reproduction and R hypothesis
 
-Updated December 3, 2026. Active. Five model families completed the CERT r5.2, SPEDIA v2, and THEIA E3 development comparisons. ADTG TGN, GraphMixer, and DyGFormer each have matched R-off and R-on results. MIDAS-R led CERT case recall and both SPEDIA AUROC measures. DyGFormer R-on led THEIA AUROC, and ADTG TGN R-off led THEIA average precision. Native reproduction of the shortlisted competitors and review are pending. [CERT results](#cert-results) · [SPEDIA results](#spedia-results) · [THEIA results](#theia-results) · [Execution plan](../../Plan/Milestones/01-Competitor-Reproduction.md) · [Reading library](../../Reading%20Library/README.md)
+Updated December 3, 2026. Active. M1 tests whether learning dependencies between event relations improves anomaly ranking against a shortlist of competitors. Five model families completed the CERT r5.2, SPEDIA v2, THEIA E3, and ATLASv2 EDR development comparisons. ADTG TGN, GraphMixer, and DyGFormer each have matched R-off and R-on results. MIDAS-R led CERT case recall and both SPEDIA AUROC measures. DyGFormer R-on led THEIA AUROC, and ADTG TGN R-off led THEIA average precision. GraphMixer R-on led ATLAS node AUROC, and Isolation Forest found the most ATLAS scenarios. Native reproduction and review are pending. [CERT results](#cert-results) · [SPEDIA results](#spedia-results) · [THEIA results](#theia-results) · [ATLAS results](#atlasv2-edr-results) · [Execution plan](../../Plan/Milestones/01-Competitor-Reproduction.md) · [Reading library](../../Reading%20Library/README.md)
 
 ## Competitor shortlist
 
@@ -27,6 +27,12 @@ PyTorch 2.10 required a local compatibility loader for TGN's serialized node mem
 For native reproduction, select GraphMixer, DyGFormer, and Wikipedia in the paper configuration. Use the chronological 70/15/15 experiment with injected anomalies that alter time, structure, and context. The published test targets are **97.04% AUROC** for GraphMixer and **98.89%** for DyGFormer. The paper uses three initializations and three injected anomaly sets, with a learning-rate search and validation AUROC for selection. Record any reduced run budget and the measured gap. GraphMixer requests up to 2,000 prior neighbors in one of its lookups. [Paper configuration](https://github.com/timpostuvan/CTDG-link-anomaly-detection/blob/de599d13401da64a55357332956b479d853e83d0/experiments/experiment.yaml) · [Published results, Table 4](https://arxiv.org/html/2405.18050v2#S5.T4)
 
 **MIDAS-R.** Use the public Apache-2.0 C++ repository. Build the demo with CMake and select `RelationalCore`, since the demo defaults to MIDAS-F. Use the bundled DARPA stream of 4,554,344 records and the paper's two hash functions, 2,719 buckets, and 0.5 decay. Record the hash seed and compare AUROC with the paper's approximate **0.95**. Keep the released sketch and the exact-count CERT adaptation identifiable in the evidence. The latter must score a timestamp group from its earlier state before committing that group. [MIDAS revision](https://github.com/Stream-AD/MIDAS/tree/8193235187bfd44ff4188721d4be5a913b231edc) · [Demo source](https://github.com/Stream-AD/MIDAS/blob/8193235187bfd44ff4188721d4be5a913b231edc/example/Demo.cpp) · [Published DARPA experiment](https://arxiv.org/html/1911.04464#S5)
+
+## Development benchmark setup
+
+Run the development commands from the repository root. The completed comparisons used Python 3.13 on macOS CPU. The core versions were NumPy 2.4.6, pandas 2.3.3, scikit-learn 1.8.0, and PyTorch 2.10.0. The graph encoders load the trainer and TGB fork from `local_outputs/m1-competitors/sources/`. Extract each [pinned revision](#reproduce-the-shortlisted-methods) there using the archive's repository-and-revision folder name. The graph imports use PyTorch Geometric 2.3.0. ATLAS uses DuckDB 2.0.1 to read the Parquet export. The paths in the commands refer to the local environment at `local_outputs/m1-competitors/.venv-smoke/`.
+
+The [CERT split commands](#materialize-the-frozen-data) specify the local answer-key and observation layout. The split sections for [SPEDIA](#spedia-v2-development-split), [THEIA](#theia-e3-development-split), and [ATLAS](#atlasv2-edr-development-split) identify the prepared inputs. Keep datasets, answer keys, and per-event evidence in ignored local storage. The tables report area under the receiver operating characteristic curve (AUROC) over the full ranking, or the named subset, and average precision (AP) where recorded. CERT, SPEDIA, and THEIA rank events. ATLAS ranks nodes for these metrics and keeps an event queue for the alert budget.
 
 ## Fixed CERT development splits
 
@@ -198,6 +204,8 @@ Use all 72,250 events in the pinned SPEDIA v2 CSV. Its six relations are command
 
 Use the same fixed MIDAS-R and Isolation Forest settings as CERT. Fit the six neural arms for ten epochs with seed 42, preserving the ordinary objective and initialization within each R pair. Use the CERT architectures with SPEDIA's action fields. Adam uses a learning rate of 0.003 for ADTG TGN and 0.001 for GraphMixer and DyGFormer. Both latter models use batches of 200. Each R-on arm uses weight 0.5. Validation AUROC selects each checkpoint, with the earliest epoch breaking ties. Replay the prefix before scoring the test, keeping validation and test scoring batches separate. The DyGFormer arms ran concurrently. The verified GraphMixer comparison reuses the R-off checkpoint and scores it with the same batch boundaries as R-on. [TGN runner](../../tools/run_m1_spedia.py) · [Competitor runner](../../tools/run_m1_spedia_competitors.py)
 
+Use the CSV at `Data/SPEDIA/v2/logs_SPEDIA_annotated_en.csv` as `--data` for both runners. Run `tools/run_m1_spedia.py` first with a fresh `--output`. Pass that output to `tools/run_m1_spedia_competitors.py` as `--tgn-run`, along with `--sources local_outputs/m1-competitors/sources` and a separate `--output`. This fits MIDAS-R, Isolation Forest, and GraphMixer. Run the competitor runner again with a fresh output and `--prior-competitors` pointing at the preceding competitor output to add DyGFormer. Use the strict and R-off rows for the retained comparison.
+
 ### SPEDIA results
 
 Full-test AUROC covers all 10,836 test events. Seen-agent AUROC covers the 2,471 events whose agents appeared in training, with 1,879 labeled positives and all 592 negatives. The unseen-agent reference scores unseen agents above seen agents and ties scores within each group. All 8,365 unseen-agent test events carry positive labels. R coverage is the share of 50,575 training events with an accepted R contrast per epoch. SPEDIA v2 supplies event labels for this comparison. CERT case recall uses its separate incident annotations.
@@ -231,6 +239,8 @@ The fitting window contains the final approximately 400,000 pre-validation event
 
 Report full-test AUROC, average precision, and labeled events found at 50 alerts per 24-hour dataset-clock day. Each partial day receives 50 alerts. Source row order breaks score ties. Measure R coverage as accepted training targets per epoch divided by 400,124. The test covers roughly 28 hours and all 104 labeled positives fall in its first 18 minutes. All 104 also have at least one endpoint absent from the pre-validation history. The unseen-endpoint reference gives these events the same score as other events with an unseen endpoint. Seen-endpoint AUROC is undefined because that subset has no positives. The prepared release contains event flags, so this comparison reports event hits.
 
+Extract `edges.csv` and `attributed_nodes.csv` to `Data/THEIA/E3/darpa_theia_0to24/`. With `tools/run_m1_theia.py`, use a fresh shared `--output` and run `midas-r`, `isolation-forest`, `graphmixer-off`, `graphmixer-on`, `dygformer-off`, `dygformer-on`, `adtg-tgn-off`, `adtg-tgn-on`, and `unseen-endpoint` as separate jobs. Start Isolation Forest before the TGN jobs and let it finish building the shared evidence. Run `collect` against that output after all nine jobs finish.
+
 ### THEIA results
 
 AUROC and average precision cover all 1,345,013 test events, including 104 labeled anomalies. Hits use 100 alerts across two partial dataset-clock days. The four hits for the unseen-endpoint reference depend on source row order among tied scores.
@@ -251,6 +261,56 @@ DyGFormer R-on led AUROC by 0.15 percentage points over R-off. R-on lowered both
 
 The run contract, epoch 5 and 10 model checkpoints, frozen scores, and aggregate `results.json` are under the ignored `runs/m1-theia-v1/` directory. In the M1 environment, `python3 tools/run_m1_theia.py collect` checks dataset and score checksums, reconstructs the metrics, and verifies checkpoint selection and matched initialization. All nine score sets passed these checks.
 
+## ATLASv2 EDR development split
+
+Use the PIDSMaker Parquet export in `Data/ATLASv2/EDR/`. Preserve the 21 operation types and the direction of every edge in a shared file, process, and network-flow node catalog. Join event endpoints by index and verify the associated hash against the node table. Join annotation rows by process UUID and index. Floor the nanosecond timestamps to integer milliseconds. Treat events in the same millisecond as simultaneous for history reads, and retain the original nanosecond timestamp and UUID order for alert ties. [Prepared export](https://huggingface.co/datasets/pidsmaker/datasets) · [PIDSMaker dataset guide](https://ubc-provenance.github.io/PIDSMaker/guide/datasets/#atlasv2_edr)
+
+| Period | UTC dates | Events |
+| --- | --- | ---: |
+| History before fitting | July 15–17, 2022 | 1,021,537 |
+| Fitting targets | Tail of July 15–17 | 400,002 |
+| Validation | July 18 | 529,020 |
+| Test | July 19–20 | 752,581 |
+
+The first four export days precede the labeled processes. The split uses the UTC dates of the supplied Parquet partitions in chronological order. The fitting window includes the final 400,000 events before validation and the rest of the first fitting millisecond. All 21 operations occur in that window. MIDAS-R consumes the complete stream. Isolation Forest and the neural encoders fit on the shared 400,002 targets. Each neural pair starts from the same seed 42 initialization and scores with the fixed epoch 10 checkpoint. Benign validation has no positives for AUROC-based checkpoint selection. The R-on arms use the THEIA policies. GraphMixer and DyGFormer use strict positional swaps, and ADTG TGN uses the matched relation-block swap. [Original ATLASv2 paper](https://arxiv.org/abs/2401.01341) · [Runner](../../tools/run_m1_atlas.py)
+
+The 89 annotation rows resolve to 48 unique process nodes across ten scenarios. Every labeled process appears in test, and none appears in the preceding history. Compute AUROC and average precision over all 168,361 nodes incident to a test event. A node receives the maximum score of its incident test events. The remaining 168,313 nodes are unmarked by the supplied labels. For the alert-budget comparison, take up to 50 scored events per UTC day, including the partial final day. Count alerts with a labeled endpoint, unique labeled processes found, and distinct scenarios found out of ten using the case files' node membership. The node annotations support those counts across the test period. They do not establish that every incident event is anomalous. Report R coverage per epoch against the 400,002 fitting targets.
+
+All eight configurations passed a one-epoch smoke run on a separate 13,905-event subset covering 16 operations. Full-split preparation built the causal history features for all 21 operations and verified all three swap plans without fitting on the full data. The plans accepted 2,844 GraphMixer swaps (0.71%), 2,539 DyGFormer swaps (0.63%), and 8,560 ADTG TGN swaps (2.14%) out of 400,002 targets each.
+
+The `audit` command verifies the input and prints the split and checksums. Use a fresh output directory for a reproduction. The parallel launcher prepares the shared evidence once and runs the five families concurrently. Each neural family runs R-off and R-on in sequence to limit peak memory use. Omit `--parallel` for serial execution. Rerunning with the same output verifies and skips completed configurations. Full-run model times measure wall time after the shared history features were cached, with other families running concurrently.
+
+```bash
+local_outputs/m1-competitors/.venv-smoke/bin/python tools/run_m1_atlas.py run \
+  --parallel --output runs/m1-atlas-reproduction-v1
+```
+
+Use `smoke` in place of `run` and a separate output directory for a one-epoch setup check.
+
+### ATLASv2 EDR results
+
+The comparison scored 752,581 test events and ranked 168,361 incident nodes, including all 48 labeled processes. The alert budget yielded 100 alerts over two UTC days. The alert-hit column counts events with a labeled endpoint.
+
+| Method | Node AUROC | Node average precision | Alert hits | Labeled processes found | Scenarios found | R coverage | Wall time (s) |
+| --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| GraphMixer R-on | 92.23% | 0.25460% | 0 | 0 | 0/10 | 2,844 (0.71%) | 1,976.3 |
+| GraphMixer R-off | 91.28% | 0.27324% | 0 | 0 | 0/10 | — | 1,866.4 |
+| DyGFormer R-on | 88.93% | 0.16865% | 2 | 2 | 1/10 (s4) | 2,539 (0.63%) | 5,596.3 |
+| ADTG TGN R-on | 84.71% | 0.18528% | 1 | 1 | 1/10 (m6) | 8,560 (2.14%) | 2,168.9 |
+| ADTG TGN R-off | 84.37% | 0.46792% | 5 | 3 | 2/10 (m6, s4) | — | 2,104.2 |
+| Isolation Forest | 78.47% | 1.62476% | 15 | 7 | 3/10 (m5, m6, s4) | — | 47.1 |
+| DyGFormer R-off | 73.21% | 0.73008% | 7 | 4 | 2/10 (m6, s4) | — | 3,568.3 |
+| MIDAS-R | 39.43% | 0.02284% | 0 | 0 | 0/10 | — | 2.4 |
+
+On this split and seed, R-on raised node AUROC and lowered node average precision in all three matched pairs. DyGFormer showed the largest AUROC gain at 15.72 percentage points. DyGFormer and ADTG TGN each found one fewer scenario with R-on. Isolation Forest led node average precision and found all three scenarios surfaced by any configuration at this budget.
+
+The full run took about 2 hours 33 minutes. The run contract, epoch 10 checkpoints, score arrays, per-pair swap counts, and aggregate `results.json` are under the ignored `runs/m1-atlas-v1/` directory. Two shared source files changed in the workspace after the workers started. Collection used the source files in `frozen-tools/` whose 12 checksums matched the original contract. The collector verified all eight score sets, recomputed the test metrics, and checked matched initialization and fit schedules without retraining. Where the original local archive is available, repeat that check with the frozen source.
+
+```bash
+PYTHONPATH=tools local_outputs/m1-competitors/.venv-smoke/bin/python \
+  runs/m1-atlas-v1/frozen-tools/run_m1_atlas.py collect --output runs/m1-atlas-v1
+```
+
 ## Verification and handoff
 
 The canonical comparison in `runs/m1-canonical-results-v2/results.json` records the retained rows, per-fold metrics, and source score checksums. A separate evaluation rebuilt all 24 retained CERT alert queues and reproduced the event and case counts. It verified event-level AUROC from the 24 CERT score arrays, eight SPEDIA model configurations, and the SPEDIA diagnostic reference. The frozen model outputs were used throughout this documentation check.
@@ -261,6 +321,7 @@ The canonical comparison in `runs/m1-canonical-results-v2/results.json` records 
 | CERT score arrays, checkpoints, per-relation hits, and phase times | `runs/m1-baselines-v1/`, `runs/m1-tgn-v1/`, `runs/m1-isolation-forest-v1/`, `runs/m1-r-v1/` |
 | SPEDIA split contracts, checkpoints, scores, and relation-pair coverage | `runs/m1-spedia-v2/`, `runs/m1-spedia-competitors-verified-v2/`, `runs/m1-spedia-dygformer-v2/` |
 | THEIA split contract, checkpoints, full validation and test scores, and swap coverage | `runs/m1-theia-v1/` |
+| ATLAS split contract, frozen model source files, checkpoints, scores, and swap coverage | `runs/m1-atlas-v1/` |
 
 The earlier coverage audit and pilots remain available for future exploration in `runs/m1-relaxed-swap-coverage-v1/`, `runs/m1-relaxed-r-pilot-v1/`, and the SPEDIA run artifacts above. Record the earlier classical split and file-only pilot as prior exposure when selecting a held-forward population. [Classical validation population](https://github.com/Hsenabbass/ADTG/blob/2aff9f1/docs/results/classical-3rel/full-run/README.md#evaluation-population) · [File-only pilot](https://github.com/Hsenabbass/ADTG/blob/4b38663/docs/File-Context.md#chronological-evaluation)
 

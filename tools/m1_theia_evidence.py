@@ -1,4 +1,4 @@
-"""Build typed history features for the THEIA Isolation Forest and ADTG TGN."""
+"""Build typed history features for the shared-node M1 comparisons."""
 
 import json
 from pathlib import Path
@@ -11,7 +11,7 @@ from sklearn.ensemble import IsolationForest
 
 from file_context import sha256
 from file_context_baselines import dump
-from run_m1_theia import DAY, END, EPOCHS, FIT, SEED, TEST, VALIDATION
+from run_m1_theia import DAY, SEED, THEIA_SPLIT
 from typed_evidence import MARGIN, Query, RelationEvidence
 
 
@@ -42,7 +42,8 @@ def focal(time, relations, n_relations):
                             )).astype(np.float32)
 
 
-def build_evidence(data, location):
+def build_evidence(data, location, *, split=THEIA_SPLIT):
+    FIT, _, _, END = split.boundaries
     location.mkdir(exist_ok=True)
     origins = [Path(__file__), Path(__file__).with_name('typed_evidence.py'),
                Path(__file__).with_name('typed_history_counts.py')]
@@ -54,7 +55,7 @@ def build_evidence(data, location):
             raise ValueError('The saved feature blocks use a different evidence contract')
         return
     for i, name in enumerate(data.relation_names):
-        print(f'THEIA evidence: building operation {name}', flush=True)
+        print(f'Typed evidence: building operation {name}', flush=True)
         layer = relation_history(data, i, END)
         path = location / f'relation-{i}.npy'
         matrix = np.lib.format.open_memmap(path, mode='w+', dtype=np.float32, shape=(END - FIT, len(layer.fields)))
@@ -66,7 +67,7 @@ def build_evidence(data, location):
     temporary = manifest.with_suffix('.tmp')
     dump(temporary, contract)
     temporary.replace(manifest)
-    print('THEIA evidence: all blocks ready', flush=True)
+    print('Typed evidence: all blocks ready', flush=True)
 
 
 def evidence_arrays(location, n_relations):
@@ -74,9 +75,10 @@ def evidence_arrays(location, n_relations):
                  for r in range(n_relations))
 
 
-def fit_forest(data, output):
+def fit_forest(data, output, *, split=THEIA_SPLIT):
+    FIT, VALIDATION, TEST, END = split.boundaries
     location = output.parent / 'evidence'
-    build_evidence(data, location)
+    build_evidence(data, location, split=split)
     n_relations = len(data.relation_names)
     evidence = evidence_arrays(location, n_relations)
 
@@ -87,7 +89,7 @@ def fit_forest(data, output):
     started = perf_counter()
     forest = IsolationForest(max_samples=TREE_SAMPLE, random_state=SEED, warm_start=True, n_jobs=1)
     training = matrix(FIT, VALIDATION)
-    for stage in range(1, EPOCHS + 1):
+    for stage in range(1, split.epochs + 1):
         forest.set_params(n_estimators=stage * TREES_PER_STAGE)
         forest.fit(training)
     del training

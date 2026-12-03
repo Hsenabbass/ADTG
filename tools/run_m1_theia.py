@@ -31,13 +31,23 @@ JOBS = ('midas-r', 'isolation-forest', *GRAPH_JOBS, *TGN_JOBS, 'unseen-endpoint'
 
 
 @dataclass(frozen=True)
+class DevelopmentSplit:
+    boundaries: tuple[int, int, int, int]
+    epochs: int
+    checkpoints: tuple[int, ...]
+
+
+THEIA_SPLIT = DevelopmentSplit((FIT, VALIDATION, TEST, END), EPOCHS, CHECKPOINTS)
+
+
+@dataclass(frozen=True)
 class Observations:
     time: np.ndarray
     source: np.ndarray
     target: np.ndarray
     relation: np.ndarray
     node_types: np.ndarray
-    relation_names: tuple[int, ...]
+    relation_names: tuple[int | str, ...]
 
     @property
     def nodes(self):
@@ -77,15 +87,16 @@ def metrics(y, score, time):
             'alerts': int(np.minimum(np.diff(boundaries), BUDGET).sum()), 'positives': int(y.sum())}
 
 
-def midas(data):
+def midas(data, *, split=THEIA_SPLIT):
+    _, validation, test, end = split.boundaries
     n = len(data.relation_names)
     src = data.source.astype(np.int64)
     dst = data.target.astype(np.int64)
-    maximum = np.zeros(END)
+    maximum = np.zeros(end)
     for key in (src * data.nodes + dst, src, dst):
         groups = grouped_keys(data.time, key * n + data.relation)
         np.maximum(maximum, midas_scope(groups, data.time[0], 3_600_000, 0.5), out=maximum)
-    return maximum[VALIDATION:TEST], maximum[TEST:], {'tick_ms': 3_600_000, 'decay': 0.5}
+    return maximum[validation:test], maximum[test:], {'tick_ms': 3_600_000, 'decay': 0.5}
 
 
 def novelty(data):

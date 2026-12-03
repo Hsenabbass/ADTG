@@ -1,4 +1,4 @@
-"""Run the pinned graph encoders on THEIA with integer-clock neighbor reads."""
+"""Run the pinned graph encoders with integer-clock neighbor reads."""
 
 import os
 from pathlib import Path
@@ -13,7 +13,7 @@ from torch import nn
 
 from file_context_matched_r import digest
 from run_m1_baselines import BATCH, LEARNING_RATE, TGB, UPSTREAM
-from run_m1_theia import CHECKPOINTS, END, EPOCHS, FIT, SEED, TEST, VALIDATION
+from run_m1_theia import SEED, THEIA_SPLIT
 
 
 SOURCE_ROOT = Path(__file__).resolve().parents[1] / 'local_outputs/m1-competitors/sources'
@@ -30,8 +30,9 @@ class MillisecondHistory:
         self.time = np.r_[0, data.time]
         self.source = np.r_[0, data.source].astype(np.int32)
         self.target = np.r_[0, data.target].astype(np.int32)
-        ids = np.arange(1, END + 1, dtype=np.int32)
-        self.rows = EdgeHistory(np.r_[data.source, data.target], np.tile(ids, 2), END + 1)
+        stride = len(data.time) + 1
+        ids = np.arange(1, stride, dtype=np.int32)
+        self.rows = EdgeHistory(np.r_[data.source, data.target], np.tile(ids, 2), stride)
 
     def get_historical_neighbors(self, nodes, times, num_neighbors):
         strict_cutoff = np.searchsorted(self.time[1:], times, side='left') + 1
@@ -116,7 +117,10 @@ def score(model, data, first, stop):
     return result
 
 
-def fit_graph(data, labels, arm, output):
+def fit_graph(data, labels, arm, output, *, split=THEIA_SPLIT):
+    FIT, VALIDATION, TEST, END = split.boundaries
+    if labels is None and len(split.checkpoints) != 1:
+        raise ValueError('Unlabeled validation requires a single fixed checkpoint')
     torch.set_num_threads(int(os.environ.get('THEIA_TORCH_THREADS', 2)))
     torch.set_num_interop_threads(1)
     torch.manual_seed(SEED)
@@ -142,7 +146,7 @@ def fit_graph(data, labels, arm, output):
     swaps = int(plan.admitted.sum()) if plan is not None else 0
     print(f'{arm}: {swaps:,} accepted R swaps', flush=True)
     trace = []
-    for epoch in range(1, EPOCHS + 1):
+    for epoch in range(1, split.epochs + 1):
         begin = perf_counter()
         model.train()
         accepted, total_loss = 0, 0.0
@@ -183,21 +187,26 @@ def fit_graph(data, labels, arm, output):
                'fit_seconds': perf_counter() - begin}
         trace.append(row)
         print(f'{arm}: epoch {epoch} fit in {row["fit_seconds"]:.1f}s', flush=True)
-        if epoch in CHECKPOINTS:
+        if epoch in split.checkpoints:
             torch.save(model.state_dict(), output / f'epoch-{epoch}.pt')
+    coverage = plan.coverage if plan is not None else None
     del plan
-    best, selected_epoch, selected_scores = -np.inf, None, None
-    for epoch in CHECKPOINTS:
+    best = -np.inf
+    for epoch in split.checkpoints:
         print(f'{arm}: scoring full validation for epoch {epoch}', flush=True)
         model.load_state_dict(torch.load(output / f'epoch-{epoch}.pt', weights_only=True))
         value_scores = score(model, data, VALIDATION, TEST)
-        value = float(roc_auc_score(labels, value_scores))
-        trace[epoch - 1]['validation_auroc'] = value
-        if value > best:
-            best, selected_epoch, selected_scores = value, epoch, value_scores
+        if labels is not None:
+            value = float(roc_auc_score(labels, value_scores))
+            trace[epoch - 1]['validation_auroc'] = value
+            if value <= best:
+                continue
+            best = value
+        selected_epoch, selected_scores = epoch, value_scores
     model.load_state_dict(torch.load(output / f'epoch-{selected_epoch}.pt', weights_only=True))
     print(f'{arm}: scoring full test with epoch {selected_epoch}', flush=True)
     test_scores = score(model, data, TEST, END)
     return selected_scores, test_scores, {'initialization_sha256': initial, 'selected_epoch': selected_epoch,
                                          'r_swaps': swaps if r_on else None, 'trace': trace,
+                                         'swap_by_relation': coverage,
                                          'r_weight': R_WEIGHT if r_on else 0.0}
