@@ -1,12 +1,22 @@
 # 2.2 — Self-supervised training
 
-Updated December 2, 2026. Planned. Contributor and reviewer assignments are pending. Ask which objectives teach the detector useful distinctions using observations as training signals. Use the M1 reproductions and relation-specific errors to choose the behaviors to probe. [M2 report](../milestones/02-Component-Exploration.md)
+## M3 training handoff
 
-## Scope and method
+M2.2 keeps the default TGN R, two tested variations on its training objective, and one proposed objective. R is the exercise that teaches the Temporal Graph Network (TGN) to recognize mismatched history across relation types. The three tested methods use the same ordinary training examples, chronological replay and scoring head.
 
-Consider ordinary event contrasts, context or next-event prediction, and cross-relation alignment objectives. For each candidate, define the training target, what the model can observe, how examples and alternatives are generated, how losses are aggregated, and how the trained detector scores an observed event. Specify the sampling distribution or deterministic policy. Identify when a synthetic alternative could plausibly occur in genuine data.
+### Default TGN R
 
-For contrastive trials, measure which targets and alternative kinds contribute by focal relation and endpoint role. For an R contrast, check donor eligibility, causal availability, treatment of empty histories, and how the model can distinguish the replacement. Keep ordinary evidence and training settings matched within R-on/R-off comparisons. Keep incident labels with the evaluator.
+Use the recorded binary R-on recipe (`standard-r`) as the reference. Alongside the ordinary training exercise, the TGN learns to distinguish a genuine event history from one in which a history block from another relation has been replaced. Only genuine observations update memory.
+
+### Paired R
+
+For the same event, train the TGN to score its genuine history as more compatible than its substituted history (`r-rank`). This was the strongest candidate for reaching distinct cases. Across three CERT development weeks and three initializations, mean case recall at 50 alerts per source day rose from 24.23% with default TGN R to 34.35%.
+
+### Anchored conditional R
+
+Keep 75% of the default binary R loss. Give the remaining 25% to a paired comparison that adjusts for how much the substituted history stands out on its own (`anchored-r-interaction`). This candidate improved labeled event hits and mean average precision over the default at each of the three initializations. Mean case recall was 31.22%. Neither this method nor paired R consistently reached more cases on the separate March CERT period.
+
+The local evidence index `runs/m2-objective-reviews/m3-training-handoff.json` records the checkpoints, scores and replay hashes for these comparisons. The [M2.3 validator](02-3-Validator.md#m3-handoff) supplies the standalone review baseline.
 
 ## Proposed self-training idea — Isolation Graph
 
@@ -18,9 +28,3 @@ Can a Temporal Graph Network (TGN) learn which event histories are easy to isola
 **Formalize the design before implementation.** Define the allowable questions, what the model sees at arrival, how it handles missing history, and how predicted paths become a score. Express the rules in terms of endpoint roles and relation types so a new dataset can supply its own schema and clock. Work through two examples with equally frequent activities but different cross-relation timing. State which should score higher, why, and when the evidence is insufficient to distinguish them. [Fixed history design](02-1-Preprocessing.md#evidence-at-arrival)
 
 **Decision.** On later dates, compare the learned score with the direct trees, the existing TGN and the 32-neighbor baseline. Advance it as a detector if it repeatedly improves case recall at 50 alerts per source day across dates and initializations. A weak queue result can still answer a research question. If R distinguishes the timing examples but only ties the direct trees in the queue, record what it learned and where that learning added review value, if anywhere. [Validator baseline](02-3-Validator.md#m3-handoff)
-
-## Evidence and completion
-
-Use small controlled probes to test whether an objective can distinguish the intended change. If the proposal merits a development run, report contrast coverage, ranking and case changes at the shared default budget, and cost. Distinguish evidence about learning the training exercise from evidence about detecting annotated events.
-
-Hand M3 a short list of objectives and sampling policies, the behaviors each can support, and the changes that should be tested separately. Objective choices, implementation, and review are pending.
