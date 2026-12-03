@@ -6,7 +6,7 @@ Use the [research plan](../Plan/README.md) for status, sequence, and acceptance 
 
 | Milestone report | Issue records |
 | --- | --- |
-| [M1 — Competitor reproduction and R hypothesis](milestones/01-Competitor-Reproduction.md) | — |
+| [M1 — Competitor reproduction and R hypothesis](milestones/01-Competitor-Reproduction.md) | [Crossed-history R and TGN memory comparison](01-1-Crossed-History.md) |
 | [M2 — Component exploration](milestones/02-Component-Exploration.md) | [Preprocessing](exploration/02-1-Preprocessing.md) · [Self-supervised training](exploration/02-2-Self-Supervised-Training.md) · [Validator](exploration/02-3-Validator.md) |
 | [M3 — Model development and refinement](milestones/03-Model-Development.md) | — |
 | [M4 — Benchmarking and paper](milestones/04-Benchmarking-and-Paper.md) | [Cross-relation benchmark](benchmarking/04-1-Cross-Relation-Benchmark.md) · [Final model benchmark](benchmarking/04-2-Model-Benchmark.md) · [Results and paper](benchmarking/04-3-Results-and-Paper.md) |

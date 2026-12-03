@@ -129,7 +129,8 @@ def opposite_endpoints(endpoints, edge_ids, nodes):
 
 
 def build_swap_plan(name, relations, src, dst, times, marks, start, stop, width, seed, *,
-                    preserve_positions=True, relation_names=SOURCES, node_types=None, time_scale=1):
+                    preserve_positions=True, relation_names=SOURCES, node_types=None, time_scale=1,
+                    guarded=False):
     """Choose one relation per training event and freeze the first matched swap."""
     rng = np.random.default_rng(np.random.SeedSequence([seed, 1]))
     edge = np.arange(1, stop + 1)
@@ -148,7 +149,7 @@ def build_swap_plan(name, relations, src, dst, times, marks, start, stop, width,
     kinds = relation[edges]
     full = EdgeHistory(nodes, edges, stride)
     typed = EdgeHistory(nodes * n_relations + kinds, edges, stride)
-    if preserve_positions:
+    if preserve_positions and not guarded:
         other = EdgeHistory(np.tile(nodes, n_relations - 1) * n_relations
                             + np.concatenate([(kinds + i) % n_relations for i in range(1, n_relations)]),
                             np.tile(edges, n_relations - 1), stride)
@@ -188,12 +189,21 @@ def build_swap_plan(name, relations, src, dst, times, marks, start, stop, width,
         twice = np.repeat(cutoff, 2)
         before = full.latest(anchor.ravel(), twice, width).reshape(-1, 2, width)
         genuine[lo:hi] = before
+        if guarded:
+            # Choose from the distinct nonfocal types actually visible to the encoder.
+            kinds_seen = relation[before].reshape(len(labels), -1)
+            possible = np.zeros((len(labels), n_relations), dtype=bool)
+            row, col = np.nonzero(kinds_seen >= 0)
+            possible[row, kinds_seen[row, col]] = True
+            possible[np.arange(len(labels)), labels] = False
+            supported = possible.any(axis=1)
+            selection[supported] = np.where(possible, rng.random(possible.shape), -1).argmax(axis=1)[supported]
         replace = relation[before] == selection[:, None, None]
         visible[lo:hi] = replace.any(axis=(1, 2))
         remaining = np.flatnonzero(visible[lo:hi])
         if not len(remaining):
             continue
-        if preserve_positions:
+        if preserve_positions and not guarded:
             intact = other.latest((anchor * n_relations + selection[:, None]).ravel(), twice, width)
             intact = intact.reshape(-1, 2, width)
         else:
@@ -238,7 +248,7 @@ def build_swap_plan(name, relations, src, dst, times, marks, start, stop, width,
             chosen = selection[rows]
             borrowed = typed.latest((donor * n_relations + chosen[:, None]).ravel(),
                                     np.repeat(cutoff[rows], 2), width).reshape(-1, 2, width)
-            if not preserve_positions:
+            if not preserve_positions or guarded:
                 count = replacement_count[rows]
                 # Take exactly as many donor events as the genuine visible
                 # window has for this relation, separately for each endpoint.
@@ -252,6 +262,8 @@ def build_swap_plan(name, relations, src, dst, times, marks, start, stop, width,
                 keep = ((changed == replace[rows]) & ((after == before[rows]) | changed)).all(axis=(1, 2))
             else:
                 keep = enough
+            if guarded:
+                keep &= enough & ((after != 0) == (before[rows] != 0)).all(axis=(1, 2))
             keep &= (comparable_age == recency[rows]).all(axis=1)
             rows, donor, after, changed = rows[keep], donor[keep], after[keep], changed[keep]
             if not len(rows):
@@ -274,6 +286,10 @@ def build_swap_plan(name, relations, src, dst, times, marks, start, stop, width,
                 collision = (mapped.any(axis=2) &
                              (changed & (neighbors_after == anchor_reverse)).any(axis=2)).any(axis=1)
                 neighbors_after = np.where(mapped, anchor_reverse, neighbors_after)
+                if guarded:
+                    prior = cooccurrence_counts(genuine_neighbors, anchor[rows])
+                    revised = cooccurrence_counts(neighbors_after, anchor[rows])
+                    untouched = np.concatenate((np.ones_like(changed[:, :, :1]), ~changed), axis=2)
                 counts_may_change = ~edge_change & (neighbors_after != genuine_neighbors).any(axis=(1, 2))
                 if counts_may_change.any():
                     before_counts = cooccurrence_counts(genuine_neighbors[counts_may_change],
@@ -282,6 +298,9 @@ def build_swap_plan(name, relations, src, dst, times, marks, start, stop, width,
                                                        anchor[rows[counts_may_change]])
                     edge_change[counts_may_change] = (before_counts != after_counts).any(axis=(1, 2, 3))
                 edge_change &= ~collision
+                if guarded:
+                    # Only identity changes within swapped tokens can supplement time/mark changes.
+                    edge_change &= np.all((prior == revised) | ~untouched[..., None], axis=(1, 2, 3))
             edge_change &= same_type
             rows = rows[edge_change]
             if not len(rows):
