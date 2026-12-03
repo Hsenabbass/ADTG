@@ -204,7 +204,8 @@ def observed_edges(index, actions, stop_time):
             *(np.concatenate(values)[order] for values in (relation, code, user, host, file)))
 
 
-def make_block(events, n_nodes, n_relations, n_actions, last, fit, plan, *, time_scale=1):
+def make_block(events, n_nodes, n_relations, n_actions, last, fit, plan, *, time_scale=1,
+               alternate_r_endpoints=None, alternate_ordinary_endpoints=None):
     time, relation, action, source, host, target = events
     edges = np.column_stack((source, host))
     virtual = edges * n_relations + relation[:, None]
@@ -213,7 +214,10 @@ def make_block(events, n_nodes, n_relations, n_actions, last, fit, plan, *, time
     if plan is not None:
         rows = target[target >= 0] - fit
         ordinary, donors = plan.ordinary.endpoints[rows], plan.r_endpoints[rows]
-        dependencies = np.column_stack((ordinary, donors))
+        alternate = (alternate_ordinary_endpoints, alternate_r_endpoints)
+        # Include both arms' contrast reads in a shared wave schedule.
+        dependencies = np.column_stack((ordinary, donors, *(endpoints[rows] for endpoints in alternate
+                                                             if endpoints is not None)))
         all_nodes = np.r_[all_nodes, dependencies.ravel()]
     nodes = np.unique(all_nodes).astype(np.int64, copy=False)
     local = np.searchsorted(nodes, edges)
@@ -260,7 +264,8 @@ def make_block(events, n_nodes, n_relations, n_actions, last, fit, plan, *, time
     return TapeBlock(torch.from_numpy(nodes), result)
 
 
-def tape(events, cuts, n_nodes, n_relations, n_actions, fit, plan, block_size=tgn.BLOCK_EDGES):
+def tape(events, cuts, n_nodes, n_relations, n_actions, fit, plan, block_size=tgn.BLOCK_EDGES, *,
+         alternate_r_endpoints=None, alternate_ordinary_endpoints=None):
     """Use independent timestamp waves and include synthetic read dependencies in the fit tape."""
     time = events[0]
     last = np.full(n_nodes * n_relations, -1, dtype=np.int64)
@@ -271,8 +276,12 @@ def tape(events, cuts, n_nodes, n_relations, n_actions, fit, plan, block_size=tg
             stop = min(lo + block_size, hi)
             if stop < hi:
                 stop = int(np.searchsorted(time, time[stop - 1], side="right"))
-            blocks.append(make_block(tuple(v[lo:stop] for v in events), n_nodes, n_relations, n_actions,
-                                     last, fit, plan if period == 1 else None))
+            blocks.append(make_block(
+                tuple(v[lo:stop] for v in events), n_nodes, n_relations, n_actions, last, fit,
+                plan if period == 1 else None,
+                alternate_r_endpoints=alternate_r_endpoints if period == 1 else None,
+                alternate_ordinary_endpoints=alternate_ordinary_endpoints if period == 1 else None,
+            ))
             lo = stop
         periods.append(blocks)
     return periods
@@ -301,6 +310,14 @@ class RelationTGN(nn.Module):
     def compatibility(self, focal, blocks):
         return self.readout(torch.cat((focal, *blocks), dim=1)).squeeze(1)
 
+    def ordinary_training_pair(self, positive, real_blocks, selected, altered, altered_blocks, wave):
+        """Score the original ordinary contrast on its eligible rows."""
+        return positive[selected], self.compatibility(altered, altered_blocks)
+
+    def r_training_pair(self, focal, swapped, relation, original, positive):
+        """Return the two training logits for one nonfocal replacement."""
+        return positive, self.compatibility(focal, swapped)
+
     def process(self, block, state, genuine=None, fit=None, plan=None, weight=0.0):
         memory = state[block.nodes].reshape(-1, HIDDEN)
         logits, ordinary, cross = [], [], []
@@ -316,18 +333,18 @@ class RelationTGN(nn.Module):
                     ok = np.flatnonzero(plan.ordinary_valid[relative])
                     if len(ok):
                         altered, fields = plan.ordinary.read(relative[ok])
-                        negative = self.compatibility(altered, self.relation_blocks(
-                            memory, wave.ordinary[ok], fields))
-                        ordinary.append((value[ok], negative))
+                        negative_blocks = self.relation_blocks(memory, wave.ordinary[ok], fields)
+                        ordinary.append(self.ordinary_training_pair(value, blocks, ok, altered, negative_blocks, wave))
                     if weight:
                         for rel, replacement in enumerate(plan.r_fields):
                             match = np.flatnonzero(plan.r_relation[relative] == rel)
                             if len(match):
                                 records = [b[match] for b in blocks]
                                 alternate = memory.reshape(-1, self.relations, HIDDEN)[wave.donors[match], rel]
+                                original = records[rel]
                                 records[rel] = torch.cat((alternate.flatten(start_dim=1),
                                                           replacement[relative[match]]), dim=1)
-                                cross.append((value[match], self.compatibility(focal[match], records)))
+                                cross.append(self.r_training_pair(focal[match], records, rel, original, value[match]))
             source, dest = memory[wave.virtual[:, 0]], memory[wave.virtual[:, 1]]
             msg = torch.cat((torch.cat((source, dest)), torch.cat((dest, source)),
                              self.clock(wave.age).cos(), wave.action.repeat(2, 1)), dim=1)

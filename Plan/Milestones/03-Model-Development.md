@@ -11,3 +11,5 @@ Use the standalone 32-neighbor validator as the CERT default and baseline for ne
 3. Verify the chosen model and reference runs. Freeze configurations, checkpoint selection, data boundaries, and the evaluator for M4.
 
 The handoff requires reproducible frozen candidates, a record of why the team chose them, and a review of causal replay and matched R behavior.
+
+Default TGN R, paired R for case reach, anchored conditional R for event yield, and Isolation Graph as a proposal. [M2.2 handoff](../../docs/exploration/02-2-Self-Supervised-Training.md#m3-training-handoff)

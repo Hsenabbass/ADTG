@@ -41,7 +41,7 @@ def utc_midnight(day):
     return int(datetime(2022, 7, day, tzinfo=timezone.utc).timestamp()) * 1000
 
 
-def read_export(root):
+def read_export(root, *, annotations=True):
     manifest_path = root / 'manifest.json'
     manifest = json.loads(manifest_path.read_text())
     if (manifest['format_version'], manifest['database']) != (1, 'atlasv2_edr'):
@@ -54,15 +54,6 @@ def read_export(root):
         tables[table] = paths
     if set(tables) != {'event_table', *(f'{kind}_node_table' for kind in NODE_ROWS)}:
         raise ValueError('Unexpected set of ATLAS Parquet tables')
-    paths = sorted((root / 'ground_truth').glob('atlasv2_edr_*.csv'))
-    if {p.stem.removeprefix('atlasv2_edr_') for p in paths} != CASES:
-        raise ValueError('Expected all ten ATLAS scenario files')
-    raw_labels = {}
-    for path in paths:
-        with path.open(newline='') as stream:
-            raw_labels[path.stem.removeprefix('atlasv2_edr_')] = [
-                (uuid, int(index_id)) for uuid, _, index_id in csv.reader(stream)
-            ]
     with duckdb.connect(config={'threads': 2}) as db:
         for table, files in tables.items():
             db.read_parquet([str(p) for p in files]).create_view(table)
@@ -108,6 +99,21 @@ def read_export(root):
     names, relation = np.unique(operation, return_inverse=True)
     if len(names) != 21 or len(np.unique(relation[fit:validation])) != len(names):
         raise ValueError('Expected all 21 ATLAS operations in the fitting window')
+    observations = Observations(time, source, target, relation.astype(np.int8),
+                                np.r_[np.int8(-1), kind.astype(np.int8)], tuple(map(str, names)))
+    split = DevelopmentSplit((fit, validation, test, events), EPOCHS, (EPOCHS,))
+    files = [manifest_path, *(path for files in tables.values() for path in files)]
+    if not annotations:
+        return observations, split, None, None, {str(p.relative_to(root)): sha256(p) for p in sorted(files)}
+    paths = sorted((root / 'ground_truth').glob('atlasv2_edr_*.csv'))
+    if {p.stem.removeprefix('atlasv2_edr_') for p in paths} != CASES:
+        raise ValueError('Expected all ten ATLAS scenario files')
+    raw_labels = {}
+    for path in paths:
+        with path.open(newline='') as stream:
+            raw_labels[path.stem.removeprefix('atlasv2_edr_')] = [
+                (uuid, int(index_id)) for uuid, _, index_id in csv.reader(stream)
+            ]
     labels = {}
     subject = tuple(NODE_ROWS).index('subject')
     for case, rows in raw_labels.items():
@@ -121,17 +127,13 @@ def read_export(root):
     if (sum(map(len, raw_labels.values())) != 89 or sum(map(len, labels.values())) != 48
             or len(labeled_nodes) != 48 or labeled_nodes & seen_before_test or not labeled_nodes <= seen_test):
         raise ValueError('Unexpected ATLAS scenario coverage or pre-test label overlap')
-    observations = Observations(time, source, target, relation.astype(np.int8),
-                                np.r_[np.int8(-1), kind.astype(np.int8)], tuple(map(str, names)))
-    split = DevelopmentSplit((fit, validation, test, events), EPOCHS, (EPOCHS,))
-    files = [manifest_path, *paths, *(path for files in tables.values() for path in files)]
     audit = {
         'events_by_utc_day': {f'2022-07-{day}': count for day, count in enumerate(DAY_ROWS, 15)},
         'node_rows': NODE_ROWS, 'test_nodes': len(seen_test), 'label_rows': 89, 'labeled_test_nodes': 48,
         'labeled_nodes_by_case': {case: len(nodes) for case, nodes in labels.items()},
         'distinct_nanoseconds_merged_by_millisecond_clock': int(np.unique(stamps).size - np.unique(time).size),
     }
-    return observations, split, labels, audit, {str(p.relative_to(root)): sha256(p) for p in sorted(files)}
+    return observations, split, labels, audit, {str(p.relative_to(root)): sha256(p) for p in sorted([*files, *paths])}
 
 
 def smoke_subset(data, split, labels):

@@ -28,10 +28,10 @@ WORKERS = 2 * len(PAIRS)
 THREADS = 1
 
 
-def prepare_adtg(observed, times, train_start, val_start):
-    """Make the existing ADTG training records and remember the target order."""
+def prepare_adtg_observations(observed, times):
+    """Build the CERT typed index and map replay rows back to the observation export."""
     import matched_r_training as model
-    from three_relation_study import examples, focal_fields, make_plan
+    from three_relation_study import focal_fields
     from typed_evidence import EvidenceIndex, Query
 
     logs = {name: observed.loc[observed["relation"] == name].rename(columns={"timestamp": "time"})
@@ -45,7 +45,16 @@ def prepare_adtg(observed, times, train_start, val_start):
     rows = np.arange(len(times), dtype=np.int64)
     events = (*events[:-1], rows)
     query = Query(events[0], events[3], events[4] - index.users)
-    fields = focal_fields(index, events)
+    return index, events, query, focal_fields(index, events), order
+
+
+def prepare_adtg(observed, times, train_start, val_start):
+    """Make the existing ADTG training records and remember the target order."""
+    import matched_r_training as model
+    from three_relation_study import examples, make_plan
+
+    index, events, query, fields, order = prepare_adtg_observations(observed, times)
+    rows = events[-1]
     genuine = examples(index, query, fields)
     plan = make_plan(index, events, query, fields, train_start, val_start)
     shape = (index.users + index.hosts, len(index.names), model.HIDDEN)

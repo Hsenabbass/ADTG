@@ -2,6 +2,7 @@
 """Fit one Isolation Forest and a matched R-off/R-on TGN on every CERT target type."""
 
 import argparse
+from copy import deepcopy
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
 import hashlib
@@ -100,19 +101,24 @@ def mark_alternative(layer, query, marks, current, rng):
     return np.where(valid, selected, -1)
 
 
-def cross_alternative(index, source, query, eligible, rng):
-    """Keep one admitted other-relation change at a different, previously observed pair."""
+def cross_alternative(index, source, query, eligible, rng, *, observe_matches=None, target_rows=None,
+                      r_enabled=True):
+    """Keep one admitted other-relation change, or advance only the shared random stream."""
     layer = index.relations[index.names[source]]
     choices = np.array([r for r in range(len(index.names)) if r != source])
     requested = rng.choice(choices, size=len(query.time))
     found = np.full(len(query.time), -1, dtype=np.int64)
     donor_user, donor_host = query.user.copy(), query.computer.copy()
-    stop = np.searchsorted(layer.time, query.time, side="left")
     trials = model_code.CONTEXT_ATTEMPTS
-    prefix = (rng.random((len(stop), trials)) * stop[:, None]).astype(np.int64)
+    prefix_draws = rng.random((len(query.time), trials))
+    alternate_first = rng.integers(0, 2, len(query.time)).astype(bool)[:, None]
+    # Preserve the ordinary sampler's next draw when R is disabled.
+    if not r_enabled:
+        return found, donor_user, donor_host, requested
+    stop = np.searchsorted(layer.time, query.time, side="left")
+    prefix = (prefix_draws * stop[:, None]).astype(np.int64)
     prefix[stop == 0] = -1
     recent = [layer.recent(query, scope, trials // 2) for scope in SCOPES[:2]]
-    alternate_first = rng.integers(0, 2, len(stop)).astype(bool)[:, None]
     candidates = np.column_stack((np.where(alternate_first, *recent),
                                   np.where(alternate_first, *reversed(recent)), prefix))
     safe = np.maximum(candidates, 0)
@@ -133,22 +139,25 @@ def cross_alternative(index, source, query, eligible, rng):
         donors = Query(anchor.time[row], users[rows[row], col], hosts[rows[row], col])
         altered_volume = layer_r.activity(donors)
         matched = (np.floor(np.log2(1 + altered_volume)) == np.floor(np.log2(1 + volume[row]))).all(axis=1)
-        accepted = np.flatnonzero(matched)
-        _, keep = np.unique(row[accepted], return_index=True)
-        accepted = accepted[keep]
-        if not len(accepted):
+        matched_options = np.flatnonzero(matched)
+        _, keep = np.unique(row[matched_options], return_index=True)
+        first_options = matched_options[keep]
+        if not len(first_options):
             continue
-        positions = rows[row[accepted]]
-        previous = donors.take(accepted)
+        positions = rows[row[first_options]]
+        previous = donors.take(first_options)
         genuine_values = layer_r.summarize(query.take(positions)).values
         changes = np.any(genuine_values != layer_r.summarize(previous).values, axis=1)
         positions = positions[changes]
         found[positions] = other
         donor_user[positions], donor_host[positions] = previous.user[changes], previous.computer[changes]
+        if observe_matches is not None and len(positions):
+            pool = matched_options[np.isin(row[matched_options], row[first_options][changes])]
+            observe_matches(source, other, target_rows[rows[row[pool]]], col[pool], donors.take(pool))
     return found, donor_user, donor_host, requested
 
 
-def make_plan(index, events, query, fields, first, stop):
+def make_plan(index, events, query, fields, first, stop, *, observe_matches=None, r_enabled=True):
     rng = np.random.default_rng(SEED)
     fit = query.take(slice(first, stop))
     source_ids = events[1][first:stop]
@@ -193,9 +202,13 @@ def make_plan(index, events, query, fields, first, stop):
             alternative = mark_alternative(layer, q.take(k), source_marks, current[k], rng)
             selected = np.where(alternative >= 0, alternative, first_different[k])
             alt_fields[these[use_c[k]], 4:] = source_marks[selected[use_c[k]]]
-            relation, u, v, requested = cross_alternative(index, source, q.take(k), valid[these], rng)
+            relation, u, v, requested = cross_alternative(
+                index, source, q.take(k), valid[these], rng,
+                observe_matches=observe_matches, target_rows=these, r_enabled=r_enabled,
+            )
             cross[these], donor_u[these], donor_h[these] = relation, u, v
-            assigned += np.bincount(requested, minlength=len(index.names))
+            if r_enabled:
+                assigned += np.bincount(requested, minlength=len(index.names))
         if (np.any(q.time[use_s] <= layer.time[structural[use_s]])
                 or not np.all((user[rows[use_s]] != q.user[use_s])
                               ^ (host[rows[use_s]] != q.computer[use_s]))):
@@ -211,6 +224,9 @@ def make_plan(index, events, query, fields, first, stop):
     if np.any((cross == source_ids) | ((cross >= 0) & ~valid)):
         raise ValueError("R must modify only a non-focal relation on an ordinary target")
     ordinary = examples(index, Query(fit.time, user, host), alt_fields)
+    if not r_enabled:
+        return model_code.TrainingPlan(ordinary, valid, model_code.endpoint_matrix(index, fit),
+                                       cross, (), audit)
     donor = Query(fit.time, donor_u, donor_h)
     replacement = []
     for r, layer in enumerate(index.relations.values()):
@@ -251,11 +267,14 @@ def fit_forest(output):
                     "score_replay_seconds": time.perf_counter() - begin, "checkpoint": checkpoint.name}
 
 
-def fit_tgn(method, output, work=None, *, n_actions=len(ACTIONS), validation_metric=None):
+def fit_tgn(method, output, work=None, *, n_actions=len(ACTIONS), validation_metric=None, network=None,
+            ordinary_penalty=model_code.penalty, cross_penalty=model_code.penalty):
     genuine, plan, training, scoring, shape, (first, fit_stop, val_stop) = WORK if work is None else work
     weight = R_WEIGHTS[method]
-    torch.manual_seed(SEED)
-    model = model_code.RelationTGN(genuine, n_actions)
+    if network is None:
+        torch.manual_seed(SEED)
+        network = model_code.RelationTGN(genuine, n_actions)
+    model = network
     initial = digest(*(v.detach().numpy() for v in model.state_dict().values()))
     optimizer = torch.optim.Adam(model.parameters(), lr=tgn.LEARNING_RATE)
     trace = []
@@ -280,8 +299,8 @@ def fit_tgn(method, output, work=None, *, n_actions=len(ACTIONS), validation_met
         ordinary_loss = r_loss = 0.0
         for block in training[1]:
             update, logits, ordinary, cross = model.process(block, state, genuine, first, plan, weight)
-            a, n, ordered = model_code.penalty(ordinary)
-            b, m, aligned = model_code.penalty(cross)
+            a, n, ordered = ordinary_penalty(ordinary)
+            b, m, aligned = cross_penalty(cross)
             if a is None and b is not None:
                 raise ValueError("R changed optimizer-step eligibility")
             if a is not None:
@@ -325,7 +344,7 @@ def fit_tgn(method, output, work=None, *, n_actions=len(ACTIONS), validation_met
     fit_seconds = time.perf_counter() - started
     begin = time.perf_counter()
     scores = validation_scores(model) if selected_scores is None else selected_scores
-    restored = model_code.RelationTGN(genuine, n_actions)
+    restored = deepcopy(model) if type(model) is not model_code.RelationTGN else model_code.RelationTGN(genuine, n_actions)
     checkpoint = output / "checkpoint.pt"
     saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
     if saved["epoch"] != selected_epoch or len(saved["trace"]) != selected_epoch:

@@ -7,7 +7,7 @@ The research question is whether explicitly learning dependencies between relati
 | Milestone | Plan | Team report | Status |
 | --- | --- | --- | --- |
 | M1 — Competitor reproduction and R hypothesis | [Plan](Milestones/01-Competitor-Reproduction.md) | [Report](../docs/milestones/01-Competitor-Reproduction.md) | Active |
-| M2 — Component exploration | [Plan](Milestones/02-Component-Exploration.md) | [Report](../docs/milestones/02-Component-Exploration.md) | Planned |
+| M2 — Component exploration | [Plan](Milestones/02-Component-Exploration.md) | [Report](../docs/milestones/02-Component-Exploration.md) | [M3 shortlist selected](../docs/milestones/02-Component-Exploration.md#m3-shortlist) for preprocessing, TGN training and CERT validation. |
 | M3 — Model development and refinement | [Plan](Milestones/03-Model-Development.md) | [Report](../docs/milestones/03-Model-Development.md) | Planned |
 | M4 — Benchmarking and paper | [Plan](Milestones/04-Benchmarking-and-Paper.md) | [Report](../docs/milestones/04-Benchmarking-and-Paper.md) | Planned |
 

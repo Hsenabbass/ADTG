@@ -139,16 +139,18 @@ def replay(model, data, state, last, start, stop, genuine=None):
     return scores
 
 
-def fit_tgn(data, labels, arm, output, *, split=THEIA_SPLIT):
+def fit_tgn(data, labels, arm, output, *, split=THEIA_SPLIT, evidence=None,
+            network_factory=None, cross_penalty=penalty):
     FIT, VALIDATION, TEST, END = split.boundaries
     if labels is None and len(split.checkpoints) != 1:
         raise ValueError('Unlabeled validation requires a single fixed checkpoint')
-    torch.set_num_threads(1)
-    torch.set_num_interop_threads(1)
+    if network_factory is None:
+        torch.set_num_threads(1)
+        torch.set_num_interop_threads(1)
     torch.manual_seed(SEED)
     n = len(data.relation_names)
     shape = data.nodes, n, HIDDEN
-    genuine = GenuineExamples(data, output.parent / 'evidence', FIT)
+    genuine = GenuineExamples(data, evidence if evidence is not None else output.parent / 'evidence', FIT)
     weight = R_WEIGHT if arm.endswith('-on') else 0.0
     plan = prepare_plan(data, genuine, split)
     swaps = int((plan.r_relation >= 0).sum())
@@ -160,7 +162,7 @@ def fit_tgn(data, labels, arm, output, *, split=THEIA_SPLIT):
         np.maximum.at(last, a * n + b, data.time[:FIT])
     training = [b for b, _ in blocks(data, FIT, VALIDATION, FIT, last, plan)]
     del last
-    model = RelationTGN(genuine, n)
+    model = RelationTGN(genuine, n) if network_factory is None else network_factory(genuine, n)
     initial = digest(*(w.detach().numpy() for w in model.state_dict().values()))
     optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
     state = torch.zeros(shape)
@@ -174,10 +176,17 @@ def fit_tgn(data, labels, arm, output, *, split=THEIA_SPLIT):
         print(f'{arm}: epoch {epoch} warming up on {FIT:,} events', flush=True)
         replay(model, data, state, baseline_last, 0, FIT)
         count = ordinary_count = cross_count = steps = 0
+        ordinary_loss = cross_loss = 0.0
+        ordinary_ordered = cross_ordered = 0
         for b in training:
             updated, logits, ordinary, cross = model.process(b, state, genuine, FIT, plan, weight)
-            loss, o, _ = penalty(ordinary)
-            extra, r, _ = penalty(cross)
+            loss, o, ordered = penalty(ordinary)
+            extra, r, aligned = cross_penalty(cross)
+            if network_factory is not None:
+                ordinary_loss += float(loss.detach()) * o if loss is not None else 0.0
+                cross_loss += float(extra.detach()) * r if extra is not None else 0.0
+                ordinary_ordered += ordered
+                cross_ordered += aligned
             if extra is not None:
                 if loss is None:
                     raise ValueError('R changed the optimizer step eligibility')
@@ -197,11 +206,30 @@ def fit_tgn(data, labels, arm, output, *, split=THEIA_SPLIT):
             raise ValueError('Fit target counts differ from the frozen ADTG TGN plan')
         trace.append({'epoch': epoch, 'targets': count, 'ordinary': ordinary_count, 'r_swaps': cross_count,
                       'optimizer_steps': steps, 'fit_seconds': perf_counter() - started})
+        if network_factory is not None:
+            trace[-1].update(ordinary_loss_sum=ordinary_loss, cross_loss_sum=cross_loss,
+                             ordinary_ordered=ordinary_ordered, cross_ordered=cross_ordered)
         print(f'{arm}: epoch {epoch} fit in {trace[-1]["fit_seconds"]:.1f}s', flush=True)
         if epoch in split.checkpoints:
             torch.save(model.state_dict(), output / f'epoch-{epoch}.pt')
     audit = plan.audit
+    extra_info = {}
+    if network_factory is not None:
+        extra_info['plan_sha256'] = digest(plan.ordinary_valid, plan.ordinary.endpoints, plan.r_relation, plan.r_endpoints)
     del training, plan
+    if network_factory is not None and labels is None:
+        epoch, = split.checkpoints
+        model.load_state_dict(torch.load(output / f'epoch-{epoch}.pt', weights_only=True))
+        model.eval()
+        state.zero_()
+        baseline_last.fill(-1)
+        replay(model, data, state, baseline_last, 0, VALIDATION)
+        val_scores = replay(model, data, state, baseline_last, VALIDATION, TEST, genuine)
+        test_scores = replay(model, data, state, baseline_last, TEST, END, genuine)
+        return val_scores, test_scores, {
+            'initialization_sha256': initial, 'selected_epoch': epoch, 'r_swaps': swaps if weight else None,
+            'r_weight': weight, 'swap_by_relation': audit if weight else None, 'trace': trace, **extra_info,
+        }
     best = -np.inf
     for epoch in split.checkpoints:
         print(f'{arm}: scoring full validation for epoch {epoch}', flush=True)
