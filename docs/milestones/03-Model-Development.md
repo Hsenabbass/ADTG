@@ -6,6 +6,8 @@ Updated December 4, 2026. The two retained candidates are **Original tuned IG** 
 
 CERT ranks 49,086 events with 81 positives, SPEDIA ranks 10,836 events with 10,244 positives, and THEIA ranks 150,002 events with 104 positives. ATLAS ranks 35,756 incident nodes with 37 positives across 167,583 events. Each ATLAS node receives its highest incident event score within the sample. The [manifest](../../manifests/m1-native-development-v1.json) records the frozen boundaries and checksums.
 
+### All four datasets
+
 | Candidate or baseline | CERT | SPEDIA | THEIA | ATLAS nodes | Mean AUROC |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Original tuned IG | 95.53% | 94.48% | 63.77% | 99.13% | 88.23% |
@@ -17,7 +19,22 @@ CERT ranks 49,086 events with 81 positives, SPEDIA ranks 10,836 events with 10,2
 
 The mean gives each dataset equal weight and uses the unrounded AUROCs. Both candidate entries achieved 88.23%, 6.04 percentage points above Isolation Forest, the strongest baseline by mean AUROC. Their saved event scores match exactly across all four samples. This comparison measures reproducibility. The effect of removing fixed preprocessing remains unmeasured.
 
-For GraphMixer and DyGFormer, each cell reports the higher of the original M1 R-off and R-on evaluation AUROCs, following the prior four-baseline comparison. GraphMixer contributes off/on/off/on and DyGFormer off/on/on/on in the displayed dataset order. These are retrospective per-dataset maxima. The IG tuning rule used earlier labels to choose the epoch and scoring weight. Results use one seed and previously examined development samples. Held-forward benchmark results remain pending.
+### Three datasets excluding THEIA
+
+This view uses the same saved scores and gives CERT, SPEDIA and ATLAS equal weight. Across these three datasets, both IG entries average 96.38% AUROC and Isolation Forest leads the baselines at 85.03%.
+
+| Candidate or baseline | CERT | SPEDIA | ATLAS nodes | Mean AUROC |
+| --- | ---: | ---: | ---: | ---: |
+| Original tuned IG | 95.53% | 94.48% | 99.13% | 96.38% |
+| Tuned IG + fixed preprocessing | 95.53% | 94.48% | 99.13% | 96.38% |
+| Isolation Forest | 94.34% | 87.17% | 73.57% | 85.03% |
+| DyGFormer | 69.27% | 80.12% | 88.59% | 79.33% |
+| GraphMixer | 58.44% | 53.29% | 91.76% | 67.83% |
+| MIDAS-R | 83.95% | 94.13% | 20.62% | 66.23% |
+
+### Scoring and run evidence for both tables
+
+For GraphMixer and DyGFormer, each cell reports the higher of the original M1 R-off and R-on evaluation AUROCs, following the prior four-baseline comparison. GraphMixer contributes off/on/off/on and DyGFormer off/on/on/on in the four-dataset table order. These are retrospective per-dataset maxima. The IG tuning rule used earlier labels to choose the epoch and scoring weight. Results use one seed and previously examined development samples. Held-forward benchmark results remain pending.
 
 The original candidate and baseline inputs are in `runs/m2-isolation-graph-native-auroc-v1/comparison.json` and the four per-dataset `m1-comparison.json` files. The reproduction is the `selected/on/ig` row of `runs/m3-ig-neighbor-nonly-native-v1/comparison.json`.
 
