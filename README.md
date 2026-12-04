@@ -6,7 +6,7 @@ We ran two benchmarks on CERT, ATLAS, and SPEDIA. First, we tested what happens 
 
 ## Review the project
 
-Read the [project walkthrough](docs/Research-Walkthrough.md) for the full path from the research question and preprocessing choices to the final experiments. It includes [detailed answers to all 13 research rubric criteria](docs/Research-Walkthrough.md#research-rubric). The [presentation PDF](Presentation/slides.pdf) gives the shorter overview.
+Read the [project walkthrough](docs/Research-Walkthrough.md) for the full path from the research question and preprocessing choices to the final experiments. It includes [detailed answers to all 13 research rubric criteria](docs/Research-Walkthrough.md#research-rubric). The [HTML presentation](Presentation/README.md) gives the shorter overview.
 
 | Question | Where to look |
 | --- | --- |

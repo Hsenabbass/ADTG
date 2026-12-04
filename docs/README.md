@@ -8,7 +8,7 @@ The [root README](../README.md#review-the-project) gives the review route. The [
 | [Reproduction guide](../benchmarks/README.md) | Installation, data releases and hashes, a fast checkpoint replay, and full rerun commands. |
 | [Paired benchmark](../R-Benchmark/README.md) and [competitive benchmark](../Final-Benchmark/README.md) | Configurations and per-seed results for each comparison. The competitive folder also contains the [selected weights](../Final-Benchmark/weights/README.md). |
 | [M3.3 paper status](benchmarking/03-3-Results-and-Paper.md) | Paper handoff, rubric evidence index, and review status. |
-| [Presentation](../Presentation/README.md) | Course slides, interactive deck, and rehearsal edition. |
+| [Presentation](../Presentation/README.md) | Interactive HTML deck and speaker notes. |
 
 ## Development records
 

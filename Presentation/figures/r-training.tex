@@ -1,9 +1,0 @@
-\begin{tikzpicture}[x=1cm,y=1cm]
-  \node[anchor=east,text=teal,font=\small\bfseries] at (0,1.15) {R off};
-  \node[anchor=east,text=teal,font=\small\bfseries] at (0,0) {R on};
-  \node[process box,text width=33mm] (ordinaryoff) at (2.00,1.15) {Ordinary contrasts};
-  \node[process box,text width=33mm] (ordinaryon) at (2.00,0) {Same ordinary\\contrasts};
-  \node[process box,text width=47mm,fill=mint] (r) at (6.90,0) {Extra contrast with matched\\other-relation history};
-  \node[anchor=center,text=muted,font=\large] at (4.14,0) {\(+\)};
-  \draw[teal!45,densely dashed] (ordinaryoff.south)--(ordinaryon.north);
-\end{tikzpicture}
