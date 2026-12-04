@@ -1,0 +1,269 @@
+{
+  "datasets": {
+    "cert": {
+      "seeds": [
+        {
+          "auroc": 0.816043797168758,
+          "average_precision": 0.0221504009581865,
+          "units": 73218,
+          "positives": 98,
+          "alerts": 1200,
+          "case_hits": 5,
+          "cases": 7,
+          "case_recall": 0.7142857142857143,
+          "event_recall": 0.336734693877551,
+          "alert_hits": 33,
+          "alert_precision": 0.0275,
+          "setting": 3,
+          "seed": 42,
+          "score_sha256": "3d1db690d2ee65c29b0502915adeed00f1c64aed9541a7179b4c1c78c4d70730",
+          "selection": {
+            "setting": 3,
+            "validation_auroc": {
+              "1": 0.9655969010956275,
+              "3": 0.9837696863198342,
+              "5": 0.9818173162311621
+            },
+            "positives": 58,
+            "negatives": 73156,
+            "single_class_default": false,
+            "cross_weight": 1.0
+          }
+        },
+        {
+          "auroc": 0.8149005129951324,
+          "average_precision": 0.03825794684233873,
+          "units": 73218,
+          "positives": 98,
+          "alerts": 1200,
+          "case_hits": 4,
+          "cases": 7,
+          "case_recall": 0.5714285714285714,
+          "event_recall": 0.37755102040816324,
+          "alert_hits": 37,
+          "alert_precision": 0.030833333333333334,
+          "setting": 3,
+          "seed": 43,
+          "score_sha256": "f49a717a12758913a0eee4a6f7b5e1335627bf41ca79623d6bb6adc49f38281d",
+          "selection": {
+            "setting": 3,
+            "validation_auroc": {
+              "1": 0.9437503417354696,
+              "3": 0.9538032565269118,
+              "5": 0.9502223401667859
+            },
+            "positives": 58,
+            "negatives": 73156,
+            "single_class_default": false,
+            "cross_weight": 1.0
+          }
+        },
+        {
+          "auroc": 0.8493206582414148,
+          "average_precision": 0.06506036007402564,
+          "units": 73218,
+          "positives": 98,
+          "alerts": 1200,
+          "case_hits": 5,
+          "cases": 7,
+          "case_recall": 0.7142857142857143,
+          "event_recall": 0.30612244897959184,
+          "alert_hits": 30,
+          "alert_precision": 0.025,
+          "setting": 5,
+          "seed": 44,
+          "score_sha256": "1cf1ff08f6c12640cf71291ae2050264c4e7b7cbeaf429727173fd4a38032912",
+          "selection": {
+            "setting": 5,
+            "validation_auroc": {
+              "1": 0.9794084346912879,
+              "3": 0.9842078147595785,
+              "5": 0.9880892226531494
+            },
+            "positives": 58,
+            "negatives": 73156,
+            "single_class_default": false,
+            "cross_weight": 1.0
+          }
+        }
+      ],
+      "mean_auroc": 0.8267549894684351,
+      "mean_ap": 0.04182290262485029,
+      "mean_alert_hits": 33.333333333333336
+    },
+    "atlas": {
+      "seeds": [
+        {
+          "auroc": 0.9916272163523951,
+          "average_precision": 0.07377747005462078,
+          "units": 31707,
+          "positives": 34,
+          "alerts": 200,
+          "process_hits": 21,
+          "scenarios_hit": 3,
+          "scenarios": 4,
+          "alert_hits": 18,
+          "alert_precision": 0.09,
+          "setting": 1,
+          "seed": 42,
+          "score_sha256": "43e80bcf99a1de7f202626ff4e6c1d57cabe55f8d71e734f9397e23b3e092e42",
+          "selection": {
+            "setting": 1,
+            "validation_auroc": {
+              "1": 0.9867325812312503,
+              "3": 0.9646237376938354,
+              "5": 0.9707424895424008
+            },
+            "positives": 6,
+            "negatives": 31556,
+            "single_class_default": false,
+            "cross_weight": 0.0
+          }
+        },
+        {
+          "auroc": 0.9895113856485669,
+          "average_precision": 0.08599489778801665,
+          "units": 31707,
+          "positives": 34,
+          "alerts": 200,
+          "process_hits": 15,
+          "scenarios_hit": 3,
+          "scenarios": 4,
+          "alert_hits": 21,
+          "alert_precision": 0.105,
+          "setting": 1,
+          "seed": 43,
+          "score_sha256": "e4d01b59ebe506ed9dd383d78a3d2045bf9f683e106b2392556333ac16f7e24d",
+          "selection": {
+            "setting": 1,
+            "validation_auroc": {
+              "1": 0.9931946381036887,
+              "3": 0.9881559766763849,
+              "5": 0.9871154983732624
+            },
+            "positives": 6,
+            "negatives": 31556,
+            "single_class_default": false,
+            "cross_weight": 0.0
+          }
+        },
+        {
+          "auroc": 0.9898498628447685,
+          "average_precision": 0.05425038060866685,
+          "units": 31707,
+          "positives": 34,
+          "alerts": 200,
+          "process_hits": 17,
+          "scenarios_hit": 3,
+          "scenarios": 4,
+          "alert_hits": 17,
+          "alert_precision": 0.085,
+          "setting": 1,
+          "seed": 44,
+          "score_sha256": "daa47b5f31b8d712c4e57747c5187e4929bb51e32e0cb51a2f94bb51caeeff36",
+          "selection": {
+            "setting": 1,
+            "validation_auroc": {
+              "1": 0.9919666624413741,
+              "3": 0.9888188194532471,
+              "5": 0.9873452486584696
+            },
+            "positives": 6,
+            "negatives": 31556,
+            "single_class_default": false,
+            "cross_weight": 0.0
+          }
+        }
+      ],
+      "mean_auroc": 0.9903294882819101,
+      "mean_ap": 0.07134091615043475,
+      "mean_alert_hits": 18.666666666666668
+    },
+    "spedia": {
+      "seeds": [
+        {
+          "auroc": 0.9157633143197863,
+          "average_precision": 0.9909955808357276,
+          "units": 10836,
+          "positives": 10244,
+          "alerts": 100,
+          "event_recall": 0.009761811792268645,
+          "alert_hits": 100,
+          "alert_precision": 1.0,
+          "setting": 1,
+          "seed": 42,
+          "score_sha256": "03bf1f9548ce82165eb9070746445e520dcc1b76cfd39d1549fa40265fde0c8d",
+          "selection": {
+            "setting": 1,
+            "validation_auroc": {
+              "1": 0.9146671370574366,
+              "3": 0.8244095556946484,
+              "5": 0.7076870301240659
+            },
+            "positives": 8191,
+            "negatives": 2648,
+            "single_class_default": false,
+            "cross_weight": 0.0
+          }
+        },
+        {
+          "auroc": 0.9265033684846502,
+          "average_precision": 0.9895343317923333,
+          "units": 10836,
+          "positives": 10244,
+          "alerts": 100,
+          "event_recall": 0.009761811792268645,
+          "alert_hits": 100,
+          "alert_precision": 1.0,
+          "setting": 1,
+          "seed": 43,
+          "score_sha256": "68dd481a95da787eb99e8eefc4850e9d4e0f3e21982395111270600983d914dd",
+          "selection": {
+            "setting": 1,
+            "validation_auroc": {
+              "1": 0.9438756099189257,
+              "3": 0.7810153617134125,
+              "5": 0.7704919434822908
+            },
+            "positives": 8191,
+            "negatives": 2648,
+            "single_class_default": false,
+            "cross_weight": 0.0
+          }
+        },
+        {
+          "auroc": 0.9587970743586228,
+          "average_precision": 0.9968961455312126,
+          "units": 10836,
+          "positives": 10244,
+          "alerts": 100,
+          "event_recall": 0.009761811792268645,
+          "alert_hits": 100,
+          "alert_precision": 1.0,
+          "setting": 1,
+          "seed": 44,
+          "score_sha256": "962a486444558fe4f14e9f87ac8c90ae8301d2f4360b7784320005cd6de9d9e8",
+          "selection": {
+            "setting": 1,
+            "validation_auroc": {
+              "1": 0.9307663410692084,
+              "3": 0.7036882091131633,
+              "5": 0.6107259884015357
+            },
+            "positives": 8191,
+            "negatives": 2648,
+            "single_class_default": false,
+            "cross_weight": 0.0
+          }
+        }
+      ],
+      "mean_auroc": 0.9336879190543531,
+      "mean_ap": 0.9924753527197578,
+      "mean_alert_hits": 100
+    }
+  },
+  "macro_auroc": 0.9169241322682328,
+  "manifest_sha256": "c74e39ffc03176876ed52a333749749aa707174be937efed55c25c85195ce8c8",
+  "source_contract_sha256": "b101e5c5b8a3dffa34255a8813757082724b1e5c5ce564e71bf16faa92319f54",
+  "source_directory": "runs/m3-fixed-ig-on"
+}

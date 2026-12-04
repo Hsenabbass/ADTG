@@ -1,0 +1,7 @@
+{
+  "milestone": "3.1",
+  "splits": "../benchmarks/m3-benchmark-v1.json",
+  "models": ["TGN", "GraphMixer", "DyGFormer"],
+  "arms": ["off", "on"],
+  "effect": "R-on AUROC minus R-off AUROC"
+}

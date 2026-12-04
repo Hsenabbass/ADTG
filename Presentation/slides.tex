@@ -134,19 +134,18 @@ Their benchmark trains a compatibility score using three types of synthetic trai
 \begin{frame}{The R effect depends on the dataset}
 \tagline{\REvidenceHeading}
 \lead{R-on minus R-off AUROC}
-\begin{tabularx}{\linewidth}{@{}l Y Y Y@{}}
+\begin{tabularx}{\linewidth}{@{}l Y Y Y Y@{}}
 \toprule
-Encoder & CERT & ATLAS nodes & SPEDIA\\ \midrule
+Encoder & CERT & ATLAS nodes & SPEDIA & Mean change\\ \midrule
 \RBenchmarkRows
 \bottomrule
 \end{tabularx}
 \captionline{\REvidenceUnits}
 \vspace{2.5mm}
-\term{What the pilot showed.} \RInterpretation
+\RInterpretation
 \note{\cue{\PresenterOne}{0:35}
-These are earlier matched GraphMixer and DyGFormer comparisons. The CERT entries use the October development window. ATLAS is evaluated at the node level on the capped sample; SPEDIA uses the original test window. The new Po\v{s}tuvan TGN pair has no measured pilot result in this table.
-\par\vspace{2mm}The large SPEDIA gain coincides with exceptionally sparse accepted swaps and a test window where most events are positive. We expect a context-dependent R effect. Its sign and size on the M3 windows remain open.
-\par\vspace{2mm}When M3 results arrive, replace this table with per-dataset paired changes averaged across the three registered seeds. Use the seed-level differences to explain variability and relation- or case-level evidence when available.}
+Each cell averages R-on minus R-off test AUROC over matched seeds 42, 43 and 44. The last column gives the three datasets equal weight. GraphMixer gained 26.50 points on CERT and 9.60 on ATLAS, then lost 19.35 on SPEDIA.\par\vspace{2mm}
+Poštuvan’s TGN gained 8.20 points on ATLAS and lost 19.44 on CERT. DyGFormer’s mean change was close to zero. SPEDIA admitted only 4 to 38 swaps per epoch across the encoders and seeds, so use the seed-level results and alert outcomes to discuss sensitivity.}
 \end{frame}
 
 \begin{frame}{Why change the R training task?}
@@ -241,19 +240,19 @@ MIDAS-R is the simple streaming reference. It keeps recent and longer-run counts
 \begin{frame}{Competitive benchmark}
 \tagline{\CompetitiveStatus}
 \small
-\begin{tabularx}{\linewidth}{@{}l Y Y Y@{}}
+\begin{tabularx}{\linewidth}{@{}l Y Y Y Y@{}}
 \toprule
-Model & CERT & ATLAS nodes & SPEDIA\\ \midrule
+Model & CERT & ATLAS nodes & SPEDIA & Mean AUROC\\ \midrule
 \CompetitiveRows
 \bottomrule
 \end{tabularx}
 \vspace{2mm}
-\captionline{Mean test AUROC over seeds 42, 43 and 44. Isolation Graph macro mean \IGMacroAUROC.}
+\captionline{The mean weights CERT, ATLAS and SPEDIA equally.}
 \par\vspace{1.6mm}
 \CompetitiveTakeaway
 \note{\cue{\PresenterThree}{0:44}
-State one preprocessing or temporal-model choice you contributed. The available numbers are measured M3 Isolation Graph R-on results on the shared splits, with the selected fixed-history model. All nine validation selections were locked before its test evaluation. The other rows are pending on those splits. Avoid comparing them with older scores on different windows.
-\par\vspace{2mm}The earlier pilot is context only. Its strongest overall baseline among CERT, ATLAS and SPEDIA was Isolation Forest. MIDAS-R was particularly close on SPEDIA. The newer CERT window gave lower IG AUROC than the capped development window, so the size of an advantage is uncertain. Once the benchmark completes, identify the strongest model by dataset and state its margin against IG on the same rows.}
+State one preprocessing or temporal-model choice you contributed. All rows use the same M3 test splits and average seeds 42, 43 and 44. The three graph baselines reuse their R-off results. Fixed-preprocessing Isolation Graph R-on leads by 12.68 points over Isolation Forest on the equally weighted mean.\par\vspace{2mm}
+Isolation Graph leads DyGFormer by 11.94 points on CERT and Poštuvan’s TGN by 13.09 on ATLAS. MIDAS-R leads Isolation Graph by 1.78 on SPEDIA. Use the next slide to explain how ranking translates into labeled hits at a fixed review budget.}
 \end{frame}
 
 \begin{frame}{Ranking quality and review workload}
@@ -285,7 +284,7 @@ The bars are recomputed from the same three frozen CERT IG rankings at 25, 50, a
 \vspace{3mm}
 \captionline{Next, use controlled synthetic cases to test when a genuine cross-relation dependency helps and when it disappears.}
 \note{\cue{\PresenterThree}{0:37}
-Use Isolation Graph for analyst triage under the measured conditions if gains survive comparison with the strongest simple baseline at the same alert budget.
+Isolation Graph leads on mean AUROC. For analyst triage, compare case coverage and alert precision with simple baselines at the same review budget.
 \par\vspace{1.7mm}Three risks matter. Temporal leakage calls for earlier-only histories. Case overlap limits novelty claims: two CERT cases and one ATLAS process span validation and test. Branch questions can help analysts review alerts while leaving intent to human judgment.
 \par\vspace{1.7mm}Three seeds span one window. Test more windows, missing histories, and controlled synthetic dependencies. Reconsider if gains disappear or case coverage falls. The method and controlled comparison are aimed at temporal-graph researchers. TMLR is one plausible venue for an expanded study.}
 \end{frame}

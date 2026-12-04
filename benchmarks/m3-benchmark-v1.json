@@ -1,0 +1,307 @@
+{
+  "alerts_per_day": 100,
+  "datasets": {
+    "atlas": {
+      "actions": [
+        "FILE_CLOSED",
+        "FILE_CREATED",
+        "FILE_DELETED",
+        "FILE_OPENED",
+        "FILE_READ",
+        "FILE_RESTORED",
+        "FILE_TRUNCATED",
+        "FILE_WRITTEN",
+        "MODULE_LOADED",
+        "NETFLOW_CONNECTED",
+        "NETFLOW_CREATED",
+        "NETFLOW_DISCONNECTED",
+        "NETFLOW_PACKET_RECEIVED",
+        "NETFLOW_PACKET_SENT",
+        "PROCESS_EXECUTED",
+        "REGISTRY_KEY_CREATED",
+        "REGISTRY_KEY_DELETED",
+        "REGISTRY_KEY_LOADED",
+        "REGISTRY_KEY_OPENED",
+        "REGISTRY_VALUE_DELETED",
+        "REGISTRY_VALUE_WRITTEN"
+      ],
+      "boundaries": [
+        0,
+        612501,
+        743751,
+        875001
+      ],
+      "files": {
+        "evaluation.npz": "c7997fc2adb5f43ad90394034cb998dbf8e43f45d6ba09979a454d79894f674a",
+        "observations.npz": "9d778a936dd9308dfae8e286d7b1a6112eb120083df61240ed5a826790c1a9d4"
+      },
+      "label_unit": "node",
+      "relations": [
+        "FILE_CLOSED",
+        "FILE_CREATED",
+        "FILE_DELETED",
+        "FILE_OPENED",
+        "FILE_READ",
+        "FILE_RESTORED",
+        "FILE_TRUNCATED",
+        "FILE_WRITTEN",
+        "MODULE_LOADED",
+        "NETFLOW_CONNECTED",
+        "NETFLOW_CREATED",
+        "NETFLOW_DISCONNECTED",
+        "NETFLOW_PACKET_RECEIVED",
+        "NETFLOW_PACKET_SENT",
+        "PROCESS_EXECUTED",
+        "REGISTRY_KEY_CREATED",
+        "REGISTRY_KEY_DELETED",
+        "REGISTRY_KEY_LOADED",
+        "REGISTRY_KEY_OPENED",
+        "REGISTRY_VALUE_DELETED",
+        "REGISTRY_VALUE_WRITTEN"
+      ],
+      "source_sha256": {
+        "event_table/part-2022-07-15.parquet": "73066c7c863a3e734bf4a50179885c0bb3b4f0520a7c2d8524c3a5f2e1af6305",
+        "event_table/part-2022-07-16.parquet": "afdf1c937f0ed5e2d4cf33079a6a286744c4040381d590b09cd77a9358ab0e62",
+        "event_table/part-2022-07-17.parquet": "f5f9c023efe923cbf923a222e70d49fd8ba8e47c9679338ddf5cddce0f910642",
+        "event_table/part-2022-07-18.parquet": "cbe1c7ffbf416efbf9f15f4d05a263ec46477f5f618d60177d6646f66fa5faa1",
+        "event_table/part-2022-07-19.parquet": "7463ef6534bcf2f134883ca234bc699b3d4dd21910dcf2bc680676b525440879",
+        "event_table/part-2022-07-20.parquet": "0efd4afc63316b059c6d70f35a44a7f25899d59ee384327b835e2ff381a5229b",
+        "file_node_table/part-00000.parquet": "02d318e3ec1631bda02cc13429b1e4a381fe40b606e7c178c53ef44b4c5df8c8",
+        "ground_truth/atlasv2_edr_m1.csv": "d2e12cebd15b67d27d527873592b404bbefad200ca7bb6eedd8f99bdbeb10e8d",
+        "ground_truth/atlasv2_edr_m2.csv": "d95fbcf6a835de5cd7dc289ba4ff37293924040a3467319ff4b02b92c5bb1817",
+        "ground_truth/atlasv2_edr_m3.csv": "293b6b40e0064c9789aa93f475dccb2928ce10c8639b03cadb068608588a8ba9",
+        "ground_truth/atlasv2_edr_m4.csv": "008f160b82603ae0960afcf43ace12f700e50585c05082af858a60b9887e929f",
+        "ground_truth/atlasv2_edr_m5.csv": "1db2e439248718f1f69a6ac552d320fc2807550b620357b4619250fd46cf253f",
+        "ground_truth/atlasv2_edr_m6.csv": "b45e3bb77c4742c2e9dc9ca5ae507892f1b97c16be23c951206ee0a7a224ef37",
+        "ground_truth/atlasv2_edr_s1.csv": "cba9032e4108a68a0dff02bb0e21e54b9b88f8ad95d5f61915facffe4088c9ba",
+        "ground_truth/atlasv2_edr_s2.csv": "c98cd337d334d0c7bc5895cbff356f9babca39019f409ffab9850e728d885f33",
+        "ground_truth/atlasv2_edr_s3.csv": "677cf00e48b5b9fa607399b759fbf077cfdf2a1683853b06b871c3cf45ac694b",
+        "ground_truth/atlasv2_edr_s4.csv": "611b7771522e9fe6e90a50967ec6da5a549f0521b4331daf6e7f705386d6dd8b",
+        "manifest.json": "147ec0fc2d36bbcc9cc426d659df5c51a7369a4c670a152560e06c0368072305",
+        "netflow_node_table/part-00000.parquet": "64c7fa832eff0ef53e7c60e2b81a335ed94a197dd0e3393ebaa69e231447f027",
+        "subject_node_table/part-00000.parquet": "aa35c322d9ebcbb25d195ffe1ea492f7b8602135d7b565f03d055be3fe199bcf"
+      },
+      "splits": {
+        "test": {
+          "events": 131250,
+          "first_tick": 1658271653705,
+          "last_tick": 1658279083530,
+          "positives": 34,
+          "units": 31707
+        },
+        "train": {
+          "events": 612501,
+          "first_tick": 1658174426414,
+          "last_tick": 1658259621638,
+          "positives": 9,
+          "units": 164535
+        },
+        "validation": {
+          "events": 131250,
+          "first_tick": 1658259621640,
+          "last_tick": 1658271653704,
+          "positives": 6,
+          "units": 31562
+        }
+      },
+      "ticks_per_second": 1000
+    },
+    "cert": {
+      "actions": [
+        [
+          "file",
+          "File Open"
+        ],
+        [
+          "file",
+          "File Write"
+        ],
+        [
+          "logon",
+          "Logon"
+        ],
+        [
+          "logon",
+          "Logoff"
+        ],
+        [
+          "device",
+          "Connect"
+        ],
+        [
+          "device",
+          "Disconnect"
+        ]
+      ],
+      "boundaries": [
+        0,
+        341674,
+        414888,
+        488106
+      ],
+      "files": {
+        "evaluation.npz": "89cc226b194c6b69eee5af7b5c6080060c9b78314a7cad95378735a9532f8819",
+        "observations.npz": "48d716802547210bfe86048f5e1f16d29d91ffb14f468cc150aa5099aebd4215"
+      },
+      "label_unit": "event",
+      "relations": [
+        "device",
+        "file",
+        "logon"
+      ],
+      "source_sha256": {
+        "device": "a9f042493da53e7dc624b3efd899c6f7579312885daa6d572f959a69eda81be7",
+        "file": "5614094ea54fd26fe1ace44e849c872a329541075cefba15dc0a11e8be367495",
+        "logon": "36208b73e2ba1b3fedea3055491fccbe1fc3d7a4f9b60bb256e3ad610de0e944"
+      },
+      "splits": {
+        "test": {
+          "events": 73218,
+          "first_tick": 1279730760,
+          "last_tick": 1280701780,
+          "positives": 98,
+          "units": 73218
+        },
+        "train": {
+          "events": 341674,
+          "first_tick": 1274659229,
+          "last_tick": 1278936238,
+          "positives": 87,
+          "units": 341674
+        },
+        "validation": {
+          "events": 73214,
+          "first_tick": 1278936247,
+          "last_tick": 1279730746,
+          "positives": 58,
+          "units": 73214
+        }
+      },
+      "ticks_per_second": 1
+    },
+    "spedia": {
+      "actions": [
+        [
+          "command",
+          "<unseen action>"
+        ],
+        [
+          "command",
+          "Command executed"
+        ],
+        [
+          "device",
+          "<unseen action>"
+        ],
+        [
+          "device",
+          "Connect"
+        ],
+        [
+          "device",
+          "Disconnect"
+        ],
+        [
+          "email",
+          "<unseen action>"
+        ],
+        [
+          "email",
+          "Email sent"
+        ],
+        [
+          "file",
+          "<unseen action>"
+        ],
+        [
+          "file",
+          "File accessed"
+        ],
+        [
+          "file",
+          "File added"
+        ],
+        [
+          "file",
+          "File deleted"
+        ],
+        [
+          "file",
+          "File modified"
+        ],
+        [
+          "http",
+          "<unseen action>"
+        ],
+        [
+          "http",
+          "URL accedida"
+        ],
+        [
+          "session",
+          "<unseen action>"
+        ],
+        [
+          "session",
+          "Login"
+        ],
+        [
+          "session",
+          "Login Failed"
+        ],
+        [
+          "session",
+          "Logoff"
+        ]
+      ],
+      "boundaries": [
+        0,
+        50575,
+        61414,
+        72250
+      ],
+      "files": {
+        "evaluation.npz": "9bd2f4cde5b5870250d3937bc177fd4dc0bc8c21b55e5b00cf28f26f879a4a31",
+        "observations.npz": "6978582a939c79d91ef520593136cc2af10b9480c2eb1839ad681ed29dc9fbc1"
+      },
+      "label_unit": "event",
+      "relations": [
+        "command",
+        "device",
+        "email",
+        "file",
+        "http",
+        "session"
+      ],
+      "source_sha256": {
+        "source": "04d26536dd8fc85cb8f97ce3ef491725a19544400e86a6ebf56a4857c2e15c6c"
+      },
+      "splits": {
+        "test": {
+          "events": 10836,
+          "first_tick": 1743334139,
+          "last_tick": 1743363922,
+          "positives": 10244,
+          "units": 10836
+        },
+        "train": {
+          "events": 50575,
+          "first_tick": 1741261588,
+          "last_tick": 1743164142,
+          "positives": 23106,
+          "units": 50575
+        },
+        "validation": {
+          "events": 10839,
+          "first_tick": 1743164287,
+          "last_tick": 1743334134,
+          "positives": 8191,
+          "units": 10839
+        }
+      },
+      "ticks_per_second": 1
+    }
+  },
+  "primary_metric": "AUROC",
+  "version": "m3-benchmark-v1"
+}

@@ -1,0 +1,53 @@
+{
+  "cert": {
+    "42": {
+      "epoch": 3,
+      "path": "cert/42/epoch-3.pt",
+      "sha256": "9c9ad4fb18303da314df4521e133d1bf78ae661a8fe4382bbd14b3dc75e1e9c5"
+    },
+    "43": {
+      "epoch": 3,
+      "path": "cert/43/epoch-3.pt",
+      "sha256": "0fa8c81595a57620b6eb2103157c480938e980b079d4b529a633a898cbd1980c"
+    },
+    "44": {
+      "epoch": 5,
+      "path": "cert/44/epoch-5.pt",
+      "sha256": "5b8429d9c6e6770bc8eb6ad051c5dc2648f9472a589a9f33f41fa11e887337cf"
+    }
+  },
+  "atlas": {
+    "42": {
+      "epoch": 1,
+      "path": "atlas/42/epoch-1.pt",
+      "sha256": "229726fb84ee5feb37fe8323c3de57bb35b1b834fbf082c7ade6a2bf8d71fc6d"
+    },
+    "43": {
+      "epoch": 1,
+      "path": "atlas/43/epoch-1.pt",
+      "sha256": "5484168c46fe5f0f7b86e78e18bb8b51a8e46db6014a0e2704c0a330bf2d980c"
+    },
+    "44": {
+      "epoch": 1,
+      "path": "atlas/44/epoch-1.pt",
+      "sha256": "77be6570a3b09c27c887f02ff23de161a473031d9c677d135dceda72ad42f75f"
+    }
+  },
+  "spedia": {
+    "42": {
+      "epoch": 1,
+      "path": "spedia/42/epoch-1.pt",
+      "sha256": "6389ab837c6c66e09b04034147a2a74819f18f91ef02dbea0a5e54919cd77cef"
+    },
+    "43": {
+      "epoch": 1,
+      "path": "spedia/43/epoch-1.pt",
+      "sha256": "3bf45b53d0e550c1d6dbee0fc9284359a7e60d1d654aae89da5c6b0f704031ee"
+    },
+    "44": {
+      "epoch": 1,
+      "path": "spedia/44/epoch-1.pt",
+      "sha256": "c5a6d187d3c8a361d1293fbbb6c98ba4265a6854f446640520923cf4e011bbd8"
+    }
+  }
+}

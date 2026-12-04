@@ -46,7 +46,7 @@ This view uses the same saved scores and gives CERT, SPEDIA and ATLAS equal weig
 
 ### Scoring and run evidence for both tables
 
-For GraphMixer and DyGFormer, each cell reports the higher of the original M1 R-off and R-on evaluation AUROCs, following the prior four-baseline comparison. GraphMixer contributes off/on/off/on and DyGFormer off/on/on/on in the four-dataset table order. These are retrospective per-dataset maxima. The IG tuning rule used earlier labels to choose the epoch and scoring weight. Results use one seed and previously examined development samples. Held-forward benchmark results remain pending.
+For GraphMixer and DyGFormer, each cell reports the higher of the original M1 R-off and R-on evaluation AUROCs, following the prior four-baseline comparison. GraphMixer contributes off/on/off/on and DyGFormer off/on/on/on in the four-dataset table order. These are retrospective per-dataset maxima. The IG tuning rule used earlier labels to choose the epoch and scoring weight. Results use one seed and previously examined development samples. The [M3 report](03-Benchmarking-and-Paper.md#benchmark-results) gives the later test results.
 
 The original candidate and baseline inputs are in `runs/m2-isolation-graph-native-auroc-v1/comparison.json` and the four per-dataset `m1-comparison.json` files. The reproduction is the `selected/on/ig` row of `runs/m3-ig-neighbor-nonly-native-v1/comparison.json`.
 

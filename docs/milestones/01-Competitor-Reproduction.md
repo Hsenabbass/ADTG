@@ -6,7 +6,7 @@ MIDAS-R, Isolation Forest, GraphMixer and DyGFormer supply the four baseline row
 
 ## Course project backup
 
-The four development tables are ready to report with their evaluation populations and limits. Use paired R-on and R-off rows to describe within-model effects, together with queue hits where available. The evidence supports dataset-specific conclusions and provides context for the matched Isolation Graph R comparison. Independent reproduction and the common final benchmark are pending. [CERT](#cert-results) · [SPEDIA](#spedia-results) · [THEIA](#theia-results) · [ATLAS](#atlasv2-edr-results)
+The four development tables are ready to report with their evaluation populations and limits. Use paired R-on and R-off rows to describe within-model effects, together with queue hits where available. The evidence supports dataset-specific conclusions and provides context for the matched Isolation Graph R comparison. Independent reproduction of the native competitors remains pending. The common final benchmark is recorded in [M3](03-Benchmarking-and-Paper.md#benchmark-results). [CERT](#cert-results) · [SPEDIA](#spedia-results) · [THEIA](#theia-results) · [ATLAS](#atlasv2-edr-results)
 
 ## Benchmark goal and evidence required
 
@@ -42,7 +42,7 @@ For native reproduction, select GraphMixer, DyGFormer, and Wikipedia in the pape
 
 ## Development benchmark setup
 
-Run the development commands from the repository root. The completed comparisons used Python 3.13 on macOS CPU. The core versions were NumPy 2.4.6, pandas 2.3.3, scikit-learn 1.8.0, and PyTorch 2.10.0. The graph encoders load the trainer and TGB fork from `local_outputs/m1-competitors/sources/`. Extract each [pinned revision](#reproduce-the-shortlisted-methods) there using the archive's repository-and-revision folder name. The graph imports use PyTorch Geometric 2.3.0. ATLAS uses DuckDB 2.0.1 to read the Parquet export. The historical commands use the environment path `local_outputs/m1-competitors/.venv-smoke/`. Use your virtual environment's Python executable for a fresh checkout. [Environment setup](../../README.md#run-the-experiments)
+Run the development commands from the repository root. The completed comparisons used Python 3.13 on macOS CPU. The core versions were NumPy 2.4.6, pandas 2.3.3, scikit-learn 1.8.0, and PyTorch 2.10.0. The graph encoders load the trainer and TGB fork from `local_outputs/m1-competitors/sources/`. Extract each [pinned revision](#reproduce-the-shortlisted-methods) there using the archive's repository-and-revision folder name. The graph imports use PyTorch Geometric 2.3.0. ATLAS uses DuckDB 2.0.1 to read the Parquet export. The historical commands use the environment path `local_outputs/m1-competitors/.venv-smoke/`. Use your virtual environment's Python executable for a fresh checkout. [Environment setup](../../benchmarks/README.md#install)
 
 The [CERT split commands](#materialize-the-frozen-data) specify the local answer-key and observation layout. The split sections for [SPEDIA](#spedia-v2-development-split), [THEIA](#theia-e3-development-split), and [ATLAS](#atlasv2-edr-development-split) identify the prepared inputs. Keep datasets, answer keys, and per-event evidence in ignored local storage. The tables report area under the receiver operating characteristic curve (AUROC) over the full ranking, or the named subset, and average precision (AP) where recorded. CERT, SPEDIA, and THEIA rank events. ATLAS ranks nodes for these metrics and keeps an event queue for the alert budget.
 

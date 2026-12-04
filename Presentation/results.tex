@@ -1,28 +1,21 @@
-% Keep these evidence sources/split labels attached to their own tables.
-% R pilot rows are earlier strict-swap comparisons on the three capped native
-% evaluation windows, ordered CERT (October), ATLAS, SPEDIA. Deltas are points.
-\newcommand{\RPilotRows}{%
-Po\v{s}tuvan's TGN & \pending & \pending & \pending\\
-GraphMixer & \textcolor{rust}{\(-2.86\)} & \(+3.71\) & \(+18.39\)\\
-DyGFormer & \textcolor{rust}{\(-5.75\)} & \(+17.86\) & \(+63.10\)\\}
-% Replace the following command with the matched final delta rows when ready.
-\newcommand{\RBenchmarkRows}{\RPilotRows}
-\newcommand{\REvidenceHeading}{Development pilot \enspace\textperiodcentered\enspace final R benchmark running}
-\newcommand{\REvidenceUnits}{AUROC change in percentage points. Earlier matched swaps on capped native windows.}
-\newcommand{\RInterpretation}{The effect changed sign across datasets. In the SPEDIA pilot, only 13 GraphMixer and 4 DyGFormer swaps qualified per epoch.}
-% Current M3 candidate values from Final-Benchmark/ig-r-on-results.json.
-% All rows in this table refer to the M3 splits. Leave missing runs pending.
+% Final test aggregates from R-Benchmark/results.json and Final-Benchmark/results.json.
+\newcommand{\RBenchmarkRows}{%
+Po\v{s}tuvan's TGN & \textcolor{rust}{\(-19.44\)} & \(+8.20\) & \textcolor{rust}{\(-0.35\)} & \textcolor{rust}{\(-3.86\)}\\
+GraphMixer & \(+26.50\) & \(+9.60\) & \textcolor{rust}{\(-19.35\)} & \(+5.58\)\\
+DyGFormer & \textcolor{rust}{\(-0.01\)} & \textcolor{rust}{\(-3.50\)} & \(+3.25\) & \textcolor{rust}{\(-0.09\)}\\}
+\newcommand{\REvidenceHeading}{M3 test on three matched seeds}
+\newcommand{\REvidenceUnits}{Changes in percentage points. The mean weights the three datasets equally.}
+\newcommand{\RInterpretation}{GraphMixer gained 26.50 points on CERT and lost 19.35 on SPEDIA. The effect of R varied by encoder and dataset.}
 \newcommand{\CompetitiveRows}{%
-Po\v{s}tuvan's TGN & \pending & \pending & \pending\\
-GraphMixer & \pending & \pending & \pending\\
-DyGFormer & \pending & \pending & \pending\\
-MIDAS-R & \pending & \pending & \pending\\
-Isolation Forest & \pending & \pending & \pending\\
+Po\v{s}tuvan's TGN R-off & 49.55\% & 85.94\% & 40.66\% & 58.72\%\\
+GraphMixer R-off & 37.54\% & 76.92\% & 24.98\% & 46.48\%\\
+DyGFormer R-off & 70.73\% & 79.26\% & 28.09\% & 59.36\%\\
+MIDAS-R & 58.62\% & 32.20\% & \textbf{95.15\%} & 61.99\%\\
+Isolation Forest & 69.60\% & 76.29\% & 91.14\% & 79.01\%\\
 \midrule
-\textbf{Isolation Graph} & \textbf{82.68\%} & \textbf{99.03\%} & \textbf{93.37\%}\\}
-\newcommand{\IGMacroAUROC}{91.69\%}
-\newcommand{\CompetitiveStatus}{M3 test \enspace\textperiodcentered\enspace Isolation Graph complete across three seeds}
-\newcommand{\CompetitiveTakeaway}{\textbf{Working expectation.} The advantage will vary by dataset. MIDAS-R reached 94.13\% in the earlier SPEDIA comparison.}
+\textbf{Isolation Graph R-on} & \textbf{82.68\%} & \textbf{99.03\%} & 93.37\% & \textbf{91.69\%}\\}
+\newcommand{\CompetitiveStatus}{M3 test averaged across three seeds}
+\newcommand{\CompetitiveTakeaway}{Isolation Graph led on CERT and ATLAS. MIDAS-R led on SPEDIA by 1.78 percentage points.}
 % Earlier evidence on common capped evaluation rows with different fit budgets.
 \newcommand{\DevelopmentRows}{%
 MIDAS-R & 83.95\% & 20.62\% & 94.13\%\\

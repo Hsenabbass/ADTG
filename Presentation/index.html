@@ -160,12 +160,15 @@ button:hover,button:focus-visible,a:focus-visible{outline:2px solid #69cdb2;outl
 </section>
 
 <section class="slide" id="r-results" data-label="Cross-relation benchmark">
-<header><span>Cross-relation benchmark</span><span>M3 held-forward test</span></header>
+<header><span>Cross-relation benchmark</span><span>M3 test</span></header>
 <div class="body"><h2>R benchmark results</h2>
-<!-- Update the caption, data, caveat and rehearsal notes together once paired M3 results are available. -->
-<table id="r-effects"><caption>R-on minus R-off AUROC · percentage points</caption><thead><tr><th>Encoder</th><th class="num">CERT</th><th class="num">ATLAS nodes</th><th class="num">SPEDIA</th></tr></thead><tbody><tr><th>Poštuvan’s TGN</th><td class="num pending">pending</td><td class="num pending">pending</td><td class="num pending">pending</td></tr><tr><th>GraphMixer</th><td class="num pending">pending</td><td class="num pending">pending</td><td class="num pending">pending</td></tr><tr><th>DyGFormer</th><td class="num pending">pending</td><td class="num pending">pending</td><td class="num pending">pending</td></tr></tbody></table>
-<p class="takeaway">Compare R on and off on the same test observations. Each entry will average the paired AUROC changes across three seeds.</p>
-</div><footer><span>M3 paired test results pending</span><span data-folio></span></footer>
+<div class="tablescroll"><table id="r-effects"><caption>R-on minus R-off test AUROC in percentage points</caption><thead><tr><th>Encoder</th><th class="num">CERT</th><th class="num">ATLAS nodes</th><th class="num">SPEDIA</th><th class="num">Mean change</th></tr></thead><tbody>
+<tr><th scope="row">Poštuvan’s TGN</th><td class="num">−19.44</td><td class="num">+8.20</td><td class="num">−0.35</td><td class="num">−3.86</td></tr>
+<tr><th scope="row">GraphMixer</th><td class="num">+26.50</td><td class="num">+9.60</td><td class="num">−19.35</td><td class="num">+5.58</td></tr>
+<tr><th scope="row">DyGFormer</th><td class="num">−0.01</td><td class="num">−3.50</td><td class="num">+3.25</td><td class="num">−0.09</td></tr>
+</tbody></table></div>
+<p class="takeaway">GraphMixer gained 26.50 points on CERT and lost 19.35 on SPEDIA. The effect of R varied by encoder and dataset.</p>
+</div><footer><span><a href="../R-Benchmark/results.json">R benchmark results</a> · Three matched seeds per dataset</span><span data-folio></span></footer>
 </section>
 
 <section class="slide dark" id="redesign" data-label="Design decision">
@@ -284,22 +287,21 @@ button:hover,button:focus-visible,a:focus-visible{outline:2px solid #69cdb2;outl
 </section>
 
 <section class="slide" id="competitive" data-label="Competitive benchmark">
-<header><span>Competitive benchmark</span><span>M3 test results as available</span></header>
+<header><span>Competitive benchmark</span><span>M3 test</span></header>
 <div class="body"><h2>Final benchmark results</h2>
 <div class="grid2" style="grid-template-columns:1.37fr .63fr;gap:34px">
-<!-- Replace pending comparator cells with mean M3 test AUROC. Do not mix pilot numbers into this table. -->
-<table class="compact" id="competitive-benchmark"><caption>Mean test AUROC · three seeds</caption><thead><tr><th>Model</th><th class="num">CERT</th><th class="num">ATLAS</th><th class="num">SPEDIA</th></tr></thead><tbody>
-<tr><th>Poštuvan’s TGN</th><td class="num pending">pending</td><td class="num pending">pending</td><td class="num pending">pending</td></tr>
-<tr><th>GraphMixer</th><td class="num pending">pending</td><td class="num pending">pending</td><td class="num pending">pending</td></tr>
-<tr><th>DyGFormer</th><td class="num pending">pending</td><td class="num pending">pending</td><td class="num pending">pending</td></tr>
-<tr><th>MIDAS-R</th><td class="num pending">pending</td><td class="num pending">pending</td><td class="num pending">pending</td></tr>
-<tr><th>Isolation Forest</th><td class="num pending">pending</td><td class="num pending">pending</td><td class="num pending">pending</td></tr>
-<tr class="selected-row"><th>Isolation Graph</th><td class="num"><b>82.68%</b></td><td class="num"><b>99.03%</b></td><td class="num"><b>93.37%</b></td></tr>
-</tbody></table>
+<div class="tablescroll"><table class="compact" id="competitive-benchmark"><caption>Test AUROC averaged across three seeds</caption><thead><tr><th>Model</th><th class="num">CERT</th><th class="num">ATLAS</th><th class="num">SPEDIA</th><th class="num" scope="col">Mean AUROC</th></tr></thead><tbody>
+<tr><th scope="row">Poštuvan’s TGN R-off</th><td class="num">49.55%</td><td class="num">85.94%</td><td class="num">40.66%</td><td class="num">58.72%</td></tr>
+<tr><th scope="row">GraphMixer R-off</th><td class="num">37.54%</td><td class="num">76.92%</td><td class="num">24.98%</td><td class="num">46.48%</td></tr>
+<tr><th scope="row">DyGFormer R-off</th><td class="num">70.73%</td><td class="num">79.26%</td><td class="num">28.09%</td><td class="num">59.36%</td></tr>
+<tr><th scope="row">MIDAS-R</th><td class="num">58.62%</td><td class="num">32.20%</td><td class="num"><b>95.15%</b></td><td class="num">61.99%</td></tr>
+<tr><th scope="row">Isolation Forest</th><td class="num">69.60%</td><td class="num">76.29%</td><td class="num">91.14%</td><td class="num">79.01%</td></tr>
+<tr class="selected-row"><th scope="row">Isolation Graph R-on</th><td class="num"><b>82.68%</b></td><td class="num"><b>99.03%</b></td><td class="num">93.37%</td><td class="num"><b>91.69%</b></td></tr>
+</tbody></table></div>
 <div class="vert-rule"><div class="metric small">91.69%</div><p class="metric-detail">Isolation Graph’s equally weighted mean across the three datasets.</p></div>
 </div>
-<p class="takeaway">Isolation Graph is measured on these splits. The completed comparator runs will determine the margin on each dataset.</p></div>
-<footer><span>ATLAS AUROC ranks incident nodes</span><span data-folio></span></footer>
+<p class="takeaway">Isolation Graph led on CERT and ATLAS. MIDAS-R led on SPEDIA by 1.78 percentage points.</p></div>
+<footer><span><a href="../Final-Benchmark/results.json">Final benchmark results</a> · ATLAS AUROC ranks incident nodes</span><span data-folio></span></footer>
 </section>
 
 <section class="slide" id="workload" data-label="Operational constraint">
@@ -413,8 +415,8 @@ button:hover,button:focus-visible,a:focus-visible{outline:2px solid #69cdb2;outl
     "who": "Hussein Abbas",
     "target": "0:35",
     "paragraphs": [
-      "This table is for the M3 held-forward R benchmark. Report R-on minus R-off test AUROC in percentage points for each encoder and dataset, averaged across matched seeds 42, 43 and 44.",
-      "Once the results arrive, highlight where the sign of the effect is consistent across seeds and where it changes. Use matched case or event hits at the same daily cap to interpret ranking differences."
+      "Each cell averages R-on minus R-off test AUROC over matched seeds 42, 43 and 44. The last column gives the three datasets equal weight. GraphMixer gained 26.50 points on CERT and 9.60 on ATLAS, then lost 19.35 on SPEDIA.",
+      "Poštuvan’s TGN gained 8.20 points on ATLAS and lost 19.44 on CERT. DyGFormer’s mean change was close to zero. SPEDIA admitted only 4 to 38 swaps per epoch across the encoders and seeds, so use the seed-level results and alert outcomes to discuss sensitivity."
     ]
   },
   {
@@ -478,8 +480,8 @@ button:hover,button:focus-visible,a:focus-visible{outline:2px solid #69cdb2;outl
     "who": "Rabih Abdel Khalek",
     "target": "0:44",
     "paragraphs": [
-      "State one preprocessing or temporal-model choice you contributed. The available numbers are measured M3 Isolation Graph R-on results on the shared splits, with the selected fixed-history model. All nine validation selections were locked before its test evaluation. The other rows are pending on those splits. Avoid comparing them with older scores on different windows.",
-      "Once the benchmark completes, identify the strongest baseline per dataset and state its margin against Isolation Graph on the same rows. Use the review workload slide to explain what the full-ranking results mean at a fixed alert budget."
+      "State one preprocessing or temporal-model choice you contributed. All rows use the same M3 test splits and average seeds 42, 43 and 44. The three graph baselines reuse their R-off results. Fixed-preprocessing Isolation Graph R-on leads by 12.68 points over Isolation Forest on the equally weighted mean.",
+      "Isolation Graph leads DyGFormer by 11.94 points on CERT and Poštuvan’s TGN by 13.09 on ATLAS. MIDAS-R leads Isolation Graph by 1.78 on SPEDIA. Use the next slide to explain how ranking translates into labeled hits at a fixed review budget."
     ]
   },
   {
@@ -494,7 +496,7 @@ button:hover,button:focus-visible,a:focus-visible{outline:2px solid #69cdb2;outl
     "who": "Rabih Abdel Khalek",
     "target": "0:37",
     "paragraphs": [
-      "Use Isolation Graph for analyst triage under the measured conditions if gains survive comparison with the strongest simple baseline at the same alert budget.",
+      "Isolation Graph leads on mean AUROC. For analyst triage, compare case coverage and alert precision with simple baselines at the same review budget.",
       "Use synthetic temporal graphs to vary one factor at a time. For example, widen the usual gap between a device connection and a file write, then introduce anomalies that depend on that gap. Compare R on and off at the same alert budget. Evaluate on new graph patterns to see whether gains carry over, and record which anomaly types each arm misses.",
       "Three seeds span one window. Repeat across new windows, missing histories and different label mixes. Branch questions can help analysts review alerts while leaving intent to human judgment."
     ]

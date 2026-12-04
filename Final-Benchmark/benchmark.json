@@ -1,0 +1,24 @@
+{
+  "milestone": "3.2",
+  "splits": "../benchmarks/m3-benchmark-v1.json",
+  "candidate_model": "Isolation Graph",
+  "candidate_arm": "on",
+  "candidate_labels": [
+    "Original tuned IG",
+    "Tuned IG + fixed preprocessing"
+  ],
+  "cross_score_weight_on": {
+    "cert": 1.0,
+    "atlas": 0.0,
+    "spedia": 0.0
+  },
+  "baselines": [
+    "MIDAS-R",
+    "Isolation Forest",
+    "GraphMixer",
+    "DyGFormer",
+    "TGN"
+  ],
+  "candidate_results": "ig-r-on-results.json",
+  "graph_baseline_arm": "off"
+}
