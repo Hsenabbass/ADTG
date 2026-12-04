@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[process box,text width=29mm] (a) at (1.65,1.12)
+      {\textbf{Trees ask}\\ a question about\\ another relation};
+  \node[process box,text width=29mm,fill=mint] (b) at (5.52,1.12)
+      {\textbf{Graph predicts}\\ the branch from\\ visible history};
+  \node[process box,text width=29mm,fill=sand] (c) at (9.38,1.12)
+      {\textbf{Score surprise}\\ of the branch\\ that actually occurred};
+  \draw[flow arrow] (a)--(b);
+  \draw[flow arrow] (b)--(c);
+  \node[anchor=north,align=center,font=\small,text=muted] at (1.65,.35) {Device gap\\[.6mm]\(\leq\) 30 minutes?};
+  \node[anchor=north,align=center,font=\small,text=muted] at (5.52,.35) {File and logon context\\[.6mm]Device history masked};
+  \node[anchor=north,align=center,font=\small,text=muted] at (9.38,.35) {Observed branch is No\\[.6mm]Model gave No 7\%};
+\end{tikzpicture}

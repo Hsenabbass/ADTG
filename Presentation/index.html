@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADTG · Heterogeneous Anomaly Detection on Temporal Graphs</title>
+<style>
+:root{--paper:#f7f5ed;--ink:#172e31;--muted:#4c6564;--line:#bdc9bd;--teal:#116f63;--pale:#e3ede1;--rust:#a54327;--rose:#f3e1d5;--dark:#122a2b;--darkline:#40605a;--mint:#a5e8ca;--gold:#ffc08a;--serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0c191b;color:#edf2ec;font:16px var(--sans)}[hidden]{display:none!important}
+#layout{height:100%;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#workspace{min-height:0;display:flex}#viewport{position:relative;flex:1;min-width:0;overflow:hidden}
+#stage{position:absolute;top:0;left:0;width:1440px;height:810px;transform-origin:top left}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;padding:37px 68px 34px;background:var(--paper);color:var(--ink);overflow:hidden;font:25px/1.38 var(--sans)}
+.slide.dark{--ink:#f5f3e7;--muted:#bfd3c6;--line:#4b6a60;--teal:#a5e8ca;--rust:#ffc08a;--pale:#234340;--rose:#40372e;background:var(--dark)}
+.slide header{display:flex;justify-content:space-between;gap:20px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:36px;color:var(--muted);font:600 16px/1.3 var(--mono);letter-spacing:.065em;text-transform:uppercase}
+.slide header span:last-child{text-align:right}.slide h1,.slide h2,.slide h3,.slide p,.slide figure{margin:0}
+.slide h1,.slide h2,.slide h3,.display{font-family:var(--serif);font-weight:400;letter-spacing:-.045em;line-height:1.02}
+.slide h1{font-size:99px}.slide h2{font-size:70px;margin-bottom:24px}.slide h3{font-size:37px;margin:0 0 10px}.slide em{color:var(--teal);font-style:italic}
+.slide a{color:var(--teal);text-underline-offset:4px}.slide p{color:var(--muted)}.slide strong{color:var(--ink)}.slide .lead{font-size:31px;color:var(--ink)}
+.slide footer{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;color:var(--muted);font:600 14px/1.4 var(--mono);letter-spacing:.03em}
+.slide footer a,.sources a{color:inherit;text-underline-offset:4px}.body{flex:1;min-height:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}.split{grid-template-columns:1.12fr .88fr}
+.cover{grid-template-columns:1.18fr .82fr;gap:28px}.cover h1{font-size:82px}.cover p{font:33px/1.24 var(--sans);margin-top:28px;max-width:580px;color:var(--ink)}
+.cover .team{font-size:19px;line-height:1.8;color:var(--muted);margin-top:39px}.cover svg{width:100%;max-height:560px}
+.figure{width:100%;display:block}.figure text{font-family:var(--sans);fill:var(--ink)}.figure .dim{fill:var(--muted)}.figure .lab{font:600 16px var(--mono);letter-spacing:.035em}.figure .signal{fill:var(--teal)}.figure .warn{fill:var(--rust)}
+.defs{display:grid;gap:18px}.defs div{border-top:1px solid var(--line);padding-top:10px}.defs b{color:var(--teal)}
+.takeaway{margin-top:21px!important;padding:15px 0 0;border-top:1px solid var(--line);font-size:23px}
+.label{font:600 16px/1.3 var(--mono);color:var(--teal);letter-spacing:.07em;text-transform:uppercase}
+caption{text-align:left;margin-bottom:13px;color:var(--teal);font:600 16px var(--mono);letter-spacing:.045em;text-transform:uppercase}
+table{border-collapse:collapse;width:100%;font-size:24px;line-height:1.27}th,td{text-align:left;border-bottom:1px solid var(--line);padding:13px 14px 13px 0;vertical-align:middle}thead th{font:600 17px/1.28 var(--mono);color:var(--muted);letter-spacing:.01em}tbody th{font-weight:620}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td:last-child,th:last-child{padding-right:0}
+.compact th,.compact td{padding-top:9px;padding-bottom:9px}.pending{font-size:20px;color:var(--muted)}.selected-row{background:var(--pale)}.selected-row th{padding-left:12px}.selected-row td:last-child{padding-right:12px}
+.sources,.fine{font-size:19px!important;line-height:1.4;color:var(--muted);margin-top:12px!important}.positive{color:var(--teal)}.negative{color:var(--rust)}
+.log-head{display:grid;grid-template-columns:.87fr 1.13fr;gap:45px;align-items:center;margin-bottom:27px}.stamp{font:21px var(--mono);color:var(--teal)}.focus{background:var(--rose)}
+.timeline{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:12px 0 0}.event{padding:15px 17px;border-top:3px solid var(--teal);background:var(--pale);position:relative}.event.now{border-color:var(--rust);background:var(--rose)}.event b{display:block;margin-bottom:5px}.event .label{color:var(--rust)}
+.routes{display:grid;grid-template-columns:100px 1fr 48px 1.08fr;gap:13px 16px;align-items:center;margin-top:23px}.routes .block{padding:13px 18px;border:1px solid var(--line);background:#fff9}.routes .extra{background:var(--pale);border-color:var(--teal)}.routes .plus{text-align:center;color:var(--teal)}
+.metric{font:400 133px/.91 var(--serif);letter-spacing:-.067em;color:var(--teal)}.metric.small{font-size:77px}.metric-detail{margin:18px 0!important;max-width:485px}.vert-rule{border-left:1px solid var(--line);padding-left:35px}.vert-rule p+p{margin-top:16px}.v-list>div{padding:13px 0;border-top:1px solid var(--line)}.v-list p{font-size:23px}
+.flow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:33px;margin:27px 0 22px}.step{position:relative;border-top:3px solid var(--teal);padding:12px 6px 0 0}.step+.step:before{content:"→";position:absolute;top:-21px;left:-27px;color:var(--teal);font:22px var(--mono)}.step h3{margin:10px 0}.step p{font-size:22px}
+.dimensions .step+.step:before{content:none}
+.toggle{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:16px}.toggle button{font:600 18px var(--sans);border:1px solid var(--line);background:transparent;color:var(--ink);padding:10px 14px;cursor:pointer}.toggle button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--paper)}.dark .toggle button[aria-pressed=true]{color:var(--dark)}.demo-status{margin-top:13px!important;color:var(--ink)!important;font-size:23px}
+.ig-intro{grid-template-columns:.75fr 1.25fr;gap:44px}.ig-intro h2{font-size:118px;line-height:.91;margin-bottom:30px}.ig-intro .lead{max-width:450px}
+.ig-visual .branch{color:#6d9489}.ig-visual .branch path,.ig-visual .branch rect{stroke:currentColor}.ig-visual .branch text{fill:currentColor}
+#isolation-graph:has([data-branch="recent"][aria-pressed="true"]) .ig-yes,#isolation-graph:has([data-branch="absent"][aria-pressed="true"]) .ig-no{color:var(--gold)}
+.ig-visual figcaption{margin-top:14px}.ig-steps li+li{margin-top:10px}.ig-steps ul{padding-left:22px;margin:11px 0 0;color:var(--muted);font-size:22px}
+.ig-steps figure{margin:12px 0 0}.ig-steps figcaption,.ig-score-key{color:var(--muted);font-size:19px}.ig-score-key{display:grid;grid-template-columns:auto 1fr;gap:3px 11px;border-top:1px solid var(--line);padding-top:9px;margin-top:10px}
+.family{display:grid;gap:14px;margin-bottom:25px}.family div{display:grid;grid-template-columns:165px 1fr;padding:11px 0;border-bottom:1px solid var(--line)}.family b{color:var(--teal)}.rail{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.rail div{padding:10px 13px;background:var(--pale);font-weight:650}.rail div:last-child{background:var(--rose)}
+.list-table{display:grid}.list-table div{display:grid;grid-template-columns:320px 1fr;gap:22px;padding:18px 0;border-bottom:1px solid var(--line)}.list-table div:first-child{border-top:1px solid var(--line)}
+.band{padding:16px 20px;background:var(--pale);border-left:3px solid var(--teal);font-size:22px;margin:15px 0;color:var(--ink)}
+.print-only{display:none}
+#notes{width:min(410px,35vw);background:#112629;border-left:1px solid #385450;padding:24px;overflow:auto;line-height:1.56}
+#notes h2{font:400 32px/1.12 var(--serif);margin:12px 0}#notes p{color:#ccdad2}#notes-meta{color:var(--mint);font:13px/1.5 var(--mono)}
+#toolbar{display:flex;align-items:center;gap:8px;justify-content:center;padding:8px 12px 11px;background:#101e21;position:relative}
+#toolbar button,.dialog-actions button,#notes button{font:600 14px var(--sans);color:#eaf0e9;background:transparent;border:1px solid #4c625e;border-radius:4px;padding:8px 11px;cursor:pointer}
+button:hover,button:focus-visible,a:focus-visible{outline:2px solid #69cdb2;outline-offset:3px}
+#toolbar button:disabled{opacity:.35;cursor:default}#toolbar button[aria-pressed=true]{background:#244842;color:#c6f4de}
+#progress{position:absolute;height:2px;left:0;right:0;bottom:0;overflow:hidden;background:#263d38}#progress span{display:block;height:100%;background:#85cbb0;transition:width .18s ease}
+#outline{background:#142a2b;color:#f4f2e7;border:1px solid #536d65;border-radius:10px;padding:22px 25px;width:min(680px,94vw);max-height:85vh;overflow:auto}#outline::backdrop{background:#081110cd}
+#outline h2{font:36px var(--serif);margin:0}#outline .dialog-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}#outline p{color:#bfd3c6;font-size:14px;line-height:1.5}#outline-list{columns:2;gap:22px;list-style:none;padding:0}#outline-list button{display:block;border:0;border-bottom:1px solid #3b5651;width:100%;background:none;color:inherit;font:15px/1.25 var(--sans);text-align:left;padding:9px 5px;cursor:pointer}#outline-list button[aria-current=true]{color:#9ce5c6}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}
+@media(max-width:700px) and (orientation:portrait){
+ #stage{position:static;width:auto;height:auto;transform:none!important}
+ #viewport{overflow:auto} .slide{position:relative;min-height:100%;padding:16px 20px 22px;overflow:visible;font-size:17px}
+ .slide header{font-size:11px;margin-bottom:19px;padding-bottom:8px}
+ .slide h1,.cover h1{font-size:50px}.slide h2{font-size:39px;margin-bottom:14px}.slide h3{font-size:26px}.slide .lead{font-size:22px}.slide footer{margin-top:22px;font-size:10px}
+ .grid2,.split,.cover,.log-head{grid-template-columns:1fr!important;gap:18px}.cover p{font-size:23px;margin-top:18px}.cover .team{margin-top:16px;font-size:14px}.cover svg,.figure{max-height:255px}
+ .ig-intro h2{font-size:58px;margin-bottom:14px}.ig-steps ul,.ig-steps figcaption,.ig-score-key{font-size:17px}
+ table{font-size:15px}thead th{font-size:11px}th,td{padding-left:0;padding-right:7px}.pending{font-size:13px}.tablescroll{overflow-x:auto}.label,caption,.sources,.fine{font-size:13px!important}
+ .takeaway,.metric-detail,.demo-status,.step p,.v-list p,.band{font-size:17px!important}.metric{font-size:90px}.vert-rule{border:0;padding:0}
+ .routes{grid-template-columns:52px 1fr;gap:8px}.routes .plus,.routes .blank{display:none}.routes .extra{grid-column:2}
+ .flow{grid-template-columns:1fr;gap:12px}.step+.step:before{display:none}.family div,.list-table div{grid-template-columns:1fr;gap:4px}
+ .timeline{gap:4px}.event{padding:8px;font-size:13px}.stamp{font-size:13px}
+ #notes{position:absolute;z-index:4;inset:auto 0 0;width:auto;max-height:60dvh}#outline-list{columns:1}
+ #toolbar{gap:5px}#toolbar button{padding:7px 8px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+@media print{
+ @page{size:15in 8.4375in;margin:0}
+ html,body,#layout,#workspace,#viewport,#stage{display:block;position:static;overflow:visible;height:auto;width:auto;background:white;transform:none!important}
+ #notes,#toolbar,#outline,.screen-only{display:none!important}.print-only{display:block}
+ .slide,.slide[hidden]{display:flex!important;position:relative;width:1440px;height:810px;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .slide:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+<div id="layout">
+<div id="workspace">
+<div id="viewport"><main id="stage" aria-label="ADTG presentation">
+
+<section class="slide dark" id="title" data-label="Course project">
+<header><span>American University of Beirut</span><span>EECE 490/690 · 4 December 2026</span></header>
+<div class="body grid2 cover">
+<div><h1>Heterogeneous<br>Anomaly Detection<br>on <em>Temporal Graphs</em></h1>
+<p>Can one type of event help us spot anomalies in another?</p>
+<p class="team">Hussein Abbas · Husein Zahweh · Rabih Abdel Khalek</p></div>
+<figure><svg viewBox="0 0 560 520" class="figure" role="img" aria-label="Three layers of time-stamped interactions, with one new edge highlighted">
+<defs><g id="networkLayer"><path d="M42 253 347 253 448 63 143 63Z" fill="none" stroke="#53736a" stroke-width="1.4"/><path d="M110 217 151 115 269 97 307 192 380 122 269 97 M110 217 216 229 307 192 M216 229 151 115" stroke="currentColor" stroke-width="2.4" fill="none"/><g fill="currentColor"><circle cx="110" cy="217" r="5"/><circle cx="151" cy="115" r="5"/><circle cx="269" cy="97" r="6"/><circle cx="307" cy="192" r="6"/><circle cx="380" cy="122" r="5"/><circle cx="216" cy="229" r="4"/></g></g><pattern id="paperGrid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" fill="none" stroke="#355851" opacity=".58"/></pattern></defs>
+<rect x="29" y="31" width="505" height="448" fill="url(#paperGrid)" opacity=".48"/><g color="#99e4c7"><use href="#networkLayer" x="-6" y="195" opacity=".27"/><use href="#networkLayer" x="32" y="147" opacity=".53"/><use href="#networkLayer" x="70" y="99"/></g>
+<path d="M339 196 377 291 445 340 510 340" stroke="#ffc08a" stroke-width="2.6" fill="none"/><circle cx="377" cy="291" r="8" fill="#ffc08a"/><circle cx="339" cy="196" r="6" fill="#ffc08a"/><text class="lab warn" x="510" y="370" text-anchor="end">ARRIVAL AT t</text><path d="M89 446H345l-12 -6m12 6-12 6" stroke="#8ab9ad" stroke-width="1.5" fill="none"/><text class="lab dim" x="89" y="433">OBSERVED HISTORY</text>
+</svg></figure>
+</div><footer><span>Isolation Graph · research presentation</span><span data-folio></span></footer>
+</section>
+
+<section class="slide" id="networks" data-label="Problem formulation">
+<header><span>Problem formulation</span><span>Graphs and time</span></header>
+<div class="body"><h2>Networks and temporal graphs</h2>
+<div class="grid2">
+<div class="defs"><div><b>Nodes</b> are entities, such as users, hosts and files.</div><div><b>Edges</b> are interactions between entities.</div><div><b>Relations</b> give interactions their meaning, such as logon or write.</div></div>
+<svg viewBox="0 0 600 348" class="figure" role="img" aria-label="A user logs on to a host and writes a file. A device is connected to the host.">
+<defs><marker id="edgeTip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 9 5 0 9Z" fill="#116f63"/></marker></defs>
+<g stroke="#116f63" stroke-width="2.3" fill="none" marker-end="url(#edgeTip)"><path d="M155 167 265 86"/><path d="M157 208 263 269"/><path d="M475 166 393 86"/></g>
+<circle cx="110" cy="192" r="49" fill="#e3ede1" stroke="#116f63" stroke-width="2"/>
+<g fill="#f7f5ed" stroke="#7a988d" stroke-width="2"><rect x="266" y="42" width="125" height="65" rx="4"/><rect x="266" y="249" width="125" height="65" rx="4"/><rect x="466" y="166" width="112" height="65" rx="4"/></g>
+<g font-size="25" text-anchor="middle"><text x="110" y="201">User</text><text x="328" y="83">Host</text><text x="328" y="290">File</text><text x="522" y="207">Device</text></g><g class="lab dim"><text x="166" y="108">LOGON</text><text x="157" y="269">WRITE</text><text x="451" y="113">CONNECT</text></g></svg>
+</div><p class="takeaway"><strong>Temporal</strong> edges have timestamps. <strong>Heterogeneous</strong> graphs have several entity or relation types.</p>
+</div><footer><span>ADTG</span><span data-folio></span></footer>
+</section>
+
+<section class="slide" id="arrival" data-label="Problem formulation">
+<header><span>Problem formulation</span><span>Scoring at arrival</span></header>
+<div class="body"><h2>From log rows to an alert queue</h2>
+<div class="log-head"><table class="compact"><thead><tr><th>Time</th><th>Source → target</th><th>Action</th></tr></thead><tbody><tr><td class="stamp">08:55</td><td>User A → Host B</td><td>Logon</td></tr><tr><td class="stamp">09:02</td><td>User A → Host B</td><td>USB connect</td></tr><tr class="focus"><td class="stamp">09:04</td><td>User A → Host B</td><td>File write</td></tr></tbody></table>
+<p class="lead">Would this file write move up your review queue?</p></div>
+<div class="timeline"><div class="event"><span class="stamp">08:55</span><b>Logon</b><span>Earlier history</span></div><div class="event"><span class="stamp">09:02</span><b>USB connection</b><span>Earlier history</span></div><div class="event now"><span class="stamp">09:04</span><b>File write</b><span class="label">Score on arrival</span></div></div>
+<p class="takeaway">Each log row becomes a time-stamped interaction. Score the observed row using only the history available strictly before it.</p>
+</div><footer><span>Illustrative events</span><span data-folio></span></footer>
+</section>
+
+<section class="slide" id="study-data" data-label="Research design">
+<header><span>Research design</span><span>Scope and provenance</span></header>
+<div class="body"><h2>What we test</h2><p class="lead">Does explicitly learning across relations improve anomaly ranking?</p>
+<div class="tablescroll"><table class="compact" style="margin-top:20px"><thead><tr><th>Dataset</th><th>Source</th><th class="num">Test events</th><th>Ranked unit</th></tr></thead><tbody>
+<tr><th>CERT r5.2</th><td>Simulated enterprise activity and insider scenarios</td><td class="num">73,218</td><td>Event</td></tr>
+<tr><th>ATLASv2 EDR</th><td>Windows usage and controlled attack scenarios</td><td class="num">131,250</td><td>Incident node</td></tr>
+<tr><th>SPEDIA v2</th><td>Participant exercise plus simulated and synthetic logs</td><td class="num">10,836</td><td>Event</td></tr>
+</tbody></table></div>
+<p class="takeaway">Prior work models structure, time and context. We test relation history as an additional source of evidence, using benchmark annotations to evaluate the observed events.</p>
+<p class="sources"><a href="https://arxiv.org/abs/2405.18050">Poštuvan et al.</a> · <a href="https://doi.org/10.1184/R1/12841247.v1">CERT</a> · <a href="https://arxiv.org/abs/2401.01341">ATLASv2</a> · <a href="https://zenodo.org/records/15525713">SPEDIA</a></p></div><footer><span>ADTG</span><span data-folio></span></footer>
+</section>
+
+<section class="slide" id="prior-work" data-label="Prior work">
+<header><span>Prior work</span><span>Poštuvan et al.</span></header>
+<div class="body"><h2>What makes an interaction unusual?</h2>
+<p class="lead">Poštuvan et al. train the model by changing one field of an observed interaction at a time.</p>
+<div class="band"><strong>Observed event</strong> · User A writes a routine file on Host B at 09:04.</div>
+<div class="flow dimensions">
+<div class="step"><span class="label">T · When?</span><h3>Temporal</h3><p>Change the timestamp.<br>Move the write to <strong>03:04</strong>.</p></div>
+<div class="step"><span class="label">S · Between whom?</span><h3>Structural</h3><p>Change the destination node.<br>Move the write to <strong>Host C</strong>.</p></div>
+<div class="step"><span class="label">C · With what attributes?</span><h3>Contextual</h3><p>Change an edge attribute.<br>Mark the file as <strong>sensitive</strong>.</p></div>
+</div>
+<p class="takeaway">The model learns to distinguish observed interactions from these edited examples, then scores new observed interactions.</p></div>
+<footer><span><a href="https://arxiv.org/html/2405.18050v2#S4.SS3">Poštuvan et al., TMLR 2024 · §§ 3.1, 4.3</a></span><span data-folio></span></footer>
+</section>
+
+<section class="slide" id="r-test" data-label="Cross-relation benchmark">
+<header><span>Cross-relation benchmark</span><span>Matched training</span></header>
+<div class="body"><h2>Adding <em>R</em> to three temporal encoders</h2>
+<table class="compact"><thead><tr><th>Poštuvan benchmark encoder</th><th>What it carries forward</th></tr></thead><tbody><tr><th>TGN</th><td>Temporal Graph Network with state updated across events</td></tr><tr><th>GraphMixer</th><td>Recent interactions and elapsed times</td></tr><tr><th>DyGFormer</th><td>Neighbor sequences and how often neighbors overlap</td></tr></tbody></table>
+<div class="routes" aria-label="R-off uses ordinary contrasts. R-on adds a matched cross-relation contrast."><b>R off</b><div class="block">Ordinary training contrasts</div><div class="blank"></div><div class="blank"></div><b>R on</b><div class="block">Same ordinary contrasts</div><div class="plus">+</div><div class="block extra">A matched other-relation history swap</div></div>
+<p class="takeaway">Both arms score the same genuine events. Ordinary contrasts vary endpoints, time or context.</p></div>
+<footer><span><a href="https://arxiv.org/abs/2405.18050">Poštuvan et al., TMLR 2024</a></span><span data-folio></span></footer>
+</section>
+
+<section class="slide" id="r-results" data-label="Cross-relation benchmark">
+<header><span>Cross-relation benchmark</span><span>M3 held-forward test</span></header>
+<div class="body"><h2>R benchmark results</h2>
+<!-- Update the caption, data, caveat and rehearsal notes together once paired M3 results are available. -->
+<table id="r-effects"><caption>R-on minus R-off AUROC · percentage points</caption><thead><tr><th>Encoder</th><th class="num">CERT</th><th class="num">ATLAS nodes</th><th class="num">SPEDIA</th></tr></thead><tbody><tr><th>Poštuvan’s TGN</th><td class="num pending">pending</td><td class="num pending">pending</td><td class="num pending">pending</td></tr><tr><th>GraphMixer</th><td class="num pending">pending</td><td class="num pending">pending</td><td class="num pending">pending</td></tr><tr><th>DyGFormer</th><td class="num pending">pending</td><td class="num pending">pending</td><td class="num pending">pending</td></tr></tbody></table>
+<p class="takeaway">Compare R on and off on the same test observations. Each entry will average the paired AUROC changes across three seeds.</p>
+</div><footer><span>M3 paired test results pending</span><span data-folio></span></footer>
+</section>
+
+<section class="slide dark" id="redesign" data-label="Design decision">
+<header><span>Design decision</span><span>CERT development folds</span></header>
+<div class="body"><h2>Few targets could use a swap</h2><div class="grid2 split" style="margin-top:32px">
+<div><div class="metric">&lt;6%</div><p class="metric-detail">of training targets admitted a swap in either encoder.</p></div>
+<div class="vert-rule"><p>Each swap needed visible other-relation history and a comparable earlier donor.</p><p>Over 99.5% of accepted swaps changed logon history.</p><p><strong>Our follow-up:</strong> Predict a property of the actual history with that relation hidden.</p></div>
+</div><p class="takeaway">Coverage explains why the intended training signal can be sparse and uneven. Other explanations for the ranking changes remain open.</p></div><footer><span>Accepted targets across three folds</span><span data-folio></span></footer>
+</section>
+
+<section class="slide" id="forest" data-label="Isolation Graph">
+<header><span>Isolation Graph</span><span>Starting point</span></header>
+<div class="body"><h2>Isolation Forest</h2><div class="grid2 split">
+<svg viewBox="0 0 620 370" class="figure" role="img" aria-label="A rare point is separated from a dense group by an early random cut.">
+<path d="M80 40V300H574" stroke="#4c6564" stroke-width="2" fill="none"/>
+<text class="lab dim" transform="translate(38 237) rotate(-90)">TIME SINCE PRIOR EVENT</text><text class="lab dim" x="565" y="335" text-anchor="end">PAIR ACTIVITY</text>
+<path d="M208 42V298 M82 175H406" stroke="#559b86" stroke-width="2" stroke-dasharray="6 7"/>
+<path d="M407 40V300" stroke="#a54327" stroke-width="2"/><g fill="#116f63"><circle cx="140" cy="251" r="6"/><circle cx="161" cy="222" r="6"/><circle cx="167" cy="257" r="6"/><circle cx="184" cy="193" r="6"/><circle cx="200" cy="234" r="6"/><circle cx="229" cy="156" r="6"/><circle cx="225" cy="220" r="6"/><circle cx="246" cy="179" r="6"/><circle cx="267" cy="245" r="6"/><circle cx="280" cy="146" r="6"/><circle cx="295" cy="211" r="6"/><circle cx="313" cy="171" r="6"/><circle cx="332" cy="127" r="6"/><circle cx="347" cy="198" r="6"/><circle cx="351" cy="151" r="6"/><circle cx="372" cy="161" r="6"/></g><circle cx="515" cy="106" r="9" fill="#a54327"/><text class="lab warn" x="520" y="80" text-anchor="middle">ISOLATED EARLY</text>
+</svg><div><h3>Random cuts isolate unusual rows quickly.</h3><p>Short paths across many trees give a row a higher anomaly score.</p><p class="takeaway"><strong>Our idea.</strong> Turn the tree’s branch decisions into questions for a temporal graph model.</p></div></div>
+</div><footer><span><a href="https://doi.org/10.1109/ICDM.2008.17">Liu, Ting and Zhou, ICDM 2008</a></span><span data-folio></span></footer>
+</section>
+
+<section class="slide dark" id="isolation-graph" data-label="Isolation Graph">
+<header><span>Our model</span><span>Isolation trees × temporal graphs</span></header>
+<div class="body grid2 ig-intro">
+<div><h2>Isolation<br><em>Graph</em></h2><p class="lead">An isolation tree asks about the past. The graph model predicts the answer.</p><p class="takeaway">An unlikely answer raises the event’s anomaly score.</p></div>
+<figure class="ig-visual">
+<svg viewBox="0 0 760 382" class="figure" role="img" aria-label="A file write arrives on the graph. An isolation tree asks whether there was a recent device connection. The model predicts yes with 93 percent probability and no with 7 percent probability.">
+<defs><pattern id="ig-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" stroke="#43615c" fill="none" opacity=".44"/></pattern></defs>
+<rect x="8" y="48" width="336" height="274" fill="url(#ig-grid)"/>
+<text class="lab signal" x="18" y="28">TEMPORAL GRAPH</text><text class="lab signal" x="410" y="28">ISOLATION TREE</text>
+<path d="M65 187Q168 65 281 187" fill="none" stroke="#a5e8ca" stroke-width="2.6"/>
+<path d="M65 187H281" fill="none" stroke="#bfd3c6" stroke-width="2.3" stroke-dasharray="7 7"/>
+<path d="M65 187Q168 304 281 187" fill="none" stroke="#ffc08a" stroke-width="3.2"/>
+<g stroke="#a5e8ca" stroke-width="2.5" fill="#183b3b"><circle cx="65" cy="187" r="11"/><circle cx="281" cy="187" r="11"/></g>
+<circle cx="174" cy="245" r="6" fill="#ffc08a"/>
+<g font-size="16" font-weight="650" text-anchor="middle"><text x="65" y="222">User A</text><text x="281" y="222">Host B</text></g>
+<g class="lab" text-anchor="middle"><text class="signal" x="174" y="112">EARLIER LOGON</text><text class="dim" x="174" y="172">DEVICE FEATURES MASKED</text><text class="warn" x="174" y="290">FILE WRITE ARRIVES</text></g>
+<path d="M351 187H393m-8-7 8 7-8 7" stroke="#8bb6ab" stroke-width="2" fill="none"/>
+<rect x="411" y="134" width="330" height="106" rx="6" fill="#234340" stroke="#8bb6ab" stroke-width="1.6"/>
+<text x="576" y="178" font-size="24" text-anchor="middle">Device connected in</text><text x="576" y="209" font-size="24" text-anchor="middle">the last 30 minutes?</text>
+<g class="branch ig-yes"><path d="M576 240V261H488V286" stroke-width="2.5" fill="none"/><rect x="411" y="286" width="154" height="60" rx="5" fill="#122a2b" stroke-width="2"/><text x="488" y="323" font-size="22" font-weight="650" text-anchor="middle">Yes · 93%</text></g>
+<g class="branch ig-no"><path d="M576 240V261H664V286" stroke-width="2.5" fill="none"/><rect x="587" y="286" width="154" height="60" rx="5" fill="#122a2b" stroke-width="2"/><text x="664" y="323" font-size="22" font-weight="650" text-anchor="middle">No · 7%</text></g>
+</svg>
+<figcaption>
+<div class="toggle screen-only" id="branch-demo" aria-label="Try two illustrative device histories"><button type="button" data-branch="recent" aria-pressed="false">Recent connection</button><button type="button" data-branch="absent" aria-pressed="true">No recent connection</button></div>
+<p class="demo-status" id="branch-result" aria-live="polite">The real answer is No. Surprise is 2.66.</p>
+<p class="fine">Illustrative probabilities. Try either observed answer.</p>
+</figcaption></figure>
+</div><footer><span>Isolation Graph</span><span data-folio></span></footer>
+</section>
+
+<section class="slide" id="isolation-components" data-label="Isolation Graph">
+<header><span>Isolation Graph</span><span>Model components</span></header>
+<div class="body"><h2>How Isolation Graph scores an event</h2>
+<div class="flow ig-steps">
+<div class="step"><h3>Fixed preprocessing</h3><p>Build rolling and cumulative histories for each endpoint and pair, using strictly earlier events.</p><ul><li><strong>Structure</strong> · past interaction counts</li><li><strong>Time</strong> · gaps since prior events</li><li><strong>Context</strong> · how unusual the event’s attributes are</li></ul><p class="fine">Keep track of missing evidence.</p></div>
+<div class="step"><h3>Tree questions</h3>
+<figure>
+<svg viewBox="0 0 410 174" class="figure" role="img" aria-label="A random split asks whether the device gap is at most 30 minutes. The observed gap of 47 minutes sends the event down the No branch.">
+<rect x="41" y="9" width="328" height="45" rx="4" fill="#e3ede1" stroke="#7e9f94"/>
+<text x="205" y="38" text-anchor="middle" font-size="22" font-weight="620">Device gap ≤ 30 min?</text>
+<path d="M205 54V76H108V99" stroke="#9eb5ab" stroke-width="2" fill="none"/>
+<path d="M205 54V76H302V99" stroke="#a54327" stroke-width="2.5" fill="none"/>
+<rect x="59" y="99" width="98" height="37" rx="4" fill="none" stroke="#9eb5ab"/><rect x="253" y="99" width="98" height="37" rx="4" fill="#f3e1d5" stroke="#a54327"/>
+<text class="dim" x="108" y="124" text-anchor="middle" font-size="20">Yes</text><text class="warn" x="302" y="124" text-anchor="middle" font-size="20" font-weight="700">No</text>
+<text class="warn" x="302" y="161" text-anchor="middle" font-size="17">Observed gap · 47 min</text>
+</svg>
+<figcaption>A random cut asks the question. The graph predicts the branch with the queried features masked.</figcaption>
+</figure></div>
+<div class="step"><h3>Branch surprise</h3>
+<figure>
+<svg viewBox="0 0 410 174" class="figure" role="img" aria-label="An observed answer with 93 percent predicted probability has surprise 0.07, while an observed answer with 7 percent predicted probability has surprise 2.66. Longer bars mean more surprise.">
+<path d="M5 37V144" stroke="#bdc9bd" stroke-width="1.5"/>
+<text class="dim" x="5" y="24" font-size="18">Likely answer · 93%</text>
+<rect x="5" y="40" width="8" height="21" fill="#116f63"/><text class="signal" x="23" y="57" font-size="20" font-weight="700">0.07</text>
+<text class="dim" x="5" y="101" font-size="18">Unlikely answer · 7%</text>
+<rect x="5" y="117" width="306" height="21" fill="#a54327"/><text class="warn" x="321" y="134" font-size="20" font-weight="700">2.66</text>
+</svg>
+<figcaption>Average surprise across trees. Earlier splits count more.</figcaption>
+</figure>
+<div class="ig-score-key"><strong>R off</strong><span>Same-relation questions</span><strong>R on</strong><span>Adds other-relation questions and can score them</span></div>
+</div>
+</div>
+<p class="takeaway">The earlier R experiment swaps in a donor history. Isolation Graph changes which relation it asks about and uses the event’s real history to answer.</p>
+</div><footer><span>Strictly earlier evidence · score before updating graph memory</span><span data-folio></span></footer>
+</section>
+
+<section class="slide" id="protocol" data-label="Experimental protocol">
+<header><span>Experimental protocol</span><span>Preprocessing and selection</span></header>
+<div class="body"><h2>Fixed history and a fair test</h2>
+<div class="family"><div><b>Structure</b><span>How often did this user and host interact?</span></div><div><b>Time</b><span>How long since the last logon or device event?</span></div><div><b>Context</b><span>How common is this action on this pair?</span></div></div>
+<div class="rail"><div>Fit on earlier events</div><div>Select on validation AUROC</div><div>Evaluate the frozen test</div></div>
+<p class="takeaway">Keep structural, temporal and context histories with explicit missingness. Match the selection budget across models and repeat at seeds 42, 43 and 44.</p>
+<p class="fine">AUROC measures full-ranking quality. A separate cap of 100 alerts per source day measures review yield.</p>
+</div><footer><span>ADTG</span><span data-folio></span></footer>
+</section>
+
+<section class="slide" id="baselines" data-label="Competitive benchmark">
+<header><span>Competitive benchmark</span><span>Reference models</span></header>
+<div class="body"><h2>What each baseline tests</h2>
+<div class="list-table">
+<div><strong>TGN, GraphMixer, DyGFormer</strong><p>Can general-purpose temporal graph encoders rank the same events?</p></div>
+<div><strong>MIDAS-R</strong><p>Can a burst of recent activity on a typed pair or endpoint flag the event?</p></div>
+<div><strong>Isolation Forest</strong><p>Can random trees on flat event and history features rank it well?</p></div>
+</div>
+<p class="takeaway">Shared observations, dates and evaluator. The competitive graph rows use the registered R-off arms.</p>
+<p class="sources"><a href="https://doi.org/10.1609/aaai.v34i04.5724">Bhatia et al., MIDAS</a> · <a href="https://doi.org/10.1109/ICDM.2008.17">Liu et al., Isolation Forest</a> · <a href="https://arxiv.org/abs/2405.18050">Poštuvan et al.</a></p></div>
+<footer><span>ADTG</span><span data-folio></span></footer>
+</section>
+
+<section class="slide" id="appendix-populations" data-label="Competitive benchmark">
+<header><span>Competitive benchmark</span><span>Evaluation splits</span></header><div class="body"><h2>The test populations</h2>
+<div class="tablescroll"><table><thead><tr><th>Dataset</th><th class="num">Train events</th><th class="num">Validation</th><th class="num">Test</th><th>Positive test units</th></tr></thead><tbody><tr><th>CERT</th><td class="num">341,674</td><td class="num">73,214</td><td class="num">73,218</td><td>98 events · 7 cases</td></tr><tr><th>ATLAS</th><td class="num">612,501</td><td class="num">131,250</td><td class="num">131,250</td><td>34 nodes · 4 scenarios</td></tr><tr><th>SPEDIA</th><td class="num">50,575</td><td class="num">10,839</td><td class="num">10,836</td><td>10,244 events</td></tr></tbody></table></div>
+<p class="takeaway">ATLAS ranks 31,707 incident nodes by maximum incident event score. Two CERT cases and one ATLAS labeled process span validation and test.</p><p class="fine">Prior development exposure applies to all three datasets. CERT and ATLAS selection used label coverage.</p></div><footer><span>ADTG</span><span data-folio></span></footer>
+</section>
+
+<section class="slide" id="competitive" data-label="Competitive benchmark">
+<header><span>Competitive benchmark</span><span>M3 test results as available</span></header>
+<div class="body"><h2>Final benchmark results</h2>
+<div class="grid2" style="grid-template-columns:1.37fr .63fr;gap:34px">
+<!-- Replace pending comparator cells with mean M3 test AUROC. Do not mix pilot numbers into this table. -->
+<table class="compact" id="competitive-benchmark"><caption>Mean test AUROC · three seeds</caption><thead><tr><th>Model</th><th class="num">CERT</th><th class="num">ATLAS</th><th class="num">SPEDIA</th></tr></thead><tbody>
+<tr><th>Poštuvan’s TGN</th><td class="num pending">pending</td><td class="num pending">pending</td><td class="num pending">pending</td></tr>
+<tr><th>GraphMixer</th><td class="num pending">pending</td><td class="num pending">pending</td><td class="num pending">pending</td></tr>
+<tr><th>DyGFormer</th><td class="num pending">pending</td><td class="num pending">pending</td><td class="num pending">pending</td></tr>
+<tr><th>MIDAS-R</th><td class="num pending">pending</td><td class="num pending">pending</td><td class="num pending">pending</td></tr>
+<tr><th>Isolation Forest</th><td class="num pending">pending</td><td class="num pending">pending</td><td class="num pending">pending</td></tr>
+<tr class="selected-row"><th>Isolation Graph</th><td class="num"><b>82.68%</b></td><td class="num"><b>99.03%</b></td><td class="num"><b>93.37%</b></td></tr>
+</tbody></table>
+<div class="vert-rule"><div class="metric small">91.69%</div><p class="metric-detail">Isolation Graph’s equally weighted mean across the three datasets.</p></div>
+</div>
+<p class="takeaway">Isolation Graph is measured on these splits. The completed comparator runs will determine the margin on each dataset.</p></div>
+<footer><span>ATLAS AUROC ranks incident nodes</span><span data-folio></span></footer>
+</section>
+
+<section class="slide" id="workload" data-label="Operational constraint">
+<header><span>Operational constraint</span><span>CERT · seed sensitivity</span></header>
+<div class="body"><h2>Ranking quality and review workload</h2><div class="grid2 split">
+<svg viewBox="0 0 700 350" class="figure" role="img" aria-label="Mean labeled event hits increased from 13.3 at 25 alerts per day, to 21 at 50, and 33.3 at 100.">
+<text x="58" y="25" class="lab dim">MEAN LABELED EVENT HITS</text><path d="M58 65H658M58 131H658M58 198H658M58 264H658" stroke="#bdc9bd" fill="none"/>
+<g class="lab dim" text-anchor="end"><text x="46" y="69">30</text><text x="46" y="135">20</text><text x="46" y="202">10</text><text x="46" y="269">0</text></g>
+<g fill="#116f63"><rect x="101" y="176" width="118" height="88" opacity=".61"/><rect x="300" y="125" width="118" height="139" opacity=".81"/><rect x="499" y="43" width="118" height="221"/></g>
+<g font-size="23" font-weight="650" text-anchor="middle"><text x="160" y="165">13.3</text><text x="359" y="114">21.0</text><text x="558" y="32">33.3</text></g>
+<g class="lab dim" text-anchor="middle"><text x="160" y="292">25</text><text x="359" y="292">50</text><text x="558" y="292">100</text><text x="358" y="321">ALERTS PER SOURCE DAY</text></g>
+</svg>
+<div><div class="label">98 labeled CERT events · 7 cases</div>
+<div class="toggle screen-only" id="budget-demo" aria-label="Inspect alert caps"><button type="button" data-budget="25" aria-pressed="false">25 / day</button><button type="button" data-budget="50" aria-pressed="false">50 / day</button><button type="button" data-budget="100" aria-pressed="true">100 / day</button></div>
+<p class="demo-status" id="budget-result" aria-live="polite">At 100 per day, Isolation Graph found 30–37 events and 4–5 cases across seeds.</p>
+<p class="fine">ATLAS reached 3 of 4 scenarios in each seed at the registered cap. SPEDIA’s test window is 94.54% positive.</p></div></div>
+<p class="takeaway">The cap changes which cases reach review. AUROC measures the full ranking.</p>
+</div><footer><span>Same frozen CERT rankings at all three caps</span><span data-folio></span></footer>
+</section>
+
+<section class="slide dark" id="conclusion" data-label="Discussion">
+<header><span>Discussion</span><span>Recommendation and next tests</span></header>
+<div class="body"><h2>Test R at the <em>review budget</em></h2>
+<div class="list-table">
+<div><strong>Synthetic stress tests</strong><p>Test on new synthetic graphs with different anomaly types, timing, and cross-relation signal strength.</p></div>
+<div><strong>Human review</strong><p>Use branch questions as investigative clues. A person reviews the alert and its context.</p></div>
+<div><strong>Stability</strong><p>Repeat across new windows, missing histories and different label mixes.</p></div>
+</div>
+<p class="takeaway">At the same alert budget, measure where R generalizes, where its gains disappear, and which anomalies it misses.</p></div>
+<footer><span>Hussein Abbas · Husein Zahweh · Rabih Abdel Khalek</span><span data-folio></span></footer>
+</section>
+
+<section class="slide" id="appendix-team" data-label="Q&A">
+<header><span>Q&A</span><span>Individual defense</span></header><div class="body"><h2>Team contributions</h2>
+<div class="list-table"><div><strong>Hussein Abbas</strong><p>Fixed history preprocessing and benchmark protocol</p></div><div><strong>Husein Zahweh</strong><p>Isolation Graph implementation and matched CERT checks</p></div><div><strong>Rabih Abdel Khalek</strong><p>Preprocessing and temporal-model exploration</p></div></div>
+<p class="takeaway">Each presenter explains a contribution, defends a choice with evidence, and says what result would change the conclusion.</p></div><footer><span>ADTG</span><span data-folio></span></footer>
+</section>
+
+<section class="slide" id="appendix-references" data-label="Q&A">
+<header><span>Q&A</span><span>References</span></header><div class="body"><h2>References</h2>
+<div class="v-list"><div><a href="https://arxiv.org/abs/2405.18050">Poštuvan et al. (2024). Learning-Based Link Anomaly Detection in Continuous-Time Dynamic Graphs.</a></div><div><a href="https://doi.org/10.1109/ICDM.2008.17">Liu, Ting and Zhou (2008). Isolation Forest.</a></div><div><a href="https://doi.org/10.1609/aaai.v34i04.5724">Bhatia et al. (2020). MIDAS.</a></div><div><a href="https://www.ieee-security.org/TC/SPW2013/papers/data/5017a098.pdf">Glasser and Lindauer (2013). A Pragmatic Approach to Generating Insider Threat Data.</a></div><div><a href="https://arxiv.org/abs/2401.01341">Riddle, Westfall and Bates (2023). ATLASv2.</a></div><div><a href="https://zenodo.org/records/15525713">Álvarez et al. (2025). SPEDIA Dataset, version 2.</a></div></div></div>
+<footer><span>ADTG</span><span data-folio></span></footer>
+</section>
+
+</main></div>
+<aside id="notes" aria-label="Rehearsal notes" hidden><button type="button" id="close-notes">Close notes</button><p id="notes-meta"></p><h2 id="notes-title"></h2><div id="notes-body"></div></aside>
+</div>
+<nav id="toolbar" aria-label="Slide controls">
+<button type="button" id="previous" aria-label="Previous slide">←</button>
+<button type="button" id="show-outline" aria-label="Slide index" title="Outline (O)">1 / 19</button>
+<button type="button" id="next" aria-label="Next slide">→</button>
+<button type="button" id="show-notes" aria-pressed="false" title="Speaker notes (N)">Notes</button>
+<button type="button" id="presenter" title="Presenter window (P)">Presenter</button>
+<button type="button" id="fullscreen" aria-pressed="false" title="Fullscreen (F)">Fullscreen</button>
+<div id="progress" aria-hidden="true"><span></span></div></nav>
+</div>
+<dialog id="outline" aria-label="Presentation outline"><div class="dialog-actions"><h2>Slide index</h2><button type="button" id="close-outline">Close</button></div><p>← → or Space to move · N notes · P presenter · O index · F fullscreen</p><ol id="outline-list"></ol></dialog>
+<div class="sr-only" id="announcement" aria-live="polite"></div>
+<noscript><div style="position:fixed;bottom:0;background:#fff;color:#172e31;padding:10px;z-index:3">Enable JavaScript for slideshow controls. The PDF editions are available in the presentation folder.</div></noscript>
+<script id="rehearsal-data" type="application/json">
+[
+  {
+    "who": "Hussein Abbas",
+    "target": "0:18",
+    "paragraphs": [
+      "Open with an analyst who sees a file write. In your own words, state your contribution to the history features and the benchmark protocol. On its own, the write may be routine. A device connection or logon shortly before it can change how we interpret it.",
+      "Our research question asks whether explicitly training a model on that relationship helps it rank observed events. We test the question in three existing encoders, then present our design, Isolation Graph. Keep this opening short."
+    ]
+  },
+  {
+    "who": "Hussein Abbas",
+    "target": "0:30",
+    "paragraphs": [
+      "Point to one entity, one directed arrow and its relation label. The figure is a generic schema. CERT uses a user and host representation for the selected log types. A file operation can be an action or mark on that user–host interaction.",
+      "A static snapshot can show that entities have interacted. The event stream preserves when, how often and in what order. Multiple events between the same entities remain separate. This lets the model relate a current file action to a device or logon event in its history."
+    ]
+  },
+  {
+    "who": "Hussein Abbas",
+    "target": "0:32",
+    "paragraphs": [
+      "Use these invented rows as the running example. Give the audience the manual decision, which is whether the 09:04 file write deserves review when many alerts compete for analyst time. The 08:55 logon and 09:02 device connection are admissible history. A later record or an event at the same timestamp cannot inform this arrival score.",
+      "An anomaly here means an unusual observed event under the model's reference. The output is a priority, separate from confirmed malicious intent. The model scores a real row already seen. It does not forecast which edge will occur next."
+    ]
+  },
+  {
+    "who": "Hussein Abbas",
+    "target": "0:43",
+    "paragraphs": [
+      "The research audience is temporal graph learning and security anomaly detection. A benchmark that isolates relation history can tell researchers when the complication is useful. Prior work already models pair recurrence, timing, structural changes and unusual marks. The narrower question is whether explicitly linking a focal event with history from other relations is beneficial under matched inputs and evaluation.",
+      "We kept methods that can rank an already observed event with earlier information. We set aside classifiers requiring anomaly labels in training, richer identity or host context we do not have across the datasets, or tests that rely only on injected anomalies. Poštuvan et al. also tested annotated attacks, so this is a scope decision, not a blanket criticism of prior work.",
+      "CERT is simulated, ATLAS includes controlled attacks, and SPEDIA is mixed. The labels come from the releases or their scenario keys. We do not create the evaluation positives by corrupting test rows."
+    ]
+  },
+  {
+    "who": "Hussein Abbas",
+    "target": "0:25",
+    "paragraphs": [
+      "Take the file write from the running example. Each column is an independent edit of that observed row. Changing when the write happens tests time. Changing its destination tests structure. Changing a property of the file write tests context. The example illustrates the fields the sampler edits. Whether 03:04 is unusual depends on the history.",
+      "Poštuvan et al. use these synthetic negatives for training. At evaluation, the model assigns an anomaly score to the observed event. Our study asks a follow-up question about evidence from earlier events of another relation."
+    ]
+  },
+  {
+    "who": "Hussein Abbas",
+    "target": "0:26",
+    "paragraphs": [
+      "Our R intervention asks whether history from another relation belongs with this focal event. For example, keep the file write and the existing file and logon context, then replace the device history with a strictly earlier donor that has similar recent activity. Keep history shapes and visibility compatible with the original encoder. R-off can still see typed history. Reuse the same seed, ordinary contrasts and selection grid across arms."
+    ]
+  },
+  {
+    "who": "Hussein Abbas",
+    "target": "0:35",
+    "paragraphs": [
+      "This table is for the M3 held-forward R benchmark. Report R-on minus R-off test AUROC in percentage points for each encoder and dataset, averaged across matched seeds 42, 43 and 44.",
+      "Once the results arrive, highlight where the sign of the effect is consistent across seeds and where it changes. Use matched case or event hits at the same daily cap to interpret ranking differences."
+    ]
+  },
+  {
+    "who": "Hussein Abbas → Husein Zahweh",
+    "target": "0:34",
+    "paragraphs": [
+      "Across the CERT development folds, GraphMixer admitted 5.44% of targets and DyGFormer 4.78%. More than 99.5% of accepted swaps in either model replaced logon histories. Sparse swaps can provide little or uneven training signal. Other explanations include which history the encoder can see and which score it optimizes. This diagnostic motivates redesign rather than claiming that a particular architecture caused every failure.",
+      "Our follow-up changes the source of supervision. The event's own history answers a training question. We ask the model to infer that answer from visible context. Hand off to the Isolation Graph presenter here."
+    ]
+  },
+  {
+    "who": "Husein Zahweh",
+    "target": "0:29",
+    "paragraphs": [
+      "State your contribution to Isolation Graph and its matched checks. A flat feature vector can contain a pair's prior activity and last-event age. A random cut near a sparse region isolates a point quickly, whereas a point inside the dense cloud generally needs several cuts. Averaging over randomized trees reduces the importance of any one split. The plot is illustrative.",
+      "A branch is also a simple question with an answer. For example, is the device gap at most 30 minutes? Our contribution is to use that answer as supervision for a causal graph model, with the relevant relation block withheld."
+    ]
+  },
+  {
+    "who": "Husein Zahweh",
+    "target": "0:27",
+    "paragraphs": [
+      "Introduce Isolation Graph as our model. Point from the file write on the temporal graph to the device-history question in the tree. The graph model predicts the answer using the arriving event, its earlier memory and the remaining visible features. The earlier device history determines the true branch. If the model gave that answer a 7% chance, the event receives more surprise than if it gave the correct branch a 93% chance. The threshold and probabilities are illustrative."
+    ]
+  },
+  {
+    "who": "Husein Zahweh",
+    "target": "0:42",
+    "paragraphs": [
+      "Fixed preprocessing summarizes strictly earlier observations in rolling windows and cumulatively at the source, destination and exact pair. Structural counts, timing gaps and historical frequencies for event marks capture different evidence. Availability indicators distinguish missing history from zero counts.",
+      "For each focal relation we fit random isolation trees on unlabeled training rows. A threshold on a history feature defines a yes/no branch. We traverse the tree using the real features. The temporal graph network predicts each visited branch while we mask the queried relation's explicit feature block and availability indicators. The earlier graph memory remains in the model input.",
+      "Each observed branch contributes minus the natural log of its predicted probability. Earlier splits receive greater weight. Pool ordinary and cross-relation surprise separately. R off uses the current relation. R on also trains on other-relation questions using the genuine history, replacing the donor swap from the earlier benchmark with a masked prediction task. The final benchmark uses cross-relation surprise on CERT and ordinary surprise on ATLAS and SPEDIA. All three R-on models train with other-relation questions."
+    ]
+  },
+  {
+    "who": "Husein Zahweh",
+    "target": "0:44",
+    "paragraphs": [
+      "Histories encode structure, time and context at each endpoint and exact pair, including relation-specific activity. Use trailing and cumulative history and preserve the difference between missing evidence and a genuine zero. Compare ordinary and cross-relation questions using the same fixed history.",
+      "One earlier preprocessing experiment added a learned four-family score correction to a frozen TGN. Across its three CERT folds, mean case recall dropped from 30.56% to 12.04% at 50 alerts per source day. This TGN result motivated leaving the history evidence explicit. It is not a direct Isolation Graph ablation.",
+      "We keep timestamp ties together and use strictly earlier histories. Validation AUROC selects one of three epochs or settings. AUROC is the chance a positive ranks above a negative, with tied scores split evenly. The daily cap measures how much of that ranking an analyst can actually inspect."
+    ]
+  },
+  {
+    "who": "Husein Zahweh → Rabih Abdel Khalek",
+    "target": "0:26",
+    "paragraphs": [
+      "MIDAS-R is the simple streaming reference. It keeps recent and longer-run counts for typed edges or endpoints and raises priority when recent activity exceeds the historical rate. It consumes the interaction stream as count updates and uses no learned graph embedding.",
+      "Isolation Forest sees flat features from the same underlying records and is a strong check on whether a graph is warranted. Its feature representation and score differ from Isolation Graph. Any competitive difference therefore measures the system as a whole. The cleanest attribution of cross-relation learning comes from a matched R ablation. Hand off to the results presenter here."
+    ]
+  },
+  {
+    "who": "Rabih Abdel Khalek",
+    "target": "0:19",
+    "paragraphs": [
+      "Set up the comparison with the shared splits and the positive counts. CERT and SPEDIA rank events. ATLAS ranks incident nodes using the maximum score of an event touching each node.",
+      "Every model scores the same held-forward observations. The shared split manifest records exact chronological boundaries and input hashes. The validation split is used to select settings before the test is scored."
+    ]
+  },
+  {
+    "who": "Rabih Abdel Khalek",
+    "target": "0:44",
+    "paragraphs": [
+      "State one preprocessing or temporal-model choice you contributed. The available numbers are measured M3 Isolation Graph R-on results on the shared splits, with the selected fixed-history model. All nine validation selections were locked before its test evaluation. The other rows are pending on those splits. Avoid comparing them with older scores on different windows.",
+      "Once the benchmark completes, identify the strongest baseline per dataset and state its margin against Isolation Graph on the same rows. Use the review workload slide to explain what the full-ranking results mean at a fixed alert budget."
+    ]
+  },
+  {
+    "who": "Rabih Abdel Khalek",
+    "target": "0:38",
+    "paragraphs": [
+      "The bars are recomputed from the same three frozen CERT IG rankings at 25, 50, and 100 alerts per day. They give the mean number of labeled event hits. At 25 per day the seeds reached one to four cases, at 50 they reached four to five, and at 100 they also reached four to five. In seed 44, reducing the cap from 100 to 25 took case reach from five to one. This is a direct sensitivity check on analyst workload.",
+      "On ATLAS the cap gives 200 alerts over two days and node AUROC can be high while one scenario stays missed. On SPEDIA all 100 alerts were labeled positive for each seed, but 10,244 of 10,836 test rows are positive. Report prevalence before interpreting precision."
+    ]
+  },
+  {
+    "who": "Rabih Abdel Khalek",
+    "target": "0:37",
+    "paragraphs": [
+      "Use Isolation Graph for analyst triage under the measured conditions if gains survive comparison with the strongest simple baseline at the same alert budget.",
+      "Use synthetic temporal graphs to vary one factor at a time. For example, widen the usual gap between a device connection and a file write, then introduce anomalies that depend on that gap. Compare R on and off at the same alert budget. Evaluate on new graph patterns to see whether gains carry over, and record which anomaly types each arm misses.",
+      "Three seeds span one window. Repeat across new windows, missing histories and different label mixes. Branch questions can help analysts review alerts while leaving intent to human judgment."
+    ]
+  },
+  {
+    "who": "Q&A",
+    "target": "Individual defense",
+    "paragraphs": [
+      "Hussein Abbas. Explain how to align events without future evidence. Defend controlled swaps and describe what evidence would separate sparse coverage from inadequate representation.",
+      "Husein Zahweh. Derive the 7% branch surprise in the worked example and explain where the withheld relation is masked. Say which matched experiment would rule out a gain from the score alone.",
+      "Rabih Abdel Khalek. Explain a preprocessing or model choice you personally worked on. Explain how the strongest baseline and the observed cap sensitivity constrain the conclusion. Confirm each ownership line before rehearsal."
+    ]
+  },
+  {
+    "who": "Q&A",
+    "target": "Sources",
+    "paragraphs": [
+      "Use the linked primary sources to explain the method or dataset provenance."
+    ]
+  }
+]
+</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const slides = [...document.querySelectorAll(".slide")];
+const notes = JSON.parse(byId("rehearsal-data").textContent);
+const viewport = byId("viewport");
+const stage = byId("stage");
+const outline = byId("outline");
+const notesPanel = byId("notes");
+const mobile = matchMedia("(max-width:700px) and (orientation:portrait)");
+function title(slide){
+  const heading = slide.querySelector("h1,h2").cloneNode(true);
+  heading.querySelectorAll("br").forEach(line => line.replaceWith(" "));
+  return heading.textContent.trim().replace(/\s+/g," ");
+}
+let index = 0, presenterWindow = null, started = Date.now();
+
+function fit(){
+  if(mobile.matches){ stage.style.transform = ""; return; }
+  const size = viewport.getBoundingClientRect();
+  const scale = Math.min(size.width/1440,size.height/810);
+  stage.style.transform = "translate(" + (size.width-1440*scale)/2 + "px," + (size.height-810*scale)/2 + "px) scale(" + scale + ")";
+}
+function writeNotes(doc, container, data){
+  container.replaceChildren(...data.paragraphs.map(text => {
+    const p = doc.createElement("p"); p.textContent = text; return p;
+  }));
+}
+function updatePresenter(){
+  if(!presenterWindow || presenterWindow.closed) return;
+  const doc = presenterWindow.document;
+  doc.getElementById("present-title").textContent = title(slides[index]);
+  doc.getElementById("present-meta").textContent = (index+1) + " / " + slides.length + " · " + notes[index].who + " · " + notes[index].target;
+  doc.getElementById("present-next").textContent = slides[index+1] ? "Next: " + title(slides[index+1]) : "End of deck";
+  writeNotes(doc,doc.getElementById("present-notes"),notes[index]);
+}
+function show(next, touchHash = true){
+  index = Math.min(Math.max(next,0),slides.length-1);
+  slides.forEach((slide, i) => { slide.hidden = i !== index; });
+  [...byId("outline-list").querySelectorAll("button")].forEach((button,i) => button.setAttribute("aria-current",i === index ? "true":"false"));
+  byId("previous").disabled = index === 0;
+  byId("next").disabled = index === slides.length-1;
+  byId("show-outline").textContent = (index+1) + " / " + slides.length;
+  byId("progress").firstElementChild.style.width = ((index+1)*100/slides.length) + "%";
+  byId("announcement").textContent = "Slide " + (index+1) + ": " + title(slides[index]);
+  byId("notes-title").textContent = title(slides[index]);
+  byId("notes-meta").textContent = notes[index].who + " · " + notes[index].target;
+  writeNotes(document,byId("notes-body"),notes[index]);
+  if(touchHash) history.replaceState(null,"","#" + slides[index].id);
+  viewport.scrollTop = 0;
+  updatePresenter();
+}
+function findSlide(){
+  const pos = slides.findIndex(slide => "#" + slide.id === location.hash);
+  show(pos < 0 ? 0 : pos,false);
+}
+function toggleNotes(force = notesPanel.hidden){
+  notesPanel.hidden = !force;
+  byId("show-notes").setAttribute("aria-pressed",String(force));
+  fit();
+}
+async function fullscreen(){
+  try{
+    if(document.fullscreenElement) await document.exitFullscreen();
+    else if(document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+    else byId("announcement").textContent = "Use the browser’s fullscreen command.";
+  }catch(error){ byId("announcement").textContent = "Use the browser’s fullscreen command."; }
+}
+function openPresenter(){
+  if(presenterWindow && !presenterWindow.closed){ presenterWindow.focus();return; }
+  presenterWindow = window.open("","adtg-presenter","popup,width=770,height=775");
+  if(!presenterWindow){ toggleNotes(true);return; }
+  const doc = presenterWindow.document;
+  doc.open();
+  doc.write('<!doctype html><html lang="en"><meta charset="utf-8"><title>ADTG presenter</title><style>body{background:#14282b;color:#f5f3e7;font:18px/1.6 system-ui;margin:35px}h1{font:42px Georgia,serif;margin:14px 0}#present-meta,#present-next{color:#a5e8ca}button{border:1px solid #68978d;color:#fff;background:transparent;font:600 15px system-ui;padding:8px 13px;margin-right:8px;cursor:pointer}.clock{float:right;font:20px monospace}p{max-width:67ch}</style><body><div class="clock" id="present-clock"></div><div id="present-meta"></div><h1 id="present-title"></h1><div id="present-notes"></div><p id="present-next"></p><button id="back">← Previous</button><button id="forward">Next →</button><button id="reset">Reset timer</button></body></html>');
+  doc.close();
+  doc.getElementById("back").onclick = () => show(index-1);
+  doc.getElementById("forward").onclick = () => show(index+1);
+  doc.getElementById("reset").onclick = () => {started = Date.now(); clock();};
+  doc.addEventListener("keydown",event => {
+    if(event.key === "ArrowLeft") show(index-1);
+    if(event.key === "ArrowRight") show(index+1);
+  });
+  updatePresenter();
+  clock();
+}
+function clock(){
+  if(!presenterWindow || presenterWindow.closed) return;
+  const time = Math.floor((Date.now()-started)/1000);
+  presenterWindow.document.getElementById("present-clock").textContent = Math.floor(time/60) + ":" + String(time%60).padStart(2,"0");
+}
+slides.forEach((slide,i) => {
+  slide.querySelector("[data-folio]").textContent = String(i+1).padStart(2,"0") + " / " + slides.length;
+  const item = document.createElement("li");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = (i+1) + " · " + title(slide);
+  button.onclick = () => { outline.close();show(i); };
+  item.append(button);
+  byId("outline-list").append(item);
+});
+byId("previous").onclick = () => show(index-1);
+byId("next").onclick = () => show(index+1);
+byId("show-outline").onclick = () => outline.showModal();
+byId("close-outline").onclick = () => outline.close();
+byId("show-notes").onclick = () => toggleNotes();
+byId("close-notes").onclick = () => { toggleNotes(false); byId("show-notes").focus(); };
+byId("fullscreen").onclick = fullscreen;
+byId("presenter").onclick = openPresenter;
+document.addEventListener("fullscreenchange",() => {
+  byId("fullscreen").setAttribute("aria-pressed",String(Boolean(document.fullscreenElement)));
+  fit();
+});
+document.addEventListener("keydown",event => {
+  if(event.altKey || event.ctrlKey || event.metaKey || outline.open || event.target.matches("input, textarea, select")) return;
+  const key = event.key.toLowerCase();
+  if(key === " " && event.target.matches("button,a")) return;
+  const commands = {arrowright:()=>show(index+1),pagedown:()=>show(index+1)," ":()=>show(index+1),arrowleft:()=>show(index-1),pageup:()=>show(index-1),home:()=>show(0),end:()=>show(slides.length-1),n:()=>toggleNotes(),f:fullscreen,o:()=>outline.showModal(),p:openPresenter};
+  if(Object.hasOwn(commands,key)){ event.preventDefault();commands[key](); }
+});
+function demo(container, key, display, responses){
+  const buttons = [...byId(container).querySelectorAll("button")];
+  buttons.forEach(button => button.onclick = () => {
+    buttons.forEach(other => other.setAttribute("aria-pressed",String(button === other)));
+    byId(display).textContent = responses[button.dataset[key]];
+  });
+}
+demo("branch-demo","branch","branch-result",{
+  recent:"The real answer is Yes. Surprise is 0.07.",
+  absent:"The real answer is No. Surprise is 2.66."
+});
+demo("budget-demo","budget","budget-result",{
+  25:"At 25 per day, Isolation Graph found 11–17 events and 1–4 cases across seeds.",
+  50:"At 50 per day, Isolation Graph found 15–27 events and 4–5 cases across seeds.",
+  100:"At 100 per day, Isolation Graph found 30–37 events and 4–5 cases across seeds."
+});
+window.addEventListener("hashchange",findSlide);
+window.addEventListener("resize",fit);
+new ResizeObserver(fit).observe(viewport);
+setInterval(clock,1000);
+findSlide();
+fit();
+</script>
+</body></html>

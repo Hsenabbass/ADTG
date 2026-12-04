@@ -1,0 +1,372 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{adtg-slides}
+\input{team}
+\input{results}
+\title{Heterogeneous Anomaly Detection on Temporal Graphs}
+\author{\PresenterOne\space\textperiodcentered\space \PresenterTwo\space\textperiodcentered\space \PresenterThree}
+\date{4 December 2026}
+\hypersetup{pdftitle={Heterogeneous Anomaly Detection on Temporal Graphs},pdfauthor={\PresenterOne, \PresenterTwo, \PresenterThree}}
+\ifdefined\PreparationEdition
+  \setbeameroption{show notes}
+  \setbeamertemplate{note page}{%
+    \vskip5mm
+    {\color{teal}\small\bfseries REHEARSAL NOTES \hfill SLIDE \insertframenumber\par}
+    \vskip1.6mm
+    {\color{ink}\Large\bfseries\insertframetitle\par}
+    \vskip1.7mm
+    {\color{linegray}\hrule height .5pt}
+    \vskip1.2mm
+    \color{ink}\small\raggedright\insertnote}
+\fi
+\newcommand{\cue}[2]{\textbf{#1}\hspace{1em}\textcolor{teal}{#2}\par\vspace{2mm}}
+\newcommand{\refprep}{
+  \source{https://arxiv.org/abs/2405.18050}{Po\v{s}tuvan et al., TMLR 2024}}
+\begin{document}
+
+{%
+\setbeamercolor{background canvas}{bg=dark}
+\begin{frame}[plain]
+  \begin{columns}[c,onlytextwidth]
+    \column{.60\textwidth}
+    {\small\bfseries\color{aqua} AUB \enspace / \enspace EECE 490/690\par}
+    \vspace{4mm}
+    {\color{white}\fontsize{24}{26}\selectfont\bfseries
+        Heterogeneous\\Anomaly Detection\\on Temporal Graphs\par}
+    \vspace{3mm}
+    {\color{aqua}\rule{17mm}{.6pt}\par}
+    \vspace{2mm}
+    {\color{white!87!dark}\large Can one type of event help us spot\\ anomalies in another?\par}
+    \vspace{5mm}
+    {\color{white!85!dark}\small \insertauthor\par}
+    \vspace{1mm}
+    {\color{white!65!dark}\small \insertdate\par}
+    \column{.40\textwidth}
+    \centering\scalebox{.95}{\input{figures/cover-graph}}
+  \end{columns}
+  \note{\cue{\PresenterOne}{0:18}
+  Open with an analyst who sees a file write. In your own words, state your contribution to the history features and the benchmark protocol. On its own, the write may be routine. A device connection or logon shortly before it can change how we interpret it.
+  \par\vspace{2mm}Our research question asks whether explicitly training a model on that relationship helps it rank observed events. We test the question in three existing encoders, then present our design, Isolation Graph. Keep this opening short.}
+\end{frame}
+}
+
+\begin{frame}{Networks and temporal graphs}
+\begin{columns}[c,onlytextwidth]
+\column{.43\textwidth}
+\lead{A graph represents a network.}
+\term{Nodes} are entities, such as users and files.\par\vspace{2.3mm}
+\term{Edges} are interactions, such as a user writing a file.\par\vspace{2.3mm}
+A \term{relation} is the type of interaction.
+\column{.56\textwidth}
+\centering\input{figures/event-network}
+\end{columns}
+\vspace{4mm}
+\captionline{\textbf{Temporal} edges carry times. The visible history grows as new events arrive. Multiple entity or relation types make the graph \textbf{heterogeneous}.}
+\note{\cue{\PresenterOne}{0:30}
+Point to one entity, one directed arrow and its relation label. The figure is a generic schema. CERT uses a user and host representation for the selected log types. A file operation can be an action or mark on that user--host interaction.
+\par\vspace{2mm}A static snapshot can show that entities have interacted. The event stream preserves when, how often and in what order. Multiple events between the same entities remain separate. This lets the model relate a current file action to a device or logon event in its history.}
+\end{frame}
+
+\begin{frame}{From log rows to an alert queue}
+\begin{columns}[t,onlytextwidth]
+\column{.45\textwidth}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Time & Source & Target & Action\\ \midrule
+08:55 & User A & Host B & Logon\\
+09:02 & User A & Host B & USB connect\\
+09:04 & User A & Host B & File write\\
+\bottomrule
+\end{tabular}
+\column{.53\textwidth}
+Each row binds a \term{time}, \term{endpoints}, and \term{relation or action}. Focal attributes can include a removable-media flag.
+\end{columns}
+\vspace{3mm}
+\centering\input{figures/arrival-timeline}
+\par\raggedright
+\captionline{Rank the observed file write at arrival. Higher scores move events up an analyst's review queue.}
+\note{\cue{\PresenterOne}{0:32}
+Use these invented rows as the running example. Give the audience the manual decision, which is whether the 09:04 file write deserves review when many alerts compete for analyst time. The 08:55 logon and 09:02 device connection are admissible history. A later record or an event at the same timestamp cannot inform this arrival score.
+\par\vspace{2mm}An anomaly here means an unusual observed event under the model's reference. The output is a priority, separate from confirmed malicious intent. The model scores a real row already seen. It does not forecast which edge will occur next.}
+\end{frame}
+
+\begin{frame}{Research gap and benchmark data}
+\lead{Does explicit cross-relation training improve the ranking of observed anomalies?}
+\vspace{1mm}
+\small
+\begin{tabularx}{\linewidth}{@{}l L r l@{}}
+\toprule
+Dataset & Provenance & Test events & Evaluation unit\\ \midrule
+\textbf{CERT r5.2} & Simulated enterprise activity and insider scenarios & 73,218 & Event\\
+\textbf{ATLASv2 EDR} & Windows usage and lab attack scenarios & 131,250 & Incident node\\
+\textbf{SPEDIA v2} & Participant exercise plus simulated and synthetic logs & 10,836 & Event\\
+\bottomrule
+\end{tabularx}
+\vspace{2mm}
+
+\captionline{Flat log features and temporal graphs are both established. Recent graph studies model structure, time and context. We test the extra value of linking histories across relations.}
+\evidenceline{\source{https://doi.org/10.1184/R1/12841247.v1}{CERT release} \enspace \source{https://arxiv.org/abs/2401.01341}{ATLASv2} \enspace \source{https://zenodo.org/records/15525713}{SPEDIA v2} \enspace \refprep}
+\note{\cue{\PresenterOne}{0:43}
+The research audience is temporal graph learning and security anomaly detection. A benchmark that isolates relation history can tell researchers when the complication is useful. Prior work already models pair recurrence, timing, structural changes and unusual marks. The narrower question is whether explicitly linking a focal event with history from other relations is beneficial under matched inputs and evaluation.
+\par\vspace{2mm}We kept methods that can rank an already observed event with earlier information. We set aside classifiers requiring anomaly labels in training, richer identity or host context we do not have across the datasets, or tests that rely only on injected anomalies. Po\v{s}tuvan et al. also tested annotated attacks, so this is a scope decision, not a blanket criticism of prior work.
+\par\vspace{2mm}CERT is simulated, ATLAS includes controlled attacks, and SPEDIA is mixed. The labels come from the releases or their scenario keys. We do not create the evaluation positives by corrupting test rows.}
+\end{frame}
+
+\begin{frame}{Adding R to three temporal encoders}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+Po\v{s}tuvan benchmark encoder & What it uses\\ \midrule
+\textbf{TGN} & Temporal Graph Network with state carried across events\\
+\textbf{GraphMixer} & A mixer over recent interactions and elapsed times\\
+\textbf{DyGFormer} & A transformer over recent neighbor histories and overlap\\
+\bottomrule
+\end{tabularx}
+\vspace{3mm}
+\centering\input{figures/r-training}
+\par\raggedright
+\captionline{Ordinary contrasts vary endpoints, time or context. Both arms score the same genuine events with the same visible inputs.}
+\evidenceline{\refprep}
+\note{\cue{\PresenterOne}{0:41}
+Their benchmark trains a compatibility score using three types of synthetic training change. Structure changes an endpoint, time changes when an interaction occurs, and context changes an attribute. These perturbations are learning targets and remain separate from the dataset's test labels.
+\par\vspace{2mm}Our R intervention asks whether history from another relation belongs with this focal event. For example, keep the file write and the existing file and logon context, then replace the device history with a strictly earlier donor that has similar recent activity. Keep history shapes and visibility compatible with the original encoder. R-off can still see typed history. Reuse the same seed, ordinary contrasts and selection grid across arms.}
+\end{frame}
+
+\begin{frame}{The R effect depends on the dataset}
+\tagline{\REvidenceHeading}
+\lead{R-on minus R-off AUROC}
+\begin{tabularx}{\linewidth}{@{}l Y Y Y@{}}
+\toprule
+Encoder & CERT & ATLAS nodes & SPEDIA\\ \midrule
+\RBenchmarkRows
+\bottomrule
+\end{tabularx}
+\captionline{\REvidenceUnits}
+\vspace{2.5mm}
+\term{What the pilot showed.} \RInterpretation
+\note{\cue{\PresenterOne}{0:35}
+These are earlier matched GraphMixer and DyGFormer comparisons. The CERT entries use the October development window. ATLAS is evaluated at the node level on the capped sample; SPEDIA uses the original test window. The new Po\v{s}tuvan TGN pair has no measured pilot result in this table.
+\par\vspace{2mm}The large SPEDIA gain coincides with exceptionally sparse accepted swaps and a test window where most events are positive. We expect a context-dependent R effect. Its sign and size on the M3 windows remain open.
+\par\vspace{2mm}When M3 results arrive, replace this table with per-dataset paired changes averaged across the three registered seeds. Use the seed-level differences to explain variability and relation- or case-level evidence when available.}
+\end{frame}
+
+\begin{frame}{Why change the R training task?}
+\begin{columns}[c,onlytextwidth]
+\column{.43\textwidth}
+{\color{teal}\fontsize{34}{37}\selectfont\bfseries \(<6\%\)\par}
+\vspace{1.5mm}
+of targets admitted an R swap for either encoder on the three CERT development folds.
+\column{.51\textwidth}
+A swap needs a visible other-relation event and a comparable earlier donor.\par\vspace{3mm}
+Most accepted swaps changed logon history.\par\vspace{3mm}
+\term{Design choice.} Predict a property of the real history with that relation hidden.
+\end{columns}
+\vspace{3.2mm}
+\captionline{Swap coverage is a measured bottleneck. It does not establish the cause of every ranking change.}
+\note{\cue{\PresenterOne\space$\rightarrow$\space\PresenterTwo}{0:34}
+Across the CERT development folds, GraphMixer admitted 5.44\% of targets and DyGFormer 4.78\%. More than 99.5\% of accepted swaps in either model replaced logon histories. Sparse swaps can provide little or uneven training signal. Other explanations include which history the encoder can see and which score it optimizes. This diagnostic motivates redesign rather than claiming that a particular architecture caused every failure.
+\par\vspace{2mm}Our follow-up changes the source of supervision. The event's own history answers a training question. We ask the model to infer that answer from visible context. Hand off to the Isolation Graph presenter here.}
+\end{frame}
+
+\begin{frame}{Isolation Forest}
+\begin{columns}[c,onlytextwidth]
+\column{.54\textwidth}
+\centering\input{figures/isolation-tree}
+\column{.43\textwidth}
+\lead{Random cuts isolate unusual rows quickly.}
+Each tree chooses features and split thresholds. Rows with shorter paths across many trees rank higher.
+\end{columns}
+\vspace{3mm}
+\captionline{\term{Our idea.} Use the tree's branch decisions as training questions for a temporal graph model.}
+\evidenceline{\source{https://doi.org/10.1109/ICDM.2008.17}{Liu, Ting and Zhou, ICDM 2008}}
+\note{\cue{\PresenterTwo}{0:29}
+State your contribution to Isolation Graph and its matched checks. A flat feature vector can contain a pair's prior activity and last-event age. A random cut near a sparse region isolates a point quickly, whereas a point inside the dense cloud generally needs several cuts. Averaging over randomized trees reduces the importance of any one split. The plot is illustrative.
+\par\vspace{2mm}A branch is also a simple question with an answer. For example, is the device gap at most 30 minutes? Our contribution is to use that answer as supervision for a causal graph model, with the relevant relation block withheld.}
+\end{frame}
+
+\begin{frame}{Isolation Graph}
+\lead{Predict the branch using the visible history.}
+\centering\input{figures/isolation-graph}
+\par\raggedright
+\captionline{At arrival, trees reveal the actual branch. Rare predicted outcomes raise the anomaly score.}
+\vspace{1.8mm}
+\term{R trains cross-relation questions.} The same-relation questions provide the comparison.
+\note{\cue{\PresenterTwo}{0:52}
+Walk through the example. A file event is scored using earlier observations. A tree asks a question about the same user--host pair's device history. When predicting the branch, mask the device history and its memory for both endpoints. The graph still sees the event and its allowed context. The earlier device record tells the tree which branch is correct. If the outcome was predicted with probability 0.07, its surprise is about 2.66 on a negative natural-log scale. The numbers and threshold are illustrative.
+\par\vspace{2mm}We fit random trees on the admitted training rows, group them by focal relation, and learn the branch predictors without incident annotations. During scoring, the recurrent graph state carries prior events. Each visited branch supplies surprise. The model aggregates surprise along paths and across trees. The comparison arm trains ordinary same-relation questions. R adds other-relation branch questions without replacing the event.}
+\end{frame}
+
+\begin{frame}{Fixed history and a fair test}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+History family & Example at an arriving file write\\ \midrule
+\textbf{Structure} & How often has this user--host pair interacted?\\
+\textbf{Time} & How long since the last device event or logon?\\
+\textbf{Context} & How common is this action on this pair?\\
+\bottomrule
+\end{tabularx}
+\vspace{3mm}
+\begin{columns}[t,onlytextwidth]
+\column{.49\textwidth}
+\tagline{WHAT WE KEPT}
+Typed histories with explicit missing values. A learned feature correction reduced pilot CERT case recall.
+\column{.47\textwidth}
+\tagline{HOW WE TEST}
+Train, select on earlier validation, then test. Repeat across three seeds with the same tuning budget.
+\end{columns}
+\vspace{1mm}
+\captionline{AUROC measures ranking over the full test. Up to 100 alerts per day measures review yield.}
+\note{\cue{\PresenterTwo}{0:44}
+Histories encode structure, time and context at each endpoint and exact pair, including relation-specific activity. Use trailing and cumulative history and preserve the difference between missing evidence and a genuine zero. Compare ordinary and cross-relation questions using the same fixed history.
+\par\vspace{2mm}One earlier preprocessing experiment added a learned four-family score correction to a frozen TGN. Across its three CERT folds, mean case recall dropped from 30.56\% to 12.04\% at 50 alerts per source day. This TGN result motivated leaving the history evidence explicit. It is not a direct Isolation Graph ablation.
+\par\vspace{2mm}We keep timestamp ties together and use strictly earlier histories. Validation AUROC selects one of three epochs or settings. AUROC is the chance a positive ranks above a negative, with tied scores split evenly. The daily cap measures how much of that ranking an analyst can actually inspect.}
+\end{frame}
+
+\begin{frame}{Competitive baselines}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+Reference & What it tests\\ \midrule
+\textbf{TGN, GraphMixer, DyGFormer} & Can general-purpose temporal graph encoders rank the same events?\\[1.1ex]
+\textbf{MIDAS-R} & Can recent count bursts on a typed pair or endpoint flag the event?\\[1.1ex]
+\textbf{Isolation Forest} & Can random trees on flat event and history features rank it well?\\
+\bottomrule
+\end{tabularx}
+\vspace{3mm}
+\captionline{Shared observations, dates and evaluator. The competitive graph rows use the registered R-off arms.}
+\evidenceline{\source{https://doi.org/10.1609/aaai.v34i04.5724}{Bhatia et al., AAAI 2020} \enspace \source{https://doi.org/10.1109/ICDM.2008.17}{Liu et al., ICDM 2008} \enspace \refprep}
+\note{\cue{\PresenterTwo\space$\rightarrow$\space\PresenterThree}{0:26}
+MIDAS-R is the simple streaming reference. It keeps recent and longer-run counts for typed edges or endpoints and raises priority when recent activity exceeds the historical rate. It consumes the interaction stream as count updates and uses no learned graph embedding.
+\par\vspace{2mm}Isolation Forest sees flat features from the same underlying records and is a strong check on whether a graph is warranted. Its feature representation and score differ from Isolation Graph. Any competitive difference therefore measures the system as a whole. The cleanest attribution of cross-relation learning comes from a matched R ablation. Hand off to the results presenter here.}
+\end{frame}
+
+\begin{frame}{Competitive benchmark}
+\tagline{\CompetitiveStatus}
+\small
+\begin{tabularx}{\linewidth}{@{}l Y Y Y@{}}
+\toprule
+Model & CERT & ATLAS nodes & SPEDIA\\ \midrule
+\CompetitiveRows
+\bottomrule
+\end{tabularx}
+\vspace{2mm}
+\captionline{Mean test AUROC over seeds 42, 43 and 44. Isolation Graph macro mean \IGMacroAUROC.}
+\par\vspace{1.6mm}
+\CompetitiveTakeaway
+\note{\cue{\PresenterThree}{0:44}
+State one preprocessing or temporal-model choice you contributed. The available numbers are measured M3 Isolation Graph R-on results on the shared splits, with the selected fixed-history model. All nine validation selections were locked before its test evaluation. The other rows are pending on those splits. Avoid comparing them with older scores on different windows.
+\par\vspace{2mm}The earlier pilot is context only. Its strongest overall baseline among CERT, ATLAS and SPEDIA was Isolation Forest. MIDAS-R was particularly close on SPEDIA. The newer CERT window gave lower IG AUROC than the capped development window, so the size of an advantage is uncertain. Once the benchmark completes, identify the strongest model by dataset and state its margin against IG on the same rows.}
+\end{frame}
+
+\begin{frame}{Ranking quality and review workload}
+\begin{columns}[c,onlytextwidth]
+\column{.53\textwidth}
+\input{figures/review-budget}
+\column{.43\textwidth}
+\tagline{CERT TEST \enspace / \enspace 98 LABELED EVENTS}
+At 100 alerts per day, Isolation Graph found \term{30--37 events} and \term{4--5 of 7 cases} across seeds.\par\vspace{2.8mm}
+ATLAS reached 3 of 4 scenarios in each seed. SPEDIA's test window is 94.54\% positive.
+\end{columns}
+\vspace{3mm}
+\captionline{The cap changes which cases reach review. AUROC alone cannot show that.}
+\note{\cue{\PresenterThree}{0:38}
+The bars are recomputed from the same three frozen CERT IG rankings at 25, 50, and 100 alerts per day. They give the mean number of labeled event hits. At 25 per day the seeds reached one to four cases, at 50 they reached four to five, and at 100 they also reached four to five. In seed 44, reducing the cap from 100 to 25 took case reach from five to one. This is a direct sensitivity check on analyst workload.
+\par\vspace{2mm}On ATLAS the cap gives 200 alerts over two days and node AUROC can be high while one scenario stays missed. On SPEDIA all 100 alerts were labeled positive for each seed, but 10,244 of 10,836 test rows are positive. Report prevalence before interpreting precision.}
+\end{frame}
+
+\begin{frame}{Recommendation and next tests}
+\lead{Test R under matched conditions and judge the ranking at the review budget.}
+\vspace{1mm}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+\textbf{Leakage} & Use earlier history only. Report prior dataset exposure and label overlap across splits.\\[.8ex]
+\textbf{Human review} & Use branch questions as clues for analysts. An alert is a lead requiring review.\\[.8ex]
+\textbf{Stability} & Extend the three-seed check across new windows, label mixes and missing history.\\
+\bottomrule
+\end{tabularx}
+\vspace{3mm}
+\captionline{Next, use controlled synthetic cases to test when a genuine cross-relation dependency helps and when it disappears.}
+\note{\cue{\PresenterThree}{0:37}
+Use Isolation Graph for analyst triage under the measured conditions if gains survive comparison with the strongest simple baseline at the same alert budget.
+\par\vspace{1.7mm}Three risks matter. Temporal leakage calls for earlier-only histories. Case overlap limits novelty claims: two CERT cases and one ATLAS process span validation and test. Branch questions can help analysts review alerts while leaving intent to human judgment.
+\par\vspace{1.7mm}Three seeds span one window. Test more windows, missing histories, and controlled synthetic dependencies. Reconsider if gains disappear or case coverage falls. The method and controlled comparison are aimed at temporal-graph researchers. TMLR is one plausible venue for an expanded study.}
+\end{frame}
+
+\section*{Questions and answers}
+\begin{frame}{The test populations}
+\small
+\begin{tabularx}{\linewidth}{@{}l r r r L@{}}
+\toprule
+Dataset & Train & Validation & Test & Positive test units\\ \midrule
+CERT & 341,674 & 73,214 & 73,218 & 98 events, 7 cases\\
+ATLAS & 612,501 & 131,250 & 131,250 & 34 nodes, 4 scenarios\\
+SPEDIA & 50,575 & 10,839 & 10,836 & 10,244 events\\
+\bottomrule
+\end{tabularx}
+\vspace{3mm}
+\captionline{ATLAS ranks 31,707 incident nodes by their highest incident event score. Split counts above refer to events.}
+\captionline{CERT and ATLAS windows were chosen with knowledge of label coverage. All three releases had development exposure.}
+\note{\cue{Q\&A}{Data validity and repeatability}
+CERT spans 24 May through 1 August 2010 and uses file, device and logon. ATLAS is a chronological tail retaining entire timestamps. SPEDIA uses the full release and its original project split. Its test window spans one afternoon.
+\par\vspace{2mm}Selections use validation AUROC only and are recorded before scoring the test. The same event order and test eligibility apply to each model. Preserve raw identifiers locally. The split manifest holds input hashes and exact chronological boundaries. An independent reader can check the split counts, rerun the registered seeds and match score digests or metrics.}
+\end{frame}
+
+\begin{frame}{Earlier model comparison}
+\tagline{DEVELOPMENT EVIDENCE \enspace / \enspace DIFFERENT FITTING HISTORIES AND TUNING}
+\begin{tabularx}{\linewidth}{@{}l Y Y Y@{}}
+\toprule
+Model & CERT & ATLAS nodes & SPEDIA\\ \midrule
+\DevelopmentRows
+\bottomrule
+\end{tabularx}
+\captionline{AUROC on common capped evaluation rows. Isolation Graph averaged 96.38\% and Isolation Forest 85.03\% across these three development samples.}
+\captionline{The separate THEIA pilot reversed the ranking. DyGFormer R-on scored 80.52\%, and tuned Isolation Graph 63.77\%.}
+\note{\cue{Q\&A}{Pilot expectations and rival explanations}
+The table records development evidence on 49,086 CERT events, 35,756 ATLAS nodes and 10,836 SPEDIA events. The GraphMixer and DyGFormer pilot rows take the better recorded arm per dataset and should not be read as prospective model selection. Both IG development labels used the same fixed features and yielded identical scores. Those labels establish reproducibility, so they do not test the effect of removing fixed preprocessing.
+\par\vspace{2mm}THEIA was part of earlier exploration and is outside the current three-dataset benchmark. Both tuned and default IG missed all 104 annotated events at the pilot cap. Include this if asked how the claim may reverse.}
+\end{frame}
+
+\begin{frame}{What R changes in Isolation Graph}
+\begin{tabularx}{\linewidth}{@{}l Y Y Y@{}}
+\toprule
+Earlier tuned IG & CERT & ATLAS nodes & SPEDIA\\ \midrule
+R-off AUROC & 91.80\% & 99.04\% & 97.52\%\\
+R-on AUROC & 95.53\% & 99.13\% & 94.48\%\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\captionline{M3 scoring weights are fixed by dataset. CERT uses cross-relation surprise. ATLAS and SPEDIA use ordinary surprise from a model trained with R.}
+\captionline{Training with R and using the R branch score are separate choices.}
+\note{\cue{Q\&A}{Mechanism and ablation}
+The earlier paired comparison uses one seed and the shared feature design. Each arm chose an epoch on earlier labels, and the R-on arm also searched scoring weights. This table shows the effect of the resulting configurations, so the difference includes selection.
+\par\vspace{2mm}For the fixed fifth-epoch pilot, CERT rose from 89.27\% to 97.41\%, SPEDIA fell from 94.84\% to 81.07\%, and ATLAS fell from 99.11\% to 95.75\%. The settings are sensitive. M3 freezes the R-on scoring weight at 1 on CERT and 0 on ATLAS and SPEDIA. With a zero weight, cross tasks still affect the shared trained model.}
+\end{frame}
+
+\begin{frame}{Team contributions and defense}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+Presenter & Area to explain\\ \midrule
+\PresenterOne & \RoleOne\\[1ex]
+\PresenterTwo & \RoleTwo\\[1ex]
+\PresenterThree & \RoleThree\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\captionline{Each presenter should connect a design choice to one result and say what evidence would change their conclusion.}
+\note{\cue{Q\&A}{Individual defense}
+\textbf{\PresenterOne.} Explain how to align events without future evidence. Defend controlled swaps and describe what evidence would separate sparse coverage from inadequate representation.
+\par\vspace{2mm}\textbf{\PresenterTwo.} Derive the 7\% branch surprise in the worked example and explain where the withheld relation is masked. Say which matched experiment would rule out a gain from the score alone.
+\par\vspace{2mm}\textbf{\PresenterThree.} Explain a preprocessing or model choice you personally worked on. Explain how the strongest baseline and the observed cap sensitivity constrain the conclusion. Confirm each ownership line before rehearsal.}
+\end{frame}
+
+\begin{frame}{References}
+\small
+\begin{itemize}
+ \item \source{https://arxiv.org/abs/2405.18050}{Po\v{s}tuvan et al. (2024). Learning-Based Link Anomaly Detection in Continuous-Time Dynamic Graphs.}
+ \item \source{https://doi.org/10.1109/ICDM.2008.17}{Liu, Ting and Zhou (2008). Isolation Forest.}
+ \item \source{https://doi.org/10.1609/aaai.v34i04.5724}{Bhatia et al. (2020). MIDAS.}
+ \item \source{https://www.ieee-security.org/TC/SPW2013/papers/data/5017a098.pdf}{Glasser and Lindauer (2013). A Pragmatic Approach to Generating Insider Threat Data.}
+ \item \source{https://arxiv.org/abs/2401.01341}{Riddle, Westfall and Bates (2023). ATLASv2.}
+ \item \source{https://zenodo.org/records/15525713}{Álvarez et al. (2025). SPEDIA Dataset, version 2.}
+\end{itemize}
+\end{frame}
+
+\end{document}

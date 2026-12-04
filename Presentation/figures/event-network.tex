@@ -1,0 +1,9 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[person] (u) at (.8,1.1) {user};
+  \node[object] (h) at (3.12,2.02) {host};
+  \node[object] (f) at (3.12,.12) {file};
+  \node[object] (d) at (5.46,1.08) {USB};
+  \draw[event arrow] (u)--node[above,sloped,font=\small]{logs on} (h);
+  \draw[event arrow] (u)--node[below,sloped,font=\small]{writes} (f);
+  \draw[flow arrow] (d)--node[above,sloped,font=\small]{connects to} (h);
+\end{tikzpicture}

@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[->,muted] (0,0)--(5.0,0) node[below left,font=\scriptsize] {pair activity};
+  \draw[->,muted] (0,0)--(0,3.1);
+  \node[rotate=90,anchor=south,font=\scriptsize,text=muted] at (-.23,1.55) {time since prior event};
+  \foreach \x/\y in {.78/.67,1.05/1.10,1.24/.64,1.40/1.35,1.60/.93,1.70/1.67,1.86/1.18,2.02/1.47,2.18/.80,2.23/1.80,2.42/1.08,2.46/1.47,2.56/1.79,2.72/1.26,2.76/1.88,2.98/1.57}
+    \fill[teal] (\x,\y) circle (2pt);
+  \draw[teal!70,dashed,line width=.7pt] (1.58,0)--(1.58,3.04);
+  \draw[teal!70,dashed,line width=.7pt] (0,1.27)--(3.54,1.27);
+  \draw[rust,line width=.7pt] (3.54,0)--(3.54,3.04);
+  \fill[rust] (4.33,2.50) circle (2.7pt);
+  \node[anchor=east,font=\small,text=rust] at (4.85,2.89) {isolated early};
+\end{tikzpicture}

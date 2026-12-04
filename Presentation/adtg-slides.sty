@@ -1,0 +1,48 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{adtg-slides}[2026/12/04 ADTG Beamer styles]
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+\RequirePackage{microtype}
+\RequirePackage{booktabs,tabularx,array,amsmath}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\definecolor{paper}{HTML}{F8F7F3}
+\definecolor{ink}{HTML}{132735}
+\definecolor{muted}{HTML}{4A6069}
+\definecolor{teal}{HTML}{06786E}
+\definecolor{linegray}{HTML}{D7DFDC}
+\definecolor{mint}{HTML}{E3EFEB}
+\definecolor{rust}{HTML}{A14F29}
+\definecolor{sand}{HTML}{F2E7DB}
+\definecolor{dark}{HTML}{102631}
+\definecolor{aqua}{HTML}{6FE1CF}
+\definecolor{gold}{HTML}{F3B487}
+\setbeamercolor{normal text}{fg=ink,bg=paper}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{structure}{fg=teal}
+\setbeamerfont{frametitle}{size=\fontsize{22}{25}\selectfont,series=\bfseries}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{\vspace{1.8mm}\usebeamerfont{frametitle}\insertframetitle\par\vspace{1.4mm}}
+\setbeamertemplate{itemize item}{\raise.15ex\hbox{\scriptsize\textbullet}}
+\setbeamertemplate{footline}{%
+  \hspace{9mm}\textcolor{linegray}{\rule{\dimexpr\paperwidth-18mm\relax}{.45pt}}\par
+  \vspace{1pt}\hbox to \paperwidth{\hskip9mm\scriptsize\textcolor{muted}{EECE 490/690}\hfil
+    \textcolor{muted}{\insertframenumber}\hskip9mm}\vskip2mm}
+\newcommand{\lead}[1]{\par{\large\color{ink}#1\par}\vspace{2mm}}
+\newcommand{\term}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\caution}[1]{\textcolor{rust}{\textbf{#1}}}
+\newcommand{\captionline}[1]{\par\vspace{1.4mm}{\small\color{muted}#1\par}}
+\newcommand{\evidenceline}[1]{\par\vspace{1.4mm}{\footnotesize\color{muted}#1\par}}
+\newcommand{\source}[2]{\href{#1}{\textcolor{teal}{#2}}}
+\newcommand{\tagline}[1]{{\footnotesize\bfseries\color{teal}#1\par}\vspace{1.4mm}}
+\newcommand{\pending}{\textcolor{muted}{\textit{pending}}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\tikzset{
+  event arrow/.style={-{Latex[length=2.1mm]},line width=.75pt,draw=teal},
+  flow arrow/.style={-{Latex[length=2.1mm]},line width=.65pt,draw=muted},
+  person/.style={circle,draw=teal,fill=mint,minimum size=9mm,inner sep=1pt,align=center,font=\small},
+  object/.style={rectangle,rounded corners=1.5pt,draw=ink!65,fill=white,minimum width=13mm,minimum height=8mm,inner sep=2pt,font=\small},
+  process box/.style={rounded corners=2pt,draw=linegray,fill=white,align=center,font=\small,minimum height=9mm,inner sep=4pt}
+}
