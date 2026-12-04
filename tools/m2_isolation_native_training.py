@@ -51,7 +51,7 @@ def logits(model, r, trace, selection, raw, focal, mem, mean, std):
             torch.from_numpy(trace.mask_rels), torch.from_numpy(trace.valid), needed_roles=roles)
 
 
-def fit_block(model, state, block, sample, forest, raw, focal, mean, std, optimizer):
+def fit_block(model, state, block, sample, forest, raw, focal, mean, std, optimizer, use_r=True):
     upd, rows_t, mem = model.replay_waves(block, state, collect_targets=True)
     rows = rows_t.numpy()
     # Accumulate readout gradients in microbatches, then backpropagate through the shared memory pass once.
@@ -72,7 +72,7 @@ def fit_block(model, state, block, sample, forest, raw, focal, mean, std, optimi
         for group, mask in enumerate((tr.valid & ~tr.is_cross, tr.valid & tr.is_cross)):
             if mask.any():
                 m = torch.from_numpy(mask)
-                loss = loss + .5 * F.binary_cross_entropy_with_logits(pred[m], target[m], reduction="sum") / int(counts[group])
+                loss = loss + (.5 if use_r else 1.) * F.binary_cross_entropy_with_logits(pred[m], target[m], reduction="sum") / int(counts[group])
         loss.backward()
     if counts.sum():
         if mem.requires_grad and proxy.grad is not None:
@@ -99,17 +99,19 @@ def tuning_population(sample, labels, fit, test):
     return labels[seen], aggregate
 
 
-def train(sample, labels, cuts, prep, marker, chunk_features, schema, raw, focal, mean, std, forest, out, started):
+def train(sample, labels, cuts, prep, marker, chunk_features, schema, raw, focal, mean, std, forest, out, started, use_r=True):
     fit, graph, cal = cuts
     seed = 42
     truth, aggregate = tuning_population(sample,labels,fit,sample.test)
     grid = []
+    weights = WEIGHTS if use_r else (0.,)
+    default_weight = .5 if use_r else 0.
     sample_contract = native_contract(sample.dataset)["sample"]
     contract = dict(sample=sample_contract, stages=[sample.first,fit,graph,cal,sample.test,sample.end],
-                    seed=seed, trees=64, psi=256, epochs=list(EPOCHS), learning_rate=.003, train_cross_weight=.5,
-                    block_size=4096, score_cross_weights=list(WEIGHTS), tuning_rows=[fit,sample.test],
+                    seed=seed, trees=64, psi=256, epochs=list(EPOCHS), learning_rate=.003, use_r=use_r, train_cross_weight=default_weight,
+                    block_size=4096, score_cross_weights=list(weights), tuning_rows=[fit,sample.test],
                     tuning_unit="node" if sample.dataset=="atlas" else "event", tuning_units=len(truth),
-                    tuning_positives=int(truth.sum()), selection="maximum earlier AUROC; ties favor weight closest to 0.5 then epoch closest to 5; no two-class support uses epoch 5, weight 0.5",
+                    tuning_positives=int(truth.sum()), selection="maximum earlier AUROC; ties favor the default score weight then epoch 5; without both classes use the default",
                     sources={str(p.relative_to(ROOT)): sha256(p) for p in (
                         Path(__file__).resolve(), MANIFEST, ROOT / "tools/run_m2_isolation_native.py",
                         ROOT / "tools/m2_isolation_graph.py", ROOT / "tools/m2_native_validator_training.py",
@@ -167,23 +169,25 @@ def train(sample, labels, cuts, prep, marker, chunk_features, schema, raw, focal
         prefix(warm,state)
         model.train()
         for _,_,block in train:
-            fit_block(model,state,block,sample,forest,raw,focal,mean,std,opt)
+            fit_block(model,state,block,sample,forest,raw,focal,mean,std,opt,use_r)
         if epoch in EPOCHS:
             model.eval()
             state=torch.zeros(sample.shape)
             prefix(warm,state)
             prefix(train,state)
             so,sr=score(model,state,calibration,cal_raw)
-            for weight in WEIGHTS:
+            for weight in weights:
                 candidate=blend(so,sr,weight)
                 auc=float(roc_auc_score(truth,aggregate(candidate))) if np.unique(truth).size==2 else None
-                key=(auc if auc is not None else 0.,-abs(weight-.5),-abs(epoch-5))
+                key=(auc if auc is not None else 0.,-abs(weight-default_weight),-abs(epoch-5))
                 grid.append(dict(epoch=epoch,weight=weight,auroc=auc))
                 if best is None or key>best[0]:
                     best=(key,epoch,weight)
                     torch.save(model.state_dict(),out/"selected.pt")
+                    np.save(out/"selected-reference.npy", candidate)
             if epoch==5:
                 torch.save(model.state_dict(),out/"default.pt")
+                np.save(out/"default-reference.npy", blend(so,sr,default_weight))
         print(f"{sample.dataset}: epoch {epoch}/5 complete in {perf_counter()-t:.1f}s",flush=True)
     _,epoch,weight=best
     dump(out/"selection.json",dict(epoch=epoch,cross_weight=weight,grid=grid))
@@ -199,7 +203,7 @@ def train(sample, labels, cuts, prep, marker, chunk_features, schema, raw, focal
     selected=export_scores(sample,blend(so,sr,weight))
     if epoch!=5:
         so,sr=evaluate(out/"default.pt")
-    default=export_scores(sample,blend(so,sr,.5))
+    default=export_scores(sample,blend(so,sr,default_weight))
     np.savez_compressed(out/"scores.npz",selected=selected,default=default)
     result=dict(selected=metrics(sample,selected),default=metrics(sample,default),
                 selected_epoch=epoch,cross_weight=weight,score_sha256=sha256(out/"scores.npz"),seconds=perf_counter()-started)

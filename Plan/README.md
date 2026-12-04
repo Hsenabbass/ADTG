@@ -1,6 +1,6 @@
 # ADTG research plan
 
-Updated December 4, 2026. Isolation Graph is the lead model. The remaining development work is to compare a small set of combinations with the standalone 32-neighbor and Chow–Liu validators, then freeze the model and common benchmark. [Latest results and next checks](../docs/milestones/03-Model-Development.md)
+Updated December 4, 2026. Isolation Graph is the lead model. The paired native-sample comparison of fixed preprocessing, standalone 32-neighbor and anchored N-only is complete. The full Chow–Liu comparison and final model freeze remain open. [Latest results and next checks](../docs/milestones/03-Model-Development.md)
 
 | Role | Active work |
 | --- | --- |
@@ -13,7 +13,7 @@ Updated December 4, 2026. Isolation Graph is the lead model. The remaining devel
 | --- | --- | --- |
 | M1 | [Competitor reproduction and R](Milestones/01-Competitor-Reproduction.md) | Development reference and course backup available |
 | M2 | [Component exploration](Milestones/02-Component-Exploration.md) | Active component scope set |
-| M3 | [Model development](Milestones/03-Model-Development.md) | Final combination checks and freeze pending |
+| M3 | [Model development](Milestones/03-Model-Development.md) | Paired neighbor comparison complete. Full graph comparison and freeze pending. |
 | M4 | [Benchmark and paper](Milestones/04-Benchmarking-and-Paper.md) | Follows the model and benchmark freeze |
 
 Use strictly earlier observations, record prior exposure, and compare on the same rows and alert budget. R refers to the cross-relation training intervention. For Isolation Graph it adds prediction questions about hidden other-relation history. Preserve both a matched R comparison and a competitive model comparison. CERT uses case recall at 50 alerts per source day as the primary operational metric. [Final benchmark plan](../docs/benchmarking/04-2-Model-Benchmark.md)

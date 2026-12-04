@@ -1,6 +1,6 @@
 # M3 — Model development and refinement
 
-Isolation Graph is the lead model for the remaining development combinations. The two active validator families are the standalone 32-neighbor and Chow–Liu graph. [Current results](../../docs/milestones/03-Model-Development.md)
+Isolation Graph is the current candidate. The paired R-on and R-off comparison with the standalone neighbor and anchored N-only is complete on all four native samples. The two active validator families are the standalone 32-neighbor and Chow–Liu graph. [Current results](../../docs/milestones/03-Model-Development.md)
 
 ## Work and acceptance
 

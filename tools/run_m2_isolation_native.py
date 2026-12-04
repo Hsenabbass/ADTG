@@ -1,4 +1,4 @@
-"""Fit the merged Isolation Graph R-on on the four frozen native development samples."""
+"""Fit Isolation Graph on a frozen native development sample."""
 import argparse
 from dataclasses import replace
 from pathlib import Path
@@ -60,7 +60,7 @@ def chunk_features(sample, prep, marker, a, b):
                                        sample.fields[sl], slice(0, 0))
 
 
-def run(name, out):
+def run(name, out, use_r=True):
     from time import perf_counter
     started = perf_counter()
     contract = study.native_contract(name)
@@ -91,11 +91,11 @@ def run(name, out):
             scale = np.std(v)
             std[j] = scale if scale > 1e-4 else 1.
     forest = IsolationTreeForest.fit(replace(schema, raw_values=raw, available=available),
-                                     sample.events[1][a0:fit], 0, trees=64, psi=256, use_cross=True, seed=42)
+                                     sample.events[1][a0:fit], 0, trees=64, psi=256, use_cross=use_r, seed=42)
     del available, batch
     print(f"{name}: fitted 64 trees per relation on {fit-a0:,} events, {raw.shape[1]} features", flush=True)
     train(sample, labels, (fit, graph, cal), prep, marker, chunk_features,
-          schema, raw, focal, mean, std, forest, out, started)
+          schema, raw, focal, mean, std, forest, out, started, use_r)
     print(f"{name}: finished", flush=True)
 
 
@@ -121,6 +121,8 @@ def replay(name, folder):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--use-r", action=argparse.BooleanOptionalAction, default=True,
+                        help="Train with cross-relation questions (default: enabled)")
     parser.add_argument("dataset", choices=("cert", "spedia", "theia", "atlas"))
     destination = parser.add_mutually_exclusive_group(required=True)
     destination.add_argument("--output", type=Path, help="Fit into a fresh ignored run directory")
@@ -133,4 +135,4 @@ if __name__ == "__main__":
             replay(args.dataset, args.replay)
         else:
             require_run_path(args.output)
-            run(args.dataset, args.output)
+            run(args.dataset, args.output, args.use_r)
