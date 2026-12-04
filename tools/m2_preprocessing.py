@@ -5,13 +5,11 @@ from dataclasses import dataclass
 import numpy as np
 
 from file_context import DAY, HOUR
-from m2_preprocessing_groups import GroupSnapshots
 from typed_evidence import Query, ScopedHistory
 from typed_history_counts import GroupedTimeCounts, REFERENCE_WINDOWS
 
 
 HISTORY_FAMILIES = ("structural", "temporal", "context")
-FAMILIES = (*HISTORY_FAMILIES, "graph")
 SCOPES = ("source", "target", "pair")
 CERT_WINDOWS = (HOUR, DAY, 7 * DAY, 28 * DAY)
 RECENT = 32
@@ -169,7 +167,6 @@ class RelationHistory:
             output.add(f"{name}/{scope}/cumulative_other_partners_activity",
                        np.log1p(total[side] - total[2]), coverage)
 
-        volumes = []
         for j, width in enumerate(settings.windows):
             exposure = np.minimum(observed, width)
             reference_windows = np.clip(observed // width - 1, 0, REFERENCE_WINDOWS)
@@ -200,8 +197,6 @@ class RelationHistory:
                            counts[2] / np.maximum(counts[side], 1), counts[side] > 0)
                 output.add(f"{name}/{scope}/{width}/other_partners_activity",
                            np.log1p(counts[side] - counts[2]), coverage)
-            volumes.append(tuple(counts))
-        return volumes
 
     def temporal(self, name, keys, time, output):
         for side, (scope, key, history) in enumerate(zip(SCOPES, keys, self.instants, strict=True)):
@@ -367,8 +362,6 @@ class TypedPreprocessing:
                 self.alignments[focal, previous] = (History(pair[usable], rows.time[usable], self.origin, self.span),
                                                     np.log1p(lags))
 
-        self.groups = GroupSnapshots(self.records, settings)
-
     def keys(self, query):
         source = query.user.astype(np.int64, copy=False)
         target = query.computer.astype(np.int64, copy=False)
@@ -379,12 +372,8 @@ class TypedPreprocessing:
             pairs = np.where(self.pair_keys[safe] == pairs, ranks, len(self.pair_keys))
         return source, target, pairs
 
-    def summarize(self, query, focal_relation, focal_marks):
-        """Replay the original four-family experiments, including experimental groups."""
-        return self.summarize_history(query, focal_relation, focal_marks, include_groups=True)
-
-    def summarize_history(self, query, focal_relation, focal_marks, *, include_groups=False):
-        """Return the fixed history features, optionally adding group evidence."""
+    def summarize_history(self, query, focal_relation, focal_marks):
+        """Return the fixed structural, temporal and context history features."""
         time = query.time
         keys = self.keys(query)
         structural, temporal, context = (Columns() for _ in HISTORY_FAMILIES)
@@ -394,11 +383,8 @@ class TypedPreprocessing:
             n = np.clip(observed // width - 1, 0, REFERENCE_WINDOWS)
             structural.add(f"{width}/reference_windows", n / REFERENCE_WINDOWS)
         pooled = tuple(self.layers["pooled"].volumes(keys, time))
-        recent = []
         for name, layer in self.layers.items():
-            counts = layer.structural(name, keys, time, pooled, structural)
-            if include_groups and name != "pooled":
-                recent.append(counts[1][:2])
+            layer.structural(name, keys, time, pooled, structural)
             layer.temporal(name, keys, time, temporal)
 
         for source, previous in enumerate(self.names):
@@ -426,9 +412,5 @@ class TypedPreprocessing:
             i = self.names.index(mark.mark.relation)
             mark.summarize(keys, time, focal_marks[mark.mark.name], focal_relation == i, context)
         blocks = [structural, temporal, context]
-        if include_groups:
-            graph = Columns()
-            self.groups.summarize(query, focal_relation, recent, graph)
-            blocks.append(graph)
         return (tuple(tuple(block.names) for block in blocks),
                 tuple(block.matrix(len(time)) for block in blocks))

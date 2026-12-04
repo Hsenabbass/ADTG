@@ -8,8 +8,8 @@ from sklearn.metrics import roc_auc_score
 import torch
 from torch import nn
 
-from file_context_matched_r import digest
-from file_context_tgn import BLOCK_EDGES, LEARNING_RATE
+from file_context import digest
+from matched_r_training import BLOCK_EDGES, LEARNING_RATE
 from matched_r_training import Examples, HIDDEN, R_WEIGHT, RelationTGN, TrainingPlan, make_block, penalty
 from m1_theia_evidence import BATCH, MILLISECONDS, evidence_arrays, focal, query_at, relation_history
 from run_m1_theia import SEED, THEIA_SPLIT

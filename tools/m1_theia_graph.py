@@ -11,7 +11,7 @@ from sklearn.metrics import roc_auc_score
 import torch
 from torch import nn
 
-from file_context_matched_r import digest
+from file_context import digest
 from run_m1_baselines import BATCH, LEARNING_RATE, TGB, UPSTREAM
 from run_m1_theia import SEED, THEIA_SPLIT
 

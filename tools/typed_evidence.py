@@ -7,11 +7,14 @@ import numpy as np
 import pandas as pd
 
 import file_context as replay
-from file_context_typing import FOCAL_FIELDS as FOCAL_NAMES
 from typed_history_counts import (
     REFERENCE_WINDOWS, WINDOWS, GroupedTimeCounts, rolling_pair, window_support,
 )
 
+FOCAL_NAMES = (
+    "file_open", "day_sin", "day_cos", "weekend", "after_hours",
+    "to_removable_media", "from_removable_media",
+)
 SCOPES = replay.SCOPES
 ROLES = SCOPES[:2]
 MARGIN = (1 + REFERENCE_WINDOWS) * max(WINDOWS)

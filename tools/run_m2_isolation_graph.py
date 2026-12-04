@@ -23,11 +23,11 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-from evaluate_three_relation import metric_slice
+from file_context_baselines import metric_slice
 from file_context import DAY, SOURCES
 from file_context_baselines import dump, selected_queue
-from file_context_order import ACTIONS
-import file_context_tgn as tgn
+from file_context import ACTIONS
+from matched_r_training import LEARNING_RATE
 import matched_r_training as model_code
 from m2_isolation_graph import (
     IsolationTreeForest,
@@ -419,7 +419,7 @@ def main() -> None:
     parser.add_argument("--trees", type=int, default=64)
     parser.add_argument("--psi", type=int, default=256)
     parser.add_argument("--lambda-r", type=float, default=0.5)
-    parser.add_argument("--lr", type=float, default=tgn.LEARNING_RATE)
+    parser.add_argument("--lr", type=float, default=LEARNING_RATE)
     parser.add_argument("--threads", type=int, default=2)
     parser.add_argument("--out-dir", type=Path, default=Path("runs/m2-isolation-graph"))
     parser.add_argument("--resume", action="store_true")

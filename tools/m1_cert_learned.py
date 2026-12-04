@@ -15,8 +15,8 @@ from utils.DataLoader import Data, EmbeddingWithProjection
 from utils.utils import get_neighbor_sampler
 
 from file_context import SOURCES
-from file_context_matched_r import digest
-from file_context_order import ACTIONS
+from file_context import digest
+from file_context import ACTIONS
 from prepare_m1_splits import MARKS
 from run_m1_baselines import BATCH, EPOCHS, LEARNING_RATE, SEED, THREADS
 

@@ -1,4 +1,4 @@
-"""Fit a CERT TGN and its T/S/C core with one switch for auxiliary training and the R leaf."""
+"""Fit either active Chow–Liu validator on a standard CERT development fold."""
 
 import argparse
 from pathlib import Path
@@ -14,16 +14,16 @@ import matched_r_training as tgn
 import three_relation_study as study
 from file_context import DAY, sha256
 from file_context_baselines import dump
-from file_context_order import ACTIONS
+from file_context import ACTIONS
 from m2_preprocessing import Settings, TypedPreprocessing
 from m2_anchored_neighbor_graph import fit_anchored_validators
-from m2_tscr_graph import MIN_ROWS, RelationValidator, core_inputs
+from m2_tscr_graph import MIN_ROWS
 from m2_shared_neighbor_graph import fit_shared_validators
 from prepare_m1_splits import PAIRS, timestamp
 from run_m1_baselines import load_fold
 from run_m1_tgn import prepare_adtg_observations
 from typed_evidence import SCOPES
-from m2_study_inputs import FEATURE_BATCH, ROOT, cert_marks, focal_marks, read_manifest, require_run_path
+from m2_study_inputs import ROOT, cert_marks, focal_marks, read_manifest, require_run_path
 
 
 class CompatibilityTGN(tgn.RelationTGN):
@@ -82,44 +82,7 @@ def match_recency(plan, genuine, index, first, focal_types):
     return counts
 
 
-def original_validators(prep, query, events, fields, times, boundaries, r_scores):
-    fit_end, graph_start, calibration, validation = boundaries
-    use_r = r_scores is not None
-    timing = {i: [] for i in range(len(prep.names))}
-    other = []
-    for begin in range(fit_end, len(times), FEATURE_BATCH):
-        sl = slice(begin, begin + FEATURE_BATCH)
-        vectors, s, c = core_inputs(prep, query.take(sl), events[1][sl], focal_marks(fields[sl]))
-        for i, matrix in vectors.items():
-            timing[i].append(matrix)
-        other.append(np.column_stack((s, c)))
-    other = np.concatenate(other)
-    if use_r:
-        other = np.column_stack((other, r_scores))
-    rel = events[1][fit_end:]
-    priorities = np.zeros((len(times)-validation, 3))
-    models = {}
-    for i, name in enumerate(prep.names):
-        which = rel == i
-        t = times[fit_end:][which]
-        cuts = t.searchsorted(times[[graph_start, calibration, validation]])
-        if min(np.diff(np.r_[0, cuts])) < MIN_ROWS:
-            continue
-        vectors = np.concatenate(timing[i])
-        model = RelationValidator(vectors, other[which], t, *cuts)
-        models[name] = model
-        after = slice(cuts[-1], None)
-        arms = model.score(vectors[after], other[which][after], t[after])
-        priorities[events[1][validation:] == i] = np.column_stack(arms)
-
-    arrays = dict(core=priorities[:, 0], priority=priorities[:, 1])
-    if use_r:
-        arrays["independent_r"] = priorities[:, 2]
-        arrays["r_cue"] = r_scores[validation-fit_end:]
-    return models, arrays
-
-
-def run(stage, pair, use_r, *, shared_neighbors=False, anchored=False):
+def run(stage, pair, use_r, *, anchored=False):
     data = ROOT / "local_data/m1-development-v1"
     records, manifest_hash = read_manifest(data)
     record = records[pair]
@@ -156,24 +119,20 @@ def run(stage, pair, use_r, *, shared_neighbors=False, anchored=False):
     prep = TypedPreprocessing(index, events, Settings(timestamp(record["warmup"]["start_inclusive"])),
                               cert_marks(index, events, fields))
     boundaries = (fit_end, graph_start, calibration, validation)
-    if shared_neighbors or anchored:
-        fit_validator = fit_anchored_validators if anchored else fit_shared_validators
-        models, arrays = fit_validator(
-            prep, query, events[1], fields, lambda batch, q: focal_marks(batch), boundaries, use_r, r_scores)
-    else:
-        models, arrays = original_validators(prep, query, events, fields, times, boundaries, r_scores)
+    fit_validator = fit_anchored_validators if anchored else fit_shared_validators
+    models, arrays = fit_validator(
+        prep, query, events[1], fields, lambda batch, q: focal_marks(batch), boundaries, use_r, r_scores)
     permutation = np.argsort(order[validation:])
     arrays = {key: values[permutation] for key, values in arrays.items()}
     arrays["ordinary"] = ordinary[validation-fit_end:][permutation]
     joblib.dump(models, stage / "validator.joblib")
     np.savez_compressed(stage / "scores.npz", **arrays)
-    candidate = "tscr-shared32-v1" if shared_neighbors else "tscr-v1"
     graph_details = models.contract(index.names) if anchored else {
         "core_edges": {n: m.graph.edges for n, m in models.items()},
         "r_parent": {n: m.graph.parent for n, m in models.items()},
         "trained_relations": list(models),
     }
-    dump(stage / "contract.json", {"candidate": "anchored32-v1" if anchored else candidate, "use_r": use_r, "pair": pair,
+    dump(stage / "contract.json", {"candidate": "anchored32-v1" if anchored else "tscr-shared32-v1", "use_r": use_r, "pair": pair,
          "manifest_sha256": manifest_hash, "relation_order": list(index.names), "accepted_swap_counts": counts.tolist(),
          "row_boundaries": list(map(int, (first, fit_end, graph_start, calibration, validation, len(times)))),
          "r_weight": fit["r_weight"], "initialization_sha256": fit["initialization_sha256"],
@@ -189,7 +148,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--pair", required=True, choices=PAIRS)
     cli.add_argument("--use-r", action=argparse.BooleanOptionalAction, required=True)
-    validators = cli.add_mutually_exclusive_group()
+    validators = cli.add_mutually_exclusive_group(required=True)
     validators.add_argument("--shared-neighbors", action="store_true", help="Use one joint T/C bank for every cue")
     validators.add_argument("--anchored", action="store_true", help="Export N-only, N-R and N-R-S together")
     cli.add_argument("--output", required=True, type=Path)
@@ -202,5 +161,5 @@ if __name__ == "__main__":
     with TemporaryDirectory(dir=args.output.parent) as temp, threadpool_limits(1):
         stage = Path(temp) / "candidate"
         stage.mkdir()
-        run(stage, args.pair, args.use_r, shared_neighbors=args.shared_neighbors, anchored=args.anchored)
+        run(stage, args.pair, args.use_r, anchored=args.anchored)
         stage.rename(args.output)

@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-import file_context_order as earlier
+from file_context import ACTIONS
 import matched_r_training as train
 from typed_evidence import EvidenceIndex, Query, file_focal
 
@@ -36,7 +36,7 @@ def fixture():
 
 def verify_prefix():
     logs = fixture()
-    source = EvidenceIndex(logs, earlier.ACTIONS)
+    source = EvidenceIndex(logs, ACTIONS)
     target = source.query(source.logs["file"])
     one = target.take([4])
     history = source.relations["logon"]
@@ -51,7 +51,7 @@ def verify_prefix():
     more = dict(logs)
     more["file"] = pd.concat([logs["file"], frame("future", [(350, "0", "0", "File Write")])],
                              ignore_index=True)
-    later = EvidenceIndex(more, earlier.ACTIONS)
+    later = EvidenceIndex(more, ACTIONS)
     for key, current in source.logs.items():
         right = later.logs[key].iloc[:len(current)]
         for scope in ("user_key", "host_key"):
@@ -65,15 +65,15 @@ def verify_relation_states(source):
     query = source.query(source.logs["file"])
     prepared = train.materialize(source, query, file_focal(source.logs["file"]).values)
     torch.manual_seed(train.SEED)
-    model = train.RelationTGN(prepared, len(earlier.ACTIONS))
+    model = train.RelationTGN(prepared, len(ACTIONS))
     model.eval()
-    edges = train.observed_edges(source, earlier.ACTIONS, 302)
+    edges = train.observed_edges(source, ACTIONS, 302)
     n_nodes = source.users + source.hosts
     shape = (n_nodes, len(source.names), train.HIDDEN)
 
     def compare(event_list, block_size):
         scheduled = train.tape(event_list, [0, len(event_list[0])], n_nodes, len(source.names),
-                               len(earlier.ACTIONS), 0, None, block_size)[0]
+                               len(ACTIONS), 0, None, block_size)[0]
         state = torch.zeros(shape)
         scores = train.replay_path(model, state, scheduled, prepared, 0, len(query.time))
         return scores, state
@@ -86,7 +86,7 @@ def verify_relation_states(source):
     changed = list(edges)
     mask = (edges[0] == 300) & (edges[1] == source.names.index("device"))
     changed[2] = edges[2].copy()
-    changed[2][mask] = earlier.ACTIONS.index(("device", "Disconnect"))
+    changed[2][mask] = ACTIONS.index(("device", "Disconnect"))
     shifted, new_memory = compare(changed, 1)
     np.testing.assert_array_equal(shifted[:5], exact[:5])
     torch.testing.assert_close(new_memory[:, :2], serial_state[:, :2], rtol=0, atol=0)
@@ -100,7 +100,7 @@ def verify_donor_states():
         logs["logon"],
         frame("donor", [(300, "B", "Z", "Logoff")]),
     ], ignore_index=True)
-    source = EvidenceIndex(logs, earlier.ACTIONS)
+    source = EvidenceIndex(logs, ACTIONS)
     focal = file_focal(source.logs["file"])
     genuine = train.materialize(source, focal.query, focal.values)
     user = genuine.endpoints[:, 0].copy()
@@ -117,16 +117,16 @@ def verify_donor_states():
     plan = train.TrainingPlan(genuine, np.ones(len(user), dtype=bool), np.column_stack((user, computer)),
                               relation, tuple(evidence), {})
     torch.manual_seed(train.SEED)
-    model = train.RelationTGN(genuine, len(earlier.ACTIONS))
+    model = train.RelationTGN(genuine, len(ACTIONS))
     model.eval()
-    events = train.observed_edges(source, earlier.ACTIONS, 302)
+    events = train.observed_edges(source, ACTIONS, 302)
     n_nodes = source.users + source.hosts
     shape = (n_nodes, len(source.names), train.HIDDEN)
 
     @torch.no_grad()
     def contrast(edge_list, block_size):
         blocks = train.tape(edge_list, [0, 0, len(edge_list[0])], n_nodes, len(source.names),
-                            len(earlier.ACTIONS), 0, plan, block_size)[1]
+                            len(ACTIONS), 0, plan, block_size)[1]
         state = torch.zeros(shape)
         result = []
         for block in blocks:
@@ -142,7 +142,7 @@ def verify_donor_states():
     mask = ((events[0] == 300) & (events[1] == rel) & (events[3] == earlier_donor.user[0]))
     changed = list(events)
     changed[2] = events[2].copy()
-    changed[2][mask] = earlier.ACTIONS.index(("logon", "Logon"))
+    changed[2][mask] = ACTIONS.index(("logon", "Logon"))
     shifted, _ = contrast(changed, 4096)
     np.testing.assert_array_equal(shifted[:1], wave[:1])
     assert abs(float(shifted[1] - wave[1])) > 1e-7
@@ -164,7 +164,7 @@ def verify_balanced_alignment():
     scores = {}
     for label, weight in (("r_off", 0.0), ("r_on", train.R_WEIGHT)):
         torch.manual_seed(train.SEED)
-        model = train.RelationTGN(example, len(earlier.ACTIONS))
+        model = train.RelationTGN(example, len(ACTIONS))
         optimizer = torch.optim.Adam(model.parameters(), lr=0.025)
         for _ in range(150):
             genuine = model.compatibility(base, (own, other))

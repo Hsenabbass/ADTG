@@ -22,8 +22,7 @@ from run_m1_baselines import BATCH, EPOCHS, LEARNING_RATE, SEED, TGB, UPSTREAM, 
 from run_m1_spedia import EVENTS, FIT_STOP, SOURCE_SHA256, VAL_STOP, chronological, labels_for, load_observations, prepare_events
 
 
-GRAPH_ARMS = {"graphmixer-off": (False, True), "graphmixer-strict": (True, True),
-              "graphmixer-relaxed": (True, False)}
+GRAPH_ARMS = {"graphmixer-off": False, "graphmixer-strict": True}
 DYG_ARMS = {name.replace("graphmixer", "dygformer"): options for name, options in GRAPH_ARMS.items()}
 LEARNED_ARMS = GRAPH_ARMS | DYG_ARMS
 JOBS = ("isolation-forest", "midas-r", *GRAPH_ARMS)
@@ -65,11 +64,11 @@ def run_graph(arm, data, frame, actions, times, stage, contract_sha):
         print(f"Reusing the selected checkpoint for {arm}", flush=True)
     else:
         validation = labels_for(data, frame["id"].iloc[FIT_STOP:VAL_STOP])
-        r_on, preserve_positions = LEARNED_ARMS[arm]
+        r_on = LEARNED_ARMS[arm]
         relations = tuple(sorted(frame["relation"].unique()))
         val_scores, fit = fit_model(model_name, f"SPEDIA {arm}", frame.iloc[:VAL_STOP], times[:VAL_STOP],
                                     0, FIT_STOP, stage, r_on=r_on, configure_threads=False,
-                                    preserve_positions=preserve_positions, relation_names=relations,
+                                    preserve_positions=True, relation_names=relations,
                                     validation_metric=lambda scores: roc_auc_score(validation, scores),
                                     action_schema=actions, mark_columns=())
         np.save(scores_path, val_scores, allow_pickle=False)
@@ -165,7 +164,7 @@ def run(data, sources, tgn_run, output, reuse=None, prior_competitors=None):
                 or previous_contract["dataset_sha256"] != SOURCE_SHA256
                 or previous_contract["split_cut_indices"] != [FIT_STOP, VAL_STOP]
                 or previous_contract["frozen_tgn_results_sha256"] != sha256(tgn_run / "results.json")
-                or previous_contract["jobs"] != list(JOBS)):
+                or previous_contract["jobs"] not in (list(JOBS), [*JOBS, "graphmixer-relaxed"])):
             raise ValueError("The prior competitor comparison uses a different SPEDIA contract")
         family, graph_arms, jobs = "dygformer", DYG_ARMS, tuple(DYG_ARMS)
     code = Path(__file__).resolve().parent
@@ -217,14 +216,6 @@ def run(data, sources, tgn_run, output, reuse=None, prior_competitors=None):
     graph = [results[arm] for arm in graph_arms]
     if len({row["initialization_sha256"] for row in graph}) != 1:
         raise ValueError(f"{family} variants did not start from the same initialization")
-    strict, relaxed = (r["swap_coverage"] for r in graph[1:])
-    r_on_overlap = max(row["started_utc"] for row in graph[1:]) < min(row["finished_utc"] for row in graph[1:])
-    for relation, replacements in strict.items():
-        for replacement, counts in replacements.items():
-            other = relaxed[relation][replacement]
-            assert all(counts[key] == other[key] for key in ("requested", "visible"))
-            assert counts["accepted"] <= other["accepted"]
-
     val_y = labels_for(data, frame["id"].iloc[FIT_STOP:VAL_STOP])
     test_y = labels_for(data, frame["id"].iloc[VAL_STOP:])
     seen = frame["pc"].iloc[VAL_STOP:].isin(frame["pc"].iloc[:FIT_STOP]).to_numpy()
@@ -247,10 +238,6 @@ def run(data, sources, tgn_run, output, reuse=None, prior_competitors=None):
         assert sha256(path) == fit["test_score_sha256"]
         assert all(fit[key] == value for key, value in metrics(np.load(path, allow_pickle=False)).items())
         comparison[f"adtg-tgn-{arm}"] = fit
-    path = tgn_run / "unseen-agent-scores.npy"
-    np.testing.assert_array_equal(np.load(path, allow_pickle=False), ~seen)
-    assert sha256(path) == prior["unseen_agent_baseline"]["score_sha256"]
-    comparison["unseen-agent"] = prior["unseen_agent_baseline"]
     if earlier is not None:
         for arm in JOBS:
             old = earlier["models"][arm]
@@ -259,11 +246,10 @@ def run(data, sources, tgn_run, output, reuse=None, prior_competitors=None):
             scores = np.load(prior_competitors / arm / "scores.npy", allow_pickle=False)
             assert all(old[key] == value for key, value in metrics(scores[cut:]).items())
             comparison[arm] = old
-        for arm in (*[f"adtg-tgn-{name}" for name in prior["models"]], "unseen-agent"):
-            assert earlier["models"][arm] == comparison[arm]
-    overlap_field = "all_five_jobs_overlapped" if earlier is None else "all_dygformer_jobs_overlapped"
-    dump(output / "results.json", {"contract_sha256": contract_sha, overlap_field: overlap,
-                                   f"{family}_r_on_jobs_overlapped": r_on_overlap,
+        for arm in prior["models"]:
+            key = f"adtg-tgn-{arm}"
+            assert earlier["models"][key] == comparison[key]
+    dump(output / "results.json", {"contract_sha256": contract_sha, "all_jobs_overlapped": overlap,
                                    "full_test": prior["full_test"], "seen_agent_test": prior["seen_agent_test"],
                                    "models": comparison})
     print(f"Wrote {output / 'results.json'}", flush=True)

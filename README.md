@@ -1,6 +1,6 @@
 # ADTG
 
-ADTG studies whether explicit cross-relation training (R) improves anomaly ranking in heterogeneous temporal graphs. Start with the [research plan](Plan/README.md) for the active handoff and next experiments.
+ADTG studies whether explicit cross-relation training (R) improves anomaly ranking in heterogeneous temporal graphs. Isolation Graph is the lead model. Start with the [research plan](Plan/README.md) and [latest results](docs/milestones/03-Model-Development.md).
 
 - [Research prospectus](Research%20Prospectus/paper.pdf)
 - [Editable LaTeX source](Research%20Prospectus/paper.tex)
@@ -19,7 +19,7 @@ python3.13 -m venv .venv
 .venv/bin/python -B tools/check_m2_neighbor.py
 ```
 
-Extract the CERT r5.2 observations under `Data/CERT/r5.2` and the answer archive under `Data/CERT/answers`. The M1 report documents the five-model comparisons on CERT r5.2, SPEDIA v2, THEIA E3, and ATLASv2 EDR. It gives the setup and commands for those benchmarks. The earlier three-relation study gives the commands for the original ADTG runs. [M1 report](docs/milestones/01-Competitor-Reproduction.md) · [Frozen native sample handoff](docs/01-1-Crossed-History.md#handoff-and-reproduction) · [Three-relation study](docs/Three-Relation-Study.md)
+Extract the CERT r5.2 observations under `Data/CERT/r5.2` and the answer archive under `Data/CERT/answers`. The M1 report documents the five-model comparisons on CERT r5.2, SPEDIA v2, THEIA E3, and ATLASv2 EDR. It gives the setup and commands for those benchmarks. [M1 benchmark and setup](docs/milestones/01-Competitor-Reproduction.md) · [Active runners](docs/milestones/03-Model-Development.md#reproduce-the-active-runs)
 
 ## Local storage
 
@@ -28,3 +28,5 @@ Extract the CERT r5.2 observations under `Data/CERT/r5.2` and the answer archive
 - `runs/` holds local experiment outputs, including scores, metrics, and reviews.
 
 Git ignores the datasets, generated baseline bundles, and run outputs.
+
+[Past experiments](docs/past-experiments/README.md) are available for optional review.

@@ -31,56 +31,7 @@
       [2172, 6357, 0]
     ],
     "columns_sha256": "187d36d1b926dcba9f23cc5e0fab63889cab2227ddadf6743659c91de4b69113",
-    "guarded_r_off": {
-      "GraphMixer": {
-        "events": 49086,
-        "positives": 81,
-        "cases": 9,
-        "average_precision": 0.0019815206044261962,
-        "queue_rows": 350,
-        "event_hits": 0,
-        "case_hits": 0,
-        "queue_precision": 0.0,
-        "event_recall": 0.0,
-        "case_recall": 0.0,
-        "auroc": 0.5844428824975028,
-        "hits_by_relation": {
-          "file": 0,
-          "logon": 0,
-          "device": 0
-        }
-      },
-      "DyGFormer": {
-        "events": 49086,
-        "positives": 81,
-        "cases": 9,
-        "average_precision": 0.009827659280902056,
-        "queue_rows": 350,
-        "event_hits": 4,
-        "case_hits": 2,
-        "queue_precision": 0.011428571428571429,
-        "event_recall": 0.04938271604938271,
-        "case_recall": 0.2222222222222222,
-        "auroc": 0.692710368430533,
-        "hits_by_relation": {
-          "file": 3,
-          "logon": 1,
-          "device": 0
-        }
-      }
-    },
-    "encoder_inputs": {
-      "GraphMixer": {
-        "path": "m1-baselines-v1/graphmixer/october/checkpoint.pt",
-        "epoch": 10,
-        "sha256": "75c3c6b827f830f5de71d53f5b796be3c251f9ffad563946fbaeca0dfafb735c"
-      },
-      "DyGFormer": {
-        "path": "m1-baselines-v1/dygformer/october/checkpoint.pt",
-        "epoch": 10,
-        "sha256": "01b3f94edf5e8fcb6a1b0ec4b97f1d7b9f9cd36b443c87d7d55f64b414250cf9"
-      }
-    }
+    "neighbor_boundaries": [189119, 218359, 238009]
   },
   "spedia": {
     "sample": {
@@ -117,44 +68,7 @@
       [4, 21, 14, 19, 20, 0]
     ],
     "columns_sha256": "2bbd1e06f9a30d0f0068e96c4b3fee66608b9eae780e279fadf8b0d1caaa028a",
-    "guarded_r_off": {
-      "GraphMixer": {
-        "auroc": 0.3489735586816805,
-        "average_precision": 0.916620816989008,
-        "seen_auroc": 0.19749579275923076,
-        "seen_average_precision": 0.6062498346796361,
-        "positives": 10244,
-        "seen_positives": 1879,
-        "seen_events": 2471,
-        "events": 10836,
-        "event_hits": 27,
-        "alerts": 50
-      },
-      "DyGFormer": {
-        "auroc": 0.170239896524795,
-        "average_precision": 0.8724942850357901,
-        "seen_auroc": 0.3137765559598982,
-        "seen_average_precision": 0.6381696872224611,
-        "positives": 10244,
-        "seen_positives": 1879,
-        "seen_events": 2471,
-        "events": 10836,
-        "event_hits": 20,
-        "alerts": 50
-      }
-    },
-    "encoder_inputs": {
-      "GraphMixer": {
-        "path": "m1-spedia-competitors-verified-v2/graphmixer-off/checkpoint.pt",
-        "epoch": 9,
-        "sha256": "c20572f37227591e43eec8fc4992789d0dfcaa7256d25ed3dcf50924d5a963bc"
-      },
-      "DyGFormer": {
-        "path": "m1-spedia-dygformer-v2/dygformer-off/checkpoint.pt",
-        "epoch": 7,
-        "sha256": "102487c5e8e00809bfc39dd995730530466feace0dcc77561f9e0666db5beb46"
-      }
-    }
+    "neighbor_boundaries": [34022, 50575, 61414]
   },
   "theia": {
     "sample": {
@@ -189,37 +103,7 @@
       [0, 0, 0, 0, 0, 0, 0, 0]
     ],
     "columns_sha256": "5d50288f7624d7a90bf953ca706e4d8c6db9be41d7c5d0c8cfed91c28f6d6521",
-    "guarded_r_off": {
-      "GraphMixer": {
-        "auroc": 0.6535270907293882,
-        "average_precision": 0.0012063045933650874,
-        "alerts": 50,
-        "positives": 104,
-        "hits_at_50_per_day": 0,
-        "hits_each_day": [0]
-      },
-      "DyGFormer": {
-        "auroc": 0.7843772226652586,
-        "average_precision": 0.0015013896103872257,
-        "alerts": 50,
-        "positives": 104,
-        "hits_at_50_per_day": 0,
-        "hits_each_day": [0]
-      }
-    },
-    "encoder_inputs": {
-      "GraphMixer": {
-        "path": "m1-theia-v1/graphmixer-off/epoch-10.pt",
-        "epoch": 10,
-        "sha256": "31748bbd93ceb27f2f649165c6808d11df15ca023fe7e95b66fb192b41695be0"
-      },
-      "DyGFormer": {
-        "path": "m1-theia-v1/dygformer-off/epoch-10.pt",
-        "epoch": 10,
-        "sha256": "aca2739240e2e7d0f2e595d161a1cf029822a296a3da133d88cf21d03cbb4e20"
-      }
-    },
-    "encoder_relation_order": [2, 3, 6, 8, 9, 14, 15, 16]
+    "neighbor_boundaries": [93807, 122004, 143004]
   },
   "atlas": {
     "sample": {
@@ -308,66 +192,6 @@
       [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     ],
     "columns_sha256": "2e54d671b8160c18b471332f5cd61a67e4c22f2ea9ad0619edcc0cdba83b578e",
-    "guarded_r_off": {
-      "GraphMixer": {
-        "node_auroc": 0.880462968077403,
-        "node_average_precision": 0.006932963596319187,
-        "case_recall": 0.0,
-        "alerts": 100,
-        "alert_events_with_labeled_endpoint": 0,
-        "cases_total": 4,
-        "labeled_nodes_hit": 0,
-        "positive_nodes": 37,
-        "test_nodes": 35756,
-        "cases_hit_count": 0
-      },
-      "DyGFormer": {
-        "node_auroc": 0.7073292811835323,
-        "node_average_precision": 0.02927595674227476,
-        "case_recall": 0.5,
-        "alerts": 100,
-        "alert_events_with_labeled_endpoint": 7,
-        "cases_total": 4,
-        "labeled_nodes_hit": 4,
-        "positive_nodes": 37,
-        "test_nodes": 35756,
-        "cases_hit_count": 2
-      }
-    },
-    "encoder_inputs": {
-      "GraphMixer": {
-        "path": "m1-atlas-v1/graphmixer-off/epoch-10.pt",
-        "epoch": 10,
-        "sha256": "f6505f13895cfdbf20ff95df965a9057baa081d60829a025d18e175f28e6bff3"
-      },
-      "DyGFormer": {
-        "path": "m1-atlas-v1/dygformer-off/epoch-10.pt",
-        "epoch": 10,
-        "sha256": "a685afd5317d832bab44e2bb2fc957332a073a8822c127edfdea062453d51569"
-      }
-    },
-    "encoder_relation_order": [
-      "FILE_CLOSED",
-      "FILE_CREATED",
-      "FILE_DELETED",
-      "FILE_OPENED",
-      "FILE_READ",
-      "FILE_RESTORED",
-      "FILE_TRUNCATED",
-      "FILE_WRITTEN",
-      "MODULE_LOADED",
-      "NETFLOW_CONNECTED",
-      "NETFLOW_CREATED",
-      "NETFLOW_DISCONNECTED",
-      "NETFLOW_PACKET_RECEIVED",
-      "NETFLOW_PACKET_SENT",
-      "PROCESS_EXECUTED",
-      "REGISTRY_KEY_CREATED",
-      "REGISTRY_KEY_DELETED",
-      "REGISTRY_KEY_LOADED",
-      "REGISTRY_KEY_OPENED",
-      "REGISTRY_VALUE_DELETED",
-      "REGISTRY_VALUE_WRITTEN"
-    ]
+    "neighbor_boundaries": [78003, 106003, 127005]
   }
 }

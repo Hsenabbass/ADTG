@@ -11,7 +11,7 @@ from m2_isolation_graph import IsolationGraphTGN
 from file_context_baselines import dump
 from file_context import sha256
 from m1_native_samples import MANIFEST, ROOT, native_contract
-from run_m1_four_cue_samples import export, metrics
+from m1_native_samples import export_scores, metrics
 
 WEIGHTS = (.5, .25, .75, 0., 1.)
 EPOCHS = (1, 3, 5)
@@ -112,7 +112,7 @@ def train(sample, labels, cuts, prep, marker, chunk_features, schema, raw, focal
                     tuning_positives=int(truth.sum()), selection="maximum earlier AUROC; ties favor weight closest to 0.5 then epoch closest to 5; no two-class support uses epoch 5, weight 0.5",
                     sources={str(p.relative_to(ROOT)): sha256(p) for p in (
                         Path(__file__).resolve(), MANIFEST, ROOT / "tools/run_m2_isolation_native.py",
-                        ROOT / "tools/m2_isolation_graph.py", ROOT / "tools/run_m1_four_cue_samples.py",
+                        ROOT / "tools/m2_isolation_graph.py", ROOT / "tools/m2_native_validator_training.py",
                         ROOT / "tools/m1_native_samples.py", ROOT / "tools/m1_fixed_preprocessing.py",
                     )})
     dump(out/"contract.json",contract)
@@ -196,10 +196,10 @@ def train(sample, labels, cuts, prep, marker, chunk_features, schema, raw, focal
             prefix(stages,state)
         return score(model,state,blocks(sample,sample.test,sample.end,last.copy(),True))
     so,sr=evaluate(out/"selected.pt")
-    selected=export(sample,blend(so,sr,weight))
+    selected=export_scores(sample,blend(so,sr,weight))
     if epoch!=5:
         so,sr=evaluate(out/"default.pt")
-    default=export(sample,blend(so,sr,.5))
+    default=export_scores(sample,blend(so,sr,.5))
     np.savez_compressed(out/"scores.npz",selected=selected,default=default)
     result=dict(selected=metrics(sample,selected),default=metrics(sample,default),
                 selected_epoch=epoch,cross_weight=weight,score_sha256=sha256(out/"scores.npz"),seconds=perf_counter()-started)

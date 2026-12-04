@@ -9,11 +9,12 @@ import joblib
 import numpy as np
 import torch
 
-import run_m1_four_cue_samples as study
+import m2_native_validator_training as study
 from threadpoolctl import threadpool_limits
 
 from file_context import sha256
 from file_context_baselines import dump
+from m1_native_samples import export_scores
 from m2_anchored_neighbor_graph import fit_anchored_validators
 from m2_shared_neighbor_graph import fit_shared_validators
 from m2_study_inputs import ROOT, require_run_path
@@ -50,7 +51,7 @@ def run(dataset, use_r, stage, *, anchored=False):
     models, arrays = fit_validator(prep, sample.query, sample.events[1], sample.fields,
                                   mark_values, bounds, use_r, r_scores)
     arrays["ordinary"] = ordinary[sample.test-fit:]
-    np.savez_compressed(stage / "scores.npz", **{k: study.export(sample, v) for k, v in arrays.items()})
+    np.savez_compressed(stage / "scores.npz", **{k: export_scores(sample, v) for k, v in arrays.items()})
     joblib.dump(models, stage / "validator.joblib")
     graph_details = models.contract(prep.names) if anchored else {
         "core_edges": {name: model.graph.edges for name, model in models.items()},

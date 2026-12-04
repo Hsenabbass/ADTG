@@ -1,22 +1,6 @@
-# 2.2 — Self-supervised training
+# 2.2 — Isolation Graph training
 
-## M3 training handoff
-
-M2.2 keeps three training recipes for the Temporal Graph Network (TGN). Each teaches the TGN to recognize mismatched history across relation types (R), with the same ordinary training examples, chronological replay and scoring head. A fourth candidate, Isolation Graph, learns from tree branches. Its first CERT comparison matched the standalone validator on case reach at one seed. Replication across seeds and confirmation on the separate March period remain open. [Isolation Graph](#isolation-graph)
-
-### Default TGN R
-
-Use the recorded binary R-on recipe (`standard-r`) as the reference. Alongside the ordinary training exercise, the TGN learns to distinguish a genuine event history from one in which a history block from another relation has been replaced. Only genuine observations update memory.
-
-### Paired R
-
-For the same event, train the TGN to score its genuine history as more compatible than its substituted history (`r-rank`). Among the three TGN training recipes, paired R reached the most cases on average. Across three CERT development weeks and three initializations, mean case recall at 50 alerts per source day rose from 24.23% with default TGN R to 34.35%.
-
-### Anchored conditional R
-
-Keep 75% of the default binary R loss. Give the remaining 25% to a paired comparison that adjusts for how much the substituted history stands out on its own (`anchored-r-interaction`). This candidate improved labeled event hits and mean average precision over the default at each of the three initializations. Mean case recall was 31.22%. Neither this method nor paired R consistently reached more cases on the separate March CERT period.
-
-The local evidence index `runs/m2-objective-reviews/m3-training-handoff.json` records the checkpoints, scores and replay hashes for these comparisons. The [M2.3 validator](02-3-Validator.md#m3-handoff) supplies the standalone review baseline.
+Updated December 4, 2026. Isolation Graph is the lead model. The standard ADTG TGN R-off and R-on are the training references. [Latest native comparison](../milestones/03-Model-Development.md#latest-native-sample-results)
 
 ## Isolation Graph
 
@@ -110,11 +94,11 @@ Binary cross-entropy (`bce`) and accuracy (`acc`) measure how well the model pre
 
 With two threads, the complete comparison took 26.7 minutes in August, 21.0 minutes in October and 26.6 minutes in December. These times include both training arms and the baselines. The standalone validator took 17–26 seconds per fold. The Windows memory probe returned zero, so peak memory use is unknown.
 
-The evidence covers three previously used development weeks and one initialization. Before advancing Isolation Graph as a detector, compare it with the direct trees, existing TGN and standalone validator at the same budget across seeds 42, 43 and 44, and confirm case reach on the separate March period. The standalone validator remains the CERT default. [M2.3 handoff](02-3-Validator.md#m3-handoff)
+The evidence covers three previously used development weeks and one initialization. Before the final model freeze, compare it with the direct trees, existing TGN and standalone validator at the same budget across seeds 42, 43 and 44, and confirm case reach on the separate March period. The standalone validator remains the CERT default. [M2.3 handoff](02-3-Validator.md#standalone-32-neighbor)
 
 ### AUROC on the four native development samples
 
-On December 4, 2026, the Isolation Graph R-on model ran on the same shortened October CERT, SPEDIA v2, THEIA E3 and ATLASv2 EDR samples as the recent validator comparisons. The sample hashes, fit cutoffs, evaluation order and daily alert budgets matched the saved contracts. This comparison used seed 42. The separate March CERT confirmation and multi-seed comparison remain open. [Sample definitions](../01-1-Crossed-History.md) · [Native validator comparison](02-3-Validator.md)
+On December 4, 2026, the Isolation Graph R-on model ran on the same shortened October CERT, SPEDIA v2, THEIA E3 and ATLASv2 EDR samples as the recent validator comparisons. The sample hashes, fit cutoffs, evaluation order and daily alert budgets matched the saved contracts. This comparison used seed 42. The separate March CERT confirmation and multi-seed comparison remain open. [Sample definitions](../../manifests/m1-native-development-v1.json) · [Native validator comparison](02-3-Validator.md)
 
 For each sample, the trees and TGN trained on the earlier unlabeled fit rows. On the subsequent pre-evaluation rows, the run selected the epoch (1, 3 or 5) and the weight on cross-relation surprise (0, 0.25, 0.5, 0.75 or 1) that maximized AUROC. All candidates used cross-relation questions during training. A scoring weight of zero uses only ordinary branch surprise. The default uses epoch 5 and weight 0.5. ATLAS ranks nodes by their maximum incident event score. The other datasets rank events.
 
@@ -146,3 +130,5 @@ python -B -u tools/run_m2_isolation_graph.py --data-dir Data/CERT \
 ```
 
 Each fold writes a `seed-42/summary.json` file with detection metrics and case exchanges. The `r_off/` and `r_on/` subdirectories hold learned score arrays, checkpoints and training traces. The original runs used separate ignored output directories under `runs/m2-isolation-graph/` named `gate-august`, `gate-october` and `gate-december`. Keep per-event outputs and case evidence in ignored local storage.
+
+[Past experiments](../past-experiments/README.md) records the earlier self-supervised training alternatives.

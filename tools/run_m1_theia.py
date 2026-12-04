@@ -27,7 +27,7 @@ EPOCHS = 10
 CHECKPOINTS = (5, 10)
 GRAPH_JOBS = ('graphmixer-off', 'graphmixer-on', 'dygformer-off', 'dygformer-on')
 TGN_JOBS = ('adtg-tgn-off', 'adtg-tgn-on')
-JOBS = ('midas-r', 'isolation-forest', *GRAPH_JOBS, *TGN_JOBS, 'unseen-endpoint')
+JOBS = ('midas-r', 'isolation-forest', *GRAPH_JOBS, *TGN_JOBS)
 
 
 @dataclass(frozen=True)
@@ -99,14 +99,6 @@ def midas(data, *, split=THEIA_SPLIT):
     return maximum[validation:test], maximum[test:], {'tick_ms': 3_600_000, 'decay': 0.5}
 
 
-def novelty(data):
-    seen = np.zeros(data.nodes, dtype=bool)
-    seen[data.source[:VALIDATION]] = True
-    seen[data.target[:VALIDATION]] = True
-    scores = (~(seen[data.source[VALIDATION:]] & seen[data.target[VALIDATION:]])).astype(np.float32)
-    return scores[:TEST - VALIDATION], scores[TEST - VALIDATION:], {}
-
-
 def run_job(name, folder, data, labels):
     wall = perf_counter()
     stage = folder / name
@@ -114,8 +106,6 @@ def run_job(name, folder, data, labels):
     print(f'{name}: started', flush=True)
     if name == 'midas-r':
         val_scores, test_scores, fit = midas(data)
-    elif name == 'unseen-endpoint':
-        val_scores, test_scores, fit = novelty(data)
     elif name == 'isolation-forest':
         from m1_theia_evidence import fit_forest
         val_scores, test_scores, fit = fit_forest(data, stage)

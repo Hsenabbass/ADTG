@@ -1,20 +1,21 @@
 # ADTG research plan
 
-Updated December 4, 2026. The next M1 task is to reproduce a crossed-history pilot and audit which cross-relation observations GraphMixer and DyGFormer can use. Then test a matched Temporal Graph Network (TGN) with shared and relation-specific memory, with R on and off in each. This comparison tests whether separate memory helps the detector benefit from R. Native competitor reproduction and project-owner review are pending. [M1 plan](Milestones/01-Competitor-Reproduction.md) · [Crossed-history handoff](../docs/01-1-Crossed-History.md)
+Updated December 4, 2026. Isolation Graph is the lead model. The remaining development work is to compare a small set of combinations with the standalone 32-neighbor and Chow–Liu validators, then freeze the model and common benchmark. [Latest results and next checks](../docs/milestones/03-Model-Development.md)
 
-The five-model development comparisons on CERT r5.2, SPEDIA v2, THEIA E3, and ATLASv2 EDR are the course-project backup. R adds an auxiliary objective that teaches a model to recognize mismatched history from another relation. R-off uses the same ordinary training objective and typed evidence. Freeze the final common benchmark after the memory and component decisions, with 50 alerts per source day and case recall as the CERT headline. [Course backup](../docs/milestones/01-Competitor-Reproduction.md#course-project-backup) · [Final benchmark plan](../docs/benchmarking/04-2-Model-Benchmark.md)
+| Role | Active work |
+| --- | --- |
+| Main model | [Isolation Graph](../docs/exploration/02-2-Self-Supervised-Training.md), with a matched cross-relation check where available |
+| References | MIDAS-R, Isolation Forest, GraphMixer, DyGFormer, and standard ADTG TGN with R on and off. [M1 report and course backup](../docs/milestones/01-Competitor-Reproduction.md) |
+| Preprocessing | [Fixed structural, temporal and context history](../docs/exploration/02-1-Preprocessing.md), including the fixed-history TGN comparison |
+| Validators | [Standalone 32-neighbor and Chow–Liu graph](../docs/exploration/02-3-Validator.md) |
 
-| Milestone | Plan | Team report | Status |
-| --- | --- | --- | --- |
-| M1 — Competitor reproduction and R hypothesis | [Plan](Milestones/01-Competitor-Reproduction.md) | [Report](../docs/milestones/01-Competitor-Reproduction.md) | Active |
-| M2 — Component exploration | [Plan](Milestones/02-Component-Exploration.md) | [Report](../docs/milestones/02-Component-Exploration.md) | [M3 shortlist selected](../docs/milestones/02-Component-Exploration.md#m3-shortlist) for preprocessing, TGN training and CERT validation. |
-| M3 — Model development and refinement | [Plan](Milestones/03-Model-Development.md) | [Report](../docs/milestones/03-Model-Development.md) | Development underway, freeze pending |
-| M4 — Benchmarking and paper | [Plan](Milestones/04-Benchmarking-and-Paper.md) | [Report](../docs/milestones/04-Benchmarking-and-Paper.md) | Planned |
+| Milestone | Plan | Status |
+| --- | --- | --- |
+| M1 | [Competitor reproduction and R](Milestones/01-Competitor-Reproduction.md) | Development reference and course backup available |
+| M2 | [Component exploration](Milestones/02-Component-Exploration.md) | Active component scope set |
+| M3 | [Model development](Milestones/03-Model-Development.md) | Final combination checks and freeze pending |
+| M4 | [Benchmark and paper](Milestones/04-Benchmarking-and-Paper.md) | Follows the model and benchmark freeze |
 
-## Working agreements
+Use strictly earlier observations, record prior exposure, and compare on the same rows and alert budget. R refers to the cross-relation training intervention. For Isolation Graph it adds prediction questions about hidden other-relation history. Preserve both a matched R comparison and a competitive model comparison. CERT uses case recall at 50 alerts per source day as the primary operational metric. [Final benchmark plan](../docs/benchmarking/04-2-Model-Benchmark.md)
 
-- Use the [M2.1 preprocessing design](../docs/exploration/02-1-Preprocessing.md#evidence-at-arrival) for all future tests unless the experiment explicitly specifies an alternative.
-- Use the [standalone 32-neighbor validator](../docs/exploration/02-3-Validator.md#m3-handoff) as the CERT default and as the baseline on new datasets.
-- Use earlier observations for arrival scoring. Keep annotations in evaluation and record any prior exposure when selecting held-forward data.
-- Document candidate decisions and their evidence in the linked report or issue. Keep implementation checks, independent reproduction, and project acceptance distinct. The project owner assigns contributors and reviewers.
-- Keep run artifacts and per-event evidence in local storage. Record versions, settings, data boundaries, and reproduction steps with each result.
+Keep annotations separate from scoring, and store run artifacts and per-event evidence locally. Use the [past experiments](../docs/past-experiments/README.md) only for optional review or publication context.

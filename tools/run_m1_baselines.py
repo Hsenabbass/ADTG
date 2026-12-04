@@ -129,7 +129,7 @@ def fit_fold(model, pair, data, record, source, output, contract_sha):
 
 def score_metrics(data, record, scores, budget):
     from collections import defaultdict
-    from evaluate_three_relation import metric_slice
+    from file_context_baselines import metric_slice
 
     started = perf_counter()
     info = record["validation"]

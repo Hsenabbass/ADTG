@@ -90,10 +90,15 @@ def main():
     args = parser.parse_args()
     if args.self_test:
         self_test()
-    files = subprocess.check_output(['git', 'ls-files', '-z'], text=True).split('\0')
+    command = ['git', 'ls-files', '-z']
+    if not args.staged:
+        command.extend(['--cached', '--others', '--exclude-standard'])
+    files = subprocess.check_output(command, text=True).split('\0')
     total = failures = 0
     for name in files:
         if not name.endswith('.md'):
+            continue
+        if not args.staged and not Path(name).is_file():
             continue
         content = (subprocess.check_output(['git', 'show', ':' + name]).decode()
                    if args.staged else Path(name).read_text())

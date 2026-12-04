@@ -9,13 +9,15 @@ from torch import nn
 from torch.nn import functional as F
 
 import file_context as replay
-import file_context_tgn as tgn
 from typed_evidence import FOCAL_NAMES, Query, SCOPES
 
-SEED = tgn.SEED
+SEED = 42
 R_WEIGHT = 0.5
 CONTEXT_ATTEMPTS = 16
-HIDDEN = tgn.MEMORY_SIZE
+HIDDEN = 16
+TIME_SIZE = 8
+BLOCK_EDGES = 4096
+LEARNING_RATE = 0.003
 PAIR_CHUNK = 8_192
 
 
@@ -264,7 +266,7 @@ def make_block(events, n_nodes, n_relations, n_actions, last, fit, plan, *, time
     return TapeBlock(torch.from_numpy(nodes), result)
 
 
-def tape(events, cuts, n_nodes, n_relations, n_actions, fit, plan, block_size=tgn.BLOCK_EDGES, *,
+def tape(events, cuts, n_nodes, n_relations, n_actions, fit, plan, block_size=BLOCK_EDGES, *,
          alternate_r_endpoints=None, alternate_ordinary_endpoints=None):
     """Use independent timestamp waves and include synthetic read dependencies in the fit tape."""
     time = events[0]
@@ -293,11 +295,11 @@ class RelationTGN(nn.Module):
     def __init__(self, examples, n_actions):
         super().__init__()
         self.relations = len(examples.histories)
-        self.clock = nn.Linear(1, tgn.TIME_SIZE)
+        self.clock = nn.Linear(1, TIME_SIZE)
         with torch.no_grad():
-            self.clock.weight[:, 0] = torch.logspace(0, -4, tgn.TIME_SIZE)
+            self.clock.weight[:, 0] = torch.logspace(0, -4, TIME_SIZE)
             self.clock.bias.zero_()
-        self.update = nn.GRUCell(2 * HIDDEN + tgn.TIME_SIZE + n_actions, HIDDEN)
+        self.update = nn.GRUCell(2 * HIDDEN + TIME_SIZE + n_actions, HIDDEN)
         self.readout = nn.Sequential(nn.Linear(examples.clock_marks.shape[1] +
                                                 sum(2 * HIDDEN + b.shape[1] for b in examples.histories), 24),
                                      nn.ReLU(), nn.Linear(24, 1))
@@ -383,7 +385,7 @@ def fit_arm(weight, shape, train_tape, score_tape, genuine, plan, fit, tune, val
     torch.manual_seed(SEED)
     model = RelationTGN(genuine, n_actions)
     initial = {key: tensor.detach().clone() for key, tensor in model.state_dict().items()}
-    optimizer = torch.optim.Adam(model.parameters(), lr=tgn.LEARNING_RATE)
+    optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
     trace = []
     best = -np.inf
     for epoch in range(1, epochs + 1):

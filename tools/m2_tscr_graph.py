@@ -5,7 +5,6 @@ from itertools import combinations
 import numpy as np
 from scipy.special import log_ndtr, ndtri
 
-from m2_validator_arrival import Neighborhood
 
 
 MIN_ROWS = 30
@@ -152,52 +151,3 @@ class CueGraph:
             result[use] = -np.log(tail(ref, (core + extra)[use]))
             independent_result[use] = -np.log(tail(independent_ref, (core + independent)[use]))
         return baseline, result, independent_result
-
-
-def core_inputs(pipeline, query, relation, marks):
-    """Compact relation-local timing vectors, pair shares, and categorical mark surprise."""
-    schema, blocks = pipeline.summarize_history(query, relation, marks)
-    structural, temporal, context = [dict(zip(names, block.T, strict=True))
-                                     for names, block in zip(schema, blocks, strict=True)]
-    timing, structure, action = {}, np.full(len(relation), np.nan), np.full(len(relation), np.nan)
-    for i, name in enumerate(pipeline.names):
-        rows = relation == i
-        timing[i] = np.column_stack([col[rows] for key, col in temporal.items()
-                                     if key.startswith(name + "/")])
-        shares = [structural[f"{name}/pair/cumulative_share_of_{role}"][rows]
-                  for role in ("source", "target")]
-        structure[rows] = 1 - np.sqrt(shares[0] * shares[1])
-        marks_here = [col[rows] for key, col in context.items()
-                      if key.startswith(name + "/") and key.endswith("/pair/surprisal")]
-        if marks_here:
-            action[rows] = np.fmax.reduce(marks_here)
-    return timing, structure, action
-
-
-class RelationValidator:
-    def __init__(self, timing, other, times, graph_start, calibration_start, scoring_start):
-        if not (0 < graph_start < calibration_start < scoring_start <= len(times)):
-            raise ValueError("Expected nonempty ordered bank, graph and calibration periods")
-        boundaries = [i for i in (graph_start, calibration_start, scoring_start) if i < len(times)]
-        if np.any(np.diff(times) < 0) or any(times[i - 1] >= times[i] for i in boundaries):
-            raise ValueError("Reference periods must preserve timestamp groups")
-        bank, fit, cal = np.split(np.arange(scoring_start), [graph_start, calibration_start])
-        bank = bank[np.isfinite(timing[bank]).any(axis=1)]
-        self.bank = Neighborhood.fit(timing[bank]) if len(bank) >= MIN_ROWS else None
-        self.graph = CueGraph(self.cues(timing[fit], other[fit]), times[fit],
-                              self.cues(timing[cal], other[cal]))
-        self.last_reference = times[scoring_start - 1]
-
-    def cues(self, timing, other):
-        distance = np.full(len(timing), np.nan)
-        if self.bank is not None and self.bank.transform:
-            cols = [j for j, _ in self.bank.transform]
-            active = np.isfinite(timing[:, cols]).any(axis=1)
-            if active.any():
-                distance[active] = self.bank.distances(timing[active])
-        return np.column_stack((distance, other))
-
-    def score(self, timing, other, times):
-        if np.any(times <= self.last_reference):
-            raise ValueError("Events must follow validator calibration")
-        return self.graph.score(self.cues(timing, other))

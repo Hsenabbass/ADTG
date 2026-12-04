@@ -11,7 +11,6 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-import file_context_tgn as tgn
 from file_context_baselines import dump
 import matched_r_training as model_code
 from m2_preprocessing import HISTORY_FAMILIES, SCOPES, TypedPreprocessing
@@ -84,7 +83,7 @@ class RelationFeatureCatalog:
     ) -> "RelationFeatureCatalog":
         """Extract M2.1 history (pooled excluded) and split by relation role."""
         schema, blocks = prep.summarize_history(
-            query, focal_relation, focal_marks, include_groups=False
+            query, focal_relation, focal_marks
         )
         rel_names = tuple(prep.names)
         rel_to_idx = {name: i for i, name in enumerate(rel_names)}
@@ -541,7 +540,7 @@ class IsolationGraphTGN(nn.Module):
         internal_counts: tuple[int, ...],
         rel_cols: tuple[np.ndarray, ...],
         *,
-        hidden: int = tgn.MEMORY_SIZE,
+        hidden: int = model_code.HIDDEN,
         trunk_dim: int = 32,
     ):
         super().__init__()
@@ -550,11 +549,11 @@ class IsolationGraphTGN(nn.Module):
         self.trunk_dim = trunk_dim
         self.n_hist_features = n_hist_features
 
-        self.clock = nn.Linear(1, tgn.TIME_SIZE)
+        self.clock = nn.Linear(1, model_code.TIME_SIZE)
         with torch.no_grad():
-            self.clock.weight[:, 0] = torch.logspace(0, -4, tgn.TIME_SIZE)
+            self.clock.weight[:, 0] = torch.logspace(0, -4, model_code.TIME_SIZE)
             self.clock.bias.zero_()
-        self.update = nn.GRUCell(2 * hidden + tgn.TIME_SIZE + n_actions, hidden)
+        self.update = nn.GRUCell(2 * hidden + model_code.TIME_SIZE + n_actions, hidden)
 
         # Input: focal_attrs + K*2*hidden node memories + masked X_norm (F) + masked A_float (F)
         d_in = d_focal + n_relations * 2 * hidden + 2 * n_hist_features
@@ -706,7 +705,7 @@ def build_causal_tape(
     n_relations: int,
     n_actions: int,
     fit_start: int,
-    block_size: int = tgn.BLOCK_EDGES,
+    block_size: int = model_code.BLOCK_EDGES,
 ):
     """Build genuine-only causal TapeBlocks over period boundaries."""
     return model_code.tape(events, cuts, n_nodes, n_relations, n_actions, fit_start, None, block_size)
@@ -725,7 +724,7 @@ def fit_and_score_arm(
     *,
     lam: float = 0.5,
     epochs: int = 5,
-    lr: float = tgn.LEARNING_RATE,
+    lr: float = model_code.LEARNING_RATE,
     seed: int = 42,
     out_dir=None,
 ) -> dict:

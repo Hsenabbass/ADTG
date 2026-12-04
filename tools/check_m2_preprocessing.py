@@ -6,14 +6,14 @@ import numpy as np
 import pandas as pd
 
 import matched_r_training as tgn
-from m2_preprocessing import FAMILIES, HISTORY_FAMILIES, Mark, Settings, TypedPreprocessing, WindowPartners
+from m2_preprocessing import HISTORY_FAMILIES, Mark, Settings, TypedPreprocessing, WindowPartners
 from typed_evidence import EvidenceIndex, Query
 
 
 ACTIONS = (("file", "Open"), ("logon", "Logon"))
 
 
-def evidence(extra=(), *, history_only=False):
+def evidence(extra=()):
     records = {
         "file": [(16, "first", "shared"), (16, "second", "shared"), (16, "new", "new")],
         "logon": [(8, "first", "shared"), (13, "second", "shared"), *extra],
@@ -28,23 +28,15 @@ def evidence(extra=(), *, history_only=False):
     marks = (Mark("removable", "file", np.array([0, 1, 0]), (0, 1)),)
     index_new = TypedPreprocessing(index, events, settings, marks)
     queries = index.query(index.logs["file"])
-    summarize = index_new.summarize_history if history_only else index_new.summarize
-    names, matrices = summarize(queries, np.zeros(len(queries.time), dtype=int),
+    names, matrices = index_new.summarize_history(queries, np.zeros(len(queries.time), dtype=int),
                                 {"removable": np.array([0, 1, 0])})
-    families = HISTORY_FAMILIES if history_only else FAMILIES
     return {family: dict(zip(columns, matrix.T, strict=True))
-            for family, columns, matrix in zip(families, names, matrices, strict=True)}
+            for family, columns, matrix in zip(HISTORY_FAMILIES, names, matrices, strict=True)}
 
 
 class PreprocessingChecks(unittest.TestCase):
-    def test_default_history_matches_the_shared_fields_of_the_group_experiment(self):
-        history = evidence(history_only=True)
-        experimental = evidence()
-        self.assertEqual(tuple(history), ("structural", "temporal", "context"))
-        for family, columns in history.items():
-            self.assertEqual(tuple(columns), tuple(experimental[family]))
-            for name, values in columns.items():
-                np.testing.assert_array_equal(values, experimental[family][name])
+    def test_fixed_history_families(self):
+        self.assertEqual(tuple(evidence()), ("structural", "temporal", "context"))
 
     def test_distinct_window_partners_at_ties_and_expiry(self):
         events = Query(np.array([1, 1, 3, 4, 6, 10]),
@@ -62,14 +54,13 @@ class PreprocessingChecks(unittest.TestCase):
                     expected.append(len(np.unique(partners[keep])))
                 np.testing.assert_array_equal(index.count(np.zeros_like(times), times, side, width), expected)
 
-    def test_equal_counts_distinct_alignment_and_unsupported_groups(self):
+    def test_equal_counts_distinct_alignment_and_missing_marks(self):
         blocks = evidence()
         counts = blocks["structural"]["logon/pair/8/count"]
         np.testing.assert_array_equal(counts[:2], np.full(2, np.log(2), dtype=np.float32))
         ages = blocks["temporal"]["previous/logon/pair/age"]
         np.testing.assert_allclose(ages[:2], np.log1p([8, 3]), rtol=1e-6)
         self.assertTrue(np.isnan(ages[2]))
-        self.assertTrue(np.isnan(blocks["graph"]["same_component"][2]))
         self.assertTrue(np.isnan(blocks["context"]["file/removable/pair/surprisal"]).all())
 
     def test_same_time_and_future_suffix_leave_evidence_unchanged(self):

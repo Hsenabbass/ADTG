@@ -17,7 +17,7 @@ from threadpoolctl import threadpool_limits
 
 from file_context import SOURCES, sha256
 from file_context_baselines import dump
-from file_context_order import ACTIONS
+from file_context import ACTIONS
 from prepare_m1_splits import DAILY_BUDGET, PAIRS, VERSION
 from run_m1_baselines import load_fold, score_metrics
 

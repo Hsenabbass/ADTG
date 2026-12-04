@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run both TGN implementations concurrently on the frozen CERT folds."""
+"""Run matched ADTG TGN arms concurrently on the frozen CERT folds."""
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -8,7 +8,6 @@ import json
 import multiprocessing as mp
 from pathlib import Path
 from statistics import mean
-import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
@@ -17,14 +16,14 @@ from threadpoolctl import threadpool_limits
 
 from file_context import SOURCES, sha256
 from file_context_baselines import dump
-from file_context_order import ACTIONS
+from file_context import ACTIONS
 from prepare_m1_splits import DAILY_BUDGET, PAIRS, VERSION
-from run_m1_baselines import EPOCHS, MODELS, SEED, TGB, UPSTREAM, frozen, load_fold, score_metrics
+from run_m1_baselines import EPOCHS, MODELS, SEED, frozen, load_fold, score_metrics
 
 
-FOLD_MODELS = {"Poštuvan TGN": "postuvan-tgn", "ADTG TGN (R-off)": "adtg-tgn-off",
+FOLD_MODELS = {"ADTG TGN (R-off)": "adtg-tgn-off",
                "ADTG TGN (R-on)": "adtg-tgn-on"}
-WORKERS = 2 * len(PAIRS)
+WORKERS = len(PAIRS)
 THREADS = 1
 
 
@@ -83,14 +82,13 @@ def finish_fit(stage, destination, scores, record, contract_sha, details):
     stage.rename(destination)
 
 
-def fit_job(family, pair, data, record, source, output, contract_sha):
+def fit_job(pair, data, record, output, contract_sha):
     import torch
 
     torch.set_num_threads(THREADS)
     torch.set_num_interop_threads(THREADS)
-    variants = list(FOLD_MODELS)[:1] if family == "postuvan" else list(FOLD_MODELS)[1:]
     pending = []
-    for variant in variants:
+    for variant in FOLD_MODELS:
         destination = output / FOLD_MODELS[variant] / pair
         if destination.exists():
             frozen(destination, contract_sha, record["validation"]["events"])
@@ -100,21 +98,17 @@ def fit_job(family, pair, data, record, source, output, contract_sha):
         return
 
     job_start = datetime.now(timezone.utc).isoformat()
-    print(f"{family} {pair}: job started", flush=True)
+    print(f"ADTG {pair}: job started", flush=True)
     with threadpool_limits(limits=THREADS):
         begin = perf_counter()
         observed, times, train_start, val_start = load_fold(data, record)
         loading = perf_counter() - begin
-        if family == "postuvan":
-            sys.path.extend(str(source / revision) for revision in (UPSTREAM, TGB))
-            from m1_cert_postuvan_tgn import fit_postuvan
-        else:
-            from three_relation_study import fit_tgn
+        from three_relation_study import fit_tgn
 
-            begin = perf_counter()
-            work, order = prepare_adtg(observed, times, train_start, val_start)
-            prep = perf_counter() - begin
-            print(f"{family} {pair}: prepared causal replay in {prep:.1f}s", flush=True)
+        begin = perf_counter()
+        work, order = prepare_adtg(observed, times, train_start, val_start)
+        prep = perf_counter() - begin
+        print(f"ADTG {pair}: prepared causal replay in {prep:.1f}s", flush=True)
 
         for variant, destination in pending:
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -124,22 +118,18 @@ def fit_job(family, pair, data, record, source, output, contract_sha):
                 stage = Path(tmp) / pair
                 stage.mkdir()
                 begin = perf_counter()
-                if family == "postuvan":
-                    scores, phases = fit_postuvan(pair, observed, times, train_start, val_start, stage)
-                    preparation = 0.0
-                else:
-                    arm = "plain_tgn" if variant.endswith("(R-off)") else "r_tgn"
-                    fitted, fit = fit_tgn(arm, stage, work)
-                    scores = np.empty_like(fitted)
-                    scores[order] = fitted
-                    preparation = prep
-                    phases = {"feature_and_history_preparation_seconds": prep,
-                              "parameter_fit_seconds": fit["training_seconds"],
-                              "validation_scoring_seconds": fit["score_replay_seconds"],
-                              "stream_replay_and_validation_scoring_seconds": None,
-                              "initialization_sha256": fit["initialization_sha256"],
-                              "training_trace": fit["trace"], "r_weight": fit["r_weight"],
-                              "contrast_counts": work[1].audit}
+                arm = "plain_tgn" if variant.endswith("(R-off)") else "r_tgn"
+                fitted, fit = fit_tgn(arm, stage, work)
+                scores = np.empty_like(fitted)
+                scores[order] = fitted
+                preparation = prep
+                phases = {"feature_and_history_preparation_seconds": prep,
+                          "parameter_fit_seconds": fit["training_seconds"],
+                          "validation_scoring_seconds": fit["score_replay_seconds"],
+                          "stream_replay_and_validation_scoring_seconds": None,
+                          "initialization_sha256": fit["initialization_sha256"],
+                          "training_trace": fit["trace"], "r_weight": fit["r_weight"],
+                          "contrast_counts": work[1].audit}
                 finish_fit(stage, destination, scores, record, contract_sha, {
                     **phases, "model": variant, "pair": pair, "job_started_utc": job_start,
                     "started_utc": started, "observation_loading_seconds": loading,
@@ -201,7 +191,7 @@ def compare(data, records, baselines, output, contract_sha):
     print(f"Wrote combined metrics to {output / 'results.json'}", flush=True)
 
 
-def run(data, sources, baselines, output):
+def run(data, baselines, output):
     manifest_path = data / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
     records = manifest["pairs"]
@@ -212,8 +202,7 @@ def run(data, sources, baselines, output):
     contract_path = output / "contract.json"
     contract = {"partition_manifest_sha256": sha256(manifest_path), "epochs": EPOCHS, "seed": SEED,
                 "daily_budget": DAILY_BUDGET, "jobs_at_once": WORKERS, "threads_per_job": THREADS,
-                "trainer": UPSTREAM, "dataset_infrastructure": TGB,
-                "postuvan_learning_rate": 0.0001, "adtg_learning_rate": 0.003, "adtg_r_weight": 0.5}
+                "adtg_learning_rate": 0.003, "adtg_r_weight": 0.5}
     if not contract_path.exists():
         dump(contract_path, contract)
     elif json.loads(contract_path.read_text()) != contract:
@@ -221,8 +210,8 @@ def run(data, sources, baselines, output):
     contract_sha = sha256(contract_path)
     with ProcessPoolExecutor(max_workers=WORKERS, mp_context=mp.get_context("spawn")) as pool:
         futures = [
-            pool.submit(fit_job, family, pair, data, record, sources, output, contract_sha)
-            for family in ("postuvan", "adtg") for pair, record in records.items()
+            pool.submit(fit_job, pair, data, record, output, contract_sha)
+            for pair, record in records.items()
         ]
         for future in as_completed(futures):
             future.result()
@@ -231,7 +220,7 @@ def run(data, sources, baselines, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for argument in ("data", "sources", "baselines", "output"):
+    for argument in ("data", "baselines", "output"):
         parser.add_argument(f"--{argument}", type=lambda path: Path(path).resolve(), required=True)
     args = parser.parse_args()
     run(**vars(args))

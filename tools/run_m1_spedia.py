@@ -14,7 +14,6 @@ import torch
 
 import file_context as clock
 from file_context_baselines import dump
-import file_context_tgn as tgn
 import matched_r_training as model
 from three_relation_study import EPOCHS, R_WEIGHTS, examples, fit_tgn, make_plan
 from typed_evidence import EvidenceIndex, Query
@@ -104,12 +103,11 @@ def run(data, output):
         "relation": "Activity", "endpoints": ["User", "Agent_name"], "actions": actions,
         "unknown_actions": unknown_actions, "missing_user": "agent-scoped unknown identity",
         "timestamp_resolution": "whole source-clock seconds, no same-second history",
-        "seed": model.SEED, "epochs": EPOCHS, "learning_rate": tgn.LEARNING_RATE, "r_weight": model.R_WEIGHT,
+        "seed": model.SEED, "epochs": EPOCHS, "learning_rate": model.LEARNING_RATE, "r_weight": model.R_WEIGHT,
         "checkpoint_selection": "highest validation AUROC, earliest epoch on ties",
-        "test_baseline": "score 1 for an agent unseen in training, otherwise 0",
         "code_sha256": {name: clock.sha256(Path(__file__).with_name(name)) for name in
                         (Path(__file__).name, "three_relation_study.py", "matched_r_training.py",
-                         "file_context_tgn.py", "typed_evidence.py", "typed_history_counts.py",
+                         "typed_evidence.py", "typed_history_counts.py",
                          "structural_negatives.py")},
     }
     dump(output / "contract.json", contract)
@@ -170,8 +168,6 @@ def run(data, output):
 
     test_observed = frame.iloc[VAL_STOP:]
     seen = test_observed["pc"].isin(frame["pc"].iloc[:FIT_STOP]).to_numpy()
-    baseline = (~seen).astype(np.float64)
-    np.save(output / "unseen-agent-scores.npy", baseline, allow_pickle=False)
     test_labels = labels_for(data, test_observed["id"])
 
     def metrics(scores):
@@ -184,7 +180,6 @@ def run(data, output):
         "contract_sha256": clock.sha256(output / "contract.json"), "periods": periods,
         "full_test": {"events": len(test_labels), "positives": int(test_labels.sum())},
         "seen_agent_test": {"events": int(seen.sum()), "positives": int(test_labels[seen].sum())},
-        "unseen_agent_baseline": {**metrics(baseline), "score_sha256": clock.sha256(output / "unseen-agent-scores.npy")},
         "accepted_r_swaps": matched, "models": results, "wall_seconds": perf_counter() - started,
     })
     print(f"Wrote {output / 'results.json'}", flush=True)

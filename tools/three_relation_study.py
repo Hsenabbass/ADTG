@@ -1,64 +1,29 @@
-#!/usr/bin/env python3
-"""Fit one Isolation Forest and a matched R-off/R-on TGN on every CERT target type."""
+"""Shared typed evidence, matched TGN training and Isolation Forest fitting."""
 
-import argparse
 from copy import deepcopy
-from concurrent.futures import ProcessPoolExecutor
-from datetime import datetime, timezone
-import hashlib
-import multiprocessing
-from pathlib import Path
 import time
 
 import joblib
 import numpy as np
 from sklearn.ensemble import IsolationForest
-from threadpoolctl import threadpool_limits
 import torch
 from torch import nn
 
 import file_context as replay
 from file_context_baselines import dump
-from file_context_order import ACTIONS
-import file_context_tgn as tgn
-from file_context_matched_r import digest
+from file_context import ACTIONS, digest
 import matched_r_training as model_code
-from continue_r_on import save_training_state
 from structural_negatives import most_recent_different, compare_to_oracle
 from typed_evidence import EvidenceIndex, Query, SCOPES
 
 
 EPOCHS = 10
-DEFAULT_DAILY_BUDGET = 50
 TREES_PER_STAGE = 32
 TREE_SAMPLE = 2048
 SEED = model_code.SEED
 BATCH = 16_384
 R_WEIGHTS = {"plain_tgn": 0.0, "r_tgn": model_code.R_WEIGHT}
-METHODS = ("isolation_forest", *R_WEIGHTS)
 WORK = None
-
-
-def hash_file(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
-
-
-def date(stamp):
-    return datetime.fromtimestamp(int(stamp), timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-
-
-def split(logs):
-    times = np.sort(np.concatenate([x["time"].to_numpy() for x in logs.values()]))
-    first = int(times[0] // replay.DAY + 7) * replay.DAY
-    warmup = int(np.searchsorted(times, first))
-    remaining = len(times) - warmup
-    train_stop = int(times[warmup + (70 * remaining + 99) // 100 - 1]) + 1
-    val_stop = int(times[warmup + (85 * remaining + 99) // 100 - 1]) + 1
-    a, b = map(int, np.searchsorted(times, [train_stop, val_stop]))
-    if not 0 < warmup < a < b < len(times):
-        raise ValueError("Expected nonempty warmup, fit, validation and held-back periods")
-    return (first, train_stop, val_stop), (warmup, a, b), len(times)
 
 
 def focal_fields(index, events):
@@ -267,6 +232,13 @@ def fit_forest(output):
                     "score_replay_seconds": time.perf_counter() - begin, "checkpoint": checkpoint.name}
 
 
+def save_training_state(file, model, optimizer, epoch, progress):
+    staging = file.with_suffix(".tmp")
+    torch.save({"epoch": epoch, "model": model.state_dict(), "optimizer": optimizer.state_dict(),
+                "trace": progress}, staging)
+    staging.replace(file)
+
+
 def fit_tgn(method, output, work=None, *, n_actions=len(ACTIONS), validation_metric=None, network=None,
             ordinary_penalty=model_code.penalty, cross_penalty=model_code.penalty):
     genuine, plan, training, scoring, shape, (first, fit_stop, val_stop) = WORK if work is None else work
@@ -276,7 +248,7 @@ def fit_tgn(method, output, work=None, *, n_actions=len(ACTIONS), validation_met
         network = model_code.RelationTGN(genuine, n_actions)
     model = network
     initial = digest(*(v.detach().numpy() for v in model.state_dict().values()))
-    optimizer = torch.optim.Adam(model.parameters(), lr=tgn.LEARNING_RATE)
+    optimizer = torch.optim.Adam(model.parameters(), lr=model_code.LEARNING_RATE)
     trace = []
     selected_epoch = EPOCHS
     best_metric = -np.inf
@@ -354,121 +326,3 @@ def fit_tgn(method, output, work=None, *, n_actions=len(ACTIONS), validation_met
     return scores, {"trace": trace, "training_seconds": fit_seconds,
                     "score_replay_seconds": time.perf_counter() - begin, "checkpoint": checkpoint.name,
                     "initialization_sha256": initial, "r_weight": weight, "selected_epoch": selected_epoch}
-
-
-def fit_method(method, output):
-    output.mkdir()
-    if method == "isolation_forest":
-        scores, metrics = fit_forest(output)
-    else:
-        scores, metrics = fit_tgn(method, output)
-    if not np.isfinite(scores).all():
-        raise ValueError(f"Nonfinite scores in {method}")
-    np.save(output / "scores.npy", scores, allow_pickle=False)
-    metrics["score_sha256"] = hash_file(output / "scores.npy")
-    metrics["checkpoint_sha256"] = hash_file(output / metrics["checkpoint"])
-    metrics["score_reload_exact"] = True
-    dump(output / "fit.json", metrics)
-    return metrics
-
-
-def prepare(data, output):
-    began = time.perf_counter()
-    source_root = data / "r5.2"
-    logs = replay.load_sources(source_root)
-    cutoffs, periods, total = split(logs)
-    first, fit_stop, val_stop = periods
-    admitted = {name: frame.loc[frame["time"] < cutoffs[-1]] for name, frame in logs.items()}
-    del logs
-    index = EvidenceIndex(admitted, ACTIONS)
-    initial = model_code.observed_edges(index, ACTIONS, cutoffs[-1])
-    events = (*initial[:-1], np.arange(val_stop, dtype=np.int64))
-    times, relation, actions, users, nodes, rows = events
-    if len(times) != val_stop:
-        raise ValueError("All event types must contribute to the target population")
-    query = Query(times, users, nodes - index.users)
-    fields = focal_fields(index, events)
-    counts = {}
-    for name, (lo, hi) in {"warmup": (0, first), "fit": (first, fit_stop),
-                           "validation": (fit_stop, val_stop)}.items():
-        counts[name] = {"rows": hi - lo, "first_observation": date(times[lo]),
-                        "last_observation": date(times[hi - 1]),
-                        "by_relation": {n: int((relation[lo:hi] == j).sum())
-                                        for j, n in enumerate(index.names)},
-                        "by_action": {action: int((actions[lo:hi] == j).sum())
-                                      for j, (_, action) in enumerate(ACTIONS)}}
-        if min(counts[name]["by_action"].values()) == 0:
-            raise ValueError(f"Missing observed action in the {name} period")
-    counts["held_back"] = {"rows": total - val_stop, "starts_at_inclusive": date(cutoffs[-1])}
-    print(f"Chronological split: {first:,} warmup, {fit_stop - first:,} fit, "
-          f"{val_stop - fit_stop:,} validation, {total - val_stop:,} held back", flush=True)
-
-    source_rows = np.empty_like(rows)
-    raw_ids = np.empty(val_stop - fit_stop, dtype="<U64")
-    for r, name in enumerate(index.names):
-        mask = relation == r
-        source_rows[mask] = np.arange(mask.sum())
-        val = relation[fit_stop:] == r
-        raw_ids[val] = index.relations[name].id[source_rows[fit_stop:][val]]
-    if len(set(zip(relation[fit_stop:], raw_ids, strict=True))) != len(raw_ids):
-        raise ValueError("Validation keys must be unique within each relation")
-    np.savez_compressed(output / "validation-targets.npz", time=times[fit_stop:],
-                        relation=relation[fit_stop:], action=actions[fit_stop:],
-                        source_row=source_rows[fit_stop:], raw_id=raw_ids)
-
-    genuine = examples(index, query, fields)
-    print("Materialized genuine typed histories for all targets", flush=True)
-    plan = make_plan(index, events, query, fields, first, fit_stop)
-    shape = (index.users + index.hosts, len(index.names), model_code.HIDDEN)
-    fit_rows = np.where(rows < first, -1, rows)
-    validation_rows = np.where(rows < fit_stop, -1, rows)
-    tape_args = (shape[0], shape[1], len(ACTIONS), first)
-    training = model_code.tape((*events[:-1], fit_rows), (0, first, fit_stop), *tape_args, plan)
-    print("Prepared causal training waves for both TGN arms", flush=True)
-    scoring = model_code.tape((*events[:-1], validation_rows), (0, first, fit_stop, val_stop), *tape_args, None)
-    sources = {name: hash_file(source_root / f"{name}.csv") for name in index.names}
-    manifest = {
-        "seed": SEED, "epochs": EPOCHS, "relations": list(index.names), "actions": ACTIONS,
-        "cutoffs": cutoffs, "periods": counts, "training_uses_annotations": False,
-        "daily_budget": DEFAULT_DAILY_BUDGET, "source_sha256": sources,
-        "code_sha256": {Path(module.__file__).name: hash_file(Path(module.__file__))
-                        for module in (replay, tgn, model_code)},
-        "entry_point_sha256": hash_file(Path(__file__)),
-        "validation_targets_sha256": hash_file(output / "validation-targets.npz"),
-        "ordinary_sha256": digest(plan.ordinary.endpoints, plan.ordinary_valid, plan.ordinary.clock_marks.numpy()),
-        "r_sha256": digest(plan.r_endpoints, plan.r_relation), "contrasts": plan.audit,
-        "preparation_seconds": time.perf_counter() - began,
-    }
-    dump(output / "manifest.json", manifest)
-    return (genuine, plan, training, scoring, shape, periods), manifest
-
-
-def run(data, output):
-    global WORK
-    started = time.perf_counter()
-    output.mkdir(parents=True, exist_ok=False)
-    torch.set_num_threads(1)
-    torch.set_num_interop_threads(1)
-    with threadpool_limits(limits=1):
-        WORK, manifest = prepare(data, output)
-        with ProcessPoolExecutor(max_workers=3, mp_context=multiprocessing.get_context("fork")) as pool:
-            futures = {method: pool.submit(fit_method, method, output / method) for method in METHODS}
-            fits = {method: future.result() for method, future in futures.items()}
-
-    plain, full = (fits[method] for method in R_WEIGHTS)
-    if plain["initialization_sha256"] != full["initialization_sha256"]:
-        raise ValueError("The two TGN arms started with different parameters")
-    for a, b in zip(plain["trace"], full["trace"], strict=True):
-        if any(a[k] != b[k] for k in ("targets", "ordinary", "optimizer_steps")):
-            raise ValueError("The R objective changed the matched training schedule")
-    dump(output / "fit.json", {"fits": fits, "manifest_sha256": hash_file(output / "manifest.json"),
-                              "total_seconds": time.perf_counter() - started})
-    print(f"All 3 fits and checkpoint reload checks complete in {time.perf_counter() - started:.1f}s", flush=True)
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-    run(args.data, args.output)

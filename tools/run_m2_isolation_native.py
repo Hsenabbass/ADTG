@@ -8,8 +8,8 @@ import numpy as np
 import torch
 from threadpoolctl import threadpool_limits
 
-import run_m1_four_cue_samples as study
-from m1_native_samples import ROOT
+import m2_native_validator_training as study
+from m1_native_samples import ROOT, metrics
 from m2_study_inputs import require_run_path
 from m2_isolation_native_training import train
 from m2_isolation_graph import RelationFeatureCatalog, IsolationTreeForest
@@ -114,7 +114,7 @@ def replay(name, folder):
         for arm in ("selected", "default"):
             values = arrays[arm]
             if (values.shape != (sample.end - sample.test,) or not np.isfinite(values).all()
-                    or study.metrics(sample, values) != result[arm]):
+                    or metrics(sample, values) != result[arm]):
                 raise ValueError(f"{name} {arm} metrics did not replay")
     print(f"{name}: reproduced selected and default aggregate results")
 

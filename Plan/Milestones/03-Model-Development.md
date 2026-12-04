@@ -1,15 +1,11 @@
 # M3 — Model development and refinement
 
-Planned after M2. Build and refine one detector from the most useful components. Use the shared reference models and development protocol established in M1. [Team report](../../docs/milestones/03-Model-Development.md) · [Research plan](../README.md)
-
-Use the standalone 32-neighbor validator as the CERT default and baseline for new datasets. [M2.3 selection](../../docs/exploration/02-3-Validator.md#m3-handoff)
+Isolation Graph is the lead model for the remaining development combinations. The two active validator families are the standalone 32-neighbor and Chow–Liu graph. [Current results](../../docs/milestones/03-Model-Development.md)
 
 ## Work and acceptance
 
-1. Select a base design and stage the component additions. Keep working R-on and R-off variants.
-2. Compare combinations and run ablations, which measure the effect of removing individual components. Use the declared development splits, settings, and tuning allowance.
-3. Verify the chosen model and reference runs. Freeze configurations, checkpoint selection, data boundaries, and the evaluator for M4.
+1. Compare Isolation Graph alone and a small set of combinations with each validator on the same rows. Keep the untouched neighbor queue as a control and record which cases and relations each addition gains or loses.
+2. Use the same fixed-history preprocessing throughout. For R comparisons, match the ordinary objective, inputs, fitting rows, seed and replay schedule. Compare any tuned weights with the frozen default and log the tuning allowance.
+3. Verify the finalist, paired R arms, and benchmark comparators. Freeze data boundaries, prior exposure, checkpoint selection and evaluator before the final benchmark.
 
-The handoff requires reproducible frozen candidates, a record of why the team chose them, and a review of causal replay and matched R behavior.
-
-Use default TGN R as the reference, paired R for case reach and anchored conditional R for event yield. Isolation Graph has single-seed CERT results and awaits replication. [M2.2 handoff](../../docs/exploration/02-2-Self-Supervised-Training.md#m3-training-handoff)
+[Final benchmark plan](../../docs/benchmarking/04-2-Model-Benchmark.md) · [Previous combination experiments](../../docs/past-experiments/README.md)

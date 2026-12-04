@@ -10,9 +10,8 @@ import numpy as np
 import torch
 from sklearn.metrics import roc_auc_score, average_precision_score
 
-from file_context import DAY, sha256
+from file_context import DAY, digest, sha256
 from file_context_baselines import selected_queue
-from file_context_matched_r import digest
 import matched_r_training as tgn
 import three_relation_study as study
 from typed_evidence import Query
@@ -85,7 +84,7 @@ class Sample:
 def cert_sample():
     from run_m1_baselines import load_fold, read_export
     from run_m1_tgn import prepare_adtg_observations
-    from file_context_order import ACTIONS
+    from file_context import ACTIONS
 
     record = read(CERT / "manifest.json")["pairs"]["october"]
     obs, time, _, stop = load_fold(CERT, record)
@@ -97,7 +96,7 @@ def cert_sample():
     target = obs.iloc[stop:]
 
     def gold(scores):
-        from evaluate_three_relation import metric_slice
+        from file_context_baselines import metric_slice
         from collections import defaultdict
         labels = read_export(CERT, record["validation"]["labels"], dtype=str)
         joined = labels.merge(target[["relation", "id"]].assign(row=np.arange(len(target))),
@@ -263,3 +262,19 @@ def tapes(sample, plan):
                                       last, plan if not scoring and j == 1 else None)]
                 for j, (lo, hi) in enumerate(zip(cuts[:-1], cuts[1:], strict=True))]
     return tape((0, sample.first, sample.stop), False), tape((0, sample.first, sample.stop, sample.test, sample.end), True)
+
+def export_scores(sample, scores):
+    out = np.empty_like(scores)
+    out[sample.order[sample.test:] - sample.test] = scores
+    return out
+
+
+def metrics(sample, scores):
+    result = sample.gold(scores)
+    if sample.dataset == "spedia":
+        frame, _, _ = spedia.load_observations(SPEDIA)
+        test = frame.iloc[sample.test:]
+        flags = spedia.labels_for(SPEDIA, test.id)
+        queue = selected_queue(scores, test.time.to_numpy() // DAY, test.id.to_numpy(), 50)
+        result.update(event_hits=int(flags[queue].sum()), alerts=len(queue))
+    return result
