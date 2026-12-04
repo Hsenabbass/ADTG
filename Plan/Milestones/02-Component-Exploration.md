@@ -1,8 +1,8 @@
 # M2 — Component exploration
 
-M2 supplied fixed history preprocessing and Isolation Graph for the candidate comparison. The standard TGN R pair and the two validator families remain documented as experiments. [M2 report](../../docs/milestones/02-Component-Exploration.md)
+Closed December 4, 2026 with all three issues complete. M2 supplied fixed history preprocessing and Isolation Graph for the candidate comparison. The standard TGN R pair and the two validator families remain documented as experiments. [M2 report](../../docs/milestones/02-Component-Exploration.md)
 
-| Issue | Active handoff |
+| Completed issue | Handoff |
 | --- | --- |
 | [Preprocessing](../../docs/exploration/02-1-Preprocessing.md) | Fixed structural, temporal and context history. Keep the matched TGN comparison using those same fields. |
 | [Self-supervised training](../../docs/exploration/02-2-Self-Supervised-Training.md) | Isolation Graph is the lead model. Preserve matched R-on and R-off evidence and single-seed limits. |

@@ -1,6 +1,6 @@
 # M2 — Component exploration
 
-Updated December 4, 2026. The active components support the final Isolation Graph comparisons. The earlier alternatives are summarized under [past experiments](../past-experiments/README.md).
+Closed December 4, 2026. The project owner accepted all three issues. Fixed history and Isolation Graph carry forward to M3. The validators remain experiments. The earlier alternatives are summarized under [past experiments](../past-experiments/README.md).
 
 | Component | Current decision | Evidence |
 | --- | --- | --- |

@@ -11,8 +11,8 @@ Updated December 4, 2026. The two candidate entries are Original tuned IG and Tu
 
 | Milestone | Plan | Status |
 | --- | --- | --- |
-| M1 | [Competitor reproduction and R](Milestones/01-Competitor-Reproduction.md) | Development reference and course backup available |
-| M2 | [Component exploration](Milestones/02-Component-Exploration.md) | Active component scope set |
+| M1 | [Competitor reproduction and R](Milestones/01-Competitor-Reproduction.md) | Closed. Development reference and course backup accepted. |
+| M2 | [Component exploration](Milestones/02-Component-Exploration.md) | Closed. Preprocessing, training and validator experiments completed. |
 | M3 | [Model development](Milestones/03-Model-Development.md) | Development shortlist recorded. Held-forward benchmark pending. |
 | M4 | [Benchmark and paper](Milestones/04-Benchmarking-and-Paper.md) | Follows the model and benchmark freeze |
 

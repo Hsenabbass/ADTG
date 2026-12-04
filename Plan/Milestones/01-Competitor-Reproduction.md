@@ -1,6 +1,6 @@
 # M1 — Competitor reproduction and R hypothesis
 
-M1 supplies the frozen development comparisons and course backup on CERT r5.2, SPEDIA v2, THEIA E3, and ATLASv2 EDR. The four competitive baselines are MIDAS-R, Isolation Forest, GraphMixer and DyGFormer. The standard ADTG TGN R-off and R-on runs provide experimental controls. [Results and reproduction](../../docs/milestones/01-Competitor-Reproduction.md)
+Closed December 4, 2026. M1 supplies the frozen development comparisons and course backup on CERT r5.2, SPEDIA v2, THEIA E3, and ATLASv2 EDR. The four competitive baselines are MIDAS-R, Isolation Forest, GraphMixer and DyGFormer. The standard ADTG TGN R-off and R-on runs provide experimental controls. [Results and reproduction](../../docs/milestones/01-Competitor-Reproduction.md)
 
 ## Handoff
 

@@ -1,6 +1,6 @@
 # 2.3 — Neighbor and Chow–Liu validators
 
-Updated December 4, 2026. This issue records the standalone 32-neighbor and Chow–Liu validator experiments. The standalone neighbor supplied the CERT queue control. The shared and anchored variants tested what additional cues contributed. [Paired IG and validator results](../milestones/03-Model-Development.md#paired-isolation-graph-and-neighbor-results)
+[Issue #46](https://github.com/Hsenabbass/ADTG/issues/46) closed December 4, 2026. This issue records the standalone 32-neighbor and Chow–Liu validator experiments. The standalone neighbor supplied the CERT queue control. The shared and anchored variants tested what additional cues contributed. [Paired IG and validator results](../milestones/03-Model-Development.md#paired-isolation-graph-and-neighbor-results)
 
 ## Standalone 32-neighbor
 

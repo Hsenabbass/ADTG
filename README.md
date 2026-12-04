@@ -1,6 +1,6 @@
 # ADTG
 
-ADTG studies whether explicit cross-relation training (R) improves anomaly ranking in heterogeneous temporal graphs. The candidate table compares the original tuned Isolation Graph run and its fixed-preprocessing reproduction with four baselines. Start with the [research plan](Plan/README.md) and [latest results](docs/milestones/03-Model-Development.md).
+ADTG studies whether explicit cross-relation training (R) improves anomaly ranking in heterogeneous temporal graphs. The candidate table compares the original tuned Isolation Graph run and its fixed-preprocessing reproduction with four baselines. M1 and M2 are closed. M3 carries the candidate comparison forward, and M4 covers benchmarking and the paper. Start with the [research plan](Plan/README.md) and [latest results](docs/milestones/03-Model-Development.md).
 
 - [Research prospectus](Research%20Prospectus/paper.pdf)
 - [Editable LaTeX source](Research%20Prospectus/paper.tex)
