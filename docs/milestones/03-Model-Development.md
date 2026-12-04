@@ -1,10 +1,29 @@
 # M3 — Model development and refinement
 
-Updated December 4, 2026. Isolation Graph (IG) is the current candidate. On the four native development samples, adding the standalone neighbor improved the CERT alert queue. IG alone reached the highest SPEDIA AUROC and found the most ATLAS labeled nodes. Every tested combination missed the THEIA positives at the daily alert budget. The final configuration remains open. [Paired combination results](#paired-isolation-graph-and-neighbor-results) · [Isolation Graph method](../exploration/02-2-Self-Supervised-Training.md) · [Validator evidence](../exploration/02-3-Validator.md)
+Updated December 4, 2026. The two retained candidates are **Original tuned IG** and **Tuned IG + fixed preprocessing**. Both use the same Isolation Graph R-on configuration, fixed structural, temporal and context history, and the IG score alone. The two labels identify the original experiment and its reproduction. The default IG settings, R-off fits, TGN controls, standalone validators and all score combinations are recorded as experiments. [IG method](../exploration/02-2-Self-Supervised-Training.md) · [Experimental results](#development-experiments)
 
 ## Latest native sample results
 
 CERT ranks 49,086 events with 81 positives, SPEDIA ranks 10,836 events with 10,244 positives, and THEIA ranks 150,002 events with 104 positives. ATLAS ranks 35,756 incident nodes with 37 positives across 167,583 events. Each ATLAS node receives its highest incident event score within the sample. The [manifest](../../manifests/m1-native-development-v1.json) records the frozen boundaries and checksums.
+
+| Candidate or baseline | CERT | SPEDIA | THEIA | ATLAS nodes | Mean AUROC |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original tuned IG | 95.53% | 94.48% | 63.77% | 99.13% | 88.23% |
+| Tuned IG + fixed preprocessing | 95.53% | 94.48% | 63.77% | 99.13% | 88.23% |
+| Isolation Forest | 94.34% | 87.17% | 73.67% | 73.57% | 82.19% |
+| DyGFormer | 69.27% | 80.12% | 80.52% | 88.59% | 79.63% |
+| GraphMixer | 58.44% | 53.29% | 65.35% | 91.76% | 67.21% |
+| MIDAS-R | 83.95% | 94.13% | 17.39% | 20.62% | 54.02% |
+
+The mean gives each dataset equal weight and uses the unrounded AUROCs. Both candidate entries achieved 88.23%, 6.04 percentage points above Isolation Forest, the strongest baseline by mean AUROC. Their saved event scores match exactly across all four samples. This comparison measures reproducibility. The effect of removing fixed preprocessing remains unmeasured.
+
+For GraphMixer and DyGFormer, each cell reports the higher of the original M1 R-off and R-on evaluation AUROCs, following the prior four-baseline comparison. GraphMixer contributes off/on/off/on and DyGFormer off/on/on/on in the displayed dataset order. These are retrospective per-dataset maxima. The IG tuning rule used earlier labels to choose the epoch and scoring weight. Results use one seed and previously examined development samples. Held-forward benchmark results remain pending.
+
+The original candidate and baseline inputs are in `runs/m2-isolation-graph-native-auroc-v1/comparison.json` and the four per-dataset `m1-comparison.json` files. The reproduction is the `selected/on/ig` row of `runs/m3-ig-neighbor-nonly-native-v1/comparison.json`.
+
+## Development experiments
+
+The table preserves the individual M1 R arms and the training and validator controls used to interpret the candidate results.
 
 | Method | CERT AUROC | SPEDIA AUROC | THEIA AUROC | ATLAS node AUROC |
 | --- | ---: | ---: | ---: | ---: |
@@ -51,15 +70,14 @@ All six configurations placed 50 labeled SPEDIA events in the 50-alert queue und
 
 The four datasets ran concurrently. Each matched pair of IG fits supplied all three variations. The rebuilt R-on models reproduced the earlier default and selected IG score arrays exactly, and the rebuilt anchored N-only arrays matched the archived scores. The local aggregate `runs/m3-ig-neighbor-nonly-native-v1/comparison.json` records AUROC, average precision, alert hits, selected settings, CERT case exchanges and score hashes. Each dataset directory holds both checkpoints per arm, earlier calibration scores and the frozen combination rankings.
 
-## Final combination checks
+## Benchmark handoff
 
-1. Use the paired neighbor results above as the reference for a comparison with the full Chow–Liu score. Use the frozen default as the primary Isolation Graph input and report the selected score separately when the design allows earlier labeled tuning.
-2. Use the same evaluation rows, time cutoffs and queue budget. Compare each combination with its two standalone components. Report case and event changes, including which relation benefits and which alerts are displaced.
-3. Check whether adding cross-relation evidence improves the retained design with matched R-on and R-off fits. Retain the separate March CERT check and repeat seeds before relying on a development gain. Freeze the final configurations, tuning allowance and held-forward evaluation. [Final benchmark](../benchmarking/04-2-Model-Benchmark.md)
+1. Carry the two candidate labels and their shared tuned IG scoring rule into the benchmark record. Record one performance estimate for the shared configuration when interpreting the results.
+2. Before evaluating held-forward data, freeze the data boundaries, tuning allowance, evaluator and baseline selection rules. Retain the separate March CERT and repeat-seed checks. Use the matched R-on and R-off experiments to study the cross-relation effect. [Final benchmark plan](../benchmarking/04-2-Model-Benchmark.md)
 
 ## Reproduce the active runs
 
-Use Python 3.13 and the prepared inputs in the [M1 setup](01-Competitor-Reproduction.md#development-benchmark-setup). All native commands accept `cert`, `spedia`, `theia` and `atlas`. Use fresh output directories.
+Use Python 3.13 and the prepared inputs in the [M1 setup](01-Competitor-Reproduction.md#development-benchmark-setup). All native commands accept `cert`, `spedia`, `theia` and `atlas`. Use fresh output directories. The first command reproduces the candidate recipe. The remaining commands reproduce experimental controls and combinations.
 
 ```sh
 python -B tools/run_m2_isolation_native.py cert --use-r --output runs/isolation-graph-repeat/cert/on

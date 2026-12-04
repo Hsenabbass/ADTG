@@ -1,6 +1,6 @@
 # 2.3 — Neighbor and Chow–Liu validators
 
-Updated December 4, 2026. The standalone 32-neighbor and Chow–Liu graph are the active validators. Use the standalone neighbor as the CERT reference. For a combination with Isolation Graph, compare the graph with its underlying neighbor score and keep the matched controls at the same alert budget. [Current model combinations](../milestones/03-Model-Development.md#final-combination-checks)
+Updated December 4, 2026. This issue records the standalone 32-neighbor and Chow–Liu validator experiments. The standalone neighbor supplied the CERT queue control. The shared and anchored variants tested what additional cues contributed. [Paired IG and validator results](../milestones/03-Model-Development.md#paired-isolation-graph-and-neighbor-results)
 
 ## Standalone 32-neighbor
 

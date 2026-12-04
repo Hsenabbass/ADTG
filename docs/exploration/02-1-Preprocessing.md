@@ -1,6 +1,6 @@
 # 2.1 — Preprocessing
 
-Updated December 4, 2026. Fixed structural, temporal and context history is the active preprocessing. Isolation Graph and the active validators use this interface. The fixed-history TGN comparison checks what changes when the standard TGN receives these features. [Latest comparison](../milestones/03-Model-Development.md#latest-native-sample-results)
+Updated December 4, 2026. Fixed structural, temporal and context history is the active preprocessing. Isolation Graph uses this interface, as did the validator experiments. The fixed-history TGN comparison checks what changes when the standard TGN receives these features. [Latest comparison](../milestones/03-Model-Development.md#latest-native-sample-results)
 
 ## Evidence at arrival
 

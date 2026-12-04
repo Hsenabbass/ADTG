@@ -2,7 +2,7 @@
 
 Updated December 4, 2026. M1 supplies the benchmark references and course backup. It measures how cross-relation training changes anomaly rankings in the standard ADTG Temporal Graph Network (TGN), GraphMixer and DyGFormer. The five model families completed development comparisons on CERT r5.2, SPEDIA v2, THEIA E3, and ATLASv2 EDR. The effect of R varies across encoders, datasets, and metrics. Native competitor reproduction and project-owner review are pending. [Execution plan](../../Plan/Milestones/01-Competitor-Reproduction.md) · [Reading library](../../Reading%20Library/README.md)
 
-The four baselines and standard ADTG TGN R pair remain the references for Isolation Graph. The results below use the original M1 populations. [Latest common-sample results](03-Model-Development.md#latest-native-sample-results)
+MIDAS-R, Isolation Forest, GraphMixer and DyGFormer supply the four baseline rows for Isolation Graph. The standard ADTG TGN R pair supplies an experimental control. The results below use the original M1 populations. [Latest common-sample results](03-Model-Development.md#latest-native-sample-results)
 
 ## Course project backup
 

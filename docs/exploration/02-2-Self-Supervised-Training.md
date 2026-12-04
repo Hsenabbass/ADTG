@@ -1,6 +1,6 @@
 # 2.2 — Isolation Graph training
 
-Updated December 4, 2026. Isolation Graph is the lead model. The standard ADTG TGN R-off and R-on are the training references. [Latest native comparison](../milestones/03-Model-Development.md#latest-native-sample-results)
+Updated December 4, 2026. Both retained candidate entries use tuned Isolation Graph R-on with fixed preprocessing. The original and reproduced runs scored every evaluation event identically. The standard ADTG TGN R-off and R-on are the training references. [Latest native comparison](../milestones/03-Model-Development.md#latest-native-sample-results)
 
 ## Isolation Graph
 
@@ -94,7 +94,7 @@ Binary cross-entropy (`bce`) and accuracy (`acc`) measure how well the model pre
 
 With two threads, the complete comparison took 26.7 minutes in August, 21.0 minutes in October and 26.6 minutes in December. These times include both training arms and the baselines. The standalone validator took 17–26 seconds per fold. The Windows memory probe returned zero, so peak memory use is unknown.
 
-The evidence covers three previously used development weeks and one initialization. Before the final model freeze, compare it with the direct trees, existing TGN and standalone validator at the same budget across seeds 42, 43 and 44, and confirm case reach on the separate March period. The standalone validator remains the CERT default. [M2.3 handoff](02-3-Validator.md#standalone-32-neighbor)
+The evidence covers three previously used development weeks and one initialization. Before the final model freeze, compare it with the direct trees, existing TGN and standalone validator at the same budget across seeds 42, 43 and 44, and confirm case reach on the separate March period. The standalone validator supplied the CERT control in this experiment. [M2.3 handoff](02-3-Validator.md#standalone-32-neighbor)
 
 ### AUROC on the four native development samples
 
