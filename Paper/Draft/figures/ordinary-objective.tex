@@ -1,0 +1,19 @@
+\begin{tikzpicture}[paper figure]
+  \foreach \shift/\heading/\target/\edgeStyle/\edgeLabel/\fields in {
+    0/{Genuine event}/v/{focal edge}/{\(t,\mathbf a\)}/{\((u,v,t,\mathbf a)\)},
+    3.72/{Destination contrast}/{v'}/{queried edge}/{\(t,\mathbf a\)}/{\((u,v',t,\mathbf a)\)},
+    7.44/{Time contrast}/v/{queried edge}/{\(t',\mathbf a\)}/{\((u,v,t',\mathbf a)\)},
+    11.16/{Context contrast}/v/{queried edge}/{\(t,\mathbf a'\)}/{\((u,v,t,\mathbf a')\)}
+  }{
+    \begin{scope}[xshift=\shift cm]
+      \node[panel heading] at (1.68,2.12) {\heading};
+      \node[vertex] (src) at (.47,1.17) {\(u\)};
+      \node[vertex] (dst) at (2.89,1.17) {\(\target\)};
+      \draw[\edgeStyle] (src) -- node[above,note] {\edgeLabel} (dst);
+      \node[note] at (1.68,.46) {\fields};
+    \end{scope}
+  }
+  \foreach \x in {3.54,7.26,10.98}{
+    \draw[divider] (\x,.30) -- (\x,2.29);
+  }
+\end{tikzpicture}

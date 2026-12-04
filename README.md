@@ -25,8 +25,6 @@ python3 -B benchmarks/review/reproduce.py verify
 
 Expect **91.69%** mean Isolation Graph AUROC and **+5.58 percentage points** for the mean paired GraphMixer effect. The command recomputes summaries and checks the split manifest, frozen code, and nine checkpoint hashes. To regenerate scores, [replay SPEDIA seed 42](benchmarks/README.md#quick-model-replay) and expect **91.58% test AUROC**. The [full reproduction guide](benchmarks/README.md) covers downloads, fitting, and evaluation for both benchmarks. All nine [selected checkpoints](Final-Benchmark/weights/README.md) are included in the repository.
 
-This GitHub repository is private. Reviewers need repository read access to clone it or download the checkpoints.
-
 ## Team contributions
 
 | Team member | Work |

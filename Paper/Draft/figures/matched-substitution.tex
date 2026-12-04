@@ -1,0 +1,36 @@
+\begin{tikzpicture}[paper figure]
+  \begin{scope}
+    \node[panel heading] at (2.06,3.03) {Focal history \(H_i\)};
+    \node[vertex] (u) at (.4,1.65) {\(u\)};
+    \node[vertex] (v) at (3.72,1.65) {\(v\)};
+    \draw[queried edge] (u) to[bend left=42]
+      node[above,note] {device at 08:17} (v);
+    \draw[history edge] (u) -- node[above,note] {logon at 08:45} (v);
+    \draw[focal edge] (u) to[bend right=38]
+      node[below,note] {file at 09:04} (v);
+    \node[note] at (2.06,.34) {Earlier tokens: device, logon};
+  \end{scope}
+  \begin{scope}[xshift=5.36cm]
+    \node[panel heading] at (2.06,3.03) {Donor pair};
+    \node[vertex] (a) at (.4,1.65) {\(u_d\)};
+    \node[vertex] (b) at (3.72,1.65) {\(v_d\)};
+    \draw[queried edge] (a) to[bend left=42]
+      node[above,note] {device at 08:20} (b);
+    \draw[history edge] (a) to[bend right=38]
+      node[below,note] {file at 08:52} (b);
+    \node[note] at (2.06,.34) {Earlier file event anchors donor};
+  \end{scope}
+  \begin{scope}[xshift=10.72cm]
+    \node[panel heading] at (2.06,3.03) {Substituted history \(\widetilde H_i\)};
+    \node[vertex] (u) at (.4,1.65) {\(u\)};
+    \node[vertex] (v) at (3.72,1.65) {\(v\)};
+    \draw[queried edge] (u) to[bend left=42]
+      node[above,note] {device at 08:20} (v);
+    \draw[history edge] (u) -- node[above,note] {logon at 08:45} (v);
+    \draw[focal edge] (u) to[bend right=38]
+      node[below,note] {file at 09:04} (v);
+    \node[note] at (2.06,.34) {Earlier tokens: device, logon};
+  \end{scope}
+  \draw[divider] (4.70,.73) -- (4.70,3.17);
+  \draw[flow,draw=queryink,dashed] (9.48,2.58) -- (10.66,2.58);
+\end{tikzpicture}

@@ -1,0 +1,41 @@
+\begin{tikzpicture}[paper figure]
+  \draw[divider] (4.68,1.77) -- (4.68,5.68);
+  \draw[divider] (9.75,1.77) -- (9.75,5.68);
+
+  \node[panel heading] at (2.30,5.57) {A file event arrives};
+  \node[vertex] (source) at (.52,3.69) {\(u\)};
+  \node[vertex] (destination) at (4.08,3.69) {\(v\)};
+  \draw[queried edge] (source) to[bend left=43]
+    node[above,note] {08:17 device} (destination);
+  \draw[history edge] (source) -- node[above,note] {08:45 logon} (destination);
+  \draw[focal edge] (source) to[bend right=38]
+    node[below,note] {09:04 file} (destination);
+  \node[note] at (2.30,1.98) {Device lag \(=47\) minutes};
+
+  \node[panel heading] at (7.22,5.57) {Trace the isolation tree};
+  \node[box,text width=3.91cm] (split) at (7.22,4.55)
+    {Device lag \(\ge 30\) minutes?};
+  \node[box,minimum width=1.48cm,text=black!66] (no) at (5.95,2.27) {No};
+  \node[focal box,minimum width=1.53cm,font=\small\bfseries] (yes) at (8.48,2.27) {Yes};
+  \draw[flow,draw=black!46] (split.south) -- (no.north);
+  \draw[focal edge] (split.south) -- (yes.north);
+  \node[note,text=focalink,anchor=west] at (7.94,3.54) {\(47\ge 30\)};
+  \node[note] at (8.48,1.67) {Observed branch};
+
+  \node[panel heading] at (12.48,5.57) {Predict from the graph};
+  \node[note] at (12.48,4.80)
+    {Earlier endpoint memories\\and visible features};
+  \node[query box,font=\footnotesize] at (12.48,4.05) {Device feature block masked};
+  \node[note,anchor=west] at (10.26,3.14) {No};
+  \node[note,anchor=west,text=focalink,font=\footnotesize\bfseries] at (10.26,2.27) {Yes};
+  \fill[black!10,rounded corners=1pt] (11.08,2.99) rectangle (13.80,3.29);
+  \fill[black!53,rounded corners=1pt] (11.08,2.99) rectangle (13.6096,3.29);
+  \fill[focalink!12,rounded corners=1pt] (11.08,2.12) rectangle (13.80,2.42);
+  \fill[focalink,rounded corners=1pt] (11.08,2.12) rectangle (11.2704,2.42);
+  \node[note] at (14.36,3.14) {\(0.93\)};
+  \node[note,text=focalink,font=\footnotesize\bfseries] at (14.36,2.27) {0.07};
+  \node[focal box,text width=8.38cm,minimum height=8mm] (score) at (10.41,.52)
+    {Surprise of the observed branch \(=-\log(0.07)\approx 2.66\)};
+  \draw[focal edge] (8.48,1.42) -- (8.48,1.42 |- score.north);
+  \draw[focal edge] (14.36,2.02) -- (14.36,2.02 |- score.north);
+\end{tikzpicture}

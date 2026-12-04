@@ -9,11 +9,12 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc,positioning}
 \usepackage[hidelinks]{hyperref}
+\input{figures/styles}
 
 \hypersetup{
-  pdftitle={Isolation Graph for Anomaly Ranking in Multi-Relational Temporal Graphs},
-  pdfauthor={Hussein Abbas, Husein Zahweh, Rabih Abdel Khalek},
-  pdfkeywords={temporal graphs, anomaly detection, cross-relation learning, self-supervised learning}
+  pdftitle={Isolation Graph for Anomaly Detection in Heterogeneous Temporal Graphs},
+  pdfauthor={Hussein Abbas, Rabih Abdel Khalek, Ammar Mohanna, Husein Zahweh},
+  pdfkeywords={heterogeneous temporal graphs, anomaly detection, cross-relation learning, self-supervised learning}
 }
 
 \newcommand{\repo}{https://github.com/Hsenabbass/ADTG}
@@ -22,8 +23,8 @@
 \newcommand{\clip}{\operatorname{clip}}
 \newcommand{\softplus}{\operatorname{softplus}}
 
-\title{Isolation Graph for Anomaly Ranking\\in Multi-Relational Temporal Graphs}
-\author{Hussein Abbas \qquad Husein Zahweh \qquad Rabih Abdel Khalek}
+\title{Isolation Graph for Anomaly Detection\\in Heterogeneous Temporal Graphs}
+\author{Hussein Abbas \quad Rabih Abdel Khalek \quad Ammar Mohanna \quad Husein Zahweh}
 \date{Research paper draft \enspace$\cdot$\enspace 4 December 2026}
 
 \begin{document}
@@ -55,7 +56,7 @@ remains open.
 A file write on a workstation records an action at a particular time. The
 same action can have a different interpretation depending on when the user last
 logged on, whether a removable device was recently connected, and how those
-events usually occur together on that machine. A multi-relational temporal
+events usually occur together on that machine. A heterogeneous temporal
 graph represents this history as a stream of timestamped interactions with
 different event types. An anomaly detector can use these interactions to assign
 a review priority as each event arrives.
@@ -65,7 +66,7 @@ anomaly detection by conditioning on event context and creating training
 contrasts that perturb an endpoint, timestamp, or contextual mark. These
 contrasts train a model to assess properties of an interaction. We ask
 \emph{when explicitly learning dependencies across relation types improves
-anomaly ranking for observed interactions in multi-relational temporal
+anomaly ranking for observed interactions in heterogeneous temporal
 graphs}. We use \emph{cross-relation learning}, denoted by \(R\), for training
 tasks that explicitly connect the focal interaction to the history of a
 different relation. The dependence of interest is predictive. For example,
@@ -97,6 +98,13 @@ contains the observed action and any available contextual marks. A relation
 is an event type in the source schema, such as file, logon, or device in CERT.
 For instance, open and write are actions within the file relation. Observations
 can repeat the same ordered pair. Timestamps use the dataset's source clock.
+
+\paragraph{Heterogeneity.}
+We call a temporal graph \emph{heterogeneous} if its observed interactions
+have at least two distinct relation types, so
+\(\lvert\{r_i:1\le i\le n\}\rvert\ge 2\).
+This definition concerns edge types. Node types may provide additional
+context.
 
 \paragraph{Available history.}
 For \(r\in\mathcal R\), let
@@ -220,6 +228,17 @@ that resample a destination, resample a timestamp up to the focal time, or
 shuffle a contextual attribute vector within a batch. Training and
 inference use strictly earlier neighbor reads. For ATLAS, an ordinary
 destination contrast preserves the destination node type.
+Figure~\ref{fig:ordinary} shows the three contrast types.
+
+\begin{figure}[!htb]
+  \centering
+  \input{figures/ordinary-objective}
+  \caption{Ordinary objective. For each genuine query (solid edge), training
+    samples one of three contrasts (dashed edges). It resamples the
+    destination \(v\), the time \(t\), or the attribute vector \(\mathbf a\).
+    Each query reads history strictly before its own timestamp.}
+  \label{fig:ordinary}
+\end{figure}
 
 \paragraph{Matched substitution.}
 For a training event of relation \(r_i\), sample one distinct relation
@@ -237,8 +256,22 @@ For DyGFormer, a reference to the donor's opposite endpoint is remapped
 to the corresponding focal endpoint and co-occurrence counts are recomputed.
 An accepted substitution changes a visible time or mark or, in DyGFormer,
 the co-occurrence counts. The focal endpoints, time, and attributes are
-fixed. Denote the accepted history by
-\(\widetilde H_i\).
+fixed. Denote the accepted history by \(\widetilde H_i\).
+Figure~\ref{fig:matched-substitution} shows an illustrative substitution
+of device history.
+
+\begin{figure}[!htb]
+  \centering
+  \input{figures/matched-substitution}
+  \caption{Matched history substitution for a focal file event at 09:04.
+    A file event on \((u_d,v_d)\) anchors the donor. Its device token replaces
+    the focal pair's device token in the same history position. The logon
+    token and focal file query are unchanged. In this example the device
+    counts match, and the two device lags of 47 and 44 minutes lie in the
+    same logarithmic recency band. Only the training query sees the
+    substituted history.}
+  \label{fig:matched-substitution}
+\end{figure}
 
 \paragraph{Paired fit and scoring.}
 For a batch, let \(A\) be its set of accepted substitutions. The R-on arm
@@ -284,31 +317,19 @@ A temporal readout predicts the answer with that relation's explicit
 history block withheld. The anomaly score measures how unlikely the
 observed answers are under the readout. This use of masking relates to
 self-supervised feature reconstruction on graphs~\cite{hou2022}, with
-threshold outcomes on histories as the training targets.
+threshold outcomes on histories as the training targets. Figure~\ref{fig:branch}
+follows one such target from an arriving file event to its branch surprise.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
   \centering
-  \begin{tikzpicture}[
-    node distance=4mm and 10mm,
-    stage/.style={draw=black!45, rounded corners=2pt, fill=black!2,
-                  minimum height=9mm, text width=53mm, align=center, font=\small},
-    result/.style={stage, fill=TealBlue!9, draw=TealBlue!65, text width=76mm},
-    flow/.style={-{Stealth[length=2mm]}, semithick, draw=black!70}]
-    \node[stage] (trace) {Tree split on raw history\\
-      \(b_{i\ell}=\mathbf 1[x_{i,j(\ell)}\ge \tau_\ell]\)};
-    \node[stage, right=of trace] (predict) {Readout on masked features\\
-      and pre-event endpoint memory};
-    \coordinate (middle) at ($(trace.south)!.5!(predict.south)$);
-    \node[result, below=9mm of middle] (score) {
-      Negative log probability of the observed branch};
-    \draw[flow] (trace.south) -- (trace.south |- score.north)
-      node[pos=.43,left,font=\footnotesize] {observed answer};
-    \draw[flow] (predict.south) -- (predict.south |- score.north)
-      node[pos=.43,right,font=\footnotesize] {predicted probability};
-  \end{tikzpicture}
-  \caption{Isolation Graph evaluates a split using the genuine history value.
-  The readout predicts the result with the queried relation's explicit
-  features and availability flags masked.}
+  \input{figures/isolation-graph}
+  \caption{One split in the file-relation forest. The observed device lag of
+    47 minutes sends the file event down the Yes branch. The graph readout
+    estimates both branch probabilities with the explicit device-history
+    values and availability flags masked. It still uses earlier endpoint
+    memories, including device memories. Surprise uses the probability
+    assigned to the branch actually taken. Times, threshold, and probabilities
+    are illustrative.}
   \label{fig:branch}
 \end{figure}
 
@@ -339,8 +360,8 @@ the right branch at an available split is
 \]
 The trace ends at a leaf or before the first unavailable split in a tree.
 The visited, available splits provide binary training targets and scoring
-terms, as shown in Figure~\ref{fig:branch}. The same training-fitted
-forest defines the targets during fitting and the traversal at evaluation.
+terms. The same training-fitted forest defines the targets during fitting
+and the traversal at evaluation.
 
 \subsection{Temporal memory and masked branch prediction}
 
@@ -413,7 +434,7 @@ With root depth \(0\) and split depth \(d_\ell\), define
                    (1+d_\ell)^{-1}[-\log q_{i\ell}]}
        {\displaystyle\sum_{\ell\in P_g(i)}(1+d_\ell)^{-1}}
 \]
-when \(P_g(i)\) is nonempty. Thus a branch assigned probability \(0.07\)
+when \(P_g(i)\) is nonempty. The observed branch in Figure~\ref{fig:branch}
 contributes about \(2.66\) units of surprise before depth weighting.
 An event with no ordinary split receives \(S_o(i)=0\).
 If cross-relation surprise is defined, the final score is
@@ -660,7 +681,9 @@ also limits the evidence for checkpoint selection.
 \paragraph{Use and reproducibility.}
 The detector assigns review priorities on the basis of observed history.
 An alert without a corresponding annotation has unverified status, and
-an analyst needs additional evidence to establish an incident. The
+an analyst needs additional evidence to establish an incident.
+Code, checkpoints, and reproduction instructions are available at
+\href{\repo}{\nolinkurl{github.com/Hsenabbass/ADTG}}. The
 \href{\evidence/benchmarks/m3-benchmark-v1.json}{split manifest},
 \href{\evidence/R-Benchmark/results.json}{paired results},
 \href{\evidence/Final-Benchmark/results.json}{competitive results}, and
@@ -673,8 +696,8 @@ The authors recomputed metrics from 81 distinct saved score arrays and
 regenerated the nine Isolation Graph score hashes by replay on the
 reference machine. A fresh local fit for SPEDIA seed 42 reproduced its
 score hash and \(91.58\%\) AUROC. Independent full reproduction is
-pending. The repository requires read access, and the prepared data,
-answer keys, and per-event evidence stay in local storage.
+pending. The prepared data, answer keys, and per-event evidence stay
+in local storage.
 
 \section{Conclusion}
 

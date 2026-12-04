@@ -1,0 +1,20 @@
+\colorlet{historyink}{black!72}
+\definecolor{focalink}{HTML}{245782}
+\definecolor{queryink}{HTML}{4E6C8D}
+
+\tikzset{
+  paper figure/.style={x=1cm,y=1cm,font=\small},
+  panel heading/.style={font=\small\bfseries},
+  note/.style={font=\footnotesize,align=center},
+  vertex/.style={circle,draw=historyink,fill=white,minimum size=6mm,
+                 inner sep=0pt,semithick},
+  focal edge/.style={-{Stealth[length=2mm]},draw=focalink,very thick},
+  history edge/.style={-{Stealth[length=1.7mm]},draw=historyink,semithick},
+  queried edge/.style={-{Stealth[length=1.7mm]},draw=queryink,thick,dashed},
+  flow/.style={-{Stealth[length=1.8mm]},draw=historyink,semithick},
+  divider/.style={draw=black!22},
+  box/.style={draw=black!45,fill=black!3,rounded corners=2pt,align=center,
+              minimum height=7mm,inner xsep=4pt,inner ysep=3pt},
+  focal box/.style={box,draw=focalink,fill=focalink!8},
+  query box/.style={box,draw=queryink,fill=queryink!7}
+}
