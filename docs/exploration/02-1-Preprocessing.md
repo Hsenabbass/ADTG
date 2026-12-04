@@ -1,6 +1,6 @@
 # 2.1 — Preprocessing
 
-[Issue #44](https://github.com/Hsenabbass/ADTG/issues/44) closed December 4, 2026. Fixed structural, temporal and context history is the active preprocessing. Isolation Graph uses this interface, as did the validator experiments. The fixed-history TGN comparison checks what changes when the standard TGN receives these features. [Latest comparison](../milestones/03-Model-Development.md#latest-native-sample-results)
+[Issue #44](https://github.com/Hsenabbass/ADTG/issues/44) closed December 4, 2026. Fixed structural, temporal and context history is the active preprocessing. Isolation Graph uses this interface, as did the validator experiments. The fixed-history TGN comparison checks what changes when the standard TGN receives these features. [Latest comparison](../milestones/02-Component-Exploration.md#latest-native-sample-results)
 
 ## Evidence at arrival
 
@@ -38,7 +38,7 @@ Verify the history fields, unavailable evidence and tied timestamps using `pytho
 
 The native experiment gives the matched R-on and R-off TGN arms the same fixed fields, training examples, seed and replay schedule. Availability is represented alongside each value. The R intervention replaces one named relation block while preserving the focal fields and pooled history. CERT, THEIA and ATLAS use the final epoch. SPEDIA selects by earlier validation AUROC. [Feature packing](../../tools/m1_fixed_preprocessing.py) · [Tracked sample contract](../../manifests/m1-native-development-v1.json) · [Runner](../../tools/run_m1_fixed_tgn.py)
 
-R-on improved full-sample AUROC on CERT, SPEDIA and THEIA under fixed preprocessing and lowered it on ATLAS. Absolute AUROC from the standard and fixed-history TGN varies by dataset and fitting population. Use the [common evaluation rows](../milestones/03-Model-Development.md#latest-native-sample-results) for the current reference.
+R-on improved full-sample AUROC on CERT, SPEDIA and THEIA under fixed preprocessing and lowered it on ATLAS. Absolute AUROC from the standard and fixed-history TGN varies by dataset and fitting population. Use the [common evaluation rows](../milestones/02-Component-Exploration.md#latest-native-sample-results) for the current reference.
 
 ```sh
 python -B tools/run_m1_fixed_tgn.py cert --output runs/fixed-history-repeat/cert

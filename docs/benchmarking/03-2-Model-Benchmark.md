@@ -1,6 +1,6 @@
-# 4.2 — Final model benchmark
+# 3.2 — Final model benchmark
 
-Updated December 2, 2026. Planned. Contributor and reviewer assignments are pending. Compare the frozen ADTG detector against the strongest eligible M1 competitors and measure what R contributes inside the final design. [M4 report](../milestones/04-Benchmarking-and-Paper.md) · [M3 report](../milestones/03-Model-Development.md)
+Updated December 2, 2026. Planned. Contributor and reviewer assignments are pending. Compare the frozen ADTG detector against the strongest eligible M1 competitors and measure what R contributes inside the final design. [M3 report](../milestones/03-Benchmarking-and-Paper.md) · [M2 candidate results](../milestones/02-Component-Exploration.md)
 
 ## Procedure
 
@@ -10,4 +10,4 @@ Updated December 2, 2026. Planned. Contributor and reviewer assignments are pend
 
 ## Completion and review
 
-Apply the success criterion recorded before competitor scores were inspected. Show which gains survive by relation and where a simpler method remains stronger. Document deviations, unsupported transfer, and uncertainty as appropriate. Provide the evidence and reproduction instructions to [4.3](04-3-Results-and-Paper.md). Execution, independent verification, and acceptance are pending.
+Apply the success criterion recorded before competitor scores were inspected. Show which gains survive by relation and where a simpler method remains stronger. Document deviations, unsupported transfer, and uncertainty as appropriate. Provide the evidence and reproduction instructions to [3.3](03-3-Results-and-Paper.md). Execution, independent verification, and acceptance are pending.

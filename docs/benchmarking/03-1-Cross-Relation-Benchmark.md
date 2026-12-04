@@ -1,10 +1,10 @@
-# 4.1 — Cross-relation benchmark
+# 3.1 — Cross-relation benchmark
 
-Updated December 2, 2026. Planned. Contributor and reviewer assignments are pending. Confirm whether explicit R training improves the eligible models from M1 on held-forward events. Use the matched model pairs and the reviewed freeze from M3. [M4 report](../milestones/04-Benchmarking-and-Paper.md) · [M1 report](../milestones/01-Competitor-Reproduction.md)
+Updated December 2, 2026. Planned. Contributor and reviewer assignments are pending. Confirm whether explicit R training improves the eligible models from M1 on held-forward events. Use the matched model pairs and the freeze reviewed before held-forward evaluation. [M3 report](../milestones/03-Benchmarking-and-Paper.md) · [M1 report](../milestones/01-Competitor-Reproduction.md)
 
 ## Procedure
 
-1. Verify the frozen model revisions, checkpoint hashes, feature and contrast settings, seeds, target populations, and evaluator. Confirm that the freeze includes the planned [final model benchmark](04-2-Model-Benchmark.md).
+1. Verify the frozen model revisions, checkpoint hashes, feature and contrast settings, seeds, target populations, and evaluator. Confirm that the freeze includes the planned [final model benchmark](03-2-Model-Benchmark.md).
 2. Replay both arms over the same observed history and score the same targets with genuine evidence. Join case annotations separately and produce one shared queue per arm at 50 alerts per source day.
 3. Compare the paired results, including changes by model and relation, exact event and case exchanges in local storage, and the eligibility and cost of R. Apply the uncertainty procedure declared in the freeze where support permits.
 

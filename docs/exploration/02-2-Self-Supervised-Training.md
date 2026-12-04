@@ -1,6 +1,6 @@
 # 2.2 — Isolation Graph training
 
-[Issue #45](https://github.com/Hsenabbass/ADTG/issues/45) closed December 4, 2026. Both retained candidate entries use tuned Isolation Graph R-on with fixed preprocessing. The original and reproduced runs scored every evaluation event identically. The standard ADTG TGN R-off and R-on are the training references. [Latest native comparison](../milestones/03-Model-Development.md#latest-native-sample-results)
+[Issue #45](https://github.com/Hsenabbass/ADTG/issues/45) closed December 4, 2026. Both retained candidate entries use tuned Isolation Graph R-on with fixed preprocessing. The original and reproduced runs scored every evaluation event identically. The standard ADTG TGN R-off and R-on are the training references. [Latest native comparison](../milestones/02-Component-Exploration.md#latest-native-sample-results)
 
 ## Isolation Graph
 

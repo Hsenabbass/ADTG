@@ -1,6 +1,6 @@
-# 4.3 — Results and paper
+# 3.3 — Results and paper
 
-Updated December 2, 2026. Planned. Contributor and reviewer assignments are pending. Turn the two benchmark records into a paper and reproduction package. Start after the results of [4.1](04-1-Cross-Relation-Benchmark.md) and [4.2](04-2-Model-Benchmark.md) have been checked. [M4 report](../milestones/04-Benchmarking-and-Paper.md)
+Updated December 2, 2026. Planned. Contributor and reviewer assignments are pending. Turn the two benchmark records into a paper and reproduction package. Start after the results of [3.1](03-1-Cross-Relation-Benchmark.md) and [3.2](03-2-Model-Benchmark.md) have been checked. [M3 report](../milestones/03-Benchmarking-and-Paper.md)
 
 ## Scope and method
 

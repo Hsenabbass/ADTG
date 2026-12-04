@@ -1,6 +1,6 @@
 # 2.3 — Neighbor and Chow–Liu validators
 
-[Issue #46](https://github.com/Hsenabbass/ADTG/issues/46) closed December 4, 2026. This issue records the standalone 32-neighbor and Chow–Liu validator experiments. The standalone neighbor supplied the CERT queue control. The shared and anchored variants tested what additional cues contributed. [Paired IG and validator results](../milestones/03-Model-Development.md#paired-isolation-graph-and-neighbor-results)
+[Issue #46](https://github.com/Hsenabbass/ADTG/issues/46) closed December 4, 2026. This issue records the standalone 32-neighbor and Chow–Liu validator experiments. The standalone neighbor supplied the CERT queue control. The shared and anchored variants tested what additional cues contributed. [Paired IG and validator results](../milestones/02-Component-Exploration.md#paired-isolation-graph-and-neighbor-results)
 
 ## Standalone 32-neighbor
 
@@ -24,7 +24,7 @@ Use identical N-only arrays as a control across the two training arms. Compare N
 
 ## Latest validator evidence
 
-Each cell gives AUROC and alert hits at 50 alerts per source day. Hits are labeled events except on ATLAS, where they are distinct labeled nodes. The samples are the same development windows described in the [model comparison](../milestones/03-Model-Development.md#latest-native-sample-results).
+Each cell gives AUROC and alert hits at 50 alerts per source day. Hits are labeled events except on ATLAS, where they are distinct labeled nodes. The samples are the same development windows described in the [model comparison](../milestones/02-Component-Exploration.md#latest-native-sample-results).
 
 | Ranking | CERT | SPEDIA | THEIA | ATLAS |
 | --- | ---: | ---: | ---: | ---: |
@@ -39,7 +39,7 @@ The archived anchored pilot's N-only arrays matched across R arms. On ATLAS, add
 
 ## Reproduction
 
-Run the [native commands](../milestones/03-Model-Development.md#reproduce-the-active-runs) for the capped samples. For the standard CERT folds use `tools/run_m2_tscr.py` with either `--shared-neighbors` or `--anchored` and an explicit R switch. The native runner packs the fixed-history TGN features. The standard-fold runner uses the standard TGN features for compatibility and fixed histories in the validator.
+Run the [native commands](../milestones/02-Component-Exploration.md#reproduce-the-active-runs) for the capped samples. For the standard CERT folds use `tools/run_m2_tscr.py` with either `--shared-neighbors` or `--anchored` and an explicit R switch. The native runner packs the fixed-history TGN features. The standard-fold runner uses the standard TGN features for compatibility and fixed histories in the validator.
 
 ```sh
 python -B tools/check_m2_neighbor.py
