@@ -1,0 +1,698 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Isolation Graph for Anomaly Ranking in Multi-Relational Temporal Graphs},
+  pdfauthor={Hussein Abbas, Husein Zahweh, Rabih Abdel Khalek},
+  pdfkeywords={temporal graphs, anomaly detection, cross-relation learning, self-supervised learning}
+}
+
+\newcommand{\repo}{https://github.com/Hsenabbass/ADTG}
+\newcommand{\evidence}{\repo/blob/f42568f5d1c4f42bbc85896c5f29b31365c2a340}
+\newcommand{\bce}{\operatorname{BCE}_{\mathrm{logit}}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\softplus}{\operatorname{softplus}}
+
+\title{Isolation Graph for Anomaly Ranking\\in Multi-Relational Temporal Graphs}
+\author{Hussein Abbas \qquad Husein Zahweh \qquad Rabih Abdel Khalek}
+\date{Research paper draft \enspace$\cdot$\enspace 4 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An interaction in a security event stream can be unusual because of how it
+relates to earlier interactions of other types. We hypothesize that explicitly
+learning these dependencies improves anomaly ranking when other event types
+provide consistent evidence. We examine how to construct structural, temporal,
+and contextual features from the history available at arrival. We then train
+existing temporal graph encoders with and without an auxiliary objective based
+on matched substitutions of other-relation history. The swaps are often
+sparse, and their effects vary across encoders and streams. This motivates
+\emph{Isolation Graph}, a self-supervised detector that predicts the outcomes
+of random tree splits on genuine histories and scores events by the surprise
+of those outcomes.
+Development experiments compare how ordinary and cross-relation questions
+contribute to training and scoring. In a separate benchmark, the selected
+detector achieves the highest mean test area under the receiver operating
+characteristic curve (AUROC) of 91.69\%, with a count baseline leading on one
+test window. This comparison evaluates the complete detector on the studied
+windows. The contribution of cross-relation training to its final ranking
+remains open.
+\end{abstract}
+
+\section{Introduction}
+
+A file write on a workstation records an action at a particular time. The
+same action can have a different interpretation depending on when the user last
+logged on, whether a removable device was recently connected, and how those
+events usually occur together on that machine. A multi-relational temporal
+graph represents this history as a stream of timestamped interactions with
+different event types. An anomaly detector can use these interactions to assign
+a review priority as each event arrives.
+
+Po\v{s}tuvan et al.~\cite{postuvan2024} adapt temporal link prediction to
+anomaly detection by conditioning on event context and creating training
+contrasts that perturb an endpoint, timestamp, or contextual mark. These
+contrasts train a model to assess properties of an interaction. We ask
+\emph{when explicitly learning dependencies across relation types improves
+anomaly ranking for observed interactions in multi-relational temporal
+graphs}. We use \emph{cross-relation learning}, denoted by \(R\), for training
+tasks that explicitly connect the focal interaction to the history of a
+different relation. The dependence of interest is predictive. For example,
+earlier device activity can help predict what history is typical for a file
+event.
+
+We first compare three established encoders with and without an objective
+that asks them to recognize a matched substitution in another relation's
+history. We then introduce \emph{Isolation Graph}, which learns to predict
+branches of random trees querying genuine histories. We compare the selected
+detector with five baselines on the same chronological splits. The first
+benchmark tests a training intervention within each encoder. The second
+compares complete detectors. Both use full-ranking AUROC as the primary
+measure and daily review queues as a secondary analysis.
+
+\section{Preliminaries}\label{sec:preliminaries}
+
+\paragraph{Interaction stream.}
+Let \(V\) be the set of entities and \(\mathcal R\) the finite set of relation
+types. The observations form a sequence \(e_1,\ldots,e_n\) ordered by
+nondecreasing timestamp, with
+\[
+  e_i=(u_i,v_i,t_i,r_i,\mathbf a_i),\qquad
+  u_i,v_i\in V,\quad r_i\in\mathcal R.
+\]
+The directed interaction has source \(u_i\), destination \(v_i\),
+timestamp \(t_i\), and relation \(r_i\). The attribute vector \(\mathbf a_i\)
+contains the observed action and any available contextual marks. A relation
+is an event type in the source schema, such as file, logon, or device in CERT.
+For instance, open and write are actions within the file relation. Observations
+can repeat the same ordered pair. Timestamps use the dataset's source clock.
+
+\paragraph{Available history.}
+For \(r\in\mathcal R\), let
+\(\mathcal H_r(t)=\{e_j:r_j=r,\ t_j<t\}\) be the collection of strictly
+earlier observations of relation \(r\), retaining repeated events. Write
+\(\mathcal H(t)=(\mathcal H_r(t))_{r\in\mathcal R}\). For a query \(e_i\),
+we use source, destination, and directed-pair scopes, which restrict history
+to observations whose source is \(u_i\), destination is \(v_i\), or
+ordered pair is \((u_i,v_i)\), respectively. An event at time \(t_i\) is
+visible as the focal event for its own score. Its contribution to historical
+features and memory starts at times strictly after \(t_i\).
+
+\paragraph{Anomaly ranking.}
+A detector assigns \(s_i=s(e_i,\mathcal H(t_i))\in\mathbb R\) to an observed
+interaction, with larger values giving higher review priority. The task
+conditions on the endpoints, time, and attributes of that observation. It
+does not require forecasting a future edge. Anomaly labels are withheld
+during fitting. Validation annotations select among predeclared candidates,
+and test annotations evaluate the selected scores. When annotation is
+available only for nodes, we evaluate an aggregation of incident event
+scores, as defined in Section~\ref{sec:protocol}.
+
+\section{Preprocessing and feature construction}\label{sec:features}
+
+Isolation Graph constructs the same features in training, validation, and
+test replay. From earlier observations and focal attributes, it summarizes
+structure, time, and context by relation at the endpoints and directed pair.
+It also measures lags between event types on the pair. The paired encoders
+query their native recent histories under the same timestamp restriction.
+
+\paragraph{Structure and exposure.}
+For a scope \(q\), relation \(r\), and duration \(w\), define the window
+count
+\[
+  N_{r,q}(t;w)=
+  \#\{e_j\in\mathcal H_r(t):e_j\text{ matches }q,\ t-w\le t_j<t\}.
+\]
+We retain cumulative counts, window counts, rates over the observed portion
+of the window, and distinct partners at each endpoint. We apply a
+log-one-plus transform to counts and rates. Relation shares use
+the corresponding all-relation activity as the denominator, and pair
+shares use the corresponding endpoint activity. A share requires a positive
+denominator. For up to four complete windows of width \(w\) immediately
+preceding the current window, we compute the mean count \(\bar N\).
+The recent count \(N\) is compared with this reference through
+\(\log(1+N)-\log(1+\bar N)\). The readout also receives the observed fraction
+of the window and the amount of reference history. The four widths are
+1 hour, 24 hours, 7 days, and 28 days on CERT and SPEDIA, and 1 minute,
+5 minutes, 1 hour, and 4 hours on ATLAS.
+
+\paragraph{Time.}
+For each relation and scope, we record time since the last observation and
+summarize up to 32 gaps between distinct timestamps in the longest window
+by their median, interquartile range, and support. We apply a log-one-plus
+transform to times in seconds and use calendar summaries where the clock
+supports them.
+
+\paragraph{Context.}
+Focal marks include actions and removable-media flags on CERT, activity
+codes on SPEDIA, and endpoint types on ATLAS. Each endpoint's mark frequency
+borrows eight equivalent observations from the relation-wide reference.
+The pair estimate borrows the same amount from the mean of the endpoint
+references. We record negative log frequency and reference support.
+
+\paragraph{Cross-relation history.}
+To relate distinct event types on the same directed pair, define
+\[
+  \tau_{r,q}(t)=\max\{t_j:e_j\in\mathcal H_r(t),\
+                               e_j\text{ matches }q\}
+\]
+when this set is nonempty. Here \(q=(u_i,v_i)\) denotes the pair scope.
+For \(r\ne r_i\), the current predecessor lag is
+\(t_i-\tau_{r,q}(t_i)\). It is compared with the median of up to 32
+completed lags \(t_j-\tau_{r,q}(t_j)\) at earlier distinct timestamps of
+relation \(r_i\) on that pair. For example, a two-hour device-to-file lag
+can be unusual relative to a pair's earlier device-to-file lags even when
+its daily device and file counts are typical. Temporal motifs also use time
+to describe ordered interaction patterns~\cite{paranjape2017}. The feature
+pipeline stores these predecessor lags as temporal features associated with
+the predecessor relation.
+
+\paragraph{Availability and scaling.}
+A zero count during an observed interval is a valid measurement. A lag with
+no predecessor or a missing mark is unavailable. For each historical feature
+\(j\) of event \(i\), let \(x_{ij}\) denote its value and
+\(\delta_{ij}\in\{0,1\}\) its availability. Let \(\mu_j\) and
+\(\sigma_j\) be the mean and population standard deviation estimated on
+finite training values. We use scale \(1\) if \(\sigma_j\le 10^{-4}\) and
+use mean \(0\) and scale \(1\) when there are no such values. The neural
+readout receives the availability indicators alongside the standardized
+values
+\[
+  z_{ij}=
+  \begin{cases}
+    \clip((x_{ij}-\mu_j)/\sigma_j,-10,10),& \delta_{ij}=1,\\
+    0,&\delta_{ij}=0.
+  \end{cases}
+\]
+Every retained history column has a relation assignment. Features pooled
+across all relations are omitted from the Isolation Graph history vector.
+Relation shares remain in their named relation blocks. Focal marks and
+observation coverage are carried as separate readout inputs.
+
+\section{Matched cross-relation training in existing encoders}
+\label{sec:matched}
+
+\paragraph{Ordinary objective.}
+Let \(g_\theta(e_i,H_i)\) denote the compatibility logit of an encoder and
+its prediction head, where \(H_i\) is the encoder's recent endpoint history.
+We use the anomaly-detection implementations of Po\v{s}tuvan
+et al.~\cite{postuvan2024}, which adapt the Temporal Graph Network
+(TGN)~\cite{rossi2020}, GraphMixer~\cite{cong2023}, and
+DyGFormer~\cite{yu2023}. TGN maintains temporal node memory and uses
+attention over recent neighbors. GraphMixer summarizes temporal interactions
+with a multilayer perceptron mixer, and DyGFormer uses attention over patches
+of recent interactions with a neighbor co-occurrence encoding.
+The history widths are 10, 20, and 31 interactions per endpoint,
+respectively.
+The ordinary training examples consist of genuine interactions and contrasts
+that resample a destination, resample a timestamp up to the focal time, or
+shuffle a contextual attribute vector within a batch. Training and
+inference use strictly earlier neighbor reads. For ATLAS, an ordinary
+destination contrast preserves the destination node type.
+
+\paragraph{Matched substitution.}
+For a training event of relation \(r_i\), sample one distinct relation
+\(r'\). If \(r'\) occurs in the encoder's available histories, try up to
+16 donor pairs, anchored at strictly earlier events of relation \(r_i\).
+We accept the first donor that satisfies the controls on the source,
+destination, and pair volumes of \(r'\), using bands
+\(\lfloor\log_2(1+x)\rfloor\) for counts \(x\).
+The most recent substituted observation on either side must remain in the
+same band for elapsed seconds. Substitution must preserve history length,
+padding and the positions of \(r'\) tokens, and leave every other token
+unchanged. On ATLAS, we preserve endpoint and neighbor types and the
+direction of each substituted interaction relative to the endpoint.
+For DyGFormer, a reference to the donor's opposite endpoint is remapped
+to the corresponding focal endpoint and co-occurrence counts are recomputed.
+An accepted substitution changes a visible time or mark or, in DyGFormer,
+the co-occurrence counts. The focal endpoints, time, and attributes are
+fixed. Denote the accepted history by
+\(\widetilde H_i\).
+
+\paragraph{Paired fit and scoring.}
+For a batch, let \(A\) be its set of accepted substitutions. The R-on arm
+adds the following auxiliary loss to the R-off objective
+\(\mathcal L_{\mathrm{ord}}\):
+\begin{equation}\label{eq:swap}
+  \mathcal L_{\mathrm{on}}=\mathcal L_{\mathrm{ord}}+
+  \frac{0.5}{|A|}
+  \sum_{i\in A}
+  \bigl[
+     \softplus(-g_\theta(e_i,H_i))+
+     \softplus(g_\theta(e_i,\widetilde H_i))
+  \bigr].
+\end{equation}
+Here \(\softplus(x)=\log(1+\exp x)\), and the auxiliary term is zero when
+\(A\) is empty. The frozen implementation preserves the upstream convention
+of passing sigmoid-transformed compatibility values to the binary
+cross-entropy-with-logits routine for the ordinary loss.
+Equation~\eqref{eq:swap} uses the raw logits. The two arms share
+initialization, ordinary negative draws, architecture, and checkpoint grid.
+The substituted forward pass uses a separate random stream. TGN advances
+memory on genuine events only. Both arms rank test events using negative
+compatibility logits on genuine histories. The effect includes any change
+in the checkpoint chosen under the common validation rule.
+
+\paragraph{Motivation for a different objective.}
+The matching conditions control what the model can use to distinguish the
+substitution, but they also restrict the number and variety of training
+examples. On an earlier CERT development sample, GraphMixer admitted
+49,703 of 914,483 attempted targets (5.44\%) and DyGFormer admitted
+43,735 (4.78\%). More than 99.5\% of the accepted swaps in each encoder
+replaced logon history. We therefore sought a training target that could
+use available genuine evidence without finding a compatible donor. This
+motivated the branch-prediction design below.
+
+\section{Isolation Graph}\label{sec:isolation-graph}
+
+Isolation Forest uses random partitions of a feature space and measures
+how quickly a point is isolated~\cite{liu2008}. Isolation Graph uses
+random partitions to generate binary prediction targets. Each target
+records an observed answer to a question about one relation's history.
+A temporal readout predicts the answer with that relation's explicit
+history block withheld. The anomaly score measures how unlikely the
+observed answers are under the readout. This use of masking relates to
+self-supervised feature reconstruction on graphs~\cite{hou2022}, with
+threshold outcomes on histories as the training targets.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=4mm and 10mm,
+    stage/.style={draw=black!45, rounded corners=2pt, fill=black!2,
+                  minimum height=9mm, text width=53mm, align=center, font=\small},
+    result/.style={stage, fill=TealBlue!9, draw=TealBlue!65, text width=76mm},
+    flow/.style={-{Stealth[length=2mm]}, semithick, draw=black!70}]
+    \node[stage] (trace) {Tree split on raw history\\
+      \(b_{i\ell}=\mathbf 1[x_{i,j(\ell)}\ge \tau_\ell]\)};
+    \node[stage, right=of trace] (predict) {Readout on masked features\\
+      and pre-event endpoint memory};
+    \coordinate (middle) at ($(trace.south)!.5!(predict.south)$);
+    \node[result, below=9mm of middle] (score) {
+      Negative log probability of the observed branch};
+    \draw[flow] (trace.south) -- (trace.south |- score.north)
+      node[pos=.43,left,font=\footnotesize] {observed answer};
+    \draw[flow] (predict.south) -- (predict.south |- score.north)
+      node[pos=.43,right,font=\footnotesize] {predicted probability};
+  \end{tikzpicture}
+  \caption{Isolation Graph evaluates a split using the genuine history value.
+  The readout predicts the result with the queried relation's explicit
+  features and availability flags masked.}
+  \label{fig:branch}
+\end{figure}
+
+\subsection{Fitting and tracing relation-specific trees}
+
+For each focal relation \(r\), fit 64 trees to training events with
+relation \(r\). Each tree uses up to 256 events sampled without replacement
+and has maximum depth eight. An internal node \(\ell\) contains a history
+feature index \(j(\ell)\), a split threshold \(\tau_\ell\), and a relation
+role \(\rho_\ell\), the relation assigned to \(j(\ell)\).
+An \emph{ordinary} question has \(\rho_\ell=r\) and can use the focal
+relation's structural, temporal, or contextual history. A
+\emph{cross-relation} question has \(\rho_\ell\ne r\) and can use structural
+and temporal history for that other relation, including predecessor lags.
+
+When cross-relation questions are enabled and their pool is nonempty, a
+node chooses a cross-relation question with probability \(1/2\).
+In that case it chooses uniformly among other relations with a nonempty
+question pool. Within the selected pool, it chooses uniformly among
+features with at least two distinct available values in the node's
+training subset. The threshold is drawn uniformly between the minimum
+and maximum of those available values. If the pool has no eligible feature,
+the node is a leaf. Rows with an unavailable split feature do not enter
+either child. For any event \(i\) traced through its focal-relation forest,
+the right branch at an available split is
+\[
+  b_{i\ell}=\mathbf 1[x_{i,j(\ell)}\ge \tau_\ell].
+\]
+The trace ends at a leaf or before the first unavailable split in a tree.
+The visited, available splits provide binary training targets and scoring
+terms, as shown in Figure~\ref{fig:branch}. The same training-fitted
+forest defines the targets during fitting and the traversal at evaluation.
+
+\subsection{Temporal memory and masked branch prediction}
+
+We use a TGN-style memory bank~\cite{rossi2020}. Each entity \(v\) and
+relation \(r\) has a 16-dimensional state \(m_{v,r}(t^-)\) before time
+\(t\), initialized to zero. At an interaction of relation \(r\), we
+construct a message for each of the two endpoints by concatenating its
+earlier state for \(r\), the other endpoint's earlier state for \(r\), an
+eight-dimensional learned cosine encoding of elapsed hours since its last
+update for \(r\), and the event's one-hot action vector. On a first observation,
+the elapsed-time input is zero. For each entity and relation at the same
+timestamp, we average the incoming messages and apply a gated recurrent
+unit (GRU) update once. Consequently each event at \(t\) reads the memory
+state from before the group at \(t\).
+
+Let \(\mathbf m_i\) concatenate the pre-event states of \(u_i\) and \(v_i\)
+for all relations. Let \(\mathbf f_i\) contain the focal attributes and
+exposure fields, and let \(M_\rho\) zero every column assigned to
+relation \(\rho\) in both the standardized values \(\mathbf z_i\) and
+availability indicators \(\boldsymbol{\delta}_i=(\delta_{ij})_j\).
+For a node \(\ell\) in the focal relation's forest, the readout logit is
+\begin{equation}\label{eq:readout}
+  \eta_{i\ell}=
+  \mathbf w_\ell^\top
+  F_\theta\!\left(
+    [\,\mathbf f_i,\mathbf m_i,
+    M_{\rho_\ell}(\mathbf z_i,\boldsymbol{\delta}_i)\,]
+  \right)+c_\ell .
+\end{equation}
+Here \(F_\theta\) is a shared multilayer perceptron with two
+32-unit rectified linear layers. Each internal node has its own linear
+readout with weight \(\mathbf w_\ell\) and bias \(c_\ell\).
+For ordinary questions the mask is applied to the focal relation. For
+cross-relation questions it is applied to the queried other relation.
+Both masks leave all earlier endpoint memories visible, including the
+memory for the queried relation. The intervention withholds the explicit
+feature and availability block from the predictor. The forest itself
+always traces the observed values.
+
+Let \(B_o\) and \(B_c\) be the valid ordinary and cross-relation
+event--node pairs in a chronological training block. With
+\(\bce(\eta,b)=\softplus(\eta)-b\eta\), the objective is
+\[
+  \mathcal L_{\mathrm{IG}}
+    = \tfrac12\operatorname{mean}_{(i,\ell)\in B_o}
+          \bce(\eta_{i\ell},b_{i\ell})
+      + \tfrac12\operatorname{mean}_{(i,\ell)\in B_c}
+          \bce(\eta_{i\ell},b_{i\ell}),
+\]
+with an absent group's term set to zero. We fit the memory and readout
+jointly with Adam at learning rate \(0.003\), using chronological blocks
+of 4,096 events extended to retain tied timestamps. We detach the
+carried state between blocks and clip the gradient norm to \(1\).
+At evaluation, we rebuild the memory by chronological replay with
+fixed parameters. The branches derive from observations, whereas
+anomaly annotations enter only at the validation and test stages.
+
+\subsection{Branch surprise and the retained score}
+
+Let \(p_{i\ell}\) be the sigmoid of the readout logit clipped to
+\([-30,30]\). The probability assigned to the observed branch is
+\(p_{i\ell}\) for \(b_{i\ell}=1\) and \(1-p_{i\ell}\) otherwise.
+Let \(q_{i\ell}\) be that probability clipped to
+\([10^{-6},1-10^{-6}]\). Denote by \(P_g(i)\) the valid splits of
+group \(g\in\{o,c\}\) on all traced paths for event \(i\).
+With root depth \(0\) and split depth \(d_\ell\), define
+\[
+  S_g(i)=
+  \frac{\displaystyle\sum_{\ell\in P_g(i)}
+                   (1+d_\ell)^{-1}[-\log q_{i\ell}]}
+       {\displaystyle\sum_{\ell\in P_g(i)}(1+d_\ell)^{-1}}
+\]
+when \(P_g(i)\) is nonempty. Thus a branch assigned probability \(0.07\)
+contributes about \(2.66\) units of surprise before depth weighting.
+An event with no ordinary split receives \(S_o(i)=0\).
+If cross-relation surprise is defined, the final score is
+\((1-\alpha)S_o(i)+\alpha S_c(i)\). Otherwise the score is \(S_o(i)\).
+
+During development, we separated the training and scoring choices.
+Across three earlier CERT validation weeks at 50 alerts per day, ordinary
+training and scoring reached 6 of 24 annotated case appearances. An
+R-trained model reached 9 with its ordinary score and 15 with its combined
+score, with the same model parameters for those last two measurements.
+The observations motivated retaining cross-relation questions in training
+and choosing the score mixture separately. In the final benchmark, all
+Isolation Graph fits train with both question groups. Development
+selection fixed \(\alpha=1\) on CERT and \(\alpha=0\) on ATLAS and
+SPEDIA before the benchmark. The latter two datasets therefore rank
+events by ordinary branch surprise from an R-trained model.
+The original tuned configuration and its fixed-preprocessing reproduction
+gave identical development scores and are represented by one configuration
+in the final comparison.
+
+\section{Experimental protocol}\label{sec:protocol}
+
+\paragraph{Chronological populations.}
+Both benchmarks use the frozen splits in Table~\ref{tab:population}.
+CERT r5.2 contains synthetic insider-threat activity~\cite{cert}.
+We retain file, logon, and device events over the ten-week source interval
+from May 24 through August 1, 2010. On ATLASv2~\cite{atlas}, we use the
+chronological tail of the endpoint detection and response (EDR) export.
+The tail includes 875,001 events after retaining the complete first
+millisecond. The underlying entities include processes, files, and network
+endpoints. SPEDIA v2~\cite{spedia} uses the earlier chronological
+development split over all 83 agents. The dataset records a controlled
+exercise with insider-threat scenarios. No split boundary cuts through
+equal timestamps.
+
+\begin{table}[H]
+  \centering
+  \caption{Frozen populations shared by the two benchmarks. Train, validation,
+  and test sizes count events. The last column counts annotated positives
+  and total units in the test ranking.}
+  \label{tab:population}
+  \begin{tabular}{lrrrl}
+    \toprule
+    Dataset & Train & Validation & Test & Positive / ranked units \\
+    \midrule
+    CERT r5.2 & 341,674 & 73,214 & 73,218 & 98 / 73,218 events \\
+    ATLASv2 EDR & 612,501 & 131,250 & 131,250 & 34 / 31,707 nodes \\
+    SPEDIA v2 & 50,575 & 10,839 & 10,836 & 10,244 / 10,836 events \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Ranking and review metrics.}
+The primary measure is area under the receiver operating characteristic
+curve (AUROC). It estimates the probability that an annotated positive
+ranks above an evaluation negative, with ties counting as half. CERT
+and SPEDIA rank events. ATLAS labels process nodes, so within a validation
+or test split we rank all incident nodes \(v\) by
+\[
+  s(v)=\max_{\,i:\,u_i=v\ \text{or}\ v_i=v} s_i ,
+\]
+where \(i\) ranges over events in that split. We report mean test AUROC
+over seeds 42, 43, and 44 and weight the three dataset means equally.
+We also compute average precision (AP), which weights precision by the
+gain in recall as the ranking is traversed.
+
+For the secondary analysis, the evaluator selects up to \(k\) events per
+source day, starting with the highest scores and breaking ties by fixed
+input keys. Alert precision is the fraction of reviewed events that match
+an annotation, and CERT event recall divides the number of annotated
+hits by the number of annotated test events. CERT case recall divides
+the number of cases with at least one such hit by the number of eligible
+cases. On ATLAS, an event can reach a scenario through an annotated
+endpoint process. The registered queue analysis uses \(k=100\). We also examine
+\(k=50\) on CERT by reranking the same saved scores.
+
+\paragraph{Selection and comparison.}
+The paired benchmark compares the R-off and R-on arms of the three
+graph encoders for each dataset and seed, making 27 pairs. The final
+benchmark compares Isolation Graph with the R-off arms and two classical
+baselines. Isolation Forest fits a flat matrix of focal attributes and
+tabular history summaries~\cite{liu2008}. MIDAS-R follows the count-burst
+approach of Bhatia et al.~\cite{bhatia2020}. Our implementation uses exact
+relation-specific counts over one-hour ticks and takes the maximum of
+the scores for the source, destination, and pair scopes.
+
+For each dataset, model, seed, and arm, we select the candidate with the
+highest unrounded validation AUROC. Neural models compare epochs \(1,3,5\).
+Isolation Forest compares \(160,320,640\) trees, and MIDAS-R compares tick
+decays \(0.25,0.5,0.75\). Exact ties select the first candidate in the
+listed order. A single-class validation population uses the middle setting
+and leaves validation AUROC undefined. The neural graph encoders use Adam
+with learning rate \(0.001\). Each selected setting is recorded before
+its test replay. In particular, the Isolation Graph selections and test
+results were available before the remaining baseline runs.
+
+\section{Results}\label{sec:results}
+
+\subsection{Benchmark 1. Effect of matched cross-relation training}
+
+Table~\ref{tab:paired} reports the change from adding the matched
+history-swap loss. GraphMixer improves by \(26.50\) percentage points
+on CERT and \(9.60\) on ATLAS and loses \(19.35\) on SPEDIA. Each
+direction holds across all three seeds for the corresponding dataset.
+The CERT gains range from \(16.52\) to \(33.06\) points and the SPEDIA
+losses from \(13.77\) to \(24.51\) points. TGN improves on ATLAS by
+\(8.20\) points and loses \(19.44\) points on CERT. DyGFormer's mean
+effect on CERT is close to zero, with individual effects from
+\(-6.13\) to \(+10.34\) points. A small mean effect can conceal sizable
+changes in opposite directions.
+
+\begin{table}[H]
+  \centering
+  \caption{Mean test AUROC (\%) before and after adding matched swaps.
+  The last column gives the equal-dataset mean of paired differences
+  in percentage points.}
+  \label{tab:paired}
+  \begin{tabular}{lrrrr}
+    \toprule
+    Encoder & CERT & ATLAS nodes & SPEDIA & Mean change \\
+    \midrule
+    TGN      & \(49.55\to30.11\) & \(85.94\to94.14\) & \(40.66\to40.31\) & \(-3.86\) \\
+    GraphMixer & \(37.54\to64.04\) & \(76.92\to86.52\) & \(24.98\to5.63\) & \(+5.58\) \\
+    DyGFormer & \(70.73\to70.72\) & \(79.26\to75.76\) & \(28.09\to31.34\) & \(-0.09\) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+On the frozen SPEDIA training stream, the accepted swap counts range
+from 4 to 38 per epoch across models and seeds. A small and unrepresentative
+set of substitutions is one possible explanation for the SPEDIA decreases.
+The benchmark changes the auxiliary objective as a whole, so it cannot
+distinguish the effect of limited coverage from the suitability of the
+substitutions for a particular encoder or anomaly population.
+
+\subsection{Benchmark 2. Isolation Graph against five baselines}
+
+Isolation Graph has the highest AUROC on CERT and ATLAS
+(Table~\ref{tab:competitive}). Its equal-dataset mean of \(91.69\%\)
+exceeds that of Isolation Forest, the strongest baseline by this measure,
+by \(12.68\) percentage points. On SPEDIA, MIDAS-R leads by \(1.78\)
+points, and the Isolation Graph seeds range from \(91.58\%\) to
+\(95.88\%\) against MIDAS-R's \(95.15\%\).
+
+\begin{table}[H]
+  \centering
+  \caption{Mean test AUROC (\%) for the selected detectors, averaged over
+  the three seeds. Bold indicates the highest mean in each column.
+  All three graph baselines use their ordinary training objective.}
+  \label{tab:competitive}
+  \begin{tabular}{lrrrr}
+    \toprule
+    Detector & CERT & ATLAS nodes & SPEDIA & Mean \\
+    \midrule
+    Isolation Graph & \textbf{82.68} & \textbf{99.03} & 93.37 & \textbf{91.69} \\
+    Isolation Forest & 69.60 & 76.29 & 91.14 & 79.01 \\
+    MIDAS-R & 58.62 & 32.20 & \textbf{95.15} & 61.99 \\
+    DyGFormer & 70.73 & 79.26 & 28.09 & 59.36 \\
+    TGN & 49.55 & 85.94 & 40.66 & 58.72 \\
+    GraphMixer & 37.54 & 76.92 & 24.98 & 46.48 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Isolation Graph also has the highest mean AP on CERT (\(4.18\%\)) and
+ATLAS (\(7.13\%\)). These values reflect sparse annotated positives and
+show why the high AUROC values should be interpreted alongside precision
+at the top of the ranking. On SPEDIA, Isolation Graph has \(99.25\%\)
+mean AP and MIDAS-R has \(99.54\%\). The proportion of annotated
+positives in that test window is already \(94.54\%\).
+
+\subsection{Secondary analysis. Daily event queues}
+
+The CERT test window covers 12 source days and seven eligible cases.
+Doubling the daily cap from 50 to 100 doubles reviews from 600 to
+1,200. For Isolation Graph, mean annotated hits rise from 21 to 33.33,
+while alert precision decreases from \(3.50\%\) to \(2.78\%\)
+(Table~\ref{tab:queues}). One seed reaches an additional case and the
+other two reach the same number. At the larger cap, Isolation Graph
+recovers 19--23 of 24 annotated file events and 6--9 of 62 annotated
+device events across seeds. Device events account for 351--515 alerts
+in its queues, which makes that relation's yield a specific weakness.
+
+\begin{table}[H]
+  \centering
+  \caption{CERT secondary queue outcomes averaged over seeds. Each 50/day
+  queue contains 600 alerts and each 100/day queue contains 1,200.
+  Event recall uses 98 annotated events and case recall uses seven cases.}
+  \label{tab:queues}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Detector & Cap/day & Hits & Precision (\%) & Event recall (\%) & Case recall (\%) \\
+    \midrule
+    Isolation Graph  & 50 & 21.00 & 3.50 & 21.43 & 61.90 \\
+                    & 100 & 33.33 & 2.78 & 34.01 & 66.67 \\
+    MIDAS-R          & 50 & 6.00 & 1.00 & 6.12 & 14.29 \\
+                    & 100 & 8.00 & 0.67 & 8.16 & 14.29 \\
+    Isolation Forest & 50 & 2.00 & 0.33 & 2.04 & 9.52 \\
+                    & 100 & 5.33 & 0.44 & 5.44 & 19.05 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The ATLAS review queue presents a different trade-off. At 100 alerts
+per day over two days, Isolation Graph reaches three of four scenarios in
+every seed. Isolation Forest reaches all four in two seeds and three in
+the third, despite its lower node AUROC. A high maximum score on several
+nodes from the same scenario can benefit the node ranking without
+increasing the number of distinct scenarios reached by the event queue.
+
+\section{Discussion}
+
+\paragraph{What the benchmarks establish.}
+Explicit relation training is useful in several encoder--dataset
+combinations, and the matched comparisons show that its effect is
+conditional on the implementation and stream. Isolation Graph supplies
+a different learning signal by predicting branches on history that was
+actually observed. The final score on CERT uses cross-relation surprise
+when available. On ATLAS and SPEDIA, it uses ordinary surprise from an
+R-trained detector. The competitive result evaluates the combined choices
+of history features, tree structure, temporal readout, and scoring rule.
+The benchmark contains no matched Isolation Graph R-off refit on the
+frozen test splits. The earlier CERT development comparison provides
+evidence about the scoring choice within one R-trained model. It leaves
+the isolated contribution of cross-relation training to the final results
+open.
+
+\paragraph{Validity and scope.}
+All three releases had prior development exposure. We considered label
+coverage when selecting the CERT and ATLAS windows, and SPEDIA reuses
+its earlier development test split. Two CERT cases and one annotated
+ATLAS process occur in both validation and test. An overlap sensitivity
+check removes 12 annotated CERT test events from the two shared cases.
+Isolation Graph still leads on the reduced population at \(80.80\%\)
+mean AUROC, compared with \(69.91\%\) for DyGFormer R-off, the next
+strongest result. This check uses the same trained models and verifies
+the ranking on 73,206 remaining events, including 86 annotated
+positives. A new incident-level or release-level split is needed to
+assess transfer. The three seeds measure sensitivity to seeded choices
+on fixed test windows and provide no independent replication across
+releases. The small ATLAS validation set, with six annotated processes,
+also limits the evidence for checkpoint selection.
+
+\paragraph{Use and reproducibility.}
+The detector assigns review priorities on the basis of observed history.
+An alert without a corresponding annotation has unverified status, and
+an analyst needs additional evidence to establish an incident. The
+\href{\evidence/benchmarks/m3-benchmark-v1.json}{split manifest},
+\href{\evidence/R-Benchmark/results.json}{paired results},
+\href{\evidence/Final-Benchmark/results.json}{competitive results}, and
+\href{\evidence/Final-Benchmark/operating-results.json}{operating analysis}
+record the exact populations, settings, and per-seed metrics. The
+\href{\evidence/benchmarks/README.md}{reproduction guide} documents data
+preparation, fitting, and replay with nine
+\href{\evidence/Final-Benchmark/weights/README.md}{released checkpoints}.
+The authors recomputed metrics from 81 distinct saved score arrays and
+regenerated the nine Isolation Graph score hashes by replay on the
+reference machine. A fresh local fit for SPEDIA seed 42 reproduced its
+score hash and \(91.58\%\) AUROC. Independent full reproduction is
+pending. The repository requires read access, and the prepared data,
+answer keys, and per-event evidence stay in local storage.
+
+\section{Conclusion}
+
+Learning from another relation's history can change the ranking of
+observed temporal interactions substantially. The matched benchmark
+shows how the direction and magnitude depend on the encoder and
+dataset. Isolation Graph uses the observed outcomes of relation-specific
+tree questions as self-supervised targets. Its selected configuration
+leads the six-detector comparison on two of the three chronological
+windows, with the count baseline leading on SPEDIA. A matched Isolation
+Graph comparison on fresh windows would test whether the ranking
+advantage persists and isolate the contribution of cross-relation
+training to that advantage.
+
+\begingroup
+  \raggedright
+  \bibliographystyle{plainurl}
+  \bibliography{references}
+\endgroup
+
+\end{document}

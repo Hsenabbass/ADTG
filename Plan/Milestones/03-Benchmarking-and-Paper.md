@@ -1,6 +1,6 @@
 # M3 — Benchmarking and paper
 
-Both M3 benchmark issues are closed and the team presented the results. The current milestone work is the Research Paper Draft and independent review. Use the [project walkthrough](../../docs/Research-Walkthrough.md) to trace design decisions and rubric evidence, and the [benchmark report](../../docs/milestones/03-Benchmarking-and-Paper.md) for frozen settings and complete results. [Research plan](../README.md)
+Both M3 benchmark issues are closed and the team presented the results. The [Research Paper Draft](../../Paper/Draft/paper.pdf) is ready for review. Use the [project walkthrough](../../docs/Research-Walkthrough.md) to trace design decisions and rubric evidence, and the [benchmark report](../../docs/milestones/03-Benchmarking-and-Paper.md) for frozen settings and complete results. [Research plan](../README.md)
 
 | Issue | Expected handoff |
 | --- | --- |

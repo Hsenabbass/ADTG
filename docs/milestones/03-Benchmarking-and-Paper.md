@@ -6,7 +6,7 @@ Updated December 4, 2026. Isolation Graph had the highest mean ranking performan
 | --- | --- |
 | [3.1 — Cross-relation benchmark](../benchmarking/03-1-Cross-Relation-Benchmark.md) | Closed. The matched effects varied by encoder and dataset. |
 | [3.2 — Final model benchmark](../benchmarking/03-2-Model-Benchmark.md) | Closed. Isolation Graph led mean AUROC. The best method depends on the ranking measure and review budget. |
-| [3.3 — Results and paper](../benchmarking/03-3-Results-and-Paper.md) | Open. The team presented the results and assembled the report and reproduction materials. Independent reproduction and final review are pending. |
+| [3.3 — Results and paper](../benchmarking/03-3-Results-and-Paper.md) | Open. The team presented the results and prepared the [Research Paper Draft](../../Paper/Draft/paper.pdf). Independent reproduction and final review are pending. |
 
 ## Research question
 
