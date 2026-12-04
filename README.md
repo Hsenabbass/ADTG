@@ -1,12 +1,16 @@
 # ADTG · Anomaly Detection on Temporal Graphs
 
+**Research paper draft** · [Isolation Graph for Anomaly Detection in Heterogeneous Temporal Graphs (PDF)](Paper/Draft/paper.pdf)
+
+The paper explains how we developed Isolation Graph, describes both benchmarks, and discusses what the results establish.
+
 We study when explicitly learning dependencies across event types improves anomaly ranking in temporal graphs. We built **Isolation Graph** to score incoming security events using earlier observations. For example, it can learn how file activity relates to earlier logons and device connections on the same machine.
 
 We ran two benchmarks on CERT, ATLAS, and SPEDIA. First, we tested what happens when three existing graph models learn explicitly from relationships between event types. Then we compared Isolation Graph with five baselines. Isolation Graph led at **91.69% mean test area under the receiver operating characteristic curve (AUROC)**, which measures how well positives rank above negatives. The effects of cross-relation training varied by model and dataset.
 
 ## Review the project
 
-Open the [Research Paper Draft](Paper/Draft/paper.pdf) for the formal methods and both benchmarks. The [project walkthrough](docs/Research-Walkthrough.md) traces the design decisions and includes [detailed answers to all 13 research rubric criteria](docs/Research-Walkthrough.md#research-rubric). The [HTML presentation](Presentation/README.md) gives the shorter overview.
+The [project walkthrough](docs/Research-Walkthrough.md) traces the design decisions and includes [detailed answers to all 13 research rubric criteria](docs/Research-Walkthrough.md#research-rubric). The [HTML presentation](Presentation/README.md) gives the shorter overview.
 
 | Question | Where to look |
 | --- | --- |
