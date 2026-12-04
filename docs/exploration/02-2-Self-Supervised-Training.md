@@ -120,7 +120,7 @@ python -B tools/run_m2_isolation_native.py cert --replay runs/m2-isolation-graph
 
 ### Reproduction commands and local artifacts
 
-From the repository root, use the [project Python environment and CERT layout](../../README.md#run-the-experiments). To repeat the recorded comparison in a fresh output directory, run the synthetic checks and the three development folds.
+From the repository root, use the [project Python environment](../../benchmarks/README.md#install) and [CERT input layout](../../benchmarks/README.md#obtain-the-frozen-inputs). To repeat the recorded comparison in a fresh output directory, run the synthetic checks and the three development folds.
 
 ```sh
 python -B tools/check_m2_isolation_graph.py

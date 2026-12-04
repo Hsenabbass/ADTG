@@ -1,6 +1,14 @@
 # Reproduce the M3 benchmarks
 
-Use the [root walkthrough](../README.md#start-here-for-grading) for a ten-minute review. This page gives the exact inputs and commands for replaying the downloaded Isolation Graph weights, recreating every model run, and checking the headline tables. Run all commands from the repository root.
+Use the [project walkthrough](../docs/Research-Walkthrough.md) to read the methods and results. This guide gives the setup for a single model replay and the full benchmark reproduction. Run all commands from the repository root.
+
+## Check the published results
+
+The check needs Python 3.11 or later and no extra packages or datasets. It recalculates the headline values and verifies the split, frozen code, and checkpoint hashes. Expect 91.69% mean Isolation Graph AUROC and a +5.58 percentage point mean paired effect for GraphMixer.
+
+```sh
+python3 -B benchmarks/review/reproduce.py verify
+```
 
 ## Install
 
@@ -12,7 +20,21 @@ python3.13 -m venv .venv
 .venv/bin/python -m pip check
 ```
 
-For the **graph baselines** and their synthetic check, extract the two pinned upstream archives. The Isolation Graph checkpoint replay uses the code in this repository and can run with just the environment above.
+## Quick model replay
+
+After [installing the Python environment](#install), download and prepare only SPEDIA, then replay seed 42 with the included Isolation Graph weights. The original CSV is about 46 MB. This runs without the graph baseline source archives or a fresh fit.
+
+```sh
+.venv/bin/python -B benchmarks/review/reproduce.py download spedia
+.venv/bin/python -B benchmarks/review/reproduce.py prepare spedia
+.venv/bin/python -B benchmarks/review/reproduce.py replay spedia --seed 42
+```
+
+Expect **91.58% test AUROC** and **100 labeled alerts out of 100 reviewed**. SPEDIA's test set has 10,244 positives among 10,836 events. Replay writes its metrics to `runs/m3-review/replay/spedia/42/result.json`. [Original SPEDIA release](https://zenodo.org/records/15525713) · [Published result for each seed](../Final-Benchmark/ig-r-on-results.json)
+
+## Install the graph baseline sources
+
+For the graph baselines and their synthetic check, extract the two pinned upstream archives.
 
 ```sh
 mkdir -p local_outputs/m1-competitors/sources
@@ -84,4 +106,4 @@ done
 
 The launcher writes 27 paired graph comparisons to `runs/m3-benchmark-v1/paired-results.json` and 54 competitive rows to `runs/m3-benchmark-v1/competitive-results.json`. The competitive file imports the [published Isolation Graph rows](../Final-Benchmark/ig-r-on-results.json). The separate `refit` commands recreate those rows and check the selected epoch, ranking and queue metrics. Baseline `compare` checks selected settings and aggregate results. For AUROC and average precision, the rerun check allows **0.10 percentage points** of numerical variation across environments, small relative to the observed headline gaps. Queue counts must match exactly. Report any near-zero difference as sensitive to such variation. On the reference environment, compare score hashes as an additional exact check.
 
-For a quick audit without data, `python3 -B benchmarks/review/reproduce.py verify` checks the published numerical summaries, frozen code, and checkpoint files. [Main research report](../docs/milestones/03-Benchmarking-and-Paper.md) · [Rubric evidence index](../docs/benchmarking/03-3-Results-and-Paper.md#research-rubric-evidence)
+[M3 benchmark report](../docs/milestones/03-Benchmarking-and-Paper.md) · [Detailed rubric answers](../docs/Research-Walkthrough.md#research-rubric)

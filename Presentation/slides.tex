@@ -44,7 +44,7 @@
     \centering\scalebox{.95}{\input{figures/cover-graph}}
   \end{columns}
   \note{\cue{\PresenterOne}{0:18}
-  Open with an analyst who sees a file write. In your own words, state your contribution to the history features and the benchmark protocol. On its own, the write may be routine. A device connection or logon shortly before it can change how we interpret it.
+  Open with an analyst who sees a file write. Introduce your work on Isolation Graph design and the benchmark protocol. On its own, the write may be routine. A device connection or logon shortly before it can change how we interpret it.
   \par\vspace{2mm}Our research question asks whether explicitly training a model on that relationship helps it rank observed events. We test the question in three existing encoders, then present our design, Isolation Graph. Keep this opening short.}
 \end{frame}
 }
@@ -178,7 +178,7 @@ Each tree chooses features and split thresholds. Rows with shorter paths across 
 \captionline{\term{Our idea.} Use the tree's branch decisions as training questions for a temporal graph model.}
 \evidenceline{\source{https://doi.org/10.1109/ICDM.2008.17}{Liu, Ting and Zhou, ICDM 2008}}
 \note{\cue{\PresenterTwo}{0:29}
-State your contribution to Isolation Graph and its matched checks. A flat feature vector can contain a pair's prior activity and last-event age. A random cut near a sparse region isolates a point quickly, whereas a point inside the dense cloud generally needs several cuts. Averaging over randomized trees reduces the importance of any one split. The plot is illustrative.
+Introduce your work testing validation and self-training experiments. A flat feature vector can contain a pair's prior activity and last-event age. A random cut near a sparse region isolates a point quickly, whereas a point inside the dense cloud generally needs several cuts. Averaging over randomized trees reduces the importance of any one split. The plot is illustrative.
 \par\vspace{2mm}A branch is also a simple question with an answer. For example, is the device gap at most 30 minutes? Our contribution is to use that answer as supervision for a causal graph model, with the relevant relation block withheld.}
 \end{frame}
 
@@ -190,7 +190,7 @@ State your contribution to Isolation Graph and its matched checks. A flat featur
 \vspace{1.8mm}
 \term{R trains cross-relation questions.} The same-relation questions provide the comparison.
 \note{\cue{\PresenterTwo}{0:52}
-Walk through the example. A file event is scored using earlier observations. A tree asks a question about the same user--host pair's device history. When predicting the branch, mask the device history and its memory for both endpoints. The graph still sees the event and its allowed context. The earlier device record tells the tree which branch is correct. If the outcome was predicted with probability 0.07, its surprise is about 2.66 on a negative natural-log scale. The numbers and threshold are illustrative.
+Walk through the example. A file event is scored using earlier observations. A tree asks about the same user--host pair's device history. When predicting the branch, mask the explicit device-history features and availability indicators. The graph still sees the focal event and its earlier endpoint memories. The earlier device record tells the tree which branch is correct. If the outcome was predicted with probability 0.07, its surprise is about 2.66 on a negative natural-log scale. The numbers and threshold are illustrative.
 \par\vspace{2mm}We fit random trees on the admitted training rows, group them by focal relation, and learn the branch predictors without incident annotations. During scoring, the recurrent graph state carries prior events. Each visited branch supplies surprise. The model aggregates surprise along paths and across trees. The comparison arm trains ordinary same-relation questions. R adds other-relation branch questions without replacing the event.}
 \end{frame}
 
@@ -251,7 +251,7 @@ Model & CERT & ATLAS nodes & SPEDIA & Mean AUROC\\ \midrule
 \par\vspace{1.6mm}
 \CompetitiveTakeaway
 \note{\cue{\PresenterThree}{0:44}
-State one preprocessing or temporal-model choice you contributed. All rows use the same M3 test splits and average seeds 42, 43 and 44. The three graph baselines reuse their R-off results. Fixed-preprocessing Isolation Graph R-on leads by 12.68 points over Isolation Forest on the equally weighted mean.\par\vspace{2mm}
+Describe one way you checked preprocessing consistency or relevance. All rows use the same M3 test splits and average seeds 42, 43 and 44. The three graph baselines reuse their R-off results. Fixed-preprocessing Isolation Graph R-on leads by 12.68 points over Isolation Forest on the equally weighted mean.\par\vspace{2mm}
 Isolation Graph leads DyGFormer by 11.94 points on CERT and Poštuvan’s TGN by 13.09 on ATLAS. MIDAS-R leads Isolation Graph by 1.78 on SPEDIA. Use the next slide to explain how ranking translates into labeled hits at a fixed review budget.}
 \end{frame}
 
@@ -351,9 +351,9 @@ Presenter & Area to explain\\ \midrule
 \vspace{4mm}
 \captionline{Each presenter should connect a design choice to one result and say what evidence would change their conclusion.}
 \note{\cue{Q\&A}{Individual defense}
-\textbf{\PresenterOne.} Explain how to align events without future evidence. Defend controlled swaps and describe what evidence would separate sparse coverage from inadequate representation.
-\par\vspace{2mm}\textbf{\PresenterTwo.} Derive the 7\% branch surprise in the worked example and explain where the withheld relation is masked. Say which matched experiment would rule out a gain from the score alone.
-\par\vspace{2mm}\textbf{\PresenterThree.} Explain a preprocessing or model choice you personally worked on. Explain how the strongest baseline and the observed cap sensitivity constrain the conclusion. Confirm each ownership line before rehearsal.}
+\textbf{\PresenterOne.} Explain the masked branch-prediction design and what the paired and competitive benchmarks each measure.
+\par\vspace{2mm}\textbf{\PresenterTwo.} Explain one training or validation check you tested and what its result established about the model.
+\par\vspace{2mm}\textbf{\PresenterThree.} Explain how you checked the consistency and relevance of preprocessing. Use a history feature or timestamp boundary as the example.}
 \end{frame}
 
 \begin{frame}{References}

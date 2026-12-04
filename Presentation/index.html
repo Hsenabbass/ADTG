@@ -336,7 +336,7 @@ button:hover,button:focus-visible,a:focus-visible{outline:2px solid #69cdb2;outl
 
 <section class="slide" id="appendix-team" data-label="Q&A">
 <header><span>Q&A</span><span>Individual defense</span></header><div class="body"><h2>Team contributions</h2>
-<div class="list-table"><div><strong>Hussein Abbas</strong><p>Fixed history preprocessing and benchmark protocol</p></div><div><strong>Husein Zahweh</strong><p>Isolation Graph implementation and matched CERT checks</p></div><div><strong>Rabih Abdel Khalek</strong><p>Preprocessing and temporal-model exploration</p></div></div>
+<div class="list-table"><div><strong>Hussein Abbas</strong><p>Isolation Graph design and benchmark protocol</p></div><div><strong>Husein Zahweh</strong><p>Tested validation and self-training experiments</p></div><div><strong>Rabih Abdel Khalek</strong><p>Explored preprocessing consistency and relevance</p></div></div>
 <p class="takeaway">Each presenter explains a contribution, defends a choice with evidence, and says what result would change the conclusion.</p></div><footer><span>ADTG</span><span data-folio></span></footer>
 </section>
 
@@ -367,7 +367,7 @@ button:hover,button:focus-visible,a:focus-visible{outline:2px solid #69cdb2;outl
     "who": "Hussein Abbas",
     "target": "0:18",
     "paragraphs": [
-      "Open with an analyst who sees a file write. In your own words, state your contribution to the history features and the benchmark protocol. On its own, the write may be routine. A device connection or logon shortly before it can change how we interpret it.",
+      "Open with an analyst who sees a file write. Introduce your work on Isolation Graph design and the benchmark protocol. On its own, the write may be routine. A device connection or logon shortly before it can change how we interpret it.",
       "Our research question asks whether explicitly training a model on that relationship helps it rank observed events. We test the question in three existing encoders, then present our design, Isolation Graph. Keep this opening short."
     ]
   },
@@ -431,7 +431,7 @@ button:hover,button:focus-visible,a:focus-visible{outline:2px solid #69cdb2;outl
     "who": "Husein Zahweh",
     "target": "0:29",
     "paragraphs": [
-      "State your contribution to Isolation Graph and its matched checks. A flat feature vector can contain a pair's prior activity and last-event age. A random cut near a sparse region isolates a point quickly, whereas a point inside the dense cloud generally needs several cuts. Averaging over randomized trees reduces the importance of any one split. The plot is illustrative.",
+      "Introduce your work testing validation and self-training experiments. A flat feature vector can contain a pair's prior activity and last-event age. A random cut near a sparse region isolates a point quickly, whereas a point inside the dense cloud generally needs several cuts. Averaging over randomized trees reduces the importance of any one split. The plot is illustrative.",
       "A branch is also a simple question with an answer. For example, is the device gap at most 30 minutes? Our contribution is to use that answer as supervision for a causal graph model, with the relevant relation block withheld."
     ]
   },
@@ -480,7 +480,7 @@ button:hover,button:focus-visible,a:focus-visible{outline:2px solid #69cdb2;outl
     "who": "Rabih Abdel Khalek",
     "target": "0:44",
     "paragraphs": [
-      "State one preprocessing or temporal-model choice you contributed. All rows use the same M3 test splits and average seeds 42, 43 and 44. The three graph baselines reuse their R-off results. Fixed-preprocessing Isolation Graph R-on leads by 12.68 points over Isolation Forest on the equally weighted mean.",
+      "Describe one way you checked preprocessing consistency or relevance. All rows use the same M3 test splits and average seeds 42, 43 and 44. The three graph baselines reuse their R-off results. Fixed-preprocessing Isolation Graph R-on leads by 12.68 points over Isolation Forest on the equally weighted mean.",
       "Isolation Graph leads DyGFormer by 11.94 points on CERT and Poštuvan’s TGN by 13.09 on ATLAS. MIDAS-R leads Isolation Graph by 1.78 on SPEDIA. Use the next slide to explain how ranking translates into labeled hits at a fixed review budget."
     ]
   },
@@ -505,9 +505,9 @@ button:hover,button:focus-visible,a:focus-visible{outline:2px solid #69cdb2;outl
     "who": "Q&A",
     "target": "Individual defense",
     "paragraphs": [
-      "Hussein Abbas. Explain how to align events without future evidence. Defend controlled swaps and describe what evidence would separate sparse coverage from inadequate representation.",
-      "Husein Zahweh. Derive the 7% branch surprise in the worked example and explain where the withheld relation is masked. Say which matched experiment would rule out a gain from the score alone.",
-      "Rabih Abdel Khalek. Explain a preprocessing or model choice you personally worked on. Explain how the strongest baseline and the observed cap sensitivity constrain the conclusion. Confirm each ownership line before rehearsal."
+      "Hussein Abbas. Explain the masked branch-prediction design and what the paired and competitive benchmarks each measure.",
+      "Husein Zahweh. Explain one training or validation check you tested and what its result established about the model.",
+      "Rabih Abdel Khalek. Explain how you checked the consistency and relevance of preprocessing. Use a history feature or timestamp boundary as the example."
     ]
   },
   {

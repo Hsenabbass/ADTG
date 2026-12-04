@@ -6,7 +6,7 @@ The TGN adapter updates memory only for the endpoints and sampled neighbors read
 
 The [M3.1 model definition](benchmark.json) pairs each encoder’s R-off and R-on arms. Report R-on minus R-off AUROC per dataset and seed. Both arms process chronological batches. For GraphMixer and DyGFormer on ATLAS, each batch has at most 200 events. This bounds memory when many events share a timestamp. Their samplers admit only events strictly earlier than each query. Poštuvan’s TGN keeps timestamp groups together for its memory updates. Both arms use the [shared splits](../benchmarks/m3-benchmark-v1.json), validation checkpoint grid of epochs 1, 3 and 5, and up to 100 daily alerts. The [shared launcher](../benchmarks/README.md#recreate-both-benchmark-tables) produces `paired-results.json`.
 
-For a synthetic training test, install the [review environment and pinned source trees](../benchmarks/README.md#install), then run the six-arm CPU readiness check.
+For a synthetic training test, install the [review environment](../benchmarks/README.md#install) and [pinned source trees](../benchmarks/README.md#install-the-graph-baseline-sources), then run the six-arm CPU readiness check.
 
 ```sh
 .venv/bin/python -B R-Benchmark/check_models.py

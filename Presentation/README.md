@@ -1,6 +1,6 @@
 # ADTG course presentation
 
-Open the [presentation PDF](slides.pdf) for the course talk or the [HTML deck](index.html) for the interactive examples. On GitHub, download the HTML or open it from the repository checkout in a browser. Slides 1–17 of the HTML deck are the talk, followed by two backup slides. Use the arrow keys to navigate, **N** for speaker notes, and **P** for presenter view. [Reviewer walkthrough](../README.md#start-here-for-grading)
+Open the [presentation PDF](slides.pdf) for the course talk or the [HTML deck](index.html) for the interactive examples. On GitHub, download the HTML or open it from the repository checkout in a browser. Slides 1–17 of the HTML deck are the talk, followed by two backup slides. Use the arrow keys to navigate, **N** for speaker notes, and **P** for presenter view. [Project walkthrough](../docs/Research-Walkthrough.md)
 
 The two Beamer PDFs include the same M3 benchmark results as the HTML deck. They share one editable Beamer source and use their own slide numbering.
 
@@ -13,7 +13,7 @@ The rehearsal edition places a page of talking points after each slide. The main
 
 ## Follow the evidence
 
-- The [team contribution record](../README.md#team-contributions) links the roles in the talk to project artifacts.
+- The deck and rehearsal notes use the corrected credits from the [team contribution record](../README.md#team-contributions).
 - Use the [paired R table](index.html#r-results) for the three matched encoder comparisons and the [final benchmark table](index.html#competitive) for Isolation Graph and the five baselines. Both tables report M3 test results across three seeds.
 - The [workload slide](index.html#workload) shows sensitivity to the measured daily cap, and the [test populations](index.html#appendix-populations) give the denominators. The [research report](../docs/milestones/03-Benchmarking-and-Paper.md#what-the-alert-budget-changes) gives the cap comparison and approval status.
 

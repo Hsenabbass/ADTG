@@ -1,6 +1,6 @@
 # M3 — Benchmarking and paper
 
-M3 evaluates cross-relation training and compares the selected model with eligible competitors before finalizing the paper. Both benchmark issues are closed and the team presented the results. Prepare the course and research deliverables in M3.3. [Team report](../../docs/milestones/03-Benchmarking-and-Paper.md) · [Research plan](../README.md)
+Both M3 benchmark issues are closed and the team presented the results. The current milestone work is the Research Paper Draft and independent review. Use the [project walkthrough](../../docs/Research-Walkthrough.md) to trace design decisions and rubric evidence, and the [benchmark report](../../docs/milestones/03-Benchmarking-and-Paper.md) for frozen settings and complete results. [Research plan](../README.md)
 
 | Issue | Expected handoff |
 | --- | --- |
@@ -8,4 +8,4 @@ M3 evaluates cross-relation training and compares the selected model with eligib
 | [3.2 — Final model benchmark](../../docs/benchmarking/03-2-Model-Benchmark.md) | Closed. Held-forward competitive results and the recorded Isolation Graph R-on results. |
 | [3.3 — Results and paper](../../docs/benchmarking/03-3-Results-and-Paper.md) | Open. Prepare the reviewer entry point, audited claims, final figures and tables, reproduction package, and reviewed manuscript. |
 
-The presenting team confirms contributions and prepares the submission. The project owner reviews the completed paper and evidence package for acceptance.
+The [contribution record](../../README.md#team-contributions) credits the team's work. The project owner reviews the completed paper and evidence package for acceptance.

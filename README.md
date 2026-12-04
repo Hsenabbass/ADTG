@@ -1,56 +1,38 @@
-# ADTG · Anomaly detection on temporal graphs
+# ADTG · Anomaly Detection on Temporal Graphs
 
-ADTG is an EECE 490/690 research project about prioritizing security events under a limited review budget. We ask when **cross-relation training (R)**, which teaches a model to use one kind of activity to interpret another, improves the ranking of incoming events. We also compare our selected model, Isolation Graph, with five alternatives. On the three benchmark windows, Isolation Graph led mean area under the receiver operating characteristic curve (AUROC) at **91.69%**. The value of adding cross-relation training varied by model and dataset. [Research report](docs/milestones/03-Benchmarking-and-Paper.md) · [Presentation PDF](Presentation/slides.pdf)
+We built **Isolation Graph** to rank incoming security events for analysts who can review only a limited number of alerts. It learns what usually happens across event types. For example, it can learn how file activity relates to earlier logons and device connections on the same machine. It uses earlier observations to score each incoming event.
 
-## Start here for grading
+We ran two benchmarks on CERT, ATLAS, and SPEDIA. First, we tested what happens when three existing graph models learn explicitly from relationships between event types. Then we compared Isolation Graph with five baselines. Isolation Graph led at **91.69% mean test area under the receiver operating characteristic curve (AUROC)**, which measures how well positives rank above negatives. The effects of cross-relation training varied by model and dataset.
 
-1. **Understand one decision.** A file write reaches an analyst’s queue. A preceding logon or device connection can change how unusual the write looks for that user and machine. Isolation Graph scores how surprising the earlier context is for the current event. See the [worked explanation](Presentation/index.html#isolation-graph) or read [how the model works](docs/milestones/03-Benchmarking-and-Paper.md#how-isolation-graph-works).
-2. **Check a representative comparison.** With the same 100 alerts per day on CERT, Isolation Graph reached **5 of 7 cases** and **33 labeled events in 1,200 alerts** in seed 42. MIDAS-R, a simple activity-count baseline, reached **1 of 7 cases** and **8 labeled events** at the same workload. [Per-seed competitive results](Final-Benchmark/results.json)
-3. **Check where the result reverses.** Isolation Graph reached **3 of 4 ATLAS scenarios** in every seed despite 99.03% mean node-ranking AUROC. At the same cap, Isolation Forest reached **4 of 4** in two seeds. On SPEDIA, MIDAS-R had the highest AUROC. Our recommendation is to evaluate cross-relation training separately for each encoder and choose a ranking using case coverage and alert yield at the available review budget. [Results and limits](docs/milestones/03-Benchmarking-and-Paper.md#benchmark-results)
-4. **Check the numbers yourself.** Run the data-free command below. For a model run, replay the SPEDIA checkpoint with the steps in the next section. The [research rubric evidence index](docs/benchmarking/03-3-Results-and-Paper.md#research-rubric-evidence) links all 13 criteria to the submission evidence and open checks.
+## Review the project
+
+Read the [project walkthrough](docs/Research-Walkthrough.md) for the full path from the research question and preprocessing choices to the final experiments. It includes [detailed answers to all 13 research rubric criteria](docs/Research-Walkthrough.md#research-rubric). The [presentation PDF](Presentation/slides.pdf) gives the shorter overview.
+
+| Question | Where to look |
+| --- | --- |
+| **What did we build, and why?** | Follow an incoming file write through the [Isolation Graph example](docs/Research-Walkthrough.md#how-isolation-graph-scores-an-event). See why limited history swaps motivated training on questions about genuine earlier activity. |
+| **Did cross-relation training help?** | Start with the [paired encoder results](docs/Research-Walkthrough.md#what-the-benchmarks-found). GraphMixer gained **26.50 percentage points** on CERT and lost **19.35** on SPEDIA. Those directions held across all three seeds on each dataset. |
+| **What did the model put in front of an analyst?** | In CERT seed 42 at 100 alerts/day, Isolation Graph reached **5 of 7 cases** and MIDAS-R reached **1 of 7**. See the [alert-budget comparison](docs/Research-Walkthrough.md#what-changed-at-the-review-budget) for the counts and the ATLAS reversal, where Isolation Forest reached more scenarios in two seeds. |
+| **Where are the underlying results?** | Open the [paired runs](R-Benchmark/results.json), [competitive runs](Final-Benchmark/results.json), or [workload and overlap checks](Final-Benchmark/operating-results.json). The [M3 benchmark report](docs/milestones/03-Benchmarking-and-Paper.md) documents the exact evaluation settings. |
+
+## Verify or reproduce a result
+
+Run the following from the repository root with Python 3.11 or later. The check uses the committed records and needs no datasets or extra Python packages.
 
 ```sh
-git clone https://github.com/Hsenabbass/ADTG.git
-cd ADTG
 python3 -B benchmarks/review/reproduce.py verify
 ```
 
-Use Python 3.11 or later for this check. It recomputes the aggregate AUROC table and paired effects from the published per-seed results and verifies the split, run contracts, and nine checkpoint hashes. Expect **91.69%** for Isolation Graph and **+5.58 percentage points** for the mean paired GraphMixer effect. The command checks the published records without fitting a model.
+Expect **91.69%** mean Isolation Graph AUROC and **+5.58 percentage points** for the mean paired GraphMixer effect. The command recomputes summaries and checks the split manifest, frozen code, and nine checkpoint hashes. To regenerate scores, [replay SPEDIA seed 42](benchmarks/README.md#quick-model-replay) and expect **91.58% test AUROC**. The [full reproduction guide](benchmarks/README.md) covers downloads, fitting, and evaluation for both benchmarks. All nine [selected checkpoints](Final-Benchmark/weights/README.md) are included in the repository.
 
-## Replay a downloadable model
-
-The [selected Isolation Graph checkpoints](Final-Benchmark/weights/README.md) cover all three datasets and seeds 42–44. Start with SPEDIA seed 42 because its original CSV is about 46 MB and replay needs no upstream graph-model installs or model training. Use Python 3.13 on macOS or Linux. The reference run used an Apple Silicon CPU. [Full benchmark setup](benchmarks/README.md#install)
-
-```sh
-python3.13 -m venv .venv
-.venv/bin/python -m pip install -r requirements-tgn.txt
-python3 -B benchmarks/review/reproduce.py download spedia
-.venv/bin/python -B benchmarks/review/reproduce.py prepare spedia
-.venv/bin/python -B benchmarks/review/reproduce.py replay spedia --seed 42
-```
-
-Expect **91.58% test AUROC** and **100 labeled events in the top 100 alerts**. SPEDIA has 10,244 positives among 10,836 test events, which matters when interpreting that precision. The commands verify the prepared input hashes and downloaded weights, reconstruct the causal history and isolation trees, then score the frozen test window. [SPEDIA v2 source](https://zenodo.org/records/15525713) · [All checkpoint results](Final-Benchmark/ig-r-on-results.json)
-
-## Recreate both benchmarks
-
-Follow the [full setup](benchmarks/README.md) to obtain the exact CERT r5.2, ATLASv2 EDR, and SPEDIA v2 inputs and the two upstream model sources. Then rebuild the manifest inputs, run the paired and competitive baselines, and refit Isolation Graph using the documented commands. The shared launcher runs 72 baseline jobs and reuses the matching R-off graph scores in the competitive table. The Isolation Graph command recreates its nine fits and test replays. [Paired benchmark](R-Benchmark/README.md) · [Competitive benchmark](Final-Benchmark/README.md)
-
-## Submission contents
-
-| Where | What to read or run |
-| --- | --- |
-| [Research report](docs/milestones/03-Benchmarking-and-Paper.md) | Research question, method, fair comparisons, results, failures, workload, and recommendation. |
-| [Presentation](Presentation/README.md) | Presented slides, HTML deck, source, and rehearsal notes. |
-| [Benchmarks](benchmarks/README.md) | Data access and visibility, dependency pins, frozen splits, replay and full-rerun commands. |
-| [M3.3 evidence index](docs/benchmarking/03-3-Results-and-Paper.md) | Rubric coverage, status of independent reproduction and constraint approval, and the paper handoff. |
-| [Research records](docs/README.md) | Earlier models, development comparisons, original [prospectus](Research%20Prospectus/paper.pdf), and research plan. |
+This GitHub repository is private. Reviewers need repository read access to clone it or download the checkpoints.
 
 ## Team contributions
 
-| Team member | Contribution recorded for the presentation |
+| Team member | Work |
 | --- | --- |
-| Hussein Abbas | [Fixed history preprocessing](docs/exploration/02-1-Preprocessing.md) and [benchmark protocol](benchmarks/README.md). |
-| Husein Zahweh | [Isolation Graph implementation and matched CERT checks](docs/exploration/02-2-Self-Supervised-Training.md). |
-| Rabih Abdel Khalek | [Preprocessing and temporal-model exploration](docs/milestones/02-Component-Exploration.md). |
+| Hussein Abbas | Isolation Graph design and benchmark protocol. [Model design](docs/exploration/02-2-Self-Supervised-Training.md) · [Benchmark protocol](docs/milestones/03-Benchmarking-and-Paper.md#shared-evaluation-settings-and-sample-audit) |
+| Husein Zahweh | Tested validation and self-training experiments. [Training tests](docs/exploration/02-2-Self-Supervised-Training.md#synthetic-checks) · [Validation experiments](docs/exploration/02-3-Validator.md) |
+| Rabih Abdel Khalek | Explored preprocessing consistency and relevance. [Preprocessing evidence](docs/exploration/02-1-Preprocessing.md) |
 
-The [presentation contribution record](Presentation/team.tex) is the source for these assignments. See the [course regulations](Project%20Regulations.pdf), [research rubric](Course%20Regulations/EECE490%20-%20Project%20grading%20rubric.pdf), and [grading slides](Course%20Regulations/EECE490%20-%20Project%20grading%20slides.pdf).
+[Research records and repository map](docs/README.md) · [M3.3 paper status](docs/benchmarking/03-3-Results-and-Paper.md) · [Course research rubric](Course%20Regulations/EECE490%20-%20Project%20grading%20rubric.pdf)

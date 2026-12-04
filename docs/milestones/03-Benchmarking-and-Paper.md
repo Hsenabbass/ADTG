@@ -1,6 +1,6 @@
-# ADTG research report
+# M3 benchmark report
 
-Updated December 4, 2026. Isolation Graph had the highest mean ranking performance on the three evaluated windows. Adding explicit cross-relation training helped in some model and dataset combinations and harmed others. At a fixed alert budget, a simpler baseline could reach more cases even when Isolation Graph ranked individual units better. This report documents the course submission evidence. [Presentation](../../Presentation/README.md) · [Execution plan](../../Plan/Milestones/03-Benchmarking-and-Paper.md)
+Updated December 4, 2026. Isolation Graph had the highest mean ranking performance on the three evaluated windows. Adding explicit cross-relation training helped in some model and dataset combinations and harmed others. At a fixed alert budget, a simpler baseline could reach more cases even when Isolation Graph ranked individual units better. This report records the frozen protocol and complete results. Start with the [project walkthrough](../Research-Walkthrough.md) for the research story and rubric. [Execution plan](../../Plan/Milestones/03-Benchmarking-and-Paper.md)
 
 | Issue | Question and output |
 | --- | --- |
@@ -101,7 +101,7 @@ Isolation Graph recovered 19–23 of 24 labeled file events across seeds at 100/
 
 ## Verification and reproduction
 
-All 72 baseline selections and score files and all nine Isolation Graph evaluations were checked against the frozen inputs and a fresh evaluation of the saved scores. Replaying the nine packaged checkpoints on the reference machine regenerated all nine test score hashes. Use the [quick verification command](../../README.md#start-here-for-grading) to check the published summaries without downloading data, the [downloadable checkpoints](../../Final-Benchmark/weights/README.md) to replay Isolation Graph, or the [full commands](../../benchmarks/README.md) to refit. The submission preserves the original three-setting grids, seeds and benchmark source hashes. The [aggregate timing record](../../Final-Benchmark/operating-results.json) includes selection and replay. Selection combines fitting or configuration replay with validation scoring. Some ATLAS jobs were suspended across laptop sleep, so these are operational wall times. A production latency comparison would need a controlled replay measurement.
+All 72 baseline selections and score files and all nine Isolation Graph evaluations were checked against the frozen inputs and a fresh evaluation of the saved scores. Replaying the nine packaged checkpoints on the reference machine regenerated all nine test score hashes. Use the [quick verification command](../../benchmarks/README.md#check-the-published-results) to check the published summaries without downloading data, the [downloadable checkpoints](../../Final-Benchmark/weights/README.md) to replay Isolation Graph, or the [full commands](../../benchmarks/README.md#recreate-both-benchmark-tables) to refit. The submission preserves the original three-setting grids, seeds and benchmark source hashes. The [aggregate timing record](../../Final-Benchmark/operating-results.json) includes selection and replay. Selection combines fitting or configuration replay with validation scoring. Some ATLAS jobs were suspended across laptop sleep, so these are operational wall times. A production latency comparison would need a controlled replay measurement.
 
 ## Responsible use and limits
 

@@ -1,13 +1,12 @@
 # ADTG research plan
 
-Updated December 4, 2026. The two candidate entries are Original tuned IG and Tuned IG + fixed preprocessing. They identify the original run and its exact reproduction. Both use fixed history, cross-relation training and the IG score alone. The M2 report records the candidate configurations, per-dataset results and mean AUROC. [Candidate comparison](../docs/milestones/02-Component-Exploration.md#latest-native-sample-results)
+Updated December 4, 2026. Both M3 benchmarks are complete. The current work is the Research Paper Draft and review of the evidence package. The [project walkthrough](../docs/Research-Walkthrough.md) explains what we retained and why. The [M3 benchmark report](../docs/milestones/03-Benchmarking-and-Paper.md) records the executed evaluation and results.
 
-| Role | Active work |
+| Work retained for the paper | Record |
 | --- | --- |
-| Main model | [Isolation Graph](../docs/exploration/02-2-Self-Supervised-Training.md), with a matched cross-relation check where available |
-| References | MIDAS-R, Isolation Forest, GraphMixer and DyGFormer. [M1 report and course backup](../docs/milestones/01-Competitor-Reproduction.md) |
-| Preprocessing | [Fixed structural, temporal and context history](../docs/exploration/02-1-Preprocessing.md), including the fixed-history TGN comparison |
-| Experiments | [Standard and fixed-history TGN, neighbor and Chow–Liu variants, and IG combinations](../docs/past-experiments/README.md) |
+| Final detector and features | [Isolation Graph](../docs/exploration/02-2-Self-Supervised-Training.md) with [fixed structural, temporal, and contextual history](../docs/exploration/02-1-Preprocessing.md). |
+| Paired training experiment | [Matched R-on and R-off comparison](../docs/benchmarking/03-1-Cross-Relation-Benchmark.md) for Poštuvan’s TGN, GraphMixer, and DyGFormer. |
+| Competitive experiment | [Isolation Graph versus five baselines](../docs/benchmarking/03-2-Model-Benchmark.md) on CERT, ATLAS, and SPEDIA. |
 
 | Milestone | Plan | Status |
 | --- | --- | --- |
